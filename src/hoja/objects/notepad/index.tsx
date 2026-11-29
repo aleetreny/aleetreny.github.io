@@ -1,3 +1,4 @@
+import '../passport/object-style.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER, TABLE_SHADOW, shadowOffset } from '../kit/shadow';
@@ -80,8 +81,8 @@ function SpikeBase() {
         <circle cx={0} cy={0} r={SPIKE_R} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.3} />
         <circle cx={0} cy={0} r={SPIKE_R - 1.8} fill={PAPER} stroke={TINT.fieldLine} strokeWidth={0.2} />
         {/* Machined concentric lathe grooves */}
-        <circle cx={0} cy={0} r={12.8} fill="none" stroke={TINT.line} strokeWidth={0.22} />
-        <circle cx={0} cy={0} r={7.6} fill={TINT.paperSoft} stroke={TINT.fieldLine} strokeWidth={0.22} />
+        <circle cx={0} cy={0} r={12.8} fill="none" stroke={TINT.line} strokeWidth={0.25} />
+        <circle cx={0} cy={0} r={7.6} fill={TINT.paperSoft} stroke={TINT.fieldLine} strokeWidth={0.25} />
         {/* Light specular crescent toward top-left LIGHT */}
         <path
           d={`M${-SPIKE_R + 3.2},0 A${SPIKE_R - 3.2},${SPIKE_R - 3.2} 0 0,1 0,${-SPIKE_R + 3.2}`}
@@ -136,7 +137,7 @@ function SpikePinTip({ hasSheets }: { hasSheets: boolean }) {
             d="M-1.8,-0.5 L0,-2.1 L1.9,-0.6 L0.9,1.8 L-1.4,1.6 Z"
             fill={TINT.paperSoft}
             stroke={INK.navy}
-            strokeWidth={0.22}
+            strokeWidth={0.25}
           />
           <circle cx={0} cy={0} r={1.15} fill={INK.navy} opacity={0.85} />
           {/* Short shadow of the upper exposed needle onto the top spiked sheet */}
@@ -162,6 +163,7 @@ function SpikePinTip({ hasSheets }: { hasSheets: boolean }) {
 export default function NotepadObject({ lang, active, reducedMotion }: ObjectProps) {
   // Strictly session-only in-memory state — never persisted anywhere.
   const [strokes, setStrokes] = useState<string[]>([]);
+  const [keyboardPoint, setKeyboardPoint] = useState({ x: 9.5, y: 15 });
   const [livePath, setLivePath] = useState<string>('');
   const [spiked, setSpiked] = useState<SpikedNote[]>([]);
   const [sheetNo, setSheetNo] = useState(1);
@@ -170,6 +172,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
   const [draggingTear, setDraggingTear] = useState(false);
 
   const sheetSurfaceRef = useRef<SVGSVGElement | null>(null);
+  const keyboardInkRef = useRef<RawStrokePoint[]>([]);
   const activeStrokeRef = useRef<{ pointerId: number; points: RawStrokePoint[] } | null>(null);
   const tearDragRef = useRef<{ pointerId: number; startClientX: number; widthPx: number } | null>(null);
   const tearSpringRef = useRef<SpringState>({ value: 0, velocity: 0 });
@@ -199,7 +202,10 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
     const id = `note-${sheetNoRef.current}`;
     const seed = sheetNoRef.current * 9973 + 41;
     const pose = spikedSheetPose(id, Math.min(spikedCountRef.current, MAX_SPIKED_SHEETS - 1));
-    const snapshotPaths = [...strokesRef.current];
+    const pending = keyboardInkRef.current;
+    const snapshotPaths = pending.length ? [...strokesRef.current, strokeToPath(pending)] : [...strokesRef.current];
+    keyboardInkRef.current = [];
+    strokesRef.current = [];
 
     setStrokes([]);
     setLivePath('');
@@ -324,6 +330,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
     const ptMm = clientToSheetMm(event.clientX, event.clientY);
     if (!ptMm) return;
     event.stopPropagation();
+    finishKeyboardStroke();
     try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     const first: RawStrokePoint = {
       x: ptMm.x,
@@ -409,15 +416,50 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
 
   const tornLiftDeg = tearProgress * -5.2;
   const tornDropMm = tearProgress * 2.2;
-  const tearShadow = shadowOffset(tearProgress * 4.5);
+
+  function finishKeyboardStroke() {
+    if (keyboardInkRef.current.length === 0) return;
+    const path = strokeToPath(keyboardInkRef.current);
+    keyboardInkRef.current = [];
+    setLivePath('');
+    setStrokes((previous) => [...previous, path]);
+  }
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if ((event.key === 'Enter' && (event.metaKey || event.ctrlKey)) || event.key === 't' || event.key === 'T') {
+    if ((event.key === 'Enter' && (event.metaKey || event.ctrlKey)) || event.key.toLowerCase() === 't') {
       event.preventDefault();
       triggerTear();
     } else if (event.key === 'Backspace' && strokes.length > 0) {
       event.preventDefault();
       setStrokes((prev) => prev.slice(0, -1));
+    }
+  };
+
+  const movePen = (event: React.KeyboardEvent<SVGSVGElement>) => {
+    if (flyingRef.current) return;
+    if (event.key === ' ' || (event.key === 'Enter' && !event.metaKey && !event.ctrlKey)) {
+      event.preventDefault();
+      if (keyboardInkRef.current.length > 0) {
+        finishKeyboardStroke();
+      } else {
+        keyboardInkRef.current = [{ ...keyboardPoint, t: event.timeStamp }];
+        setLivePath(strokeToPath(keyboardInkRef.current));
+      }
+      return;
+    }
+    if (!event.key.startsWith('Arrow')) return;
+    event.preventDefault();
+    const step = event.shiftKey ? 4 : 1;
+    const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+    const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+    const next = {
+      x: Math.max(1.5, Math.min(PAD_W - 1.5, keyboardPoint.x + dx)),
+      y: Math.max(1.5, Math.min(SHEET_H - 1.5, keyboardPoint.y + dy)),
+    };
+    setKeyboardPoint(next);
+    if (keyboardInkRef.current.length > 0) {
+      keyboardInkRef.current.push({ ...next, t: event.timeStamp });
+      setLivePath(strokeToPath(keyboardInkRef.current));
     }
   };
 
@@ -448,7 +490,6 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
         const outline = buildTornSheetOutline(note.seed, PAD_W, SHEET_H, 1);
         const leftMm = SPIKE_CX - note.pose.punctureX;
         const topMm = SPIKE_CY - note.pose.punctureY;
-        const sh = shadowOffset(note.pose.stackHeightMm);
         return (
           <div
             key={note.id}
@@ -463,7 +504,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
               transform: `rotate(${note.pose.rotDeg}deg)`,
               zIndex: 6 + idx,
               pointerEvents: 'none',
-              filter: `drop-shadow(${(sh.dx * MM).toFixed(1)}px ${(sh.dy * MM).toFixed(1)}px ${(sh.blur * MM).toFixed(1)}px rgba(23,41,89,0.16))`,
+              filter: BODY_SHADOW_FILTER,
             }}
           >
             <svg width={PAD_W * MM} height={SHEET_H * MM} viewBox={`0 0 ${PAD_W} ${SHEET_H}`}>
@@ -509,14 +550,14 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
           </g>
           {/* Visible 2 mm lower sheet stack striations at the foot */}
           <rect x={0} y={PAD_H - 1.8} width={PAD_W} height={1.8} fill={TINT.paperSoft} />
-          <line x1={0} y1={PAD_H - 1.2} x2={PAD_W} y2={PAD_H - 1.2} stroke={TINT.line} strokeWidth={0.18} />
-          <line x1={0} y1={PAD_H - 0.6} x2={PAD_W} y2={PAD_H - 0.6} stroke={TINT.fieldLine} strokeWidth={0.18} />
+          <line x1={0} y1={PAD_H - 1.2} x2={PAD_W} y2={PAD_H - 1.2} stroke={TINT.line} strokeWidth={0.25} />
+          <line x1={0} y1={PAD_H - 0.6} x2={PAD_W} y2={PAD_H - 0.6} stroke={TINT.fieldLine} strokeWidth={0.25} />
 
           {/* Top cloth tape binding strip (0..7.5 mm) */}
           <rect x={0} y={0} width={PAD_W} height={7.6} fill={INK.navy} />
           {/* Micro-weave lines on binding tape */}
-          <line x1={0} y1={2.4} x2={PAD_W} y2={2.4} stroke={PAPER} strokeWidth={0.14} opacity={0.14} />
-          <line x1={0} y1={5.2} x2={PAD_W} y2={5.2} stroke={PAPER} strokeWidth={0.14} opacity={0.14} />
+          <line x1={0} y1={2.4} x2={PAD_W} y2={2.4} stroke={PAPER} strokeWidth={0.25} opacity={0.14} />
+          <line x1={0} y1={5.2} x2={PAD_W} y2={5.2} stroke={PAPER} strokeWidth={0.25} opacity={0.14} />
           <text
             x={3.6}
             y={5.1}
@@ -557,6 +598,13 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
           height={SHEET_H * MM}
           viewBox={`0 0 ${PAD_W} ${SHEET_H}`}
           data-notepad-canvas
+          role="application"
+          tabIndex={0}
+          aria-label={lang === 'es'
+            ? 'Papel. Usa las flechas para mover la pluma y Espacio para levantarla o bajarla.'
+            : 'Paper. Use arrow keys to move the pen and Space to lift or lower it.'}
+          onKeyDown={movePen}
+          onBlur={finishKeyboardStroke}
           onPointerDown={onSheetPointerDown}
           onPointerMove={onSheetPointerMove}
           onPointerUp={finishStroke}
@@ -569,10 +617,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
             cursor: 'crosshair',
             transformOrigin: `${PAD_W * MM}px 0px`,
             transform: tearProgress > 0.005 ? `rotate(${tornLiftDeg.toFixed(2)}deg)` : undefined,
-            filter:
-              tearProgress > 0.01
-                ? `drop-shadow(${(tearShadow.dx * MM).toFixed(1)}px ${(tearShadow.dy * MM).toFixed(1)}px ${(tearShadow.blur * MM).toFixed(1)}px rgba(23,41,89,0.2))`
-                : undefined,
+            filter: tearProgress > 0.01 ? BODY_SHADOW_FILTER : undefined,
             zIndex: 4,
           }}
         >
@@ -619,6 +664,8 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
             <path key={i} d={d} fill={INK.navy} />
           ))}
           {livePath && <path d={livePath} fill={INK.navy} />}
+          <circle data-keyboard-pen cx={keyboardPoint.x} cy={keyboardPoint.y} r={1.1}
+            fill="none" stroke={INK.blue} strokeWidth={0.25} pointerEvents="none" />
         </svg>
 
         {/* Direct perforation tear grip on the left end of the perforation line */}
@@ -679,13 +726,13 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
                 setLivePath('');
               }}
               style={{
-                border: `${0.2 * MM}px solid rgba(255,255,255,0.35)`,
+                border: `${0.25 * MM}px solid rgba(255,255,255,0.35)`,
                 background: 'transparent',
                 color: TINT.paperSoft,
                 borderRadius: 0.6 * MM,
                 padding: `${0.4 * MM}px ${1.5 * MM}px`,
                 fontFamily: FONT.code,
-                fontSize: pt(5) * MM,
+                fontSize: pt(5.5) * MM,
                 lineHeight: 1.1,
                 cursor: 'pointer',
               }}
@@ -701,13 +748,13 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
               triggerTear();
             }}
             style={{
-              border: `${0.2 * MM}px solid ${strokes.length > 0 ? INK.lime : 'rgba(255,255,255,0.45)'}`,
-              background: strokes.length > 0 ? INK.lime : 'transparent',
+              border: `${0.25 * MM}px solid ${strokes.length > 0 ? TINT.blueSoft : 'rgba(255,255,255,0.45)'}`,
+              background: strokes.length > 0 ? TINT.blueSoft : 'transparent',
               color: strokes.length > 0 ? INK.navy : PAPER,
               borderRadius: 0.6 * MM,
               padding: `${0.4 * MM}px ${1.8 * MM}px`,
               fontFamily: FONT.code,
-              fontSize: pt(5.2) * MM,
+              fontSize: pt(5.5) * MM,
               fontWeight: 500,
               lineHeight: 1.1,
               cursor: 'pointer',
@@ -741,7 +788,6 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
       {/* Sheet currently in flight from the pad onto the spike */}
       {flying && (() => {
         const pose = sheetFlightTransform(flying.progress, flying.pose);
-        const sh = shadowOffset(pose.liftMm);
         const outline = buildTornSheetOutline(flying.seed, PAD_W, SHEET_H, 1);
         return (
           <div
@@ -756,7 +802,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
               transform: `rotate(${pose.rotDeg.toFixed(2)}deg)`,
               zIndex: 20,
               pointerEvents: 'none',
-              filter: `drop-shadow(${(sh.dx * MM).toFixed(1)}px ${(sh.dy * MM).toFixed(1)}px ${(sh.blur * MM).toFixed(1)}px rgba(23,41,89,0.22))`,
+              filter: BODY_SHADOW_FILTER,
             }}
           >
             <svg width={PAD_W * MM} height={SHEET_H * MM} viewBox={`0 0 ${PAD_W} ${SHEET_H}`}>

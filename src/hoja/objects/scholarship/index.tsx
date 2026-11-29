@@ -1,3 +1,4 @@
+import '../passport/object-style.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { tx, type Lang } from '../../i18n';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
@@ -47,7 +48,7 @@ function WaxSeal({ cx, cy }: { cx: number; cy: number }) {
       <path d="M5.1,5.1 A7.2,7.2 0 0,1 -5.1,5.1" fill="none" stroke={TINT.blueSoft} strokeWidth={0.35} opacity={0.55} />
 
       {/* ORIGINAL embossed signet: beaded border + folded-sheet diamond + laurel arcs */}
-      <circle cx={0} cy={0} r={5.9} fill="none" stroke={TINT.blueSoft} strokeWidth={0.22} strokeDasharray="0.7 0.7" opacity={0.75} />
+      <circle cx={0} cy={0} r={5.9} fill="none" stroke={TINT.blueSoft} strokeWidth={0.25} strokeDasharray="0.7 0.7" opacity={0.75} />
 
       {/* Embossed relief shadow (offset +0.35, +0.35 toward bottom-right) */}
       <g transform="translate(0.35, 0.35)" fill="none" stroke={INK.navy} opacity={0.55}>
@@ -68,7 +69,7 @@ function WaxSeal({ cx, cy }: { cx: number; cy: number }) {
       {/* Raised ultramarine top ridge + crisp top-left wax catchlight */}
       <g fill="none" stroke={INK.blue}>
         <polygon points="0,-4.4 3.4,0 0,4.4 -3.4,0" strokeWidth={0.32} />
-        <circle cx={0} cy={0} r={1.05} fill={TINT.blueSoft} stroke={INK.navy} strokeWidth={0.22} />
+        <circle cx={0} cy={0} r={1.05} fill={TINT.blueSoft} stroke={INK.navy} strokeWidth={0.25} />
       </g>
       <path
         d="M-8.8,-2.2 A9.1,9.1 0 0,1 -2.2,-8.8"
@@ -130,7 +131,7 @@ function ScholarshipPanelContent({
             top: 4 * MM,
             bottom: 4 * MM,
             width: 1.4 * MM,
-            background: INK.lime,
+            background: INK.blue,
           }}
         />
       )}
@@ -145,7 +146,7 @@ function ScholarshipPanelContent({
               height: 10.5 * MM,
               borderRadius: '50%',
               border: `${0.3 * MM}px solid ${INK.navy}`,
-              background: selected ? INK.lime : TINT.paperSoft,
+              background: TINT.paperSoft,
               color: INK.navy,
               display: 'grid',
               placeItems: 'center',
@@ -173,7 +174,7 @@ function ScholarshipPanelContent({
               style={{
                 marginTop: 0.8 * MM,
                 fontFamily: FONT.code,
-                fontSize: pt(6) * MM,
+                fontSize: pt(5.5) * MM,
                 color: TINT.muted,
                 letterSpacing: '0.03em',
               }}
@@ -203,7 +204,7 @@ function ScholarshipPanelContent({
       {/* Hairline divider + real fixture blurb & optional note */}
       <div
         style={{
-          borderTop: `${0.2 * MM}px solid ${TINT.line}`,
+          borderTop: `${0.25 * MM}px solid ${TINT.line}`,
           paddingTop: 3.2 * MM,
           display: 'flex',
           alignItems: 'baseline',
@@ -226,7 +227,7 @@ function ScholarshipPanelContent({
           <span
             style={{
               fontFamily: FONT.code,
-              fontSize: pt(6) * MM,
+              fontSize: pt(5.5) * MM,
               color: TINT.muted,
               whiteSpace: 'nowrap',
             }}
@@ -359,7 +360,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
         <svg width={ENV_W * MM} height={ENV_H * MM} viewBox={`0 0 ${ENV_W} ${ENV_H}`} aria-hidden="true">
           <defs>
             <pattern id="schol-lining" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="4" stroke={TINT.fieldLine} strokeWidth="0.22" />
+              <line x1="0" y1="0" x2="0" y2="4" stroke={TINT.fieldLine} strokeWidth={0.25} />
             </pattern>
           </defs>
           <rect x={0} y={0} width={ENV_W} height={ENV_H} fill="url(#schol-lining)" opacity={0.7} />
@@ -406,7 +407,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
           >
             <defs>
               <pattern id="schol-flap-laid" width="12" height="2.4" patternUnits="userSpaceOnUse">
-                <line x1="0" y1="1.2" x2="12" y2="1.2" stroke={TINT.line} strokeWidth="0.14" opacity="0.5" />
+                <line x1="0" y1="1.2" x2="12" y2="1.2" stroke={TINT.line} strokeWidth={0.25} opacity="0.5" />
               </pattern>
             </defs>
             {/* Subtle cast shadow beneath triangular flap onto envelope body */}
@@ -432,7 +433,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
               d={`M4,2 L${ENV_W - 4},2 L${ENV_W / 2},59.2 Z`}
               fill="none"
               stroke={TINT.line}
-              strokeWidth={0.18}
+              strokeWidth={0.25}
             />
             {/* Ultramarine sealing wax sitting right on the flap apex */}
             <WaxSeal cx={ENV_W / 2} cy={58.5} />
@@ -460,7 +461,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
               d={`M4,2 L${ENV_W - 4},2 L${ENV_W / 2},59.2 Z`}
               fill="none"
               stroke={TINT.fieldLine}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
               strokeDasharray="1.2 1.2"
             />
             {kin.flapShade > 0.004 && (
@@ -494,7 +495,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
           <defs>
             {/* Fine cotton laid-paper micro-lines */}
             <pattern id="schol-laid-paper" width="12" height="2.4" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="1.2" x2="12" y2="1.2" stroke={TINT.line} strokeWidth="0.14" opacity="0.5" />
+              <line x1="0" y1="1.2" x2="12" y2="1.2" stroke={TINT.line} strokeWidth={0.25} opacity="0.5" />
             </pattern>
           </defs>
           {/* Left & right folded triangular side gussets */}
@@ -512,7 +513,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
           />
           <path d={`M0,${ENV_H} L64,52 Q81,46 98,52 L${ENV_W},${ENV_H} Z`} fill="url(#schol-laid-paper)" />
           {/* Subtle top-left paper bevel line along the bottom pocket seam */}
-          <path d="M4,111 L65,54 Q81,48.5 97,54 L158,111" fill="none" stroke={TINT.line} strokeWidth={0.22} />
+          <path d="M4,111 L65,54 Q81,48.5 97,54 L158,111" fill="none" stroke={TINT.line} strokeWidth={0.25} />
 
           {/* Crisp understated stationery imprint along bottom edge */}
           <text
@@ -624,7 +625,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                 inset: 0,
                 background: PAPER,
                 border: `${0.25 * MM}px solid ${INK.navy}`,
-                borderBottom: `${0.2 * MM}px dashed ${TINT.fieldLine}`,
+                borderBottom: `${0.25 * MM}px dashed ${TINT.fieldLine}`,
                 boxShadow: openP > 0.7 ? TABLE_SHADOW : undefined,
                 backfaceVisibility: 'hidden',
                 padding: `${6.5 * MM}px ${9 * MM}px`,
@@ -699,7 +700,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                     borderRadius: 0.6 * MM,
                     padding: `${0.8 * MM}px ${2.2 * MM}px`,
                     fontFamily: FONT.code,
-                    fontSize: pt(6) * MM,
+                    fontSize: pt(5.5) * MM,
                     lineHeight: 1.1,
                     cursor: 'pointer',
                   }}
@@ -716,7 +717,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                   borderTop: `${0.25 * MM}px solid ${INK.navy}`,
                   paddingTop: 2.5 * MM,
                   fontFamily: FONT.code,
-                  fontSize: pt(6) * MM,
+                  fontSize: pt(5.5) * MM,
                   color: TINT.muted,
                 }}
               >
@@ -733,8 +734,8 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                           setSelectedId(activeCard ? null : card.id);
                         }}
                         style={{
-                          border: `${0.2 * MM}px solid ${activeCard ? INK.navy : TINT.fieldLine}`,
-                          background: activeCard ? INK.lime : PAPER,
+                          border: `${0.25 * MM}px solid ${activeCard ? INK.navy : TINT.fieldLine}`,
+                          background: activeCard ? TINT.selectedSoft : PAPER,
                           color: INK.navy,
                           borderRadius: 0.5 * MM,
                           padding: `${0.4 * MM}px ${1.8 * MM}px`,
@@ -793,7 +794,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                 inset: 0,
                 background: PAPER,
                 border: `${0.25 * MM}px solid ${INK.navy}`,
-                borderTop: `${0.2 * MM}px dashed ${TINT.fieldLine}`,
+                borderTop: `${0.25 * MM}px dashed ${TINT.fieldLine}`,
                 boxShadow: openP > 0.7 ? TABLE_SHADOW : undefined,
                 backfaceVisibility: 'hidden',
               }}
@@ -816,7 +817,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                 style={{ position: 'absolute', right: 7 * MM, bottom: 13 * MM, pointerEvents: 'none', opacity: 0.45 }}
               >
                 <circle cx={0} cy={0} r={6.8} fill="none" stroke={TINT.fieldLine} strokeWidth={0.28} />
-                <circle cx={0} cy={0} r={5.4} fill="none" stroke={TINT.line} strokeWidth={0.22} strokeDasharray="0.8 0.8" />
+                <circle cx={0} cy={0} r={5.4} fill="none" stroke={TINT.line} strokeWidth={0.25} strokeDasharray="0.8 0.8" />
                 <text x={0} y={1.1} textAnchor="middle" fontFamily={FONT.code} fontSize={2.2} fill={TINT.fieldLine}>
                   C6 · 3×60
                 </text>

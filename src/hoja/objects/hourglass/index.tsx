@@ -2,6 +2,7 @@
 // 60.0 s, 34° angle-of-repose lower heap, draining upper crater, and fine
 // navy/ultramarine stippled sand inside borosilicate glass and machined metal.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { mulberry32 } from '../../../lib/world/rng';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
@@ -16,6 +17,7 @@ import {
   HG_H,
   HG_W,
   NECK_Y,
+  TAN_REPOSE,
   glassPath,
   innerRadiusAt,
   lowerHeapApexY,
@@ -140,7 +142,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       const apexY = lowerHeapApexY(fBot);
 
       // 1. Subtle sand-mass under-tint so contour edges read crisply at small zoom
-      if (fTop > 0.002) {
+      if (fTop > 0) {
         ctx.save();
         ctx.beginPath();
         const steps = 28;
@@ -168,29 +170,19 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         ctx.restore();
       }
 
-      if (fBot > 0.002) {
+      if (fBot > 0) {
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(HG_CX, apexY);
-        // Right 34° flank until glass wall, then wall to floor
-        let rightHitY = BULB_BOT_Y;
-        for (let i = 1; i <= 24; i += 1) {
-          const y = apexY + ((BULB_BOT_Y - apexY) * i) / 24;
-          const coneR = (y - apexY) / Math.tan((34 * Math.PI) / 180);
-          const wallR = innerRadiusAt(y);
-          if (coneR >= wallR) {
-            ctx.lineTo(HG_CX + wallR, y);
-            if (rightHitY === BULB_BOT_Y) rightHitY = y;
-          } else {
-            ctx.lineTo(HG_CX + coneR, y);
+        // Both flanks are clipped against the bulb; the base narrows
+        // naturally while a small heap is still short of the glass walls.
+        for (const side of [1, -1]) {
+          for (let i = 0; i <= 24; i += 1) {
+            const k = (side === 1 ? i : 24 - i) / 24;
+            const y = apexY + (BULB_BOT_Y - apexY) * k;
+            const heapR = Math.min((y - apexY) / TAN_REPOSE, innerRadiusAt(y));
+            ctx.lineTo(HG_CX + side * heapR, y);
           }
-        }
-        ctx.lineTo(HG_CX - innerRadiusAt(BULB_BOT_Y), BULB_BOT_Y);
-        for (let i = 24; i >= 0; i -= 1) {
-          const y = apexY + ((BULB_BOT_Y - apexY) * i) / 24;
-          const coneR = (y - apexY) / Math.tan((34 * Math.PI) / 180);
-          const wallR = innerRadiusAt(y);
-          ctx.lineTo(HG_CX - Math.min(wallR, coneR), y);
         }
         ctx.closePath();
         ctx.fillStyle = TINT.selectedSoft;
@@ -316,7 +308,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       const jetLen = Math.max(0, apexY - NECK_Y);
       if (canFlow && jetLen > 0.6) {
         // Fine central core thread
-        ctx.strokeStyle = rev ? INK.lime : INK.blue;
+        ctx.strokeStyle = rev ? INK.navy : INK.blue;
         ctx.globalAlpha = 0.28;
         ctx.lineWidth = 0.65;
         ctx.beginPath();
@@ -375,7 +367,8 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
     const tick = (ts: number) => {
       const prev = lastTsRef.current ?? ts;
       lastTsRef.current = ts;
-      const dt = Math.min(0.05, Math.max(0.001, (ts - prev) / 1000));
+      const seconds = Math.max(0, (ts - prev) / 1000);
+      const dt = Math.min(0.05, seconds);
       simTimeRef.current += dt;
 
       let keepGoing = false;
@@ -395,7 +388,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
           fl.angle -= 180;
           fl.target -= 180;
           const prevF = fractionRef.current;
-          fractionRef.current = prevF <= 0.002 ? 1 : 1 - prevF;
+          fractionRef.current = 1 - prevF;
         }
 
         if (!fl.pendingSwap && Math.abs(fl.target - fl.angle) < 0.12 && Math.abs(fl.v) < 0.4) {
@@ -418,7 +411,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
       const turningHard = Math.abs(fl.angle) > 45;
       if (!turningHard) {
-        const nextF = stepSandFraction(fractionRef.current, dt, DEFAULT_BEVERLOO, isRev);
+        const nextF = stepSandFraction(fractionRef.current, seconds, DEFAULT_BEVERLOO, isRev);
         fractionRef.current = nextF;
         if (isRev || nextF > 0) {
           keepGoing = true;
@@ -429,7 +422,8 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
       // Update numeric readout smoothly (~10 Hz to avoid unnecessary DOM churn)
       const sec = remainingSeconds(fractionRef.current, DEFAULT_BEVERLOO);
-      if (Math.abs(sec - lastReadoutSecRef.current) >= 0.09 || (sec === 0 && lastReadoutSecRef.current !== 0)) {
+      const refreshReadout = Math.abs(sec - lastReadoutSecRef.current) >= (reducedMotion ? 0.25 : 0.09) || (sec === 0 && lastReadoutSecRef.current !== 0);
+      if (refreshReadout) {
         lastReadoutSecRef.current = sec;
         setDisplaySec(sec);
       }
@@ -437,7 +431,9 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       setIsFlowing((prevFlow) => (prevFlow === flowingNow ? prevFlow : flowingNow));
 
       // Draw sand canvas (hide vertical falling jet while tilted > 18° mid-flip)
-      drawSand(fractionRef.current, simTimeRef.current, isRev, Math.abs(fl.angle) > 18);
+      if (!reducedMotion || refreshReadout) {
+        drawSand(fractionRef.current, reducedMotion ? 0 : simTimeRef.current, isRev, Math.abs(fl.angle) > 18);
+      }
 
       if (keepGoing && active) {
         rafRef.current = requestAnimationFrame(tick);
@@ -446,7 +442,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [active, drawSand, stopLoop]);
+  }, [active, drawSand, reducedMotion, stopLoop]);
 
   // Initial paint + pause/resume strictly on `active` and `pxPerMm`
   useEffect(() => {
@@ -470,7 +466,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
     if (reducedMotion) {
       const prevF = fractionRef.current;
-      fractionRef.current = prevF <= 0.002 ? 1 : 1 - prevF;
+      fractionRef.current = 1 - prevF;
       const sec = remainingSeconds(fractionRef.current);
       lastReadoutSecRef.current = sec;
       setDisplaySec(sec);
@@ -517,7 +513,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
     [active, ensureLoop, reducedMotion, table],
   );
 
-  const formattedSec = `${displaySec.toFixed(1).padStart(4, '0')} s`;
+  const formattedSec = `${displaySec.toFixed(1).padStart(4, '0')}\u2009s`;
 
   return (
     <button
@@ -561,17 +557,17 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
           <defs>
             {/* Fine horizontal brushed-metal hatching for end caps */}
             <pattern id={metalHatchId} width="4" height="0.85" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0.4" x2="4" y2="0.4" stroke={TINT.fieldLine} strokeWidth="0.16" />
+              <line x1="0" y1="0.4" x2="4" y2="0.4" stroke={TINT.fieldLine} strokeWidth={0.25} />
             </pattern>
             {/* Fine vertical hatching for machined cylindrical tie-rods */}
             <pattern id={rodHatchId} width="0.7" height="4" patternUnits="userSpaceOnUse">
-              <line x1="0.35" y1="0" x2="0.35" y2="4" stroke={TINT.muted} strokeOpacity="0.4" strokeWidth="0.14" />
+              <line x1="0.35" y1="0" x2="0.35" y2="4" stroke={TINT.muted} strokeOpacity="0.4" strokeWidth={0.25} />
             </pattern>
           </defs>
 
           {/* Borosilicate glass body background (wall tint + clean inner chamber) */}
           <path d={outerGlassD} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
-          <path d={innerGlassD} fill={PAPER} stroke={TINT.fieldLine} strokeWidth={0.18} />
+          <path d={innerGlassD} fill={PAPER} stroke={TINT.fieldLine} strokeWidth={0.25} />
 
           {/* Left and right precision cylindrical metal tie-rods */}
           {[5.2, HG_W - 5.2].map((rx, idx) => (
@@ -651,18 +647,18 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         >
           <defs>
             <pattern id={`${metalHatchId}-fg`} width="4" height="0.85" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0.4" x2="4" y2="0.4" stroke={TINT.fieldLine} strokeWidth="0.16" />
+              <line x1="0" y1="0.4" x2="4" y2="0.4" stroke={TINT.fieldLine} strokeWidth={0.25} />
             </pattern>
           </defs>
           {/* Crisp glass outer wall outline & neck constriction detail */}
           <path d={outerGlassD} fill="none" stroke={INK.navy} strokeWidth={0.28} />
-          <path d={innerGlassD} fill="none" stroke={INK.navy} strokeOpacity={0.35} strokeWidth={0.18} />
+          <path d={innerGlassD} fill="none" stroke={INK.navy} strokeOpacity={0.35} strokeWidth={0.25} />
 
           {/* Blown-glass specular hairline reflections (top-left LIGHT) */}
           <path d={specTop1} fill="none" stroke={PAPER} strokeOpacity={0.85} strokeWidth={0.75} strokeLinecap="round" />
-          <path d={specTop2} fill="none" stroke={TINT.blueSoft} strokeOpacity={0.55} strokeWidth={0.24} strokeLinecap="round" />
+          <path d={specTop2} fill="none" stroke={TINT.blueSoft} strokeOpacity={0.55} strokeWidth={0.25} strokeLinecap="round" />
           <path d={specBot1} fill="none" stroke={PAPER} strokeOpacity={0.85} strokeWidth={0.75} strokeLinecap="round" />
-          <path d={specBot2} fill="none" stroke={TINT.blueSoft} strokeOpacity={0.55} strokeWidth={0.24} strokeLinecap="round" />
+          <path d={specBot2} fill="none" stroke={TINT.blueSoft} strokeOpacity={0.55} strokeWidth={0.25} strokeLinecap="round" />
 
           {/* Engraved time-graduation ticks etched onto inner-right glass shoulder */}
           {[
@@ -680,7 +676,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
                   y={tick.y + 0.6}
                   textAnchor="end"
                   fontFamily={FONT.code}
-                  fontSize={pt(4.2)}
+                  fontSize={pt(5.5)}
                   fill={TINT.muted}
                 >
                   {tick.label}
@@ -698,7 +694,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
             rx={0.45}
             fill={TINT.paperSoft}
             stroke={INK.navy}
-            strokeWidth={0.24}
+            strokeWidth={0.25}
           />
           <rect
             x={HG_CX - 15.8}
@@ -708,12 +704,12 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
             rx={0.45}
             fill={TINT.paperSoft}
             stroke={INK.navy}
-            strokeWidth={0.24}
+            strokeWidth={0.25}
           />
 
           {/* Orifice collar hairline marks at waist y = 60 */}
-          <line x1={HG_CX - 4.8} y1={NECK_Y} x2={HG_CX - 3.0} y2={NECK_Y} stroke={INK.blue} strokeWidth={0.22} />
-          <line x1={HG_CX + 3.0} y1={NECK_Y} x2={HG_CX + 4.8} y2={NECK_Y} stroke={INK.blue} strokeWidth={0.22} />
+          <line x1={HG_CX - 4.8} y1={NECK_Y} x2={HG_CX - 3.0} y2={NECK_Y} stroke={INK.blue} strokeWidth={0.25} />
+          <line x1={HG_CX + 3.0} y1={NECK_Y} x2={HG_CX + 4.8} y2={NECK_Y} stroke={INK.blue} strokeWidth={0.25} />
 
           {/* Top machined metal end-cap (y = 0..10 mm) */}
           <g>
@@ -724,8 +720,8 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
             {/* Slotted retaining screw heads aligned with tie-rods */}
             {[5.2, HG_W - 5.2].map((sx, i) => (
               <g key={i}>
-                <circle cx={sx} cy={4.6} r={1.85} fill={PAPER} stroke={INK.navy} strokeWidth={0.24} />
-                <line x1={sx - 1.2} y1={4.6 - 0.7} x2={sx + 1.2} y2={4.6 + 0.7} stroke={INK.navy} strokeWidth={0.24} />
+                <circle cx={sx} cy={4.6} r={1.85} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
+                <line x1={sx - 1.2} y1={4.6 - 0.7} x2={sx + 1.2} y2={4.6 + 0.7} stroke={INK.navy} strokeWidth={0.25} />
               </g>
             ))}
             {/* Engraved top calibration spec */}
@@ -734,7 +730,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
               y={5.6}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5)}
+              fontSize={pt(5.5)}
               fill={INK.navy}
               letterSpacing="0.06em"
             >
@@ -765,8 +761,8 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
             <line x1={1.6} y1={BULB_BOT_Y + 2.2} x2={HG_W - 1.6} y2={BULB_BOT_Y + 2.2} stroke={INK.navy} strokeWidth={0.2} />
             {[5.2, HG_W - 5.2].map((sx, i) => (
               <g key={i}>
-                <circle cx={sx} cy={BULB_BOT_Y + 5.4} r={1.85} fill={PAPER} stroke={INK.navy} strokeWidth={0.24} />
-                <line x1={sx - 1.1} y1={BULB_BOT_Y + 5.4 + 0.8} x2={sx + 1.1} y2={BULB_BOT_Y + 5.4 - 0.8} stroke={INK.navy} strokeWidth={0.24} />
+                <circle cx={sx} cy={BULB_BOT_Y + 5.4} r={1.85} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
+                <line x1={sx - 1.1} y1={BULB_BOT_Y + 5.4 + 0.8} x2={sx + 1.1} y2={BULB_BOT_Y + 5.4 - 0.8} stroke={INK.navy} strokeWidth={0.25} />
               </g>
             ))}
             {/* Recessed readout pill on bottom cap */}
@@ -778,7 +774,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
               rx={0.8}
               fill={reversing ? INK.navy : PAPER}
               stroke={INK.navy}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
             />
             {/* Running lime status LED */}
             <circle
@@ -796,7 +792,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
               fontFamily={FONT.code}
               fontSize={pt(5.5)}
               fontWeight={500}
-              fill={reversing ? INK.lime : INK.navy}
+              fill={INK.navy}
             >
               {reversing ? 'S ↓ ?' : formattedSec}
             </text>

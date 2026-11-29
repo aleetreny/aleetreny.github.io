@@ -139,6 +139,16 @@ export function SevenSegment({
         {/* Subtle Base-13 discovery indicator */}
         {(base13 || hintBase13) && (
           <g
+            role="button"
+            tabIndex={0}
+            aria-label="B13"
+            aria-pressed={base13}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              event.stopPropagation();
+              onToggleBase13();
+            }}
             onClick={(e) => {
               e.stopPropagation();
               onToggleBase13();
@@ -153,7 +163,7 @@ export function SevenSegment({
               rx={0.5}
               fill={base13 ? INK.navy : 'transparent'}
               stroke={INK.navy}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
               strokeDasharray={base13 ? undefined : '0.8 0.6'}
             />
             <text
@@ -161,9 +171,9 @@ export function SevenSegment({
               y={y + 4.65}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5)}
+              fontSize={pt(5.5)}
               fontWeight={500}
-              fill={base13 ? screenBg : INK.navy}
+              fill={base13 ? PAPER : INK.navy}
             >
               {base13 ? 'B13' : 'B13?'}
             </text>
@@ -176,7 +186,7 @@ export function SevenSegment({
             x={x + (base13 || hintBase13 ? 13.4 : 2.6)}
             y={y + 4.9}
             fontFamily={FONT.code}
-            fontSize={pt(6)}
+            fontSize={pt(5.5)}
             fontWeight={500}
             fill={INK.navy}
           >
@@ -205,7 +215,7 @@ export function SevenSegment({
           y2={y + 6.8}
           stroke={INK.navy}
           strokeOpacity={0.18}
-          strokeWidth={0.18}
+          strokeWidth={0.25}
         />
       </g>
 
@@ -258,7 +268,7 @@ export function SevenSegment({
           y2={y + 1.2}
           stroke={PAPER}
           strokeOpacity={backlight ? 0.24 : 0.45}
-          strokeWidth={0.18}
+          strokeWidth={0.25}
           strokeLinecap="round"
         />
       </g>

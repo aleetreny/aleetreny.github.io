@@ -1,7 +1,8 @@
+import '../passport/object-style.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang } from '../../i18n';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER, TABLE_SHADOW, shadowOffset } from '../kit/shadow';
+import { BODY_SHADOW_FILTER, TABLE_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import {
   BOOK_H,
@@ -32,10 +33,9 @@ type ActiveTurn = {
   dragging: boolean;
 };
 
-/** Closed cloth-bound hardcover (102 × 148 mm) in woven ultramarine buckram
- *  with blind-tooled French joint, recessed paper title plate, and silk ribbon. */
-function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: number }) {
-  const ribbonAtTitle = ribbonSpread === 0;
+/** Closed cloth-bound hardcover (102 × 148 mm) in woven navy cloth
+ *  with a blind-stamped title, French joint and silk ribbon. */
+function ClosedClothCover({ lang }: { lang: Lang }) {
   return (
     <svg
       width={BOOK_W * MM}
@@ -47,9 +47,9 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
       <defs>
         {/* True staggered warp-and-weft linen bookcloth micro-weave (crisp at 10 px/mm) */}
         <pattern id="book-cloth-weave" width="0.9" height="0.9" patternUnits="userSpaceOnUse">
-          <path d="M0,0.22 H0.45 M0.45,0.67 H0.9" stroke={PAPER} strokeWidth="0.14" opacity="0.08" />
-          <path d="M0.22,0.45 V0.9 M0.67,0 V0.45" stroke={PAPER} strokeWidth="0.12" opacity="0.06" />
-          <path d="M0.45,0.22 H0.9 M0,0.67 H0.45" stroke={INK.navy} strokeWidth="0.14" opacity="0.14" />
+          <path d="M0,0.22 H0.45 M0.45,0.67 H0.9" stroke={PAPER} strokeWidth={0.25} opacity="0.08" />
+          <path d="M0.22,0.45 V0.9 M0.67,0 V0.45" stroke={PAPER} strokeWidth={0.25} opacity="0.06" />
+          <path d="M0.45,0.22 H0.9 M0,0.67 H0.45" stroke={INK.navy} strokeWidth={0.25} opacity="0.14" />
         </pattern>
       </defs>
 
@@ -57,12 +57,12 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
       <g transform="translate(76, 146.5)">
         <path
           d="M0,0 L3.8,0 L4.5,7.2 L2.3,5.5 L0.1,7.2 Z"
-          fill={ribbonAtTitle ? INK.navy : INK.lime}
+          fill={INK.navy}
           stroke={INK.navy}
           strokeWidth={0.25}
         />
-        <line x1={0.7} y1={0} x2={0.8} y2={6.2} stroke={PAPER} strokeWidth={0.14} opacity={0.35} />
-        <line x1={3.1} y1={0} x2={3.7} y2={6.2} stroke={INK.navy} strokeWidth={0.14} opacity={0.35} />
+        <line x1={0.7} y1={0} x2={0.8} y2={6.2} stroke={PAPER} strokeWidth={0.25} opacity={0.35} />
+        <line x1={3.1} y1={0} x2={3.7} y2={6.2} stroke={INK.navy} strokeWidth={0.25} opacity={0.35} />
       </g>
 
       <g style={{ filter: BODY_SHADOW_FILTER }}>
@@ -84,7 +84,7 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
             x2={BOOK_W - off}
             y2={BOOK_H - 2.8}
             stroke={TINT.line}
-            strokeWidth={0.18}
+            strokeWidth={0.25}
           />
         ))}
 
@@ -105,7 +105,7 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
           width={BOOK_W - 2.2}
           height={BOOK_H}
           rx={1.1}
-          fill={INK.blue}
+          fill={INK.navy}
           stroke={INK.navy}
           strokeWidth={0.28}
         />
@@ -122,6 +122,7 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
         <path
           d={`M1.1,0 H13 V${BOOK_H} H1.1 Q0,${BOOK_H} 0,${BOOK_H - 1.1} V1.1 Q0,0 1.1,0 Z`}
           fill={INK.navy}
+          style={{ mixBlendMode: 'multiply' }}
         />
         <rect x={0} y={0} width={13} height={BOOK_H} fill="url(#book-cloth-weave)" opacity={0.85} />
         <line x1={13} y1={0} x2={13} y2={BOOK_H} stroke={INK.navy} strokeWidth={0.55} />
@@ -139,45 +140,16 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
           opacity={0.45}
         />
 
-        {/* Recessed tipped-in white paper title plate */}
-        <g transform="translate(26, 26)">
-          {/* Recessed bevel shadow */}
-          <rect x={0.4} y={0.5} width={60} height={42} fill={INK.navy} opacity={0.3} />
-          <rect x={0} y={0} width={60} height={42} fill={PAPER} stroke={INK.navy} strokeWidth={0.3} />
-          <rect x={2} y={2} width={56} height={38} fill="none" stroke={INK.navy} strokeWidth={0.18} />
-          <text
-            x={30}
-            y={12}
-            textAnchor="middle"
-            fontFamily={FONT.code}
-            fontSize={pt(5.5)}
-            letterSpacing={0.6}
-            fill={TINT.muted}
-          >
-            UNA HOJA · T1
-          </text>
-          <text
-            x={30}
-            y={23.2}
-            textAnchor="middle"
-            fontFamily={FONT.display}
-            fontWeight={700}
-            fontSize={pt(18)}
-            letterSpacing={0.4}
-            fill={INK.navy}
-          >
+        {/* A blind impression uses the same cloth, with light on the lower lip. */}
+        <g transform="translate(56, 51)" textAnchor="middle">
+          <text y={0.35} fontFamily={FONT.display} fontSize={pt(24)} fontWeight={600} fill={PAPER} opacity={0.38}>
             {lang === 'es' ? 'CUADERNO' : 'NOTEBOOK'}
           </text>
-          <line x1={12} y1={27.5} x2={48} y2={27.5} stroke={INK.navy} strokeWidth={0.22} />
-          <text
-            x={30}
-            y={34.5}
-            textAnchor="middle"
-            fontFamily={FONT.code}
-            fontSize={pt(5.5)}
-            fill={TINT.muted}
-          >
-            102 × 148 mm · {PAGE_COUNT} pp.
+          <text fontFamily={FONT.display} fontSize={pt(24)} fontWeight={600} fill={INK.navy} style={{ mixBlendMode: 'multiply' }}>
+            {lang === 'es' ? 'CUADERNO' : 'NOTEBOOK'}
+          </text>
+          <text y={7} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.blueSoft} opacity={0.8}>
+            102 × 148{'\u2009mm'} · {PAGE_COUNT} pp.
           </text>
         </g>
 
@@ -199,7 +171,7 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
           fill={TINT.paperSoft}
           opacity={0.75}
         >
-          DUODÉCIMO · 102×148
+          {lang === 'es' ? 'DUODÉCIMO' : 'DUODECIMO'} · 102×148
         </text>
       </g>
     </svg>
@@ -250,7 +222,7 @@ function BookLeaf({
           <>
             <defs>
               <pattern id={`book-endpaper-${side}`} width="6" height="6" patternUnits="userSpaceOnUse">
-                <path d="M0,3 H6 M3,0 V6" stroke={TINT.line} strokeWidth="0.18" />
+                <path d="M0,3 H6 M3,0 V6" stroke={TINT.line} strokeWidth={0.25} />
                 <circle cx="3" cy="3" r="0.35" fill={TINT.fieldLine} />
               </pattern>
             </defs>
@@ -258,7 +230,7 @@ function BookLeaf({
             {spec.kind === 'front-endpaper' && (
               <g transform="translate(22, 46)">
                 <rect x={0} y={0} width={52} height={34} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
-                <rect x={2} y={2} width={48} height={30} fill="none" stroke={TINT.fieldLine} strokeWidth={0.18} />
+                <rect x={2} y={2} width={48} height={30} fill="none" stroke={TINT.fieldLine} strokeWidth={0.25} />
                 <text x={26} y={13} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>
                   EX LIBRIS
                 </text>
@@ -280,7 +252,7 @@ function BookLeaf({
               y={34}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(6)}
+              fontSize={pt(5.5)}
               letterSpacing={0.9}
               fill={TINT.muted}
             >
@@ -347,7 +319,7 @@ function BookLeaf({
                       M${x1 - tick},${y1} H${x1} V${y1 - tick}`}
                   fill="none"
                   stroke={TINT.line}
-                  strokeWidth={0.22}
+                  strokeWidth={0.25}
                 />
               );
             })()}
@@ -357,7 +329,7 @@ function BookLeaf({
               y={LEAF_H - 10}
               textAnchor={side === 'left' ? 'start' : 'end'}
               fontFamily={FONT.code}
-              fontSize={pt(6)}
+              fontSize={pt(5.5)}
               fill={spec.hasFleuron ? INK.blue : TINT.muted}
             >
               {String(folio).padStart(2, '0')}
@@ -365,7 +337,7 @@ function BookLeaf({
             {/* Subtle blank-page fleuron on folio 42 */}
             {spec.hasFleuron && (
               <g transform={`translate(${LEAF_W / 2}, ${LEAF_H / 2})`} fill="none" stroke={TINT.fieldLine}>
-                <circle cx={0} cy={0} r={2.2} strokeWidth={0.22} />
+                <circle cx={0} cy={0} r={2.2} strokeWidth={0.25} />
                 <circle cx={0} cy={0} r={0.55} fill={INK.blue} stroke="none" />
               </g>
             )}
@@ -380,7 +352,7 @@ function BookLeaf({
               x={14}
               y={38}
               fontFamily={FONT.code}
-              fontSize={pt(6)}
+              fontSize={pt(5.5)}
               letterSpacing={0.8}
               fill={INK.navy}
             >
@@ -402,7 +374,7 @@ function BookLeaf({
             <text x={14} y={100} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>
               UNA HOJA · T1 · 48/48
             </text>
-            <text x={14} y={LEAF_H - 10} fontFamily={FONT.code} fontSize={pt(6)} fill={TINT.muted}>
+            <text x={14} y={LEAF_H - 10} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>
               48
             </text>
           </g>
@@ -697,7 +669,6 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
 
   const coverAngleDeg = -openP * 180;
   const spineShiftMm = openP * BOOK_W;
-  const liftSh = shadowOffset(Math.sin(openP * Math.PI) * 6);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (!isOpen) {
@@ -774,7 +745,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
             style={{
               position: 'absolute',
               inset: 0,
-              background: INK.blue,
+              background: INK.navy,
               borderRadius: 1.1 * MM,
               border: `${0.28 * MM}px solid ${INK.navy}`,
               boxShadow: TABLE_SHADOW,
@@ -803,7 +774,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
               width: thickness.left * MM,
               height: LEAF_H * MM,
               background: TINT.paperSoft,
-              border: `${0.2 * MM}px solid ${INK.navy}`,
+              border: `${0.25 * MM}px solid ${INK.navy}`,
               borderRight: 'none',
             }}
           />
@@ -816,7 +787,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
               width: thickness.right * MM,
               height: LEAF_H * MM,
               background: TINT.paperSoft,
-              border: `${0.2 * MM}px solid ${INK.navy}`,
+              border: `${0.25 * MM}px solid ${INK.navy}`,
               borderLeft: 'none',
             }}
           />
@@ -917,7 +888,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
                     d={`M${LEAF_W - 0.2},-2 C${LEAF_W - 3.8},36 ${LEAF_W - 1.2},82 ${LEAF_W - 13.3},${LEAF_H + 7.4}`}
                     fill="none"
                     stroke={INK.navy}
-                    strokeWidth={0.14}
+                    strokeWidth={0.25}
                     strokeDasharray="0.9 0.7"
                     opacity={0.35}
                   />
@@ -1000,7 +971,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
               justifyContent: 'space-between',
               gap: 1.5 * MM,
               fontFamily: FONT.code,
-              fontSize: pt(5.8) * MM,
+              fontSize: pt(5.5) * MM,
               zIndex: 9,
             }}
           >
@@ -1115,13 +1086,10 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
               transformOrigin: '0% 50%',
               transform: `rotateY(${coverAngleDeg.toFixed(2)}deg)`,
               backfaceVisibility: 'hidden',
-              filter:
-                openP > 0.02
-                  ? `drop-shadow(${(liftSh.dx * MM).toFixed(1)}px ${(liftSh.dy * MM).toFixed(1)}px ${(liftSh.blur * MM).toFixed(1)}px rgba(23,41,89,0.22))`
-                  : undefined,
+              filter: openP > 0.02 ? BODY_SHADOW_FILTER : undefined,
             }}
           >
-            <ClosedClothCover lang={lang} ribbonSpread={ribbonSpread} />
+            <ClosedClothCover lang={lang} />
           </button>
         </div>
       )}
@@ -1132,12 +1100,12 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
 function btnStyle(disabled: boolean, activeLime: boolean): React.CSSProperties {
   return {
     border: `${0.25 * MM}px solid ${disabled ? TINT.line : INK.navy}`,
-    background: activeLime ? INK.lime : PAPER,
+    background: activeLime ? TINT.selectedSoft : PAPER,
     color: disabled ? TINT.muted : INK.navy,
     borderRadius: 0.7 * MM,
     padding: `${0.85 * MM}px ${2.2 * MM}px`,
     fontFamily: FONT.code,
-    fontSize: pt(5.8) * MM,
+    fontSize: pt(5.5) * MM,
     lineHeight: 1.1,
     cursor: disabled ? 'default' : 'pointer',
     opacity: disabled ? 0.45 : 1,

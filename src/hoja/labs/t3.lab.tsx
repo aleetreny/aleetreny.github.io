@@ -11,7 +11,7 @@ import { splatPath } from '../objects/paintgun/splat';
 import { OBJECTS } from '../objects/registry';
 import { createStubTable } from '../table/stub';
 import type { TableApi } from '../table/types';
-import { FONT, INK, MM, OVERPRINT, PAPER, TABLE, TINT } from '../tokens';
+import { FONT, INK, MM, PAPER, TABLE, TINT } from '../tokens';
 
 export const title = 'T3 · Light and life (uvswitch, paintgun, telescope, garden, flower, arcade)';
 
@@ -45,6 +45,7 @@ function readParams(): URLSearchParams {
 
 export default function T3Lab() {
   const initial = useMemo(() => readParams(), []);
+  const [active, setActive] = useState(() => initial.get('active') !== '0');
   const [zoomPreset, setZoomPreset] = useState<ZoomPreset>(() => {
     const z = initial.get('zoom');
     return z === '4' || z === '10' ? z : 'fit';
@@ -136,9 +137,9 @@ export default function T3Lab() {
   const scale = pxPerMm / MM;
 
   const btnStyle = (activeBtn: boolean): React.CSSProperties => ({
-    border: `1px solid ${isUv ? (activeBtn ? INK.lime : TINT.blueSoft) : INK.navy}`,
-    background: activeBtn ? (isUv ? INK.lime : INK.blue) : 'transparent',
-    color: activeBtn ? (isUv ? OVERPRINT.navyOnLime : PAPER) : (isUv ? PAPER : INK.navy),
+    border: `1px solid ${isUv ? (activeBtn ? PAPER : TINT.blueSoft) : INK.navy}`,
+    background: activeBtn ? (isUv ? TINT.blueSoft : INK.blue) : 'transparent',
+    color: activeBtn ? (isUv ? INK.navy : PAPER) : (isUv ? PAPER : INK.navy),
     fontFamily: FONT.code,
     fontSize: 11,
     padding: '3px 8px',
@@ -148,11 +149,12 @@ export default function T3Lab() {
 
   return (
     <div
+      data-t3-lab
       className={isUv ? 't3-lab-uv' : undefined}
       style={{
         minHeight: '100vh',
         background: isUv
-          ? 'radial-gradient(circle at 18% 22%, rgba(218, 239, 55, 0.16) 0%, rgba(12, 74, 234, 0.12) 32%, rgba(11, 15, 36, 0) 64%), #0b0f24'
+          ? '#0b0f24'
           : TABLE,
         color: isUv ? PAPER : INK.navy,
         transition: reduced ? 'none' : 'background 260ms ease',
@@ -183,7 +185,7 @@ export default function T3Lab() {
       >
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
           <strong style={{ fontFamily: FONT.display, fontSize: 20, fontWeight: 600, color: isUv ? INK.lime : INK.navy }}>
-            T3 · Light &amp; Life
+            T3 · {lang === 'es' ? 'Luz y vida' : 'Light & Life'}
           </strong>
           <span style={{ color: isUv ? TINT.blueSoft : TINT.muted }}>
             {pxPerMm.toFixed(2)} px/mm · 1:{(96 / 25.4 / pxPerMm).toFixed(2)}
@@ -224,6 +226,9 @@ export default function T3Lab() {
             ))}
           </select>
 
+          <button type="button" aria-pressed={active} onClick={() => setActive(!active)} style={btnStyle(false)}>
+            {active ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reanudar' : 'Resume')}
+          </button>
           <button type="button" onClick={() => setDims((v) => !v)} style={btnStyle(dims)}>
             dims {dims ? 'on' : 'off'}
           </button>
@@ -329,7 +334,7 @@ export default function T3Lab() {
                 }}
               >
                 <ObjectFrame meta={item.meta} index={index} lang={lang} showDims={dims}>
-                  <item.Component lang={lang} active pxPerMm={pxPerMm} reducedMotion={reduced} table={table} />
+                  <item.Component lang={lang} active={active} pxPerMm={pxPerMm} reducedMotion={reduced} table={table} />
                 </ObjectFrame>
               </div>
             ))}

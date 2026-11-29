@@ -4,6 +4,7 @@
 // sliding interlock bar. Pulling either lever past its detent locks the choice
 // and slides open a typeset outcome aperture.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { tx, type Bi } from '../../i18n';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
@@ -136,9 +137,11 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
   }, [active, commitChoice, stopLoop]);
 
   useEffect(() => {
-    if (!active) stopLoop();
+    const leversMoving = Object.values(leversRef.current).some((lever) => Math.abs(lever.p - lever.well) > 0.002);
+    const shutterMoving = Math.abs(shutterRef.current.x - shutterRef.current.target) > 0.002;
+    if (active && !reducedMotion && (leversMoving || shutterMoving)) ensureLoop();
     return stopLoop;
-  }, [active, stopLoop]);
+  }, [active, ensureLoop, reducedMotion, stopLoop]);
 
   const throwLever = useCallback(
     (side: DilemmaChoice) => {
@@ -294,16 +297,15 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
         borderRadius: 2.8 * MM,
         boxShadow: TABLE_SHADOW,
         userSelect: 'none',
-        outlineOffset: 3,
       }}
     >
       <svg width={W * MM} height={H * MM} viewBox={`0 0 ${W} ${H}`} style={{ display: 'block' }}>
         <defs>
           <pattern id={metalHatchId} width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth="0.16" />
+            <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth={0.25} />
           </pattern>
           <pattern id={barHatchId} width="1.0" height="3" patternUnits="userSpaceOnUse">
-            <line x1="0.5" y1="0" x2="0.5" y2="3" stroke={TINT.muted} strokeOpacity="0.45" strokeWidth="0.16" />
+            <line x1="0.5" y1="0" x2="0.5" y2="3" stroke={TINT.muted} strokeOpacity="0.45" strokeWidth={0.25} />
           </pattern>
         </defs>
 
@@ -340,7 +342,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
           [W - 2.0, H - 2.0],
         ].map(([sx, sy], i) => (
           <g key={i}>
-            <circle cx={sx} cy={sy} r={1.0} fill={PAPER} stroke={INK.navy} strokeWidth={0.22} />
+            <circle cx={sx} cy={sy} r={1.0} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
             <line x1={sx - 0.65} y1={sy - 0.4} x2={sx + 0.65} y2={sy + 0.4} stroke={INK.navy} strokeWidth={0.2} />
           </g>
         ))}
@@ -354,13 +356,13 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
             textAnchor="middle"
             fontFamily={FONT.display}
             fontWeight={700}
-            fontSize={pt(8.5)}
+            fontSize={pt(9)}
             letterSpacing="0.1em"
             fill={PAPER}
           >
             {lang === 'es' ? 'ELIGE UNA' : 'PICK ONE'}
           </text>
-          <text x={9.2} y={8.75} fontFamily={FONT.code} fontSize={pt(4.8)} fill={TINT.blueSoft}>
+          <text x={9.2} y={8.75} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.blueSoft}>
             DL·02
           </text>
 
@@ -387,7 +389,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                 y={8.65}
                 textAnchor="middle"
                 fontFamily={FONT.code}
-                fontSize={pt(4.5)}
+                fontSize={pt(5.5)}
                 fill={INK.navy}
               >
                 ↺ {lang === 'es' ? 'NUEVO' : 'RESET'}
@@ -403,7 +405,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
             y={24.8}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(4.2)}
+            fontSize={pt(5.5)}
             fill={TINT.muted}
             letterSpacing="0.06em"
           >
@@ -417,7 +419,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
             rx={0.8}
             fill={INK.navy}
             stroke={INK.navy}
-            strokeWidth={0.22}
+            strokeWidth={0.25}
           />
           {/* Sliding steel interlock bar inside cutaway */}
           <g transform={`translate(${interlockShift.toFixed(2)} 0)`}>
@@ -432,11 +434,11 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
               strokeWidth={0.2}
             />
             <rect x={39.8} y={27.3} width={12.4} height={3.4} fill={`url(#${barHatchId})`} />
-            <circle cx={46} cy={29} r={0.75} fill={choice ? INK.lime : INK.blue} stroke={INK.navy} strokeWidth={0.2} />
+            <circle cx={46} cy={29} r={0.75} fill={choice ? TINT.blueSoft : INK.blue} stroke={INK.navy} strokeWidth={0.2} />
           </g>
           {/* Centre registration tick */}
-          <line x1={W / 2} y1={25.8} x2={W / 2} y2={26.4} stroke={INK.navy} strokeWidth={0.22} />
-          <line x1={W / 2} y1={31.6} x2={W / 2} y2={32.4} stroke={INK.navy} strokeWidth={0.22} />
+          <line x1={W / 2} y1={25.8} x2={W / 2} y2={26.4} stroke={INK.navy} strokeWidth={0.25} />
+          <line x1={W / 2} y1={31.6} x2={W / 2} y2={32.4} stroke={INK.navy} strokeWidth={0.25} />
         </g>
 
         {/* Two mechanical lever assemblies */}
@@ -465,7 +467,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                 textAnchor="middle"
                 fontFamily={FONT.display}
                 fontWeight={700}
-                fontSize={pt(7.2)}
+                fontSize={pt(7.5)}
                 letterSpacing="0.06em"
                 fill={isChosen ? INK.blue : INK.navy}
               >
@@ -481,7 +483,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                 rx={1.4}
                 fill={TINT.paperSoft}
                 stroke={INK.navy}
-                strokeWidth={0.22}
+                strokeWidth={0.25}
               />
 
               {/* Milled dark vertical slot with physical detent cam notches */}
@@ -541,7 +543,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                 rx={0.5}
                 fill={PAPER}
                 stroke={INK.navy}
-                strokeWidth={0.24}
+                strokeWidth={0.25}
               />
               <line x1={lv.x - 0.55} y1={shaftTop + 0.4} x2={lv.x - 0.55} y2={shaftTop + shaftH - 0.4} stroke={TINT.line} strokeWidth={0.4} />
 
@@ -588,7 +590,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                     y2={handleY + 2.0}
                     stroke={PAPER}
                     strokeOpacity={0.42}
-                    strokeWidth={0.24}
+                    strokeWidth={0.25}
                   />
                 ))}
                 {/* Top-left specular rim highlight */}
@@ -608,7 +610,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                   y={handleY - 2.7}
                   width={2.4}
                   height={5.4}
-                  fill={isChosen ? INK.lime : PAPER}
+                  fill={isChosen ? TINT.selectedSoft : PAPER}
                   stroke={INK.navy}
                   strokeWidth={0.2}
                 />
@@ -619,9 +621,9 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                 cx={lv.x}
                 cy={43.6}
                 r={1.15}
-                fill={isChosen ? INK.lime : TINT.line}
+                fill={isChosen ? INK.blue : TINT.line}
                 stroke={INK.navy}
-                strokeWidth={0.22}
+                strokeWidth={0.25}
               />
             </g>
           );
@@ -654,13 +656,13 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
               >
                 {lang === 'es' ? 'C·C +3/+3   C·T 0/+5   T·T +1/+1' : 'C·C +3/+3   C·B 0/+5   B·B +1/+1'}
               </text>
-              <line x1={12} y1={54.8} x2={W - 12} y2={54.8} stroke={TINT.line} strokeWidth={0.22} />
+              <line x1={12} y1={54.8} x2={W - 12} y2={54.8} stroke={TINT.line} strokeWidth={0.25} />
               <text
                 x={W / 2}
                 y={59.0}
                 textAnchor="middle"
                 fontFamily={FONT.code}
-                fontSize={pt(5)}
+                fontSize={pt(5.5)}
                 fill={TINT.muted}
               >
                 {lang === 'es' ? 'ARRASTRA O PULSA UNA PALANCA' : 'DRAG OR CLICK ONE LEVER'}
@@ -678,8 +680,8 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                 y={50.5}
                 fontFamily={FONT.display}
                 fontWeight={700}
-                fontSize={pt(6.8)}
-                letterSpacing="0.05em"
+                fontSize={pt(6)}
+                letterSpacing="0.04em"
                 fill={INK.navy}
               >
                 {tx(outcome.title, lang)}
@@ -691,16 +693,16 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
                 y={50.4}
                 textAnchor="end"
                 fontFamily={FONT.code}
-                fontSize={pt(4.8)}
+                fontSize={pt(5.5)}
                 fill={TINT.muted}
               >
-                {coopShare}% {lang === 'es' ? 'cooperó' : 'coop.'} · n={totalDecisions}
+                {coopShare}{'\u2009%'} {lang === 'es' ? 'cooperó' : 'cooperated'} · {totalDecisions} {lang === 'es' ? 'en total' : 'in total'} · {lang === 'es' ? 'sesión' : 'session'}
               </text>
 
-              <text x={11.0} y={54.7} fontFamily={FONT.text} fontSize={pt(6.2)} fill={INK.navy}>
+              <text x={11.0} y={54.7} fontFamily={FONT.text} fontSize={pt(6)} fill={INK.navy}>
                 {tx(outcome.line1, lang)}
               </text>
-              <text x={11.0} y={58.4} fontFamily={FONT.text} fontSize={pt(6.2)} fill={TINT.muted}>
+              <text x={11.0} y={58.4} fontFamily={FONT.text} fontSize={pt(6)} fill={TINT.muted}>
                 {tx(outcome.line2, lang)}
               </text>
 

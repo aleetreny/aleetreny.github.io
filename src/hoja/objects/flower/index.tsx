@@ -6,9 +6,10 @@
 // bloom via parametric petals and golden-angle stamens, and presses it back.
 // Under UV light, bee-visible nectar guides fluoresce lime at the petal claws.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
-import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt } from '../../tokens';
+import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
 import { shadowOffset } from '../kit/shadow';
 import type { ObjectProps } from '../types';
@@ -125,6 +126,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
         lang={lang}
         legend={
           <div
+            className="hoja-card-readout"
             style={{
               width: '100%',
               display: 'flex',
@@ -139,14 +141,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                 ? tx({ es: 'FLOR VIVA · 5+8+34', en: 'LIVING BLOOM · 5+8+34' }, lang)
                 : tx({ es: 'PRENSADA · A6 · FICCIÓN', en: 'PRESSED · A6 · FICTITIOUS' }, lang)}
             </span>
-            <span
-              style={{
-                padding: `${0.3 * MM}px ${1.8 * MM}px`,
-                borderRadius: 0.4 * MM,
-                background: open ? INK.lime : TINT.paperSoft,
-                color: open ? OVERPRINT.navyOnLime : INK.navy,
-                border: `${0.2 * MM}px solid ${INK.navy}`,
-              }}
+            <span className="hoja-printed-tab"
             >
               {open ? tx({ es: 'PRENSAR', en: 'PRESS' }, lang) : tx({ es: 'DESPLEGAR', en: 'BLOOM' }, lang)}
             </span>
@@ -168,15 +163,15 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             height={FIG_H - 0.8}
             fill="none"
             stroke={isUv ? TINT.blueSoft : TINT.line}
-            strokeWidth={0.22}
+            strokeWidth={0.25}
           />
 
           {/* Subtle registration hairlines on the herbarium sheet */}
           <path
             d={`M3,3 H6.5 M3,3 V6.5 M${FIG_W - 3},3 H${FIG_W - 6.5} M${FIG_W - 3},3 V6.5`}
             fill="none"
-            stroke={isUv ? INK.lime : TINT.fieldLine}
-            strokeWidth={0.22}
+            stroke={isUv ? TINT.blueSoft : TINT.fieldLine}
+            strokeWidth={0.25}
           />
 
           {/* Herbarium top-right accession stamp */}
@@ -185,8 +180,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             y={8.4}
             textAnchor="end"
             fontFamily={FONT.code}
-            fontSize={pt(5)}
-            fill={isUv ? TINT.limePale : TINT.muted}
+            fontSize={pt(5.5)}
+            fill={isUv ? TINT.blueSoft : TINT.muted}
           >
             HERB. HOJA · 05/26
           </text>
@@ -236,8 +231,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               <path
                 d="M-0.5,0 C-7,-0.4 -15,-0.8 -24.2,-1 M-5.5,-0.3 L-10.5,-3 M-11,-0.5 L-17,-2.7 M-16.5,-0.7 L-21,-2.1 M-6.5,0.1 L-11.5,3 M-12.5,-0.1 L-18,2.4"
                 fill="none"
-                stroke={isUv ? INK.lime : INK.blue}
-                strokeWidth={0.18}
+                stroke={isUv ? TINT.blueSoft : INK.blue}
+                strokeWidth={0.25}
               />
             </g>
 
@@ -252,8 +247,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               <path
                 d="M0.5,0 C8,-0.5 16,-0.8 26,-1 M6,-0.2 L12,-3.3 M13,-0.5 L19,-2.8 M19,-0.7 L23.5,-2.1 M7,0.2 L13,3 M14,0 L20,2.4"
                 fill="none"
-                stroke={isUv ? INK.lime : INK.blue}
-                strokeWidth={0.18}
+                stroke={isUv ? TINT.blueSoft : INK.blue}
+                strokeWidth={0.25}
               />
             </g>
 
@@ -263,25 +258,25 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                 d="M0,0 C-4,-2.6 -10.5,-3.2 -16.5,-0.5 C-10.5,2.6 -4,3 0,0 Z"
                 fill={isUv ? INK.navy : PAPER}
                 stroke={isUv ? TINT.blueSoft : INK.navy}
-                strokeWidth={0.24}
+                strokeWidth={0.25}
               />
               <path
                 d="M-0.5,0 L-15,-0.5 M-5,-0.2 L-9,-1.8 M-9.5,-0.3 L-13,-1.5 M-5.5,0.1 L-9.5,1.8"
                 fill="none"
-                stroke={isUv ? INK.lime : INK.blue}
-                strokeWidth={0.16}
+                stroke={isUv ? TINT.blueSoft : INK.blue}
+                strokeWidth={0.25}
               />
             </g>
 
             {/* Archival linen herbarium mounting strips strapping bare stem internodes */}
             <g opacity={tapeOpacity}>
               <g transform="translate(44.2 61.5) rotate(13)">
-                <rect x={-7.5} y={-1.6} width={15} height={3.2} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.22} fillOpacity={0.94} />
-                <line x1={-6.5} y1={0} x2={6.5} y2={0} stroke={TINT.line} strokeWidth={0.16} strokeDasharray="0.8 0.8" />
+                <rect x={-7.5} y={-1.6} width={15} height={3.2} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.25} fillOpacity={0.94} />
+                <line x1={-6.5} y1={0} x2={6.5} y2={0} stroke={TINT.line} strokeWidth={0.25} strokeDasharray="0.8 0.8" />
               </g>
               <g transform="translate(33.4 100.5) rotate(-11)">
-                <rect x={-7.2} y={-1.6} width={14.4} height={3.2} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.22} fillOpacity={0.94} />
-                <line x1={-6.2} y1={0} x2={6.2} y2={0} stroke={TINT.line} strokeWidth={0.16} strokeDasharray="0.8 0.8" />
+                <rect x={-7.2} y={-1.6} width={14.4} height={3.2} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.25} fillOpacity={0.94} />
+                <line x1={-6.2} y1={0} x2={6.2} y2={0} stroke={TINT.line} strokeWidth={0.25} strokeDasharray="0.8 0.8" />
               </g>
             </g>
           </g>
@@ -298,7 +293,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                   strokeWidth={0.25}
                 />
                 {s.veins.map((v, vi) => (
-                  <path key={vi} d={v} fill="none" stroke={isUv ? PAPER : INK.navy} strokeWidth={0.16} strokeOpacity={0.6} />
+                  <path key={vi} d={v} fill="none" stroke={isUv ? PAPER : INK.navy} strokeWidth={0.25} strokeOpacity={0.6} />
                 ))}
               </g>
             ))}
@@ -319,7 +314,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                     d={v}
                     fill="none"
                     stroke={isUv ? INK.blue : INK.blue}
-                    strokeWidth={vi === 0 ? 0.22 : 0.14}
+                    strokeWidth={0.25}
                     strokeOpacity={vi === 0 ? 0.72 : 0.42}
                   />
                 ))}
@@ -329,7 +324,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                     key={`ng-${ni}`}
                     d={ng}
                     fill="none"
-                    stroke={INK.lime}
+                    stroke={TINT.blueSoft}
                     strokeWidth={0.34}
                     strokeLinecap="round"
                   />
@@ -345,7 +340,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                   fill={isUv ? INK.navy : TINT.selectedSoft}
                   fillOpacity={0.94}
                   stroke={isUv ? PAPER : INK.navy}
-                  strokeWidth={0.24}
+                  strokeWidth={0.25}
                 />
                 {p.veins.map((v, vi) => (
                   <path
@@ -353,7 +348,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                     d={v}
                     fill="none"
                     stroke={isUv ? TINT.blueSoft : INK.blue}
-                    strokeWidth={vi === 0 ? 0.2 : 0.13}
+                    strokeWidth={0.25}
                     strokeOpacity={vi === 0 ? 0.75 : 0.45}
                   />
                 ))}
@@ -362,7 +357,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                     key={`ngi-${ni}`}
                     d={ng}
                     fill="none"
-                    stroke={INK.lime}
+                    stroke={TINT.blueSoft}
                     strokeWidth={0.3}
                     strokeLinecap="round"
                   />
@@ -378,16 +373,16 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
                   y1={st.y0}
                   x2={st.x1}
                   y2={st.y1}
-                  stroke={isUv ? TINT.limePale : INK.navy}
-                  strokeWidth={0.18}
+                  stroke={isUv ? TINT.blueSoft : INK.navy}
+                  strokeWidth={0.25}
                 />
                 <circle
                   cx={st.x1}
                   cy={st.y1}
                   r={st.antherR}
-                  fill={effectiveBloom > 0.35 || isUv ? INK.lime : INK.blue}
+                  fill={effectiveBloom > 0.35 || isUv ? TINT.blueSoft : INK.blue}
                   stroke={INK.navy}
-                  strokeWidth={0.16}
+                  strokeWidth={0.25}
                 />
               </g>
             ))}
@@ -406,11 +401,11 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
 
           {/* ---- Printed 10 mm botanical scale bar (bottom-left) ---- */}
           <g transform="translate(5 113.5)">
-            <rect x={0} y={0} width={5} height={1.3} fill={isUv ? INK.lime : INK.navy} />
-            <rect x={5} y={0} width={5} height={1.3} fill={PAPER} stroke={isUv ? INK.lime : INK.navy} strokeWidth={0.2} />
-            <rect x={0} y={0} width={10} height={1.3} fill="none" stroke={isUv ? INK.lime : INK.navy} strokeWidth={0.2} />
-            <text x={0} y={4.2} fontFamily={FONT.code} fontSize={pt(4.5)} fill={isUv ? TINT.limePale : TINT.muted}>0</text>
-            <text x={10} y={4.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(4.5)} fill={isUv ? TINT.limePale : TINT.muted}>10 mm</text>
+            <rect x={0} y={0} width={5} height={1.3} fill={isUv ? TINT.blueSoft : INK.navy} />
+            <rect x={5} y={0} width={5} height={1.3} fill={PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
+            <rect x={0} y={0} width={10} height={1.3} fill="none" stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
+            <text x={0} y={4.2} fontFamily={FONT.code} fontSize={pt(5.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>0</text>
+            <text x={10} y={4.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>10 mm</text>
           </g>
 
           {/* ---- Formal Herbarium Specimen Label (bottom-right, 49 × 29 mm) ---- */}
@@ -421,7 +416,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               width={49.5}
               height={28.5}
               fill={isUv ? INK.navy : PAPER}
-              stroke={isUv ? INK.lime : INK.navy}
+              stroke={isUv ? TINT.blueSoft : INK.navy}
               strokeWidth={0.32}
             />
             <rect
@@ -431,7 +426,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               height={26.3}
               fill="none"
               stroke={isUv ? TINT.blueSoft : INK.navy}
-              strokeWidth={0.16}
+              strokeWidth={0.25}
             />
             {/* Label institution rule */}
             <text
@@ -439,8 +434,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               y={4.8}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(4.8)}
-              fill={isUv ? INK.lime : INK.navy}
+              fontSize={pt(5.5)}
+              fill={isUv ? TINT.blueSoft : INK.navy}
               letterSpacing="0.06em"
             >
               HERBARIUM UNA HOJA
@@ -454,7 +449,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               fontFamily={FONT.text}
               fontStyle="italic"
               fontWeight={600}
-              fontSize={pt(7.2)}
+              fontSize={pt(7.5)}
               fill={isUv ? PAPER : INK.navy}
             >
               Cistus chartaceus
@@ -464,8 +459,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               y={10.8}
               textAnchor="end"
               fontFamily={FONT.code}
-              fontSize={pt(4.8)}
-              fill={isUv ? INK.lime : INK.blue}
+              fontSize={pt(5.5)}
+              fill={isUv ? TINT.blueSoft : INK.blue}
             >
               sp. fict.
             </text>
@@ -475,8 +470,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               x={3.2}
               y={15.4}
               fontFamily={FONT.text}
-              fontSize={pt(5.6)}
-              fill={isUv ? TINT.limePale : INK.navy}
+              fontSize={pt(6)}
+              fill={isUv ? TINT.blueSoft : INK.navy}
             >
               Loc. Málaga · 36°46′N 04°23′W
             </text>
@@ -486,13 +481,13 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               x={3.2}
               y={19.6}
               fontFamily={FONT.code}
-              fontSize={pt(5.2)}
+              fontSize={pt(5.5)}
               fill={isUv ? TINT.blueSoft : TINT.muted}
             >
               14 IV 2026 · Leg. A.T.O.
             </text>
 
-            <line x1={3} y1={21.6} x2={46.5} y2={21.6} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.18} />
+            <line x1={3} y1={21.6} x2={46.5} y2={21.6} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.25} />
 
             {/* Explicit invented-specimen disclosure */}
             <text
@@ -500,8 +495,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               y={25.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(4.5)}
-              fill={isUv ? INK.lime : TINT.muted}
+              fontSize={pt(5.5)}
+              fill={isUv ? TINT.blueSoft : TINT.muted}
             >
               {tx({ es: 'ESPECIMEN FICTICIO · INVENTADO', en: 'FICTITIOUS SPECIMEN · INVENTED' }, lang)}
             </text>

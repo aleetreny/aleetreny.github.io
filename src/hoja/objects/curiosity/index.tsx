@@ -4,18 +4,18 @@
 // thermal paper roll and print an open bilingual question. Click the printed
 // ticket (or press T) to tear it cleanly off the serrated steel bar.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { hashString, mulberry32 } from '../../../lib/world/rng';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
-import { TABLE_SHADOW } from '../kit/shadow';
+import { BODY_SHADOW_FILTER, TABLE_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import { CURIOSITY_PROMPTS } from './questions';
 
-const TOTAL_W = 86;
-const TOTAL_H = 112;
-const BODY_W = 72;
-const BODY_H = 64;
+import { BODY_H, BODY_W, LEADER_H, SLOT_OVERLAP, meta } from './meta';
+
+const { w: TOTAL_W, h: TOTAL_H } = meta.size;
 const ROLL_W = 57; // Standard 57 mm thermal receipt roll
 const ROLL_X = (BODY_W - ROLL_W) / 2; // 7.5 mm
 const TICKET_H = 44; // mm printed ticket height
@@ -127,9 +127,9 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
   }, [active, stopLoop]);
 
   useEffect(() => {
-    if (!active) stopLoop();
+    if (active && !reducedMotion && phaseRef.current !== 'idle' && phaseRef.current !== 'ready') ensureLoop();
     return stopLoop;
-  }, [active, stopLoop]);
+  }, [active, ensureLoop, reducedMotion, stopLoop]);
 
   const crank = useCallback(() => {
     // Advance cleanly to next prompt (never repeats back-to-back)
@@ -211,6 +211,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.target !== e.currentTarget) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         crank();
@@ -255,7 +256,6 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
         width: TOTAL_W * MM,
         height: TOTAL_H * MM,
         userSelect: 'none',
-        outlineOffset: 3,
       }}
     >
       {/* Thermal ticket slot & extruded paper below y = 64 mm */}
@@ -263,7 +263,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
         style={{
           position: 'absolute',
           left: ROLL_X * MM,
-          top: (BODY_H - 0.6) * MM,
+          top: (BODY_H - SLOT_OVERLAP) * MM,
           width: ROLL_W * MM,
           height: (TOTAL_H - BODY_H + 2) * MM,
           overflow: 'visible',
@@ -277,7 +277,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             aria-label={lang === 'es' ? 'Girar manivela para imprimir' : 'Turn crank to print'}
             style={{
               width: ROLL_W * MM,
-              height: 9.8 * MM,
+              height: LEADER_H * MM,
               padding: `${1.8 * MM}px ${2.5 * MM}px 0`,
               background: PAPER,
               border: `${0.25 * MM}px solid ${INK.navy}`,
@@ -289,7 +289,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
               justifyContent: 'space-between',
               cursor: 'pointer',
               fontFamily: FONT.code,
-              fontSize: pt(5.2) * MM,
+              fontSize: pt(5.5) * MM,
               color: TINT.muted,
               letterSpacing: '0.06em',
             }}
@@ -322,7 +322,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
                 background: PAPER,
                 color: INK.navy,
                 border: `${0.25 * MM}px solid ${INK.navy}`,
-                borderTop: `${0.22 * MM}px dashed ${TINT.muted}`,
+                borderTop: `${0.25 * MM}px dashed ${TINT.muted}`,
                 borderRadius: `0 0 ${0.6 * MM}px ${0.6 * MM}px`,
                 boxShadow: TABLE_SHADOW,
                 display: 'flex',
@@ -338,10 +338,10 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  borderBottom: `${0.2 * MM}px dashed ${TINT.fieldLine}`,
+                  borderBottom: `${0.25 * MM}px dashed ${TINT.fieldLine}`,
                   paddingBottom: 1.8 * MM,
                   fontFamily: FONT.code,
-                  fontSize: pt(5.2) * MM,
+                  fontSize: pt(5.5) * MM,
                   color: TINT.muted,
                 }}
               >
@@ -357,7 +357,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
                   margin: 0,
                   fontFamily: FONT.text,
                   fontWeight: 500,
-                  fontSize: pt(8.5) * MM,
+                  fontSize: pt(9) * MM,
                   lineHeight: 1.32,
                   color: INK.navy,
                 }}
@@ -371,10 +371,10 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  borderTop: `${0.2 * MM}px solid ${TINT.line}`,
+                  borderTop: `${0.25 * MM}px solid ${TINT.line}`,
                   paddingTop: 1.8 * MM,
                   fontFamily: FONT.code,
-                  fontSize: pt(5) * MM,
+                  fontSize: pt(5.5) * MM,
                   color: INK.blue,
                   letterSpacing: '0.05em',
                 }}
@@ -412,19 +412,16 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
         width={TOTAL_W * MM}
         height={BODY_H * MM + 2.5 * MM}
         viewBox={`0 0 ${TOTAL_W} ${BODY_H + 2.5}`}
-        style={{ position: 'absolute', left: 0, top: 0, display: 'block', overflow: 'visible' }}
+        style={{ position: 'absolute', left: 0, top: 0, display: 'block', overflow: 'visible', filter: BODY_SHADOW_FILTER }}
       >
         <defs>
           <pattern id={metalHatchId} width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth="0.16" />
+            <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth={0.25} />
           </pattern>
           <pattern id={bladeHatchId} width="0.9" height="0.9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-            <line x1="0" y1="0" x2="0" y2="0.9" stroke={TINT.muted} strokeOpacity="0.45" strokeWidth="0.14" />
+            <line x1="0" y1="0" x2="0" y2="0.9" stroke={TINT.muted} strokeOpacity="0.45" strokeWidth={0.25} />
           </pattern>
         </defs>
-
-        {/* Dispenser housing drop shadow */}
-        <rect x={1.1} y={1.5} width={BODY_W} height={BODY_H} rx={2.8} fill={INK.navy} fillOpacity={0.14} />
 
         {/* Outer matte white chassis (72 × 64 mm) */}
         <rect
@@ -447,13 +444,13 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
           rx={1.6}
           fill={TINT.paperSoft}
           stroke={INK.navy}
-          strokeWidth={0.22}
+          strokeWidth={0.25}
         />
         <rect x={3.0} y={3.0} width={BODY_W - 6.0} height={BODY_H - 6.0} rx={1.4} fill={`url(#${metalHatchId})`} />
 
         {/* Top header plate: title, serial counter drum, lime status LED */}
         <g>
-          <rect x={5.2} y={5.0} width={BODY_W - 10.4} height={8.8} rx={1.0} fill={PAPER} stroke={INK.navy} strokeWidth={0.24} />
+          <rect x={5.2} y={5.0} width={BODY_W - 10.4} height={8.8} rx={1.0} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
           <text
             x={8.0}
             y={10.8}
@@ -473,7 +470,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             r={1.3}
             fill={phase === 'printing' || phase === 'ready' ? INK.lime : TINT.line}
             stroke={INK.navy}
-            strokeWidth={0.22}
+            strokeWidth={0.25}
           />
 
           {/* 3-digit mechanical counter window */}
@@ -483,7 +480,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             y={10.5}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(6)}
+            fontSize={pt(5.5)}
             fontWeight={500}
             fill={PAPER}
             letterSpacing="0.08em"
@@ -513,13 +510,13 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             rx={0.9}
             fill={PAPER}
             stroke={INK.navy}
-            strokeWidth={0.22}
+            strokeWidth={0.25}
           />
           {/* Cylindrical paper shading stripes top & bottom */}
           <rect x={ROLL_X + 1.6} y={18.2} width={ROLL_W - 3.2} height={4.4} fill={TINT.paperSoft} />
           <rect x={ROLL_X + 1.6} y={39.4} width={ROLL_W - 3.2} height={5.6} fill={TINT.line} />
-          <line x1={ROLL_X + 1.6} y1={22.6} x2={ROLL_X + ROLL_W - 1.6} y2={22.6} stroke={TINT.fieldLine} strokeWidth={0.18} />
-          <line x1={ROLL_X + 1.6} y1={39.4} x2={ROLL_X + ROLL_W - 1.6} y2={39.4} stroke={TINT.fieldLine} strokeWidth={0.18} />
+          <line x1={ROLL_X + 1.6} y1={22.6} x2={ROLL_X + ROLL_W - 1.6} y2={22.6} stroke={TINT.fieldLine} strokeWidth={0.25} />
+          <line x1={ROLL_X + 1.6} y1={39.4} x2={ROLL_X + ROLL_W - 1.6} y2={39.4} stroke={TINT.fieldLine} strokeWidth={0.25} />
 
           {/* Animated thermal roll motion lines (move downward as the crank turns) */}
           {[0, 1, 2, 3].map((i) => {
@@ -548,7 +545,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             y={32.8}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5)}
+            fontSize={pt(5.5)}
             fill={TINT.muted}
             letterSpacing="0.08em"
           >
@@ -590,13 +587,13 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             rx={0.9}
             fill={PAPER}
             stroke={INK.navy}
-            strokeWidth={0.24}
+            strokeWidth={0.25}
           />
           <text
             x={ROLL_X + 2.2}
             y={54.4}
             fontFamily={FONT.code}
-            fontSize={pt(4.8)}
+            fontSize={pt(5.5)}
             fill={TINT.muted}
           >
             {lang === 'es' ? '16 PREGUNTAS ABIERTAS' : '16 OPEN QUESTIONS'}
@@ -606,7 +603,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             y={54.4}
             textAnchor="end"
             fontFamily={FONT.code}
-            fontSize={pt(4.8)}
+            fontSize={pt(5.5)}
             fill={tornCount > 0 ? INK.blue : TINT.muted}
           >
             {tornCount > 0 ? `${lang === 'es' ? 'ARRANCADOS' : 'TORN'} ${tornCount}` : 'DIN 57'}
@@ -620,15 +617,21 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             height={5.2}
             fill={TINT.paperSoft}
             stroke={INK.navy}
-            strokeWidth={0.24}
+            strokeWidth={0.25}
           />
           <rect x={ROLL_X + 0.2} y={57.8} width={ROLL_W - 0.4} height={4.8} fill={`url(#${bladeHatchId})`} />
-          <path d={bladeTeethD} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.24} strokeLinejoin="miter" />
+          <path d={bladeTeethD} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} strokeLinejoin="miter" />
         </g>
 
         {/* Right-hand interactive machined crank (x = 72..86 mm) */}
         <g
           role="button"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            crank();
+          }}
           aria-label={lang === 'es' ? 'Girar manivela' : 'Turn hand crank'}
           onPointerDown={onCrankDown}
           onPointerMove={onCrankMove}
@@ -638,17 +641,6 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
         >
           {/* Generous invisible pointer hit target */}
           <rect x={BODY_W - 1} y={14} width={16} height={36} fill="transparent" />
-
-          {/* Cast shadow of crank assembly */}
-          <rect
-            x={BODY_W + 1.0}
-            y={crankCy - 2.4 + 1.1}
-            width={7.2}
-            height={4.8}
-            rx={0.6}
-            fill={INK.navy}
-            fillOpacity={0.16}
-          />
 
           {/* Steel spindle collar exiting right wall */}
           <rect
@@ -661,7 +653,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             stroke={INK.navy}
             strokeWidth={0.25}
           />
-          <line x1={BODY_W + 1.8} y1={crankCy - 3.4} x2={BODY_W + 1.8} y2={crankCy + 3.4} stroke={TINT.fieldLine} strokeWidth={0.22} />
+          <line x1={BODY_W + 1.8} y1={crankCy - 3.4} x2={BODY_W + 1.8} y2={crankCy + 3.4} stroke={TINT.fieldLine} strokeWidth={0.25} />
 
           {/* Crank arm sweeping orthogonally with angle */}
           <rect
@@ -678,8 +670,6 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
 
           {/* Knurled ultramarine cylindrical grip handle */}
           <g transform={`translate(${BODY_W + 6.4} ${crankSwingY.toFixed(2)}) scale(1 ${handleScaleY.toFixed(3)})`}>
-            {/* Handle shadow */}
-            <rect x={0.7} y={-2.5} width={7.2} height={6.6} rx={1.6} fill={INK.navy} fillOpacity={0.22} />
             {/* Handle cylinder */}
             <rect
               x={0}
@@ -693,7 +683,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             />
             {/* Knurling grip grooves */}
             {[1.6, 3.0, 4.4, 5.8].map((gx) => (
-              <line key={gx} x1={gx} y1={-2.3} x2={gx} y2={2.3} stroke={PAPER} strokeOpacity={0.45} strokeWidth={0.24} />
+              <line key={gx} x1={gx} y1={-2.3} x2={gx} y2={2.3} stroke={PAPER} strokeOpacity={0.45} strokeWidth={0.25} />
             ))}
             {/* Top specular highlight */}
             <line x1={1.1} y1={-2.4} x2={6.3} y2={-2.4} stroke={PAPER} strokeOpacity={0.8} strokeWidth={0.34} strokeLinecap="round" />
@@ -705,7 +695,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
             y={17.5}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5)}
+            fontSize={pt(5.5)}
             fill={TINT.muted}
           >
             ↻

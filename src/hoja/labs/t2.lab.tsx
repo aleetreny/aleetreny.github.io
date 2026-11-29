@@ -94,7 +94,7 @@ export default function T2Lab() {
     padding: '4px 9px',
     border: `1px solid ${selected ? INK.navy : TINT.fieldLine}`,
     borderRadius: 3,
-    background: selected ? INK.lime : PAPER,
+    background: selected ? TINT.selectedSoft : PAPER,
     color: INK.navy,
     fontFamily: FONT.code,
     fontSize: 11,
@@ -104,7 +104,7 @@ export default function T2Lab() {
   const isSingle = shown.length === 1;
 
   return (
-    <div
+    <div data-t2-light={light}
       style={{
         minHeight: '100vh',
         background: light === 'uv' ? '#0b0f24' : TABLE,
@@ -201,7 +201,7 @@ export default function T2Lab() {
               <div
                 style={{
                   width: innerW * cssScale,
-                  height: zoomMode === 'fit' && !isSingle ? innerH * cssScale : innerH * cssScale,
+                  height: innerH * cssScale,
                   position: 'relative',
                 }}
               >
