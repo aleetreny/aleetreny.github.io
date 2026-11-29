@@ -1,0 +1,16 @@
+import type { ObjectMeta } from '../types';
+
+export const meta: ObjectMeta = {
+  kind: 'hourglass',
+  cluster: 'T2',
+  name: { es: 'Reloj de arena', en: 'Hourglass' },
+  caption: { es: 'Voltéalo; flujo de Beverloo en 60 s', en: 'Turn it over; 60 s Beverloo granular flow' },
+  size: { w: 60, h: 120 },
+  scale: 'real',
+  heavy: true,
+  dims: [
+    { kind: 'linear', from: [0, 0], to: [60, 0], offset: -5.5, label: '60 mm' },
+    { kind: 'linear', from: [60, 0], to: [60, 120], offset: -5.5, label: '120 mm' },
+    { kind: 'diameter', centre: [30, 29], r: 19.5, angle: -0.42, label: 'Ø 39 mm' },
+  ],
+};
