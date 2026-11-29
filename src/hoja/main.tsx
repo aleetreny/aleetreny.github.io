@@ -21,7 +21,7 @@ function LabIndex() {
       <ul style={{ fontFamily: 'var(--font-code)', fontSize: 14 }}>
         {LABS.map((lab) => (
           <li key={lab.name}>
-            <a href={`#/lab/${lab.name}`} style={{ color: 'var(--ink-blue)' }}>{lab.name}</a> — {lab.title}
+            <a href={`#/lab/${lab.name}`} style={{ color: 'var(--ink-blue)' }}>{lab.name}</a>
           </li>
         ))}
       </ul>
