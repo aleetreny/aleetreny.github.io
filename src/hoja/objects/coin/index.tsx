@@ -76,10 +76,11 @@ export default function Coin({ lang, active, reducedMotion }: ObjectProps) {
     if (reducedMotion || !rotor.current) { land(); return; }
     setFlipping(true);
     const degrees = 180 * halfTurns(tally.face, face, 3 + Math.floor(Math.random() * 2));
+    // Matching transform lists let CSS interpolate the angle itself and keep every full turn.
     const run = rotor.current.animate([
-      { transform: 'rotateX(0deg)' },
+      { transform: 'translateZ(0px) rotateX(0deg)' },
       { transform: `translateZ(${7 * MM}px) rotateX(${degrees * 0.53}deg)`, offset: 0.5 },
-      { transform: `rotateX(${degrees}deg)` },
+      { transform: `translateZ(0px) rotateX(${degrees}deg)` },
     ], { duration: 820, easing: 'cubic-bezier(.22,.12,.38,1)', fill: 'forwards' });
     animation.current = run;
     run.onfinish = () => {
