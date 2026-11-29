@@ -1,3 +1,4 @@
+import '../petri/instrument.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
@@ -69,10 +70,9 @@ export default function BlackHoleCard({ lang, active, pxPerMm, reducedMotion, ta
             es: 'Lente. Mueve el puntero o usa las flechas. Pulsa Inicio para centrar.',
             en: 'Lens. Move the pointer or use the arrow keys. Press Home to centre.',
           }, lang)}
-          data-nodrag
+          data-nodrag className="science-focus"
           tabIndex={0}
           style={{ position: 'relative', width: WIDTH * MM, height: WIDTH * MM, cursor: 'crosshair', touchAction: 'none',
-            outlineOffset: 2, boxShadow: `inset 0 0 0 ${0.25 * MM}px ${INK.navy}`,
           }}
           onPointerDown={(event) => {
             if (!active || !event.isPrimary || event.button !== 0) return;
@@ -110,9 +110,9 @@ export default function BlackHoleCard({ lang, active, pxPerMm, reducedMotion, ta
           </svg>
         </div>
         <div style={{ paddingTop: 3 * MM, fontSize: pt(6) * MM }}>
-          <output style={{ display: 'block', fontFamily: FONT.code, marginBottom: 2 * MM }}
+          <output className="science-reading" style={{ display: 'block', marginBottom: 2 * MM }}
             aria-label={tx({ es: 'Posición de la lente', en: 'Lens position' }, lang)}>
-            x {point.x.toFixed(1)} · y {point.y.toFixed(1)} mm
+            x {point.x.toFixed(1)} · y {point.y.toFixed(1)}{'\u2009'}mm
           </output>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 * MM }}>
             <div style={{ borderTop: `${0.25 * MM}px dashed ${INK.navy}`, paddingTop: MM }}>

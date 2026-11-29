@@ -9,7 +9,7 @@ export const title = 'S1 · Pattern instruments';
 
 const positions: Record<string, [number, number]> = {
   petri: [0, 0], physarum: [110, 0], ferrofluid: [190, 0],
-  chloroplast: [0, 135], dunes: [105, 120],
+  chloroplast: [0, 135], dunes: [150, 120],
 };
 const order = ['petri', 'physarum', 'chloroplast', 'dunes', 'ferrofluid'];
 const labelFont = { fontFamily: FONT.code, fontSize: 12 };
@@ -73,7 +73,7 @@ export default function S1Lab() {
       return ay - by || ax - bx;
     });
   const single = kind ? specimens[0] : undefined;
-  const board = { w: single ? single.meta.size.w + 32 : 292, h: single ? single.meta.size.h + 55 : 226 };
+  const board = { w: single ? (kind === 'chloroplast' ? 136 : single.meta.size.w) + 32 : 292, h: single ? (kind === 'chloroplast' ? 70 : single.meta.size.h) + 55 : 226 };
   const fit = Math.max(0.65, Math.min(5, size.w / board.w, (size.h - 87) / board.h));
   const zoom = mode === '10' ? 10 : mode === '4' ? 4 : fit;
   const control = (selected: boolean) => ({
@@ -119,7 +119,7 @@ export default function S1Lab() {
         {mode === 'fit' && <span style={{ ...labelFont, color: TINT.muted }}>{zoom.toFixed(2)} px/mm</span>}
       </header>
       <div style={{ width: board.w * zoom, height: board.h * zoom, maxWidth: 'none', marginInline: 'auto', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', left: 16 * zoom, top: (kind === 'chloroplast' ? 29 : 16) * zoom, transform: `scale(${zoom / MM})`, transformOrigin: '0 0' }}>
+        <div style={{ position: 'absolute', left: 16 * zoom, top: 16 * zoom, transform: `scale(${zoom / MM})`, transformOrigin: '0 0' }}>
           {specimens.map((object) => (
             <Specimen key={object.meta.kind} object={object} lang={lang} zoom={zoom} table={table} dims={dims} reduced={reduced} position={single ? [0, 0] : positions[object.meta.kind]} />
           ))}

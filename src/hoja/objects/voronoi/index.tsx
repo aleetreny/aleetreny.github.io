@@ -1,7 +1,8 @@
+import '../petri/instrument.css';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { mulberry32 } from '../../../lib/world/rng';
 import { tx } from '../../i18n';
-import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
+import { INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
 import type { ObjectProps } from '../types';
 import { centroid, delaunay, voronoi, type Point } from './geometry';
@@ -11,14 +12,7 @@ const W = cardLayout('A7').figure.w;
 const H = 65;
 const MAX_SEEDS = 32;
 const DOT = 1.25;
-const button = {
-  border: `${0.25 * MM}px solid ${INK.navy}`,
-  padding: `${0.45 * MM}px ${1.4 * MM}px`,
-  font: `${pt(6) * MM}px ${FONT.text}`,
-  color: INK.navy,
-  background: PAPER,
-  cursor: 'pointer',
-} as const;
+const tab = { cursor: 'pointer' } as const;
 
 const inside = ({ x, y }: Point): Point => ({
   x: Math.max(1.5, Math.min(W - 1.5, x)),
@@ -134,7 +128,7 @@ export default function VoronoiCard({ lang, pxPerMm, active }: ObjectProps) {
           ref={canvas}
           width={Math.max(1, Math.round(W * ratio))}
           height={Math.max(1, Math.round(H * ratio))}
-          style={{ width: W * MM, height: H * MM, touchAction: 'none', cursor: 'crosshair' }}
+          style={{ width: W * MM, height: H * MM, touchAction: 'none', cursor: 'crosshair' }} className="science-focus"
           tabIndex={0}
           aria-label={plotLabel}
           data-nodrag
@@ -178,11 +172,11 @@ export default function VoronoiCard({ lang, pxPerMm, active }: ObjectProps) {
           }}
         />
         <div data-nodrag style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: MM }}>
-          <output aria-label={tx({ es: 'Semillas y pasos de Lloyd', en: 'Sites and Lloyd steps' }, lang)}
-            style={{ fontFamily: FONT.code, fontSize: pt(6) * MM }}>n {seeds.length} · k {steps}</output>
+          <output className="science-reading" aria-label={tx({ es: 'Semillas y pasos de Lloyd', en: 'Sites and Lloyd steps' }, lang)}
+            >n {seeds.length} · k {steps}</output>
           <div style={{ display: 'flex', gap: MM, fontSize: pt(6) * MM }}>
-            <button type="button" aria-pressed={dual} style={{ ...button, background: dual ? INK.lime : PAPER }} onClick={() => setDual(!dual)}>{tx({ es: 'Dual', en: 'Dual' }, lang)}</button>
-            <button type="button" style={button} onClick={() => {
+            <button className="science-tab" type="button" aria-pressed={dual} style={tab} onClick={() => setDual(!dual)}>{tx({ es: 'Dual', en: 'Dual' }, lang)}</button>
+            <button className="science-tab" type="button" style={tab} onClick={() => {
               setSeeds(voronoi(seeds, W, H).map((polygon, i) => centroid(polygon) ?? seeds[i]));
               setSteps(steps + 1);
             }}>Lloyd +1</button>

@@ -1,3 +1,5 @@
+import { useInstrumentActivity } from '../petri/useInstrumentActivity';
+import '../petri/instrument.css';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, TINT, pt } from '../../tokens';
@@ -23,7 +25,7 @@ function Face({ heads, reverse }: { heads: boolean; reverse: boolean }) {
       aria-hidden="true" style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden',
         transform: `rotateX(${reverse ? 180 : 0}deg) translateZ(${0.9 * MM}px)` }}>
       <circle r={radius} fill={INK.navy} />
-      <path d={reed} stroke={TINT.blueSoft} strokeWidth=".19" />
+      <path d={reed} stroke={TINT.blueSoft} strokeWidth=".25" />
       <circle r="10.47" fill={INK.blue} stroke={INK.navy} strokeWidth=".25" />
       <circle r="8.13" fill={TINT.blueSoft} stroke={INK.navy} strokeWidth=".25" />
       <circle r="7.58" fill="none" stroke={INK.blue} strokeWidth=".25" />
@@ -45,10 +47,11 @@ function Face({ heads, reverse }: { heads: boolean; reverse: boolean }) {
   );
 }
 
-export default function Coin({ lang, active, reducedMotion }: ObjectProps) {
+export default function Coin({ lang, active: enabled, reducedMotion }: ObjectProps) {
   const [tally, setTally] = useState({ heads: 0, flips: 0, face: true });
   const [flipping, setFlipping] = useState(false);
   const rotor = useRef<HTMLDivElement>(null);
+  const active = useInstrumentActivity(rotor, enabled);
   const animation = useRef<Animation | null>(null);
   const label = (es: string, en: string) => tx(bi(es, en), lang);
   const posterior = useMemo(() => tally.flips >= 8 ? betaPosterior(tally.heads, tally.flips) : null, [tally.heads, tally.flips]);
@@ -97,11 +100,11 @@ export default function Coin({ lang, active, reducedMotion }: ObjectProps) {
   }, [flipping]);
 
   const x = (p: number) => 3 + p * (w - 6);
-  const percent = (p: number) => `${(p * 100).toFixed(1)} %`;
+  const percent = (p: number) => `${(p * 100).toFixed(1)}\u2009%`;
 
   return (
     <>
-      <button type="button" onClick={flip} onPointerDown={(e) => e.stopPropagation()}
+      <button className="science-focus" type="button" onClick={flip} onPointerDown={(e) => e.stopPropagation()}
         aria-label={label('Lanzar la moneda', 'Flip the coin')} aria-disabled={flipping}
         style={{ position: 'absolute', left: 0, top: (meta.size.h - diameter) / 2 * MM,
           width: diameter * MM, height: diameter * MM, border: 0, padding: 0, borderRadius: '50%',
@@ -111,7 +114,7 @@ export default function Coin({ lang, active, reducedMotion }: ObjectProps) {
             style={{ position: 'absolute', top: (radius - 0.9) * MM, left: 0, transform: 'rotateX(90deg)' }}>
             <rect width={diameter} height="1.8" fill={INK.navy} />
             <path d={Array.from({ length: 46 }, (_, i) => `M${(i + 0.5) * diameter / 46},0v1.8`).join('')}
-              stroke={TINT.blueSoft} strokeWidth=".18" />
+              stroke={TINT.blueSoft} strokeWidth=".25" />
           </svg>
           <Face heads={tally.face} reverse={false} />
           <Face heads={!tally.face} reverse />
@@ -121,17 +124,17 @@ export default function Coin({ lang, active, reducedMotion }: ObjectProps) {
         <Card size="A8" landscape code="S3·06" title={bi('Registro de lanzamientos', 'Toss record')} lang={lang}
           legend={label('A · cara con diagrama de dispersión.', 'A · face with scatter plot.')}>
           <svg width={w * MM} height={h * MM} viewBox={`0 0 ${w} ${h}`}
-            fontFamily={FONT.code} fontSize={pt(6)} fill={INK.navy} aria-hidden="true">
+            fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted} aria-hidden="true">
             <text x="3" y="4">A {tally.heads} / {tally.flips} · {label('última', 'last')} {tally.flips ? tally.face ? 'A' : 'B' : '—'}</text>
             <path d={`M3,6H${w - 3}`} stroke={TINT.fieldLine} strokeWidth=".25" />
             {posterior ? <>
               <text x="3" y="10">{label('Previa', 'Prior')} Beta(1,1)  →  {label('Posterior', 'Posterior')} Beta({posterior.a},{posterior.b})</text>
-              <text x="3" y="14.4">{label('Media', 'Mean')} {percent(posterior.mean)} · {label('ICr', 'CrI')} 95 %</text>
+              <text x="3" y="14.4">{label('Media', 'Mean')} {percent(posterior.mean)} · {label('ICr', 'CrI')} 95{'\u2009'}%</text>
               <path d={`M${x(posterior.lower)},19H${x(posterior.upper)}`} stroke={INK.blue} strokeWidth=".75" />
               <circle cx={x(posterior.mean)} cy="19" r=".95" fill={INK.blue} />
               <text x="3" y="28">[{percent(posterior.lower)}, {percent(posterior.upper)}]</text>
             </> : <>
-              <text x="3" y="11">{label('Lanza la moneda', 'Flip the coin')}</text>
+              <text x="3" y="11">{label('Previa', 'Prior')} Beta(1,1)</text>
               <text x="3" y="28">{label('Posterior tras 8 lanzamientos', 'Posterior after 8 tosses')}</text>
             </>}
             <path d={`M3,20.6H${w - 3}M3,20.6v1M${w / 2},20.6v1M${w - 3},20.6v1`}
@@ -142,7 +145,7 @@ export default function Coin({ lang, active, reducedMotion }: ObjectProps) {
           </svg>
           <output style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>
             {tally.flips ? `${label('Última', 'Last')} ${tally.face ? 'A' : 'B'} · A ${tally.heads}/${tally.flips}` : label('Lanza la moneda', 'Flip the coin')}
-            {posterior && ` · ${label('Previa', 'Prior')} Beta(1,1) · ${label('Posterior', 'Posterior')} Beta(${posterior.a},${posterior.b}) · ${label('Media', 'Mean')} ${percent(posterior.mean)} · 95 % [${percent(posterior.lower)}, ${percent(posterior.upper)}]`}
+            {posterior && ` · ${label('Previa', 'Prior')} Beta(1,1) · ${label('Posterior', 'Posterior')} Beta(${posterior.a},${posterior.b}) · ${label('Media', 'Mean')} ${percent(posterior.mean)} · 95\u2009% [${percent(posterior.lower)}, ${percent(posterior.upper)}]`}
           </output>
         </Card>
       </div>

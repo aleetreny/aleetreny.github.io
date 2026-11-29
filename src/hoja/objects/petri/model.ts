@@ -6,14 +6,14 @@ export const DV = 0.08;
 export const DT = 0.5;
 export const diffusionLimit = (d: number, h = 1) => (3 * h * h) / (10 * d);
 
-// Representative points from Pearson's F–k classification (Science, 1993).
+// Six samples for this circular, no-flux dish, inspired by Pearson’s F–k survey.
 export const REGIMES = [
-  { code: 'α', f: 0.010, k: 0.047 },
-  { code: 'β', f: 0.014, k: 0.039 },
-  { code: 'γ', f: 0.022, k: 0.051 },
-  { code: 'ε', f: 0.018, k: 0.055 },
-  { code: 'κ', f: 0.058, k: 0.063 },
-  { code: 'θ', f: 0.038, k: 0.061 },
+  { code: '1', f: 0.010, k: 0.047 },
+  { code: '2', f: 0.014, k: 0.039 },
+  { code: '3', f: 0.022, k: 0.051 },
+  { code: '4', f: 0.018, k: 0.055 },
+  { code: '5', f: 0.058, k: 0.063 },
+  { code: '6', f: 0.038, k: 0.061 },
 ] as const;
 
 export const INITIAL_REGIME = 2;

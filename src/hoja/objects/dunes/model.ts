@@ -32,6 +32,25 @@ export function createBed() {
 }
 
 type Bed = ReturnType<typeof createBed>;
+export type Stone = { x: number; y: number };
+export const STONE_RADIUS = 4;
+
+function stoneAt(x: number, y: number, stone: Stone) {
+  const dx = ((x - stone.x + WIDTH / 2) & (WIDTH - 1)) - WIDTH / 2;
+  const dy = ((y - stone.y + HEIGHT / 2) & (HEIGHT - 1)) - HEIGHT / 2;
+  return dx * dx + dy * dy <= STONE_RADIUS ** 2;
+}
+
+/** Level the bed by redistributing whole slabs across the same tray. */
+export function rake(bed: Bed) {
+  const { heights } = bed;
+  const total = heights.reduce((sum, height) => sum + height, 0);
+  const base = Math.floor(total / heights.length);
+  const extras = total % heights.length;
+  heights.fill(base);
+  // An odd stride visits every site of the power-of-two grid exactly once.
+  for (let i = 0; i < extras; i++) heights[(i * 4051) & (heights.length - 1)]++;
+}
 
 function sheltered(heights: Uint16Array, x: number, y: number, wind: typeof winds[number]) {
   const local = heights[at(x, y)];
@@ -61,14 +80,16 @@ function stableSite(heights: Uint16Array, start: number, gradient: 1 | -1) {
 // Werner (1995) saltation on a periodic bed. Erosion and deposition move to
 // the steepest neighbor when the changed slab would violate repose, which is
 // equivalent to passing one vacancy/slab along the intervening slope.
-export function advance(bed: Bed, direction: number, attempts: number) {
+const hopSteps = [1, 2, 3, 4, 5];
+
+export function advance(bed: Bed, direction: number, attempts: number, stone?: Stone) {
   const { heights, random } = bed;
   const wind = winds[direction];
   for (let i = 0; i < attempts; i += 1) {
     let x = random() * WIDTH | 0;
     let y = random() * HEIGHT | 0;
     const source = at(x, y);
-    if (!heights[source] || sheltered(heights, x, y, wind)) continue;
+    if (!heights[source] || (stone && stoneAt(x, y, stone)) || sheltered(heights, x, y, wind)) continue;
     heights[stableSite(heights, source, 1)] -= 1;
     let target = source;
     for (let hop = 0; hop < WIDTH; hop += 1) {
@@ -76,6 +97,15 @@ export function advance(bed: Bed, direction: number, attempts: number) {
       y += wind.hopY;
       const gx = Math.round(x);
       const gy = Math.round(y);
+      // Test the whole hop so diagonals cannot jump through the stone.
+      if (stone && hopSteps.some((step) => stoneAt(
+        Math.round(x - wind.hopX * (1 - step / HOP)),
+        Math.round(y - wind.hopY * (1 - step / HOP)), stone,
+      ))) {
+        // Capture downstream of the obstacle and build a lee deposit.
+        target = at(Math.round(stone.x + wind.hopX), Math.round(stone.y + wind.hopY));
+        break;
+      }
       target = at(gx, gy);
       if (random() < (heights[target] ? 0.6 : 0.4) || sheltered(heights, gx, gy, wind)) break;
     }

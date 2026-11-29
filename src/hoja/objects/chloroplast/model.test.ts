@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { streamline, trackLength } from './model';
+import { NOMINAL_LAMP, SPEED, streamline, streamingSpeed, trackLength } from './model';
 
 it('produces a closed constant-speed streamline inside the cell', () => {
   const w = 116, h = 46, radius = 12;
@@ -14,5 +14,14 @@ it('produces a closed constant-speed streamline inside the cell', () => {
     expect(from.y).toBeGreaterThanOrEqual(0);
     expect(from.y).toBeLessThanOrEqual(h);
     expect(Math.hypot(to.x - from.x, to.y - from.y)).toBeCloseTo(segment, 4);
+  }
+});
+
+it('moves a plastid by the displayed distance in one second on a straight segment', () => {
+  const length = trackLength(116, 46, 12);
+  expect(streamingSpeed(NOMINAL_LAMP)).toBe(SPEED);
+  for (const lamp of [0, NOMINAL_LAMP, 1]) {
+    const speed = streamingSpeed(lamp);
+    expect(streamline(116, 46, 12, speed / length).x - 12).toBeCloseTo(speed, 12);
   }
 });

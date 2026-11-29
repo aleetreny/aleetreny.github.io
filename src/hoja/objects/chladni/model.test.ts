@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { makeBed, MODES, vibrate, type Bed } from './model';
+import { fieldFor, makeBed, MODES, vibrate, type Bed } from './model';
 
 function energy({ grains, mode }: Bed) {
   const { n, m, sign } = MODES[mode];
@@ -19,4 +19,17 @@ it('migrates a seeded bed toward the nodes after retuning', () => {
   const before = energy(bed);
   for (let i = 0; i < 150; i++) vibrate(bed);
   expect(energy(bed)).toBeLessThan(before / 10);
+});
+
+it('uses the cosine superpositions, with a diagonal node in the antisymmetric modes', () => {
+  for (const [i, { n, m, sign, hz }] of MODES.entries()) {
+    const field = fieldFor(i);
+    for (const [x, y] of [[13, 67], [46, 46], [0, 95]]) {
+      const a = Math.PI * x / 95, b = Math.PI * y / 95;
+      expect(field[y * 96 + x]).toBeCloseTo((Math.cos(n * a) * Math.cos(m * b)
+        + sign * Math.cos(m * a) * Math.cos(n * b)) / 2, 7);
+      expect(field[y * 96 + x]).toBeCloseTo(sign * field[x * 96 + y], 7);
+    }
+    expect(hz).toBe(24 * (n * n + m * m));
+  }
 });

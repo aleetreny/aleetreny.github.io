@@ -5,12 +5,22 @@ export const AGENTS = 1600;
 export const CENTRE = GRID / 2;
 export const RADIUS = CENTRE - 2;
 const HEADINGS = 64;
-const SENSOR_ANGLE = 6;
-const TURN_ANGLE = 5;
-const SENSOR_DISTANCE = 6;
-const DECAY = 0.93;
+// Jones-inspired calibration for this compact dish. Heading bins are 5.625°.
+export const SENSOR_ANGLE = 6; // 33.75° on either side of forward
+export const TURN_ANGLE = 5; // 28.125° per sensory decision
+export const SENSOR_DISTANCE = 6; // grid cells
+export const STEP = 1.05;
+export const DEPOSIT = 0.26;
+export const DECAY = 0.93;
 const cosine = Float32Array.from({ length: HEADINGS }, (_, i) => Math.cos(i * 2 * Math.PI / HEADINGS));
 const sine = Float32Array.from({ length: HEADINGS }, (_, i) => Math.sin(i * 2 * Math.PI / HEADINGS));
+
+export function steer(angle: number, left: number, forward: number, right: number, random: () => number) {
+  if (forward >= left && forward >= right) return angle;
+  // Jones chooses either turn if forward is weaker than both lateral sensors.
+  const turn = forward < Math.min(left, right) ? (random() < 0.5 ? -1 : 1) : (left > right ? -1 : 1);
+  return (angle + turn * TURN_ANGLE) & (HEADINGS - 1);
+}
 
 const cell = (x: number, y: number) => (y | 0) * GRID + (x | 0);
 const inDish = (x: number, y: number) => (x - CENTRE) ** 2 + (y - CENTRE) ** 2 < RADIUS ** 2;
@@ -88,11 +98,9 @@ export function advance(culture: Culture) {
     const left = sample(culture, px, py, (angle - SENSOR_ANGLE) & 63);
     const right = sample(culture, px, py, (angle + SENSOR_ANGLE) & 63);
     const forward = sample(culture, px, py, angle);
-    if (forward < left || forward < right) {
-      angle = (angle + (left > right ? -TURN_ANGLE : TURN_ANGLE)) & 63;
-    }
-    const sx = Math.fround(px + cosine[angle] * 1.05);
-    const sy = Math.fround(py + sine[angle] * 1.05);
+    angle = steer(angle, left, forward, right, random);
+    const sx = Math.fround(px + cosine[angle] * STEP);
+    const sy = Math.fround(py + sine[angle] * STEP);
     const from = cell(px, py);
     const to = cell(sx, sy);
     if (!inDish(sx, sy) || !domain[to] || (to !== from && occupied[to])) {
@@ -104,7 +112,7 @@ export function advance(culture: Culture) {
     heading[i] = angle;
     occupied[from] = 0;
     occupied[to] = 1;
-    trail[to] += 0.26;
+    trail[to] += DEPOSIT;
   }
   for (let j = 0; j < interior.length; j += 1) {
     const i = interior[j];

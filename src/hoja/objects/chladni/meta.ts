@@ -5,8 +5,8 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Placa de Chladni', en: 'Chladni plate' },
   caption: {
-    es: 'Arquea el borde o cambia de frecuencia para reunir la arena.',
-    en: 'Bow the edge or tune the frequency to gather the sand.',
+    es: 'Arquea el borde o cambia de modo. Frecuencias ilustrativas.',
+    en: 'Bow the edge or change modes. Illustrative frequencies.',
   },
   size: { w: 100, h: 100 },
   scale: 'real',

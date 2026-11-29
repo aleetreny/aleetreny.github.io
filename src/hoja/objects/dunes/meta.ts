@@ -7,7 +7,7 @@ export const meta: ObjectMeta = {
   kind: 'dunes',
   cluster: 'S1',
   name: { es: 'Campo de dunas', en: 'Dune field' },
-  caption: { es: 'Orienta el viento y sigue el desplazamiento de la arena.', en: 'Turn the wind and follow the moving sand.' },
+  caption: { es: 'Activa el viento, mueve la piedra o rastrilla la arena.', en: 'Start the wind, move the stone or rake the sand.' },
   size: { w, h },
   scale: 'card',
   dims: [

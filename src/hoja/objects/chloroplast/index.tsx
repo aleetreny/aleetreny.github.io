@@ -1,16 +1,19 @@
+import '../petri/instrument.css';
 import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
-import { CELLS, FIELD, SPEED, streamline, trackLength, WALL } from './model';
+import { CELLS, FIELD, NOMINAL_LAMP, streamline, streamingSpeed, trackLength, WALL } from './model';
 
 const DIAMETER = 45;
-const readable = { fontFamily: FONT.code, color: INK.navy, fontSize: pt(6) * MM, lineHeight: 1 };
+const lensBorder = `${0.25 * MM}px solid ${INK.navy}`;
 
 export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const seconds = useRef(0);
+  const distance = useRef(0);
+  const lensButton = useRef<HTMLButtonElement>(null);
+  const [lamp, setLamp] = useState(NOMINAL_LAMP);
   const [open, setOpen] = useState(false);
   const [revision, redraw] = useState(0);
 
@@ -46,8 +49,14 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
       const w = cell.w - p.inset * 2;
       const h = cell.h - p.inset * 2;
       const radius = Math.min(14, h * 0.45);
-      return { ...p, w, h, radius, x: cell.x + p.inset, y: cell.y + p.inset, rate: cell.rotation * SPEED / trackLength(w, h, radius) };
+      return { ...p, w, h, radius, x: cell.x + p.inset, y: cell.y + p.inset, rate: cell.rotation / trackLength(w, h, radius) };
     }));
+    const beam = walls.createRadialGradient(FIELD / 2, FIELD / 2, FIELD / 8, FIELD / 2, FIELD / 2, FIELD / 2);
+    beam.addColorStop(0, PAPER);
+    beam.addColorStop(1, `${PAPER}00`);
+    walls.globalAlpha = lamp * 0.58;
+    walls.fillStyle = beam;
+    walls.fillRect(0, 0, FIELD, FIELD);
     const draw = () => {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(wallLayer, 0, 0);
@@ -56,7 +65,7 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
         ctx.beginPath();
         for (const p of visible) {
           if (p.tone !== tone) continue;
-          const phase = p.phase + p.rate * seconds.current;
+          const phase = p.phase + p.rate * distance.current;
           const point = streamline(p.w, p.h, p.radius, phase);
           const x = p.x + point.x, y = p.y + point.y;
           if (Math.hypot(x - FIELD / 2, y - FIELD / 2) > FIELD / 2 + 4) continue;
@@ -75,7 +84,7 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
     let sum = 0;
     const tick = (now: number) => {
       const start = performance.now();
-      seconds.current += last ? Math.min(0.04, (now - last) / 1000) : 0;
+      distance.current += last ? streamingSpeed(lamp) * Math.min(0.04, (now - last) / 1000) : 0;
       last = now;
       draw();
       sum += performance.now() - start;
@@ -92,7 +101,7 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
     });
     observer.observe(el);
     return () => { observer.disconnect(); cancelAnimationFrame(id); };
-  }, [active, open, pxPerMm, reducedMotion, revision]);
+  }, [active, lamp, open, pxPerMm, reducedMotion, revision]);
 
   return (
     <div style={{ width: 75 * MM, height: 25 * MM, position: 'relative', boxShadow: TABLE_SHADOW, borderRadius: 0.65 * MM }}>
@@ -103,45 +112,70 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
         <path d="M25 .4v24.2" stroke={TINT.fieldLine} strokeWidth=".25" />
         <text x="3" y="5.8" fontFamily={FONT.code} fontSize={pt(6)} fill={INK.navy}>S1·03</text>
         <text x="3" y="12.2" fontFamily={FONT.text} fontStyle="italic" fontSize={pt(9)} fill={INK.navy}>Elodea sp.</text>
-        <text x="3" y="18.4" fontFamily={FONT.code} fontSize={pt(6)} fill={INK.navy}>{SPEED.toFixed(1)} µm/s</text>
+        <text x="3" y="18.4" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>{streamingSpeed(lamp).toFixed(1)}{'\u2009'}µm/s</text>
         <rect x="41" y="1.5" width="22" height="22" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <rect x="41.65" y="2.15" width="20.7" height="20.7" fill={TINT.paperSoft} stroke={TINT.fieldLine} strokeWidth=".25" />
         <path d="M44.6 17.2 Q48 8 59.4 6.6 Q59.5 15.3 44.6 17.2Z" fill={TINT.blueSoft} stroke={INK.navy} strokeWidth=".25" />
         <path d="m44.2 18 13.6-9.8m-10.6 7.2 1.1-4m2 2 4.1-.3m-1.1-1.9 1.1-3" fill="none" stroke={INK.navy} strokeWidth=".25" />
       </svg>
-      <button
-        type="button" data-nodrag data-action="eyepiece"
+      <button className="science-focus"
+        ref={lensButton} type="button" data-nodrag data-action="eyepiece"
         aria-expanded={open}
         aria-label={tx(open ? { es: 'Cerrar ocular', en: 'Close eyepiece' } : { es: 'Abrir ocular', en: 'Open eyepiece' }, lang)}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => { if (active) setOpen(!open); }}
         style={{
-          ...readable, position: 'absolute', width: (open ? 20 : 22) * MM, height: (open ? 4.8 : 22) * MM,
-          left: (open ? 26 : 41) * MM, top: (open ? 20 : 1.5) * MM, border: open ? `${0.25 * MM}px solid ${INK.navy}` : 0,
-          background: open ? INK.lime : 'transparent', padding: 0, cursor: 'pointer', zIndex: 1,
+          position: 'absolute', width: 22 * MM, height: 22 * MM, left: 41 * MM, top: 1.5 * MM,
+          outlineColor: INK.blue, border: open ? lensBorder : 0, background: 'transparent', padding: 0, cursor: 'zoom-in',
         }}
-      >{open ? tx({ es: 'CERRAR', en: 'CLOSE' }, lang) : null}</button>
+      />
       {open && (
-        <div style={{
-          position: 'absolute', top: -23 * MM, left: 29.5 * MM, width: DIAMETER * MM, height: DIAMETER * MM,
-          borderRadius: '50%', border: `${0.25 * MM}px solid ${INK.navy}`, background: PAPER,
-          boxShadow: TABLE_SHADOW, overflow: 'hidden',
-        }}>
-          <canvas ref={canvas} aria-label={tx({ es: 'Vista del tejido de elodea', en: 'View of Elodea leaf tissue' }, lang)} role="img"
-            style={{ width: '100%', height: '100%', display: 'block' }} />
-          <svg viewBox="0 0 45 45" width="100%" height="100%" aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-            <circle cx="22.5" cy="22.5" r="21.75" stroke={PAPER} strokeWidth=".25" fill="none" />
-            <rect x="17" y="34.7" width="11" height="5" fill={PAPER} />
-            <path d="M19.375 36h6.25 m-6.25-.5v1 m6.25-1v1" strokeWidth=".25" stroke={INK.navy} />
-            <text x="22.5" y="38.7" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(6)} fill={INK.navy}>50 µm</text>
+        <div role="group" aria-label={tx({ es: 'Ocular de elodea', en: 'Elodea eyepiece' }, lang)}
+          data-eyepiece onPointerDown={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') { setOpen(false); lensButton.current?.focus(); }
+          }}
+          style={{
+            position: 'absolute', top: 0, left: 82 * MM, width: 52 * MM, zIndex: 1,
+            padding: 3 * MM, background: PAPER, border: lensBorder, boxShadow: TABLE_SHADOW,
+          }}>
+          <svg viewBox="0 0 20 8" width={20 * MM} height={8 * MM} aria-hidden="true"
+            style={{ position: 'absolute', left: -20 * MM, top: 9 * MM, pointerEvents: 'none' }}>
+            <path d="M1 3.5H9l4 2h7" fill="none" stroke={INK.navy} strokeWidth=".25" />
           </svg>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 * MM }}>
+            <span style={{ font: `600 ${pt(7.5) * MM}px ${FONT.display}` }}>
+              {tx({ es: 'OCULAR', en: 'EYEPIECE' }, lang)}
+            </span>
+            <button className="science-tab" type="button" data-nodrag
+              onClick={() => { setOpen(false); lensButton.current?.focus(); }} style={{ cursor: 'pointer' }}>
+              {tx({ es: 'Cerrar', en: 'Close' }, lang)}
+            </button>
+          </div>
+          <div style={{ position: 'relative', width: DIAMETER * MM, height: DIAMETER * MM }}>
+            <canvas ref={canvas} aria-label={tx({ es: 'Vista del tejido de elodea', en: 'View of Elodea leaf tissue' }, lang)} role="img"
+              style={{ width: '100%', height: '100%', display: 'block', borderRadius: '50%' }} />
+            <svg viewBox="0 0 45 45" width="100%" height="100%" aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+              <circle cx="22.5" cy="22.5" r="22.375" stroke={INK.navy} strokeWidth=".25" fill="none" />
+              <rect x="17" y="35.6" width="11" height="5" fill={PAPER} />
+              <path d="M19.375 37h6.25 m-6.25-.5v1 m6.25-1v1" strokeWidth=".25" stroke={INK.navy} />
+              <text x="22.5" y="39.8" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>50{'\u2009'}µm</text>
+            </svg>
+          </div>
+          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.4 * MM,
+            marginTop: 2 * MM, fontSize: pt(6) * MM }}>
+            {tx({ es: 'Lámpara', en: 'Lamp' }, lang)}
+            <input className="science-focus" type="range" data-nodrag min={0} max={1} step={0.05} value={lamp}
+              aria-valuetext={`${Math.round(lamp * 100)}%`}
+              style={{ width: 21 * MM, margin: 0 }} onChange={(event) => setLamp(Number(event.target.value))} />
+            <output className="science-reading">{streamingSpeed(lamp).toFixed(1)}{'\u2009'}µm/s</output>
+          </label>
           {reducedMotion && (
-            <button type="button" data-nodrag data-action="step-eye"
-              aria-label={tx({ es: 'Avanzar la corriente celular', en: 'Step cytoplasmic streaming' }, lang)}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={() => { if (active) { seconds.current += 4; redraw((value) => value + 1); } }}
-              style={{ ...readable, position: 'absolute', top: '9%', left: '33%', width: '34%', height: 5 * MM, background: PAPER, border: `${0.25 * MM}px solid ${INK.navy}`, cursor: 'pointer' }}
-            >{tx({ es: 'AVANZAR', en: 'STEP' }, lang)}</button>
+            <button className="science-tab" type="button" data-nodrag data-action="step-eye"
+              onClick={() => { if (active) { distance.current += streamingSpeed(lamp) * 4; redraw((value) => value + 1); } }}
+              style={{ marginTop: 2 * MM, cursor: 'pointer' }}>
+              {tx({ es: 'Avanzar', en: 'Step' }, lang)}
+            </button>
           )}
         </div>
       )}

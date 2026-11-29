@@ -1,0 +1,87 @@
+.science-focus:focus-visible,
+.science-tab:focus-visible {
+  outline: calc(var(--mm) * .25) solid var(--ink-blue);
+  outline-offset: var(--mm);
+}
+
+.science-tab {
+  appearance: none;
+  border: calc(var(--mm) * .25) solid var(--ink-navy);
+  border-radius: 0;
+  padding: calc(var(--mm) * .45) calc(var(--mm) * 1.4);
+  background: transparent;
+  color: var(--ink-navy);
+  font: 600 calc(var(--pt) * 6) / 1 var(--font-display);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.science-tab[aria-pressed="true"] {
+  border-color: var(--ink-blue);
+  color: var(--ink-blue);
+}
+
+.science-tab:enabled:hover {
+  color: var(--tint-blue-hover);
+}
+
+.science-reading {
+  color: var(--tint-muted);
+  font: calc(var(--pt) * 5.5) / 1.35 var(--font-code);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.science-focus[type="range"] {
+  color: var(--ink-blue);
+  accent-color: currentColor;
+}
+
+.s3-fit-point:focus-visible {
+  outline: none;
+}
+
+.s3-fit-point + .science-point-ring {
+  display: none;
+}
+
+.s3-fit-point:focus-visible + .science-point-ring {
+  display: initial;
+}
+
+.science-focus[type="range"] {
+  appearance: none;
+  background: transparent;
+  min-height: calc(var(--mm) * 3);
+  cursor: ew-resize;
+}
+
+.science-focus[type="range"]::-webkit-slider-runnable-track {
+  height: calc(var(--mm) * .8);
+  border: calc(var(--mm) * .25) solid var(--ink-navy);
+  background: var(--tint-paper-soft);
+}
+
+.science-focus[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(var(--mm) * 2.1);
+  height: calc(var(--mm) * 2.1);
+  margin-top: calc(var(--mm) * -.9);
+  border: calc(var(--mm) * .25) solid var(--ink-navy);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.science-focus[type="range"]::-moz-range-track {
+  height: calc(var(--mm) * .3);
+  border: calc(var(--mm) * .25) solid var(--ink-navy);
+  background: var(--tint-paper-soft);
+}
+
+.science-focus[type="range"]::-moz-range-thumb {
+  width: calc(var(--mm) * 1.6);
+  height: calc(var(--mm) * 1.6);
+  border: calc(var(--mm) * .25) solid var(--ink-navy);
+  border-radius: 50%;
+  background: var(--paper);
+}
