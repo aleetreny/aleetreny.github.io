@@ -1,20 +1,19 @@
+import './instrument.css';
 import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
+import { inkTones } from './ink';
 import { advance, createField, INITIAL_REGIME, inoculate, N, REGIMES } from './model';
 
 const DISH = 90;
 const FIELD = 82;
-const PRINT_GRID = N * 2;
 const arrows: Record<string, [number, number]> = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
 const MAP = { w: 45, h: 22, x: 22.5, y: 61 };
 const px = (k: number) => 6 + (k - 0.038) / 0.028 * 32;
 const py = (f: number) => 15.5 - (f - 0.006) / 0.06 * 13;
-const tones = [PAPER, TINT.selectedSoft, TINT.blueSoft, INK.blue, TINT.blueHover].map(
-  (c) => [1, 3, 5].map((start) => parseInt(c.slice(start, start + 2), 16)),
-);
+const tones = inkTones([PAPER, TINT.selectedSoft, TINT.blueSoft, INK.blue, INK.navy]);
 const measure = { fontFamily: FONT.code, fontSize: pt(6) * MM, lineHeight: 1 };
 
 export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectProps) {
@@ -37,34 +36,22 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
     const field = model.current;
     el.width = el.height = Math.min(1024, Math.max(N, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
     const source = document.createElement('canvas');
-    source.width = source.height = PRINT_GRID;
+    source.width = source.height = N;
     const ink = source.getContext('2d')!;
-    const image = ink.createImageData(PRINT_GRID, PRINT_GRID);
+    const image = ink.createImageData(N, N);
     function draw() {
       if (!ctx || !el) return;
       const data = image.data;
-      // Bilinearly sample the chemical field before separating the ink
-      // levels, preserving sharp contours without enlarging the solver grid.
-      for (let y = 0, p = 0; y < PRINT_GRID; y += 1) {
-        const y0 = y >> 1;
-        const a = y0 * N, b = Math.min(N - 1, y0 + 1) * N;
-        const ty = 0.5 * (y & 1);
-        for (let x = 0; x < PRINT_GRID; x += 1, p += 4) {
-          const x0 = x >> 1;
-          const x1 = Math.min(N - 1, x0 + 1);
-          const fraction = 0.5 * (x & 1);
-          const top = field.v[a + x0] * (1 - fraction) + field.v[a + x1] * fraction;
-          const bottom = field.v[b + x0] * (1 - fraction) + field.v[b + x1] * fraction;
-          const v = top * (1 - ty) + bottom * ty;
-          const [r, g, bInk] = tones[Math.min(tones.length - 1, Math.floor(v * 12))];
-          data[p] = r;
-          data[p + 1] = g;
-          data[p + 2] = bInk;
-          data[p + 3] = 255;
-        }
+      for (let i = 0, p = 0; i < field.v.length; i += 1, p += 4) {
+        const [r, g, b] = tones[Math.min(255, Math.round(field.v[i] * 710))];
+        data[p] = r;
+        data[p + 1] = g;
+        data[p + 2] = b;
+        data[p + 3] = 255;
       }
       ink.putImageData(image, 0, 0);
       ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'low'; // bilinear
       ctx.drawImage(source, 0, 0, el.width, el.height);
     }
     draw();
@@ -108,7 +95,7 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
         <circle cx="45" cy="45" r="43.4" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="45" cy="45" r="41.3" fill={TINT.fieldLine} stroke={INK.navy} strokeWidth=".25" />
       </svg>
-      <button
+      <button className="science-focus"
         type="button" data-nodrag data-action="reagent"
         aria-label={tx({ es: 'Depositar reactivo. Usa las flechas para elegir el punto.', en: 'Add reagent. Use arrow keys to aim.' }, lang)}
         onPointerDown={(event) => { event.stopPropagation(); setAim(null); }}
@@ -134,14 +121,14 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
         <canvas ref={canvas} aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%' }} />
       </button>
       <svg viewBox="0 0 90 90" width={DISH * MM} height={DISH * MM} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-        <path d="M 3.3 43 A 41.8 41.8 0 0 1 35 4.4" fill="none" stroke={PAPER} strokeWidth=".28" />
+        <path d="M 3.3 43 A 41.8 41.8 0 0 1 35 4.4" fill="none" stroke={PAPER} strokeWidth=".25" />
         <path d="M 7.5 31 A 40 40 0 0 1 31 7.5" fill="none" stroke={PAPER} strokeWidth=".25" />
         <rect x="31" y="7.5" width="28" height="5" fill={PAPER} stroke={TINT.fieldLine} strokeWidth=".25" />
         <text x="45" y="10.8" textAnchor="middle" fill={INK.navy} fontSize={pt(6)} fontFamily={FONT.code}>S1·01  /  GRAY–SCOTT</text>
         {aim && <path transform={`translate(${4 + aim[0] * FIELD / N} ${4 + aim[1] * FIELD / N})`} d="M-2 0h4 M0-2v4" stroke={INK.navy} strokeWidth=".25" />}
       </svg>
       <div
-        role="group" aria-label={tx({ es: 'Mapa de Pearson. Seleccionar régimen', en: 'Pearson map. Select a regime' }, lang)}
+        role="group" aria-label={tx({ es: 'Mapa de parámetros Gray–Scott. Seleccionar preajuste', en: 'Gray–Scott parameter map. Select a preset' }, lang)}
         style={{ position: 'absolute', left: MAP.x * MM, top: MAP.y * MM, width: MAP.w * MM, height: MAP.h * MM, background: PAPER, border: `${0.25 * MM}px solid ${INK.navy}` }}
       >
         <svg viewBox={`0 0 ${MAP.w} ${MAP.h}`} width="100%" height="100%" aria-hidden="true">
@@ -149,11 +136,11 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
           <path d="M4 2 V17.5 H41" fill="none" stroke={INK.navy} strokeWidth=".25" />
           <g fill={INK.navy} fontFamily={FONT.code} fontSize={pt(6)}>
             <text x="1.2" y="4">F</text><text x="42" y="17.5">k</text>
-            <text x="22.5" y="20.5" textAnchor="middle">F {regime.f.toFixed(3)}  ·  k {regime.k.toFixed(3)}</text>
+            <text x="22.5" y="20.5" textAnchor="middle" fill={TINT.muted} fontSize={pt(5.5)}>F {regime.f.toFixed(3)}  ·  k {regime.k.toFixed(3)}</text>
           </g>
         </svg>
         {REGIMES.map(({ code, f, k }, i) => (
-          <button
+          <button className="science-focus"
             key={code} type="button" data-nodrag data-regime={code}
             aria-label={`${code} · F ${f.toFixed(3)} · k ${k.toFixed(3)}`}
             aria-pressed={selected === i}

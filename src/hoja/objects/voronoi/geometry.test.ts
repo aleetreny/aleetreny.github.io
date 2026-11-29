@@ -68,3 +68,12 @@ describe('Voronoi and its Delaunay dual', () => {
     expect(delaunay([a, b, { x: 3, y: 1 + Number.EPSILON }]).triangles).toHaveLength(1);
   });
 });
+
+it('gets the sign on either side of a cocircular tie at a one-ulp displacement', () => {
+  const a = { x: 1, y: 1 }, b = { x: 2, y: 1 }, c = { x: 2, y: 2 };
+  const inPoint = { x: 1 + Number.EPSILON, y: 2 };
+  const outPoint = { x: 1 - Number.EPSILON, y: 2 };
+  expect(inCircle(a, b, c, inPoint)).toBe(1);
+  expect(inCircle(a, b, c, outPoint)).toBe(-1);
+  expect(inCircle(b, a, c, inPoint)).toBe(-1);
+});

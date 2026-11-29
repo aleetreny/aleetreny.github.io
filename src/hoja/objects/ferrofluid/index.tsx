@@ -1,3 +1,4 @@
+import '../petri/instrument.css';
 import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, LIGHT, MM, PAPER, TINT, pt } from '../../tokens';
@@ -11,33 +12,54 @@ const CENTRE = DIAMETER / 2;
 const directions: Record<string, [number, number]> = {
   ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3],
 };
-const inks = [INK.navy, TINT.blueHover, INK.blue, TINT.blueSoft, TINT.paperSoft];
-
+/** Orthographic view of the cone relief from slightly off the surface normal.
+ *  The flanks roll into the bath at their base and the tip rises out of it. */
 function coneStamps(density: number) {
-  const size = Math.ceil(5.5 * density);
-  const radius = PITCH * 0.25 * density;
-  return Array.from({ length: 12 }, (_, index) => {
+  const size = Math.ceil(13 * density);
+  const lightAngle = Math.atan2(LIGHT.y, LIGHT.x);
+  return Array.from({ length: 24 }, (_, index) => {
     const stamp = document.createElement('canvas');
     stamp.width = stamp.height = size;
     const ctx = stamp.getContext('2d')!;
-    const height = (index + 1) / 12;
-    const slope = height * 2.35 / (PITCH * 0.25);
-    const norm = Math.hypot(1, slope);
-    const r = radius * (0.62 + 0.38 * (index + 1) / 12);
-    const facets = 16;
-    for (let i = 0; i < facets; i += 1) {
-      const a = i * Math.PI * 2 / facets;
-      const b = (i + 1) * Math.PI * 2 / facets;
-      const middle = (a + b) / 2;
-      const light = (slope * (LIGHT.x * Math.cos(middle) + LIGHT.y * Math.sin(middle)) + LIGHT.z) / norm;
-      ctx.beginPath();
-      ctx.moveTo(size / 2, size / 2);
-      for (const angle of [a - 0.02, b + 0.02]) {
-        ctx.lineTo(size / 2 + r * Math.cos(angle), size / 2 + r * Math.sin(angle));
-      }
-      ctx.fillStyle = inks[Math.max(0, Math.min(inks.length - 1, Math.floor((0.09 + Math.sqrt(height) * light) * inks.length)))];
-      ctx.fill();
-    }
+    ctx.setTransform(density, 0, 0, density, size / 2, size / 2);
+    const height = (index + 1) / 24;
+    const radius = PITCH * (0.18 + height * 0.23);
+    const apex = -height * 4.2;
+    const lightX = Math.cos(lightAngle) * radius;
+    const lightY = Math.sin(lightAngle) * radius * 0.42;
+    const meniscus = ctx.createRadialGradient(lightX * 0.3, lightY * 0.3, 0, 0, 0, radius);
+    meniscus.addColorStop(0, INK.navy);
+    meniscus.addColorStop(0.58, TINT.blueHover);
+    meniscus.addColorStop(0.87, TINT.blueHover);
+    meniscus.addColorStop(1, `${INK.navy}00`);
+    ctx.save();
+    ctx.scale(1, 0.54);
+    ctx.fillStyle = meniscus;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.restore();
+
+    const flank = ctx.createLinearGradient(lightX, lightY, -lightX, -lightY);
+    flank.addColorStop(0, INK.navy);
+    flank.addColorStop(0.27, TINT.blueHover);
+    flank.addColorStop(0.46, TINT.blueSoft);
+    flank.addColorStop(0.63, INK.blue);
+    flank.addColorStop(1, INK.navy);
+    ctx.fillStyle = flank;
+    ctx.beginPath();
+    ctx.moveTo(-radius, 0);
+    ctx.bezierCurveTo(-radius * .43, -.02, -.15, apex * .84, 0, apex);
+    ctx.bezierCurveTo(.19, apex * .86, radius * .53, -.02, radius, 0);
+    ctx.bezierCurveTo(radius * .53, radius * .57, -radius * .62, radius * .58, -radius, 0);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-radius * .16, apex * .69);
+    ctx.quadraticCurveTo(-radius * .24, apex * .38, -radius * .48, radius * .15);
+    ctx.strokeStyle = TINT.blueSoft;
+    ctx.lineWidth = 0.25;
+    ctx.globalAlpha = LIGHT.z * height;
+    ctx.stroke();
     return stamp;
   });
 }
@@ -59,14 +81,32 @@ export default function Ferrofluid({ active, lang, pxPerMm, reducedMotion }: Obj
     const stamps = coneStamps(density);
     const toPixel = (mm: number) => (mm - (DIAMETER - POOL) / 2) * el.width / POOL;
     const draw = () => {
+      const magnet = target.current;
       ctx.fillStyle = INK.navy;
       ctx.fillRect(0, 0, el.width, el.height);
-      for (const site of sites) {
-        if (site.height < 0.09) continue;
-        const image = stamps[Math.min(11, Math.floor(site.height * 5.1))];
-        ctx.drawImage(image, toPixel(site.x) - image.width / 2, toPixel(site.y) - image.height / 2);
+      ctx.beginPath();
+      ctx.ellipse(el.width / 2, el.height / 2, el.width * .478, el.height * .478, 0, 0, 2 * Math.PI);
+      ctx.strokeStyle = TINT.blueHover;
+      ctx.lineWidth = 0.25 * density;
+      ctx.stroke();
+      if (magnet) {
+        const x = toPixel(magnet.x), y = toPixel(magnet.y);
+        const bath = ctx.createRadialGradient(x, y, 0, x, y, 24 * density);
+        bath.addColorStop(0, `${TINT.blueHover}b0`);
+        bath.addColorStop(1, `${TINT.blueHover}00`);
+        ctx.fillStyle = bath;
+        ctx.fillRect(0, 0, el.width, el.height);
       }
-      const magnet = target.current;
+      for (const site of sites) {
+        if (site.height < 0.08) continue;
+        const image = stamps[Math.min(stamps.length - 1, Math.floor(site.height * 9.9))];
+        // Illustrative inward lean of the elevated relief. The underlying
+        // wavelength and base-site lattice stay fixed.
+        const lean = site.height * 0.052;
+        const x = site.x + (magnet ? (magnet.x - site.x) * lean : 0);
+        const y = site.y + (magnet ? (magnet.y - site.y) * lean : 0);
+        ctx.drawImage(image, toPixel(x) - image.width / 2, toPixel(y) - image.height / 2);
+      }
       if (!magnet) return;
       ctx.beginPath();
       ctx.arc(toPixel(magnet.x), toPixel(magnet.y), 3.05 * density, 0, Math.PI * 2);
@@ -137,7 +177,7 @@ export default function Ferrofluid({ active, lang, pxPerMm, reducedMotion }: Obj
         <circle cx="35" cy="35" r="33.35" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="35" cy="35" r="30.4" fill={INK.navy} stroke={INK.navy} strokeWidth=".25" />
       </svg>
-      <button
+      <button className="science-focus"
         type="button" data-action="magnet" data-nodrag
         aria-label={tx({ es: 'Acercar o retirar el imán. Usa las flechas para moverlo.', en: 'Bring the magnet close or remove it. Use arrow keys to move it.' }, lang)}
         aria-pressed={on}
@@ -177,10 +217,10 @@ export default function Ferrofluid({ active, lang, pxPerMm, reducedMotion }: Obj
         <canvas ref={canvas} aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%' }} />
       </button>
       <svg viewBox="0 0 70 70" width={DIAMETER * MM} height={DIAMETER * MM} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-        <path d="M 7 30 A 28.5 28.5 0 0 1 27 7.6" fill="none" stroke={TINT.muted} strokeWidth=".25" />
-        <path d="M 55 55 A 28.5 28.5 0 0 0 62 47" fill="none" stroke={TINT.muted} strokeWidth=".25" />
+        <path d="M 7 30 A 28.5 28.5 0 0 1 27 7.6" fill="none" stroke={TINT.blueSoft} strokeWidth=".25" />
+        <path d="M 55 55 A 28.5 28.5 0 0 0 62 47" fill="none" stroke={TINT.blueSoft} strokeWidth=".25" />
         <text x="35" y="13" textAnchor="middle" fill={PAPER} fontFamily={FONT.code} fontSize={pt(6)}>S1·05  /  ROSENSWEIG</text>
-        <text x="35" y="57.5" textAnchor="middle" fill={PAPER} fontFamily={FONT.code} fontSize={pt(6)}>λ {WAVELENGTH_MM.toFixed(2)} mm</text>
+        <text x="35" y="57.5" textAnchor="middle" fill={TINT.blueSoft} fontFamily={FONT.code} fontSize={pt(5.5)}>λ {WAVELENGTH_MM.toFixed(2)}{'\u2009'}mm</text>
         <path d={`M${35 - WAVELENGTH_MM / 2} 59.6 h${WAVELENGTH_MM}`} fill="none" stroke={PAPER} strokeWidth=".25" />
       </svg>
     </div>

@@ -1,6 +1,8 @@
+import { useInstrumentActivity } from '../petri/useInstrumentActivity';
+import '../petri/instrument.css';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { tx } from '../../i18n';
-import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
+import { INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card } from '../kit/Card';
 import type { ObjectProps } from '../types';
 import { cellIndex, findGlider, generation, PATTERNS, SIZE, stamp, wrap, type Cell } from './model';
@@ -8,14 +10,7 @@ import { meta } from './meta';
 
 const SPACING = 2.5;
 const WIDTH = SIZE * SPACING;
-const button = {
-  border: `${0.25 * MM}px solid ${INK.navy}`,
-  padding: `${0.45 * MM}px ${1.4 * MM}px`,
-  font: `${pt(6) * MM}px ${FONT.text}`,
-  color: INK.navy,
-  background: PAPER,
-  cursor: 'pointer',
-} as const;
+const tab = { cursor: 'pointer' } as const;
 
 const PATTERN_TEXT = {
   glider: { es: 'Planeador', en: 'Glider' },
@@ -32,8 +27,9 @@ function startGrid() {
   return { grid, next: new Uint8Array(grid.length), ticks: 0 };
 }
 
-export default function LifeCard({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
+export default function LifeCard({ lang, active: enabled, pxPerMm, reducedMotion }: ObjectProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const active = useInstrumentActivity(canvas, enabled);
   const state = useRef<ReturnType<typeof startGrid> | null>(null);
   const brush = useRef<0 | 1 | null>(null);
   const previous = useRef<Cell | null>(null);
@@ -139,7 +135,7 @@ export default function LifeCard({ lang, active, pxPerMm, reducedMotion }: Objec
           ref={canvas}
           width={Math.max(1, Math.round(WIDTH * dpr))}
           height={Math.max(1, Math.round(WIDTH * dpr))}
-          style={{ display: 'block', width: WIDTH * MM, height: WIDTH * MM, touchAction: 'none', cursor: 'crosshair' }}
+          style={{ display: 'block', width: WIDTH * MM, height: WIDTH * MM, touchAction: 'none', cursor: 'crosshair' }} className="science-focus"
           tabIndex={0}
           aria-label={label}
           data-nodrag
@@ -193,13 +189,13 @@ export default function LifeCard({ lang, active, pxPerMm, reducedMotion }: Objec
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: MM }}>
             <div style={{ display: 'flex', gap: MM }}>
               {!reducedMotion && (
-                <button type="button" aria-pressed={running} style={{ ...button, background: running ? INK.lime : PAPER }}
+                <button className="science-tab" type="button" aria-pressed={running} style={tab}
                   onClick={() => setRunning(!running)}>
                   {running ? tx({ es: 'Pausa', en: 'Pause' }, lang) : tx({ es: 'Iniciar', en: 'Run' }, lang)}
                 </button>
               )}
-              <button type="button" style={button} onClick={step}>{tx({ es: '+1 paso', en: '+1 step' }, lang)}</button>
-              <button type="button" style={button} onClick={() => {
+              <button className="science-tab" type="button" style={tab} onClick={step}>{tx({ es: '+1 paso', en: '+1 step' }, lang)}</button>
+              <button className="science-tab" type="button" style={tab} onClick={() => {
                 state.current = startGrid();
                 state.current.grid.fill(0);
                 setRunning(false);
@@ -207,12 +203,12 @@ export default function LifeCard({ lang, active, pxPerMm, reducedMotion }: Objec
               }}>{tx({ es: 'Vaciar', en: 'Clear' }, lang)}</button>
             </div>
             <span aria-label={tx({ es: 'Generación y población', en: 'Generation and population' }, lang)}
-              style={{ fontFamily: FONT.code }}>g {readout.ticks} · n {readout.count}</span>
+              className="science-reading">g {readout.ticks} · n {readout.count}</span>
           </div>
           <div style={{ display: 'flex', gap: MM }}>
             {(['glider', 'lwss', 'r'] as const).map((key) => (
-              <button key={key} type="button" aria-label={tx(PATTERN_TEXT[key], lang)}
-                aria-pressed={pattern === key} style={{ ...button, background: pattern === key ? INK.lime : PAPER }}
+              <button className="science-tab" key={key} type="button" aria-label={tx(PATTERN_TEXT[key], lang)}
+                aria-pressed={pattern === key} style={tab}
                 onClick={() => setPattern(pattern === key ? null : key)}>
                 {key === 'lwss' ? 'LWSS' : tx(PATTERN_TEXT[key], lang)}
               </button>

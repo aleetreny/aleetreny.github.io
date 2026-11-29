@@ -1,7 +1,9 @@
 import { mulberry32 } from '../../../lib/world/rng';
 
 export const FIELD = 360; // µm in the focal plane
-export const SPEED = 2.8; // µm/s, a representative illustrative rate
+export const SPEED = 2.8; // µm/s at the nominal lamp setting, illustrative
+export const NOMINAL_LAMP = 0.5;
+export const streamingSpeed = (lamp: number) => SPEED * (0.5 + lamp);
 export const WALL = 1.4;
 
 const random = mulberry32(31415);

@@ -1,3 +1,5 @@
+import { useInstrumentActivity } from '../petri/useInstrumentActivity';
+import '../petri/instrument.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
@@ -11,23 +13,15 @@ const DURATION = 24;
 const SAMPLE_DT = 0.02;
 const SAMPLE = trajectories(DURATION);
 const LAST = SAMPLE.length - 1;
-const button = {
-  border: `${0.25 * MM}px solid ${INK.navy}`,
-  padding: `${0.45 * MM}px ${1.4 * MM}px`,
-  font: `${pt(6) * MM}px ${FONT.text}`,
-  color: INK.navy,
-  background: PAPER,
-  cursor: 'pointer',
-} as const;
-
-const AXIS = { x: 29, y: 83, w: 62, h: 20 };
+const AXIS = { x: 37, y: 84, w: 53, h: 15 };
 const chartX = (time: number) => AXIS.x + AXIS.w * time / DURATION;
 const chartY = (log: number) => AXIS.y + AXIS.h * (2 - log) / 6;
 const xProjection = (x: number) => 60 + x * 1.22;
 const zProjection = (z: number) => 69 - z * 0.86;
 
-export default function LorenzCup({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
+export default function LorenzCup({ lang, active: enabled, pxPerMm, reducedMotion }: ObjectProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const active = useInstrumentActivity(canvas, enabled);
   const measurement = useRef<HTMLOutputElement>(null);
   const cursor = useRef(LAST);
   const [running, setRunning] = useState(false);
@@ -62,7 +56,7 @@ export default function LorenzCup({ lang, active, pxPerMm, reducedMotion }: Obje
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(xProjection(sample[track][0]), zProjection(sample[track][2]), 0.9, 0, 2 * Math.PI);
-      ctx.fillStyle = track === 'a' ? PAPER : INK.lime;
+      ctx.fillStyle = track === 'a' ? PAPER : TINT.blueSoft;
       ctx.fill();
       ctx.stroke();
     }
@@ -71,8 +65,8 @@ export default function LorenzCup({ lang, active, pxPerMm, reducedMotion }: Obje
     ctx.lineWidth = 0.25;
     ctx.strokeStyle = INK.navy;
     ctx.strokeRect(AXIS.x, AXIS.y, AXIS.w, AXIS.h);
-    ctx.fillStyle = INK.navy;
-    ctx.font = `${pt(6)}px ${FONT.code}`;
+    ctx.fillStyle = TINT.muted;
+    ctx.font = `${pt(5.5)}px ${FONT.code}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     for (const [value, label] of [[2, '10²'], [0, '10⁰'], [-3, '10⁻³']] as const) {
@@ -171,26 +165,25 @@ export default function LorenzCup({ lang, active, pxPerMm, reducedMotion }: Obje
         <text x="60" y="11.6" fill={INK.navy} textAnchor="middle" fontFamily={FONT.display} fontWeight="600" fontSize={pt(11)}>
           {tx(meta.name, lang)}
         </text>
-        <text x="29" y="80" fill={INK.navy} fontFamily={FONT.text} fontSize={pt(6)}>
+        <text x="32" y="80" fill={INK.navy} fontFamily={FONT.text} fontSize={pt(6)}>
           {tx({ es: 'Distancia entre trayectorias', en: 'Trajectory separation' }, lang)}
         </text>
-        <text x="91" y="80" textAnchor="end" fill={INK.navy} fontFamily={FONT.code} fontSize={pt(6)}>– – λ 0.906</text>
+        <text x="90" y="80" textAnchor="end" fill={INK.navy} fontFamily={FONT.code} fontSize={pt(6)}>– – λ 0.906</text>
       </svg>
       <canvas ref={canvas} width={resolution} height={resolution} aria-hidden style={{
         position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none',
       }} />
-      <button type="button" aria-label={`${action} · ${tx(meta.name, lang)}`} data-nodrag onClick={activate}
+      <button className="science-tab" type="button" aria-label={`${action} · ${tx(meta.name, lang)}`} data-nodrag onClick={activate} aria-pressed={reducedMotion ? undefined : running}
         onPointerDown={(event) => event.stopPropagation()}
         style={{
-          ...button, position: 'absolute', top: 66 * MM, left: 48 * MM, width: 24 * MM,
-          background: running ? INK.lime : PAPER,
+          position: 'absolute', top: 66 * MM, left: 48 * MM, width: 24 * MM, cursor: 'pointer',
         }}>
         {action}
       </button>
-      <output ref={measurement} aria-live="off" aria-label={tx({ es: 'Tiempo y separación', en: 'Time and separation' }, lang)}
+      <output className="science-reading" ref={measurement} aria-live="off" aria-label={tx({ es: 'Tiempo y separación', en: 'Time and separation' }, lang)}
         style={{
-          position: 'absolute', bottom: 8 * MM, left: 0, width: '100%', textAlign: 'center',
-          fontFamily: FONT.code, fontSize: pt(6) * MM, pointerEvents: 'none',
+          position: 'absolute', bottom: 10 * MM, left: 0, width: '100%', textAlign: 'center',
+          pointerEvents: 'none',
         }} />
     </div>
   );

@@ -48,8 +48,8 @@ function Meter({ kind, lang }: { kind: string; lang: Lang }) {
   );
 }
 
-function Instrument({ object, index, zoom, lang, reduced, table }: {
-  object: RegisteredObject; index: number; zoom: number; lang: Lang; reduced: boolean; table: StubTable;
+function Instrument({ object, index, zoom, lang, reduced, table, dims }: {
+  object: RegisteredObject; index: number; zoom: number; lang: Lang; reduced: boolean; table: StubTable; dims: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(false);
@@ -66,7 +66,7 @@ function Instrument({ object, index, zoom, lang, reduced, table }: {
     <section ref={ref} data-instrument={meta.kind} style={{ flex: 'none', width, color: INK.navy }}>
       <div style={{ width, height: (meta.size.h + 14) * zoom, position: 'relative' }}>
         <div style={{ position: 'absolute', transform: `scale(${zoom / MM})`, transformOrigin: '0 0' }}>
-          <ObjectFrame meta={meta} index={index} lang={lang} showDims>
+          <ObjectFrame meta={meta} index={index} lang={lang} showDims={dims}>
             <Component lang={lang} active={active} pxPerMm={zoom} reducedMotion={reduced} table={table} />
           </ObjectFrame>
         </div>
@@ -135,7 +135,7 @@ export default function S2Lab() {
       <div style={{ padding: `${marginMm * zoom}px`, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: gapMm * zoom }}>
         {shown.map((object) => (
           <Instrument key={object.meta.kind} object={object} index={kinds.indexOf(object.meta.kind) + 1}
-            zoom={zoom} lang={lang} reduced={reduced} table={table} />
+            zoom={zoom} lang={lang} reduced={reduced} table={table} dims={query.get('dims') !== '0'} />
         ))}
       </div>
     </main>

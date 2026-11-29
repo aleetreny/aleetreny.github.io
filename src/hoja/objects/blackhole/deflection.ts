@@ -44,12 +44,12 @@ let samples: Float64Array | undefined;
 
 export function deflection(b: number): number {
   if (b <= CRITICAL_B) return Infinity;
-  const logGap = Math.log(b / CRITICAL_B - 1);
+  const logGap = Math.log((b - CRITICAL_B) / CRITICAL_B);
   if (logGap < LOG_MIN) return -logGap + Math.log(216 * (7 - 4 * Math.sqrt(3))) - Math.PI;
   if (logGap > LOG_MAX) return 4 / b + (15 * Math.PI / 4) / (b * b);
   samples ??= Float64Array.from({ length: SAMPLES }, (_, i) =>
     integrateDeflection(CRITICAL_B * (1 + Math.exp(LOG_MIN + i * (LOG_MAX - LOG_MIN) / (SAMPLES - 1)))));
   const index = (logGap - LOG_MIN) * (SAMPLES - 1) / (LOG_MAX - LOG_MIN);
-  const base = Math.min(SAMPLES - 2, Math.floor(index));
+  const base = Math.min(SAMPLES - 2, Math.max(0, Math.floor(index)));
   return samples[base] + (index - base) * (samples[base + 1] - samples[base]);
 }

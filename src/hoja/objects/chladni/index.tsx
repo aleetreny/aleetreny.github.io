@@ -1,3 +1,5 @@
+import { useInstrumentActivity } from '../petri/useInstrumentActivity';
+import '../petri/instrument.css';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
@@ -8,18 +10,9 @@ import { makeBed, MODES, vibrate } from './model';
 
 const WIDTH = meta.size.w;
 const STEPS = 150;
-const button = {
-  border: `${0.25 * MM}px solid ${INK.navy}`,
-  padding: `${0.45 * MM}px ${1.4 * MM}px`,
-  font: `${pt(6) * MM}px ${FONT.text}`,
-  color: INK.navy,
-  background: PAPER,
-  cursor: 'pointer',
-} as const;
-
-
-export default function ChladniPlate({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
+export default function ChladniPlate({ lang, active: enabled, pxPerMm, reducedMotion }: ObjectProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const active = useInstrumentActivity(canvas, enabled);
   const bed = useRef<ReturnType<typeof makeBed> | null>(null);
   const bow = useRef<number | null>(null);
   const [mode, setMode] = useState(2);
@@ -56,7 +49,7 @@ export default function ChladniPlate({ lang, active, pxPerMm, reducedMotion }: O
     ctx.stroke();
 
     for (let layer = 0; layer < 2; layer++) {
-      const size = layer === 0 ? 0.34 : 0.47;
+      const size = layer === 0 ? 0.31 : 0.38;
       ctx.fillStyle = layer === 0 ? INK.navy : INK.blue;
       ctx.beginPath();
       for (let i = layer * 2; i < sand.grains.length; i += 4) {
@@ -92,7 +85,7 @@ export default function ChladniPlate({ lang, active, pxPerMm, reducedMotion }: O
     sand.mode = next;
     sand.ticks = 0;
     setMode(next);
-    if (reducedMotion) draw(16);
+    if (reducedMotion) draw(32);
     else setRun((value) => value + 1);
   };
 
@@ -113,7 +106,7 @@ export default function ChladniPlate({ lang, active, pxPerMm, reducedMotion }: O
         ref={canvas}
         width={resolution}
         height={resolution}
-        style={{ width: '100%', height: '100%', touchAction: 'none', cursor: 'crosshair' }}
+        style={{ width: '100%', height: '100%', touchAction: 'none', cursor: 'crosshair' }} className="science-focus"
         tabIndex={0}
         aria-label={tx({
           es: 'Placa de latón. Arquea el borde con el puntero, cambia de modo con las flechas o haz vibrar con Intro.',
@@ -154,7 +147,7 @@ export default function ChladniPlate({ lang, active, pxPerMm, reducedMotion }: O
         <span style={{ font: `600 ${pt(11) * MM}px ${FONT.display}` }}>{tx(meta.name, lang)}</span>
         <br />
         <span style={{ font: `${pt(6) * MM}px ${FONT.text}` }}>
-          {tx({ es: 'Latón · bordes libres', en: 'Brass · free edges' }, lang)}
+          {tx({ es: 'Modos cosenoidales', en: 'Cosine modes' }, lang)}
         </span>
       </div>
       <div data-nodrag style={{
@@ -163,17 +156,17 @@ export default function ChladniPlate({ lang, active, pxPerMm, reducedMotion }: O
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 * MM, padding: `${MM}px ${2 * MM}px`,
         fontSize: pt(6) * MM,
       }}>
-        <output style={{ fontFamily: FONT.code, whiteSpace: 'nowrap' }}>
-          {resonance.hz} Hz · ({resonance.n},{resonance.m}) {resonance.sign > 0 ? '+' : '−'}
+        <output className="science-reading">
+          {resonance.hz}{'\u2009'}Hz · ({resonance.n},{resonance.m}) {resonance.sign > 0 ? '+' : '−'}
         </output>
         <label style={{ display: 'flex', alignItems: 'center', gap: MM }}>
           {tx({ es: 'Frecuencia', en: 'Frequency' }, lang)}
-          <input type="range" min={0} max={MODES.length - 1} step={1} value={mode}
-            aria-valuetext={`${resonance.hz} Hz`}
+          <input className="science-focus" type="range" min={0} max={MODES.length - 1} step={1} value={mode}
+            aria-valuetext={`${resonance.hz}\u2009Hz`}
             style={{ width: 22 * MM, margin: 0, accentColor: INK.blue }}
             onChange={(event) => excite(Number(event.target.value))} />
         </label>
-        <button type="button" style={button} aria-label={tx({ es: 'Hacer vibrar la placa', en: 'Vibrate plate' }, lang)}
+        <button className="science-tab" type="button" style={{ cursor: 'pointer' }} aria-label={tx({ es: 'Hacer vibrar la placa', en: 'Vibrate plate' }, lang)}
           onClick={() => excite(mode)}>{tx({ es: 'Vibrar', en: 'Vibrate' }, lang)}</button>
       </div>
     </div>

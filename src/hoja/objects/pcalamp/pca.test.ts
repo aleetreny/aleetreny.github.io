@@ -20,3 +20,10 @@ it('finds a leading axis orthogonal to the first seed', () => {
   const eig = principalAxis([[1, 0, 0], [0, 4, 0], [0, 0, 0]]);
   expect(eig).toEqual({ axis: [0, 1, 0], value: 4 });
 });
+
+it('returns a unit axis in the leading eigenspace when the maximum is repeated', () => {
+  const top = principalAxis([[3, 1, 0], [1, 3, 0], [0, 0, 4]]);
+  expect(dot(top.axis, top.axis)).toBeCloseTo(1, 12);
+  expect(top.value).toBeCloseTo(4, 12);
+  expect(top.axis[0]).toBeCloseTo(top.axis[1], 12);
+});

@@ -1,3 +1,4 @@
+import '../petri/instrument.css';
 import { useId, useMemo, useState, type PointerEvent } from 'react';
 import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
@@ -44,11 +45,9 @@ export default function Regression({ lang }: ObjectProps) {
 
   return (
     <Card size="A7" landscape code="S3·01" title={meta.name} lang={lang}
-      legend={label('Arrastra un punto o usa las flechas. Los trazos finos son residuos MCO.',
-        'Drag a point or use the arrows. Fine marks are OLS residuals.')}>
+      legend={label('Residuos MCO · distancias verticales a la recta.', 'OLS residuals · vertical distances to the fitted line.')}>
       <svg width={w * MM} height={h * MM} viewBox={`0 0 ${w} ${h}`} fontFamily={FONT.code}
         fontSize={pt(6)} fill={INK.navy} role="group" aria-label={tx(meta.name, lang)}>
-        <style>{'.s3-fit-point:focus-visible { outline: none; stroke: var(--ink-blue); stroke-width: .65 }'}</style>
         <defs><clipPath id={clip}><rect x={plot.left} y={plot.top} width="85" height="32" /></clipPath></defs>
         {[-8, 0, 8, 16].map((v) => (
           <g key={v}>
@@ -75,7 +74,7 @@ export default function Regression({ lang }: ObjectProps) {
             stroke={INK.navy} strokeDasharray="1.25 .85" strokeWidth=".4" />}
         </g>
         {points.map((p, i) => (
-          <circle key={i} className="s3-fit-point" cx={x(p.x)} cy={y(p.y)} r={i === selected ? 1.35 : 1}
+          <g key={i}><circle className="s3-fit-point" cx={x(p.x)} cy={y(p.y)} r={i === selected ? 1.35 : 1}
             fill={i === selected ? INK.lime : PAPER} stroke={INK.navy} strokeWidth=".25"
             tabIndex={0} role="button" aria-label={`${label('Punto', 'Point')} ${i + 1}: x ${p.x.toFixed(1)}, y ${p.y.toFixed(1)}`}
             aria-pressed={i === selected} style={{ cursor: 'grab', touchAction: 'none' }}
@@ -89,6 +88,9 @@ export default function Regression({ lang }: ObjectProps) {
               if (dx || dy) { e.preventDefault(); e.stopPropagation(); move(i, { x: p.x + step * dx, y: p.y + step * dy }); }
               if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(i); }
             }} />
+            <circle className="science-point-ring" cx={x(p.x)} cy={y(p.y)} r={i === selected ? 2.6 : 2.25}
+              fill="none" stroke={INK.blue} strokeWidth=".25" pointerEvents="none" />
+          </g>
         ))}
         <path d="M9,44h6" stroke={INK.blue} strokeWidth=".45" />
         <text x="17" y="44.7">{label('MCO', 'OLS')} β {least?.slope.toFixed(3) ?? '—'}</text>
@@ -97,10 +99,10 @@ export default function Regression({ lang }: ObjectProps) {
       </svg>
       <div style={{ position: 'absolute', bottom: 0, left: 9 * MM, right: 3 * MM, display: 'flex',
         justifyContent: 'space-between', alignItems: 'center', fontFamily: FONT.code, fontSize: pt(6) * MM }}>
-        <output aria-label={label('Diagnóstico del punto', 'Point diagnostics')}>
+        <output className="science-reading" aria-label={label('Diagnóstico del punto', 'Point diagnostics')}>
           {String(selected + 1).padStart(2, '0')} · hᵢ {stats?.leverage.toFixed(3) ?? '—'} · Cook Dᵢ {stats?.cook?.toFixed(3) ?? '—'}
         </output>
-        <button type="button" style={{ font: 'inherit', color: INK.navy, background: PAPER, border: '1px solid', cursor: 'pointer' }}
+        <button className="science-tab" type="button" style={{ cursor: 'pointer' }}
           onPointerDown={(e) => e.stopPropagation()} onClick={() => { setPoints(initial); setSelected(initial.length - 1); }}>
           {label('Reiniciar', 'Reset')}
         </button>

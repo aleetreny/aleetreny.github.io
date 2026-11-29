@@ -1,15 +1,15 @@
+import '../petri/instrument.css';
 import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
+import { inkTones } from '../petri/ink';
 import { advance, AGENTS, CENTRE, createCulture, GRID, placeFood, RADIUS } from './model';
 
 const FIELD = 54;
 const ratio = FIELD / GRID;
-const palette = [PAPER, TINT.selectedSoft, TINT.blueSoft, TINT.blueSoft, INK.blue, INK.blue, TINT.blueHover].map(
-  (c) => [1, 3, 5].map((start) => parseInt(c.slice(start, start + 2), 16)),
-);
+const palette = inkTones([PAPER, TINT.selectedSoft, TINT.blueSoft, INK.blue, INK.navy]);
 const arrows: Record<string, [number, number]> = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
 
 export default function Physarum({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
@@ -36,7 +36,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
     const draw = () => {
       const data = image.data;
       for (let i = 0, p = 0; i < culture.trail.length; i += 1, p += 4) {
-        const [r, g, b] = palette[Math.max(0, Math.min(6, Math.floor(culture.trail[i] * 9 - 0.7)))];
+        const [r, g, b] = palette[Math.max(0, Math.min(255, Math.round(culture.trail[i] * 350 - 13)))];
         data[p] = r;
         data[p + 1] = g;
         data[p + 2] = b;
@@ -45,13 +45,14 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
       sourceCtx.putImageData(image, 0, 0);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'low';
       ctx.drawImage(source, 0, 0, el.width, el.height);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.lineWidth = 0.25 / ratio;
-      for (const food of culture.food) {
+      for (const [index, food] of culture.food.entries()) {
         ctx.beginPath();
-        ctx.arc(food.x, food.y, 1.65, 0, Math.PI * 2);
-        ctx.fillStyle = INK.lime;
+        ctx.arc(food.x, food.y, 1.45, 0, Math.PI * 2);
+        ctx.fillStyle = index === culture.food.length - 1 ? INK.lime : PAPER;
         ctx.fill();
         ctx.strokeStyle = INK.navy;
         ctx.stroke();
@@ -96,7 +97,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
         <circle cx="30" cy="30" r="28.85" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="30" cy="30" r="27.25" fill={TINT.fieldLine} stroke={INK.navy} strokeWidth=".25" />
       </svg>
-      <button
+      <button className="science-focus"
         type="button" data-nodrag data-action="food"
         aria-label={tx({ es: 'Depositar alimento. Usa las flechas para elegir el punto.', en: 'Place food. Use the arrow keys to aim.' }, lang)}
         onPointerDown={(event) => { event.stopPropagation(); setAim(null); }}
@@ -123,7 +124,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
         <path d="M 2 29 A 28 28 0 0 1 23 2.9" stroke={PAPER} strokeWidth=".25" fill="none" />
         <rect x="17" y="45" width="26" height="10" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <text x="30" y="48.8" fontFamily={FONT.text} fontSize={pt(7.5)} fontStyle="italic" textAnchor="middle" fill={INK.navy}>P. polycephalum</text>
-        <text x="30" y="52.6" fontFamily={FONT.code} fontSize={pt(6)} textAnchor="middle" fill={INK.navy}>{AGENTS} {tx({ es: 'agentes', en: 'agents' }, lang)}</text>
+        <text x="30" y="52.6" fontFamily={FONT.code} fontSize={pt(5.5)} textAnchor="middle" fill={TINT.muted}>{AGENTS} {tx({ es: 'agentes', en: 'agents' }, lang)}</text>
         {aim && <path transform={`translate(${3 + aim[0] * ratio} ${3 + aim[1] * ratio})`} d="M-2 0h4 M0-2v4" stroke={INK.navy} strokeWidth=".25" />}
       </svg>
     </div>

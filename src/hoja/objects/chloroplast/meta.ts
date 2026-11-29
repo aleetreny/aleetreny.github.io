@@ -4,7 +4,7 @@ export const meta: ObjectMeta = {
   kind: 'chloroplast',
   cluster: 'S1',
   name: { es: 'Portaobjetos de elodea', en: 'Elodea slide' },
-  caption: { es: 'Abre el ocular y observa la corriente celular.', en: 'Open the eyepiece to watch cellular streaming.' },
+  caption: { es: 'Abre el ocular y ajusta la lámpara. Velocidad ilustrativa.', en: 'Open the eyepiece and adjust the lamp. Illustrative streaming speed.' },
   size: { w: 75, h: 25 },
   scale: 'real',
   dims: [

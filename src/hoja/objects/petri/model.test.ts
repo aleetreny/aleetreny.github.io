@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, createField, diffusionLimit, DT, DU, DV, REGIMES } from './model';
+import { advance, createField, diffusionLimit, DT, DU, DV, N, REGIMES } from './model';
 
 describe('Gray–Scott integration', () => {
   it('uses a positive nine-point diffusion stencil at the chosen step', () => {
@@ -25,4 +25,17 @@ describe('Gray–Scott integration', () => {
       expect(field.v.every((v) => Number.isFinite(v) && v >= 0)).toBe(true);
     }
   });
+});
+
+it('applies distinct axial and diagonal weights to a one-cell diffusion impulse', () => {
+  const field = createField();
+  field.u.fill(0);
+  field.v.fill(0);
+  const centre = Math.floor(N / 2) * (N + 1);
+  field.u[centre] = 1;
+  advance(field, { f: 0, k: 0 }, 1);
+  expect(field.u[centre]).toBeCloseTo(1 - 20 * DU * DT / 6, 7);
+  expect(field.u[centre + 1]).toBeCloseTo(4 * DU * DT / 6, 7);
+  expect(field.u[centre + N + 1]).toBeCloseTo(DU * DT / 6, 7);
+  expect(field.u[centre + 2 * N]).toBe(0);
 });

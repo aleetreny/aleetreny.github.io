@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { advance, AGENTS, CENTRE, createCulture, GRID, placeFood, RADIUS } from './model';
+import { advance, AGENTS, CENTRE, createCulture, GRID, placeFood, RADIUS, steer, TURN_ANGLE } from './model';
 
 it('holds the agent count and maintains single occupancy and nonnegative trails', () => {
   const culture = createCulture();
@@ -35,4 +35,12 @@ it('forms a reinforced connected trail across the three seeded food sites', () =
     }
   }
   expect(patches.map((patch) => patch.some((i) => found.has(i)))).toEqual([true, true, true]);
+});
+
+it('holds forward, turns toward the stronger side, or explores either side when forward is weakest', () => {
+  expect(steer(0, 1, 3, 2, () => 0)).toBe(0);
+  expect(steer(0, 3, 2, 1, () => 0)).toBe(64 - TURN_ANGLE);
+  expect(steer(0, 1, 2, 3, () => 0)).toBe(TURN_ANGLE);
+  expect(steer(0, 2, 1, 3, () => 0)).toBe(64 - TURN_ANGLE);
+  expect(steer(0, 2, 1, 3, () => 0.9)).toBe(TURN_ANGLE);
 });

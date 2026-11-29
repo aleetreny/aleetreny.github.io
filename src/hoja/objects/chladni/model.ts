@@ -1,17 +1,17 @@
 import { clamp, mulberry32 } from '../../../lib/world/rng';
 
 // Illustrative frequencies follow the thin-plate n²+m² scaling. No measured
-// brass spectrum is implied: this is the free-square cosine Ritz model.
+// brass spectrum is implied. These are illustrative cosine superpositions.
 export const MODES = [
   { n: 1, m: 2, sign: -1 }, { n: 1, m: 3, sign: 1 },
   { n: 2, m: 3, sign: -1 }, { n: 1, m: 4, sign: 1 },
   { n: 2, m: 4, sign: -1 }, { n: 3, m: 4, sign: 1 },
 ].map((mode) => ({ ...mode, hz: 24 * (mode.n ** 2 + mode.m ** 2) }));
 const N = 96;
-const COUNT = 1450;
+const COUNT = 5400;
 const maps = new Map<number, Float32Array>();
 
-function fieldFor(index: number) {
+export function fieldFor(index: number) {
   const cached = maps.get(index);
   if (cached) return cached;
   const { n, m, sign } = MODES[index];
@@ -56,7 +56,7 @@ export function vibrate(bed: Bed) {
     // interpolant. Amplitude-dependent kicks shake grains out of antinodes.
     const gx = (b - a + mixed * fy) * amp;
     const gy = (c - a + mixed * fx) * amp;
-    const jitter = shake + Math.abs(amp) * 0.006;
+    const jitter = shake + 0.0018 + Math.abs(amp) * 0.006;
     grains[i] = clamp(grains[i] - 0.44 * gx + (random() - 0.5) * jitter, 0.012, 0.988);
     grains[i + 1] = clamp(grains[i + 1] - 0.44 * gy + (random() - 0.5) * jitter, 0.012, 0.988);
   }
