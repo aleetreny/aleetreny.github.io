@@ -1,8 +1,8 @@
 // Original orbital probe game engine ("SONDA-06") in LCD millimetres (62 × 56).
 //
 // A micro-probe drifts through moving gravitating masses. Newtonian gravity
-// bends its path via a symplectic Velocity Verlet integrator (conserving
-// mechanical energy in static fields); steer with limited thruster fuel and
+// bends its path via a symplectic Velocity Verlet integrator (bounding
+// mechanical energy error in static fields); steer with limited thruster fuel and
 // collect orbital data samples to refuel. Thirty seconds is a strong run.
 
 import { mulberry32 } from '../../../lib/world/rng';
@@ -113,6 +113,7 @@ export function verletStep(
   thrustAx: number,
   thrustAy: number,
   dt: number,
+  nextMasses: readonly GravityMass[] = masses,
 ): { x: number; y: number; vx: number; vy: number } {
   if (dt <= 0) return { ...body };
   const g0 = gravityAccel(body.x, body.y, masses);
@@ -122,7 +123,7 @@ export function verletStep(
   const nx = body.x + body.vx * dt + 0.5 * ax0 * dt * dt;
   const ny = body.y + body.vy * dt + 0.5 * ay0 * dt * dt;
 
-  const g1 = gravityAccel(nx, ny, masses);
+  const g1 = gravityAccel(nx, ny, nextMasses);
   const ax1 = g1.ax + thrustAx;
   const ay1 = g1.ay + thrustAy;
 
@@ -253,8 +254,22 @@ export function stepGame(state: GameState, input: SteerInput, dt: number): GameS
   // Gentle downward cosmic drift keeps the probe falling unless countered or slingshot.
   const driftAy = 3.2;
 
-  // Integrate probe with symplectic Velocity Verlet.
-  const moved = verletStep(state.probe, state.masses, thrustAx, thrustAy + driftAy, h);
+  // Drift masses upward through the falling corridor and recycle off-screen ones.
+  let nextId = state.nextId;
+  const elapsed = state.elapsed + h;
+  const targetMasses = elapsed > 22 ? 5 : elapsed > 10 ? 4 : 3;
+
+  const advancedMasses = state.masses.map((m) => {
+    let mx = m.x + m.vx * h;
+    const my = m.y + m.vy * h;
+    let mvx = m.vx;
+    if (mx < m.r + 3) { mx = m.r + 3; mvx = Math.abs(mvx); }
+    if (mx > LCD_W - m.r - 3) { mx = LCD_W - m.r - 3; mvx = -Math.abs(mvx); }
+    return { ...m, x: mx, y: my, vx: mvx };
+  });
+
+  // Sample the moving potential at both ends of the Verlet step.
+  const moved = verletStep(state.probe, state.masses, thrustAx, thrustAy + driftAy, h, advancedMasses);
 
   // Soft magnetic guide rails on left/right chamber edges; top/bottom are open telemetry horizons.
   let px = moved.x;
@@ -276,22 +291,7 @@ export function stepGame(state: GameState, input: SteerInput, dt: number): GameS
   const fuelBurn = (canThrust ? 0.145 * thrustMag : 0) + 0.022;
   let fuel = Math.max(0, state.probe.fuel - fuelBurn * h);
 
-  // Drift masses upward through the falling corridor and recycle off-screen ones.
-  let nextId = state.nextId;
-  const elapsed = state.elapsed + h;
-  const targetMasses = elapsed > 22 ? 5 : elapsed > 10 ? 4 : 3;
-
-  const masses: GravityMass[] = [];
-  for (const m of state.masses) {
-    let mx = m.x + m.vx * h;
-    const my = m.y + m.vy * h;
-    let mvx = m.vx;
-    if (mx < m.r + 3) { mx = m.r + 3; mvx = Math.abs(mvx); }
-    if (mx > LCD_W - m.r - 3) { mx = LCD_W - m.r - 3; mvx = -Math.abs(mvx); }
-    if (my > -m.r - 8) {
-      masses.push({ ...m, x: mx, y: my, vx: mvx });
-    }
-  }
+  const masses = advancedMasses.filter((m) => m.y > -m.r - 8);
   while (masses.length < targetMasses) {
     masses.push(spawnMass(nextId++, rand, elapsed, true));
   }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import settings from '../../../../fixtures/site-settings.json';
 import { SPRING } from '../../tokens';
 import { lambertLeafLighting, stepSpring } from './spring';
 import {
@@ -16,6 +17,12 @@ import {
 describe('passport stamps & layout', () => {
   it('loads all 60 stamps from site-settings fixture with photos', () => {
     expect(PASSPORT_STAMPS).toHaveLength(60);
+    const source = settings.find((row) => row.key === 'board.passport')?.value as ReadonlyArray<{
+      id: string; page: number; note: unknown; assetUrl?: string;
+    }>;
+    const fields = ({ id, page, note, assetUrl }: typeof source[number]) => ({ id, page, note, assetUrl });
+    expect(PASSPORT_STAMPS.map(fields)).toEqual(source.map(fields));
+    expect(new Set(PASSPORT_STAMPS.map((stamp) => stamp.id)).size).toBe(60);
     for (const stamp of PASSPORT_STAMPS) {
       expect(stamp.code.length).toBeGreaterThanOrEqual(2);
       expect(stamp.page).toBeGreaterThanOrEqual(1);

@@ -18,6 +18,8 @@ export type CalcState = {
   ops: CalcOp[];
   /** Current editable entry string in base 10. */
   entry: string;
+  /** Unrounded numeric value when the entry was computed. */
+  value: number | null;
   /** True when the next digit replaces `entry` instead of appending. */
   fresh: boolean;
   /** True when `entry` holds an evaluated result (after `=`). */
@@ -43,6 +45,7 @@ export function createCalculatorState(): CalcState {
     values: [],
     ops: [],
     entry: '0',
+    value: null,
     fresh: true,
     justEvaluated: false,
     lastOp: null,
@@ -70,85 +73,81 @@ function applyOp(a: number, op: CalcOp, b: number): number {
 /** Round away IEEE-754 noise (e.g. 0.1 + 0.2 → 0.3) and fit the 10-digit LCD. */
 export function formatDecimal(value: number): string {
   if (!Number.isFinite(value)) return 'Err';
-  // Snap values within 1e-12 of zero to exact 0 (avoid -0 and 1e-17 drift)
-  if (Math.abs(value) < 1e-12) return '0';
+  if (value === 0) return '0';
 
   const abs = Math.abs(value);
-  if (abs >= 1e10 || abs < 1e-6) {
-    // Compact scientific notation fitting 10 characters (e.g. 1.2345E12)
-    const exp = value.toExponential(4).replace('e+', 'E').replace('e', 'E');
-    return exp.replace(/\.?0+E/, 'E');
-  }
+  const budget = MAX_DIGITS - Number(value < 0);
+  const scientific = () => {
+    // A negative three-digit exponent uses one additional physical LCD cell.
+    const precision = value < 0 && abs < 1e-99 ? 3 : 4;
+    return value.toExponential(precision).replace('e+', 'E').replace('e', 'E').replace(/\.?0+E/, 'E');
+  };
+  if (abs >= 10 ** budget || abs < 1e-6) return scientific();
 
   // Round to 10 significant digits to eliminate binary float artifacts
   const cleaned = Number(value.toPrecision(10));
   const raw = String(cleaned);
   if (!raw.includes('e') && !raw.includes('E')) {
     const digitsOnly = raw.replace(/[^0-9]/g, '');
-    if (digitsOnly.length <= MAX_DIGITS) return raw;
+    if (digitsOnly.length <= budget) return raw;
     // Trim fractional digits to fit MAX_DIGITS
     const [intPart] = raw.split('.');
     const intDigits = intPart.replace('-', '').length;
-    const fracBudget = Math.max(0, MAX_DIGITS - intDigits);
-    return String(Number(cleaned.toFixed(fracBudget)));
+    const fracBudget = Math.max(0, budget - intDigits);
+    const rounded = String(Number(cleaned.toFixed(fracBudget)));
+    return rounded.replace(/[^0-9]/g, '').length <= budget ? rounded : scientific();
   }
-  return cleaned.toExponential(4).replace('e+', 'E').replace('e', 'E');
+  return scientific();
 }
-
-const B13_DIGITS = '0123456789AbC';
 
 /** Format a number honestly in base 13 (0-9, A=10, b=11, C=12).
  *  54₁₀ = 4×13 + 2 → "42". */
 export function formatBase13(value: number): string {
   if (!Number.isFinite(value)) return 'Err';
   if (Math.abs(value) < 1e-10) return '0';
-  const neg = value < 0;
+  if (value === 0) return '0';
+  const sign = value < 0 ? '-' : '';
   const abs = Math.abs(value);
-  if (abs >= 13 ** 8) return formatDecimal(value);
-
-  const intVal = Math.floor(abs + 1e-9);
-  const fracVal = Math.max(0, abs - intVal);
-  let intStr = '';
-  let n = intVal;
-  if (n === 0) {
-    intStr = '0';
-  } else {
-    while (n > 0) {
-      intStr = B13_DIGITS[n % 13] + intStr;
-      n = Math.floor(n / 13);
-    }
+  const budget = MAX_DIGITS - sign.length;
+  const exponent = Math.floor(Math.log(abs) / Math.log(13));
+  if (exponent >= budget || exponent < -3) {
+    const suffix = `E${exponent.toString(13).toUpperCase().replace(/B/g, 'b')}`;
+    const power = 13 ** exponent;
+    const mantissa = power > 0 ? abs / power : abs * 13 ** 120 / 13 ** (exponent + 120);
+    return sign + base13Digits(mantissa, budget - suffix.length) + suffix;
   }
+  return sign + base13Digits(abs, budget);
+}
 
-  if (fracVal < 1e-7) return (neg ? '-' : '') + intStr;
-  let fracStr = '';
-  let f = fracVal;
-  const maxFrac = Math.max(0, MAX_DIGITS - intStr.length - 1);
-  for (let i = 0; i < Math.min(4, maxFrac); i += 1) {
-    f *= 13;
-    const d = Math.floor(f + 1e-9);
-    fracStr += B13_DIGITS[Math.min(12, d)];
-    f -= d;
-    if (f < 1e-6) break;
-  }
-  fracStr = fracStr.replace(/0+$/, '');
-  return (neg ? '-' : '') + (fracStr ? `${intStr}.${fracStr}` : intStr);
+function base13Digits(value: number, cells: number): string {
+  const whole = Math.floor(value);
+  const integer = whole.toString(13).toUpperCase().replace(/B/g, 'b');
+  const places = Math.min(5, Math.max(0, cells - integer.length));
+  const scale = 13 ** places;
+  const fraction = Math.round((value - whole) * scale);
+  const roundedInteger = (whole + Math.floor(fraction / scale)).toString(13).toUpperCase().replace(/B/g, 'b');
+  const tail = (fraction % scale).toString(13).padStart(places, '0').replace(/0+$/, '')
+    .toUpperCase().replace(/B/g, 'b');
+  return tail ? `${roundedInteger}.${tail}` : roundedInteger;
 }
 
 /** Collapse all pending operators with precedence >= minPrec. */
-function reduceStack(values: number[], ops: CalcOp[], minPrec: number): { values: number[]; ops: CalcOp[]; error: boolean } {
+function reduceStack(values: number[], ops: CalcOp[], minPrec: number): { values: number[]; ops: CalcOp[]; error: boolean; lastOp: CalcState['lastOp'] } {
   const v = [...values];
   const o = [...ops];
+  let lastOp: CalcState['lastOp'] = null;
   while (o.length > 0 && precedence(o[o.length - 1]) >= minPrec) {
     const op = o.pop()!;
     const b = v.pop()!;
     const a = v.pop()!;
     const res = applyOp(a, op, b);
+    lastOp = { op, rhs: b };
     if (!Number.isFinite(res)) {
-      return { values: [], ops: [], error: true };
+      return { values: [], ops: [], error: true, lastOp: null };
     }
     v.push(res);
   }
-  return { values: v, ops: o, error: false };
+  return { values: v, ops: o, error: false, lastOp };
 }
 
 function formatTape(values: number[], ops: CalcOp[], trailing?: string): string {
@@ -179,15 +178,15 @@ export function clearButtonMode(state: CalcState): 'C' | 'AC' {
 export function displayText(state: CalcState): string {
   if (state.error) return 'Err';
   // While actively typing digits in decimal, show exact keystrokes (e.g. "0.0")
-  if (!state.fresh && !state.base13) return state.entry;
-  const numeric = Number(state.entry);
+  if (!state.fresh && state.value === null && !state.base13) return state.entry;
+  const numeric = state.value ?? Number(state.entry);
   if (!Number.isFinite(numeric)) return 'Err';
-  return state.base13 ? formatBase13(numeric) : state.fresh ? formatDecimal(numeric) : state.entry;
+  return state.base13 ? formatBase13(numeric) : formatDecimal(numeric);
 }
 
 export function toggleBase13(state: CalcState): CalcState {
   const nextBase13 = !state.base13;
-  const numeric = Number(state.entry);
+  const numeric = state.value ?? Number(state.entry);
   const reached42 = nextBase13 && !state.error && Math.abs(numeric - 54) < 1e-9;
   return {
     ...state,
@@ -202,10 +201,10 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
   }
 
   if (key === 'C') {
-    if (state.error || (state.fresh && state.entry === '0')) {
+    if (clearButtonMode(state) === 'AC') {
       return { ...createCalculatorState(), base13: state.base13, answer42Count: state.answer42Count };
     }
-    return { ...state, entry: '0', fresh: true, justEvaluated: false };
+    return { ...state, entry: '0', value: null, fresh: false, justEvaluated: false, lastOp: null };
   }
 
   // Any other key after an error starts cleanly
@@ -215,7 +214,7 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
 
   // Backspace
   if (key === 'BS') {
-    if (base.fresh || base.justEvaluated) return base;
+    if (base.fresh || base.value !== null) return base;
     if (base.entry.length <= 1 || (base.entry.length === 2 && base.entry.startsWith('-'))) {
       return { ...base, entry: '0', fresh: true };
     }
@@ -230,20 +229,22 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
         values: [],
         ops: [],
         entry: key,
+        value: null,
+        lastOp: null,
         fresh: false,
         justEvaluated: false,
         tape: '',
         hintBase13: false,
       };
     }
-    if (base.fresh || base.entry === '0') {
-      return { ...base, entry: key, fresh: false };
+    if (base.fresh || base.value !== null || base.entry === '0') {
+      return { ...base, entry: key, value: null, fresh: false };
     }
-    if (base.entry === '-0') {
+    if (base.entry === '-0' && base.value === null) {
       return { ...base, entry: `-${key}`, fresh: false };
     }
     const digitCount = base.entry.replace(/[^0-9]/g, '').length;
-    if (digitCount >= MAX_DIGITS) return base;
+    if (digitCount + Number(base.entry.startsWith('-')) >= MAX_DIGITS) return base;
     return { ...base, entry: base.entry + key, fresh: false };
   }
 
@@ -255,14 +256,16 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
         values: [],
         ops: [],
         entry: '0.',
+        value: null,
+        lastOp: null,
         fresh: false,
         justEvaluated: false,
         tape: '',
         hintBase13: false,
       };
     }
-    if (base.fresh) {
-      return { ...base, entry: '0.', fresh: false };
+    if (base.fresh || base.value !== null) {
+      return { ...base, entry: '0.', value: null, fresh: false };
     }
     if (base.entry.includes('.')) return base;
     return { ...base, entry: `${base.entry}.`, fresh: false };
@@ -270,24 +273,29 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
 
   // Sign toggle ±
   if (key === '±') {
-    if (base.entry === '0') return base;
+    if (base.fresh && base.ops.length > 0) return { ...base, entry: '-0', value: null, fresh: false };
+    if (base.value !== null) return { ...base, value: -base.value, entry: formatDecimal(-base.value) };
+    if (!base.entry.startsWith('-') && base.entry.replace('.', '').length >= MAX_DIGITS) return base;
     const toggled = base.entry.startsWith('-') ? base.entry.slice(1) : `-${base.entry}`;
-    return { ...base, entry: toggled };
+    return { ...base, entry: toggled, fresh: false };
   }
 
   // Percentage %
   if (key === '%') {
-    const current = Number(base.entry);
+    const current = base.value ?? Number(base.entry);
     if (!Number.isFinite(current)) return base;
     const lastOp = base.ops[base.ops.length - 1];
     // For additive ops (a + b% or a − b%), b% is a * b / 100 (classic pocket calculator)
     const pct =
       (lastOp === '+' || lastOp === '−') && base.values.length > 0
-        ? (base.values[base.values.length - 1] * current) / 100
+        ? base.values[base.values.length - 1] * (current / 100)
         : current / 100;
+    if (!Number.isFinite(pct)) return { ...base, error: true };
     return {
       ...base,
       entry: formatDecimal(pct),
+      value: pct,
+      lastOp: null,
       fresh: false,
       justEvaluated: false,
     };
@@ -299,20 +307,21 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
     if (base.fresh && base.ops.length > 0 && !base.justEvaluated) {
       // If we downgraded from ×/÷ to +/−, collapse earlier stack now
       const reduced = reduceStack(base.values, base.ops.slice(0, -1), precedence(key));
-      if (reduced.error) return { ...createCalculatorState(), error: true, base13: base.base13 };
+      if (reduced.error) return { ...createCalculatorState(), error: true, base13: base.base13, answer42Count: base.answer42Count };
       const finalOps = [...reduced.ops, key];
       return {
         ...base,
         values: reduced.values,
         ops: finalOps,
         entry: formatDecimal(reduced.values[reduced.values.length - 1]),
+        value: reduced.values[reduced.values.length - 1],
         tape: formatTape(reduced.values, finalOps),
         hintBase13: false,
       };
     }
 
-    const current = Number(base.entry);
-    if (!Number.isFinite(current)) return { ...createCalculatorState(), error: true, base13: base.base13 };
+    const current = base.value ?? Number(base.entry);
+    if (!Number.isFinite(current)) return { ...createCalculatorState(), error: true, base13: base.base13, answer42Count: base.answer42Count };
 
     const nextValues = base.justEvaluated ? [current] : [...base.values, current];
     const existingOps = base.justEvaluated ? [] : base.ops;
@@ -328,6 +337,7 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
       values: reduced.values,
       ops: nextOps,
       entry: formatDecimal(shown),
+      value: shown,
       fresh: true,
       justEvaluated: false,
       tape: formatTape(reduced.values, nextOps),
@@ -337,14 +347,14 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
 
   // Equals =
   if (key === '=') {
-    const current = Number(base.entry);
+    const current = base.value ?? Number(base.entry);
     if (!Number.isFinite(current)) {
       return { ...createCalculatorState(), error: true, base13: base.base13, answer42Count: base.answer42Count };
     }
 
     // Repeated equals: re-apply last operation
     if (base.ops.length === 0) {
-      if (!base.lastOp) return base;
+      if (!base.justEvaluated || !base.lastOp) return base;
       const res = applyOp(current, base.lastOp.op, base.lastOp.rhs);
       if (!Number.isFinite(res)) {
         return { ...createCalculatorState(), error: true, base13: base.base13, answer42Count: base.answer42Count };
@@ -354,6 +364,7 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
       return {
         ...base,
         entry: formatted,
+        value: res,
         fresh: true,
         justEvaluated: true,
         tape: `${formatDecimal(current)} ${base.lastOp.op} ${formatDecimal(base.lastOp.rhs)} =`,
@@ -363,7 +374,6 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
     }
 
     const sixByNine = isSixTimesNine(base.values, base.ops, current);
-    const finalOp = base.ops[base.ops.length - 1];
     const tape = `${formatTape(base.values, base.ops, formatDecimal(current))} =`;
     const reduced = reduceStack([...base.values, current], base.ops, 0);
     if (reduced.error || reduced.values.length === 0) {
@@ -378,9 +388,10 @@ export function pressCalcKey(state: CalcState, key: CalcKey): CalcState {
       values: [],
       ops: [],
       entry: formatted,
+      value: result,
       fresh: true,
       justEvaluated: true,
-      lastOp: { op: finalOp, rhs: current },
+      lastOp: reduced.lastOp,
       tape,
       hintBase13: sixByNine,
       answer42Count: base.answer42Count + (is42 ? 1 : 0),

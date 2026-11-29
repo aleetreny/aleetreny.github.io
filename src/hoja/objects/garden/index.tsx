@@ -5,9 +5,10 @@
 // (137.508°). Clicking a cell waters it, driving water-limited logistic growth
 // in time. Pauses completely when `active` is false.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
-import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt } from '../../tokens';
+import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
 import type { ObjectProps } from '../types';
 import {
@@ -57,7 +58,7 @@ function drawTray(
     ctx.save();
 
     // Cell well background (soft cold paper in day, navy well in UV).
-    ctx.fillStyle = isUv ? OVERPRINT.navyOnLime : TINT.paperSoft;
+    ctx.fillStyle = isUv ? INK.navy : TINT.paperSoft;
     ctx.globalAlpha = isUv ? 0.55 : 0.72;
     ctx.fillRect(x0, y0, CELL_W, CELL_H);
     ctx.globalAlpha = 1;
@@ -77,7 +78,7 @@ function drawTray(
       const rr = maxR * (0.2 + cell.ripple * 1.05);
       ctx.beginPath();
       ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-      ctx.strokeStyle = isUv ? INK.lime : INK.blue;
+      ctx.strokeStyle = isUv ? TINT.blueSoft : INK.blue;
       ctx.globalAlpha = (1 - cell.ripple) * 0.75;
       ctx.lineWidth = 0.35;
       ctx.stroke();
@@ -86,7 +87,7 @@ function drawTray(
 
     // Center datum crosshair beneath the plant.
     ctx.strokeStyle = isUv ? INK.blue : TINT.line;
-    ctx.lineWidth = 0.18;
+    ctx.lineWidth = 0.25;
     ctx.beginPath();
     ctx.moveTo(cx - 2.2, cy);
     ctx.lineTo(cx + 2.2, cy);
@@ -134,10 +135,10 @@ function drawTray(
             const lw = isNeedle ? lr * 0.24 : isSpike ? lr * 0.52 : lr * 0.62;
             ctx.ellipse(lr * 0.45, 0, lr, lw, 0, 0, Math.PI * 2);
             const activeTip = cell.moisture > 0.45 || isUv;
-            ctx.fillStyle = activeTip ? INK.lime : (isSpike ? INK.blue : TINT.blueSoft);
+            ctx.fillStyle = activeTip ? TINT.blueSoft : (isSpike ? INK.blue : TINT.blueSoft);
             ctx.fill();
-            ctx.strokeStyle = isUv ? INK.lime : INK.navy;
-            ctx.lineWidth = 0.18;
+            ctx.strokeStyle = isUv ? TINT.blueSoft : INK.navy;
+            ctx.lineWidth = 0.25;
             ctx.stroke();
             ctx.restore();
           } else {
@@ -167,16 +168,16 @@ function drawTray(
       if (isUv && spec.lsystem) {
         ctx.beginPath();
         ctx.arc(0, 0, maxR * 0.42, -0.5, -0.5 + (spec.lsystem.angleDeg * Math.PI) / 180);
-        ctx.strokeStyle = INK.lime;
+        ctx.strokeStyle = TINT.blueSoft;
         ctx.setLineDash([0.7, 0.7]);
-        ctx.lineWidth = 0.22;
+        ctx.lineWidth = 0.25;
         ctx.stroke();
         ctx.setLineDash([]);
       }
       // Root crown dot.
       ctx.beginPath();
       ctx.arc(0, 0, 0.85, 0, Math.PI * 2);
-      ctx.fillStyle = isUv ? INK.lime : INK.navy;
+      ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
       ctx.fill();
     } else {
       const prims = buildPhyllotaxis(spec, cell.seed, cell.age, maxR);
@@ -197,10 +198,10 @@ function drawTray(
           ctx.quadraticCurveTo((rIn + rOut) * 0.55, -2.1 * rayScale, rOut, 0);
           ctx.quadraticCurveTo((rIn + rOut) * 0.55, 2.1 * rayScale, rIn, 0.9);
           ctx.closePath();
-          ctx.fillStyle = isUv ? INK.navy : (cell.moisture > 0.55 ? TINT.limePale : PAPER);
+          ctx.fillStyle = isUv ? INK.navy : (cell.moisture > 0.55 ? TINT.blueSoft : PAPER);
           ctx.fill();
-          ctx.strokeStyle = isUv ? INK.lime : INK.navy;
-          ctx.lineWidth = 0.22;
+          ctx.strokeStyle = isUv ? TINT.blueSoft : INK.navy;
+          ctx.lineWidth = 0.25;
           ctx.stroke();
           ctx.restore();
         }
@@ -218,7 +219,7 @@ function drawTray(
           ctx.beginPath();
           ctx.arc(0, 0, rDot, 0, Math.PI * 2);
           ctx.fillStyle = i < 8 && (cell.moisture > 0.45 || isUv)
-            ? INK.lime
+            ? TINT.blueSoft
             : (i % 2 === 0 ? (isUv ? PAPER : INK.navy) : INK.blue);
           ctx.fill();
         } else {
@@ -233,10 +234,10 @@ function drawTray(
 
           const isMeristem = i < 5;
           if (isUv) {
-            ctx.fillStyle = isMeristem ? INK.lime : (p.maturity > 0.6 ? INK.navy : INK.blue);
+            ctx.fillStyle = isMeristem ? TINT.blueSoft : (p.maturity > 0.6 ? INK.navy : INK.blue);
           } else {
             ctx.fillStyle = isMeristem && cell.moisture > 0.45
-              ? INK.lime
+              ? TINT.blueSoft
               : p.maturity > 0.65
                 ? PAPER
                 : p.maturity > 0.3
@@ -244,17 +245,17 @@ function drawTray(
                   : TINT.blueSoft;
           }
           ctx.fill();
-          ctx.strokeStyle = isUv ? (isMeristem ? OVERPRINT.navyOnLime : TINT.limePale) : INK.navy;
-          ctx.lineWidth = 0.22;
+          ctx.strokeStyle = isUv ? (isMeristem ? INK.navy : TINT.blueSoft) : INK.navy;
+          ctx.lineWidth = 0.25;
           ctx.stroke();
 
           // Central midrib hairline.
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(L * 0.68, 0);
-          ctx.strokeStyle = isUv ? INK.lime : INK.blue;
+          ctx.strokeStyle = isUv ? TINT.blueSoft : INK.blue;
           ctx.globalAlpha = 0.55;
-          ctx.lineWidth = 0.14;
+          ctx.lineWidth = 0.25;
           ctx.stroke();
           ctx.globalAlpha = 1;
         }
@@ -262,9 +263,9 @@ function drawTray(
       }
       // UV-only Fibonacci parastichy trace (connecting every 5th primordium).
       if (isUv && prims.length > 10) {
-        ctx.strokeStyle = INK.lime;
+        ctx.strokeStyle = TINT.blueSoft;
         ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 0.18;
+        ctx.lineWidth = 0.25;
         for (let start = 0; start < 5; start += 1) {
           ctx.beginPath();
           for (let i = start; i < prims.length; i += 5) {
@@ -279,18 +280,18 @@ function drawTray(
     ctx.restore();
 
     // ---- Cell perimeter hairline & selection frame ----
-    ctx.strokeStyle = isSel ? (isUv ? INK.lime : INK.blue) : (isUv ? TINT.blueSoft : INK.navy);
-    ctx.lineWidth = isSel ? 0.5 : 0.25;
+    ctx.strokeStyle = isSel ? INK.lime : (isUv ? TINT.blueSoft : INK.navy);
+    ctx.lineWidth = 0.25;
     ctx.strokeRect(x0 + 0.125, y0 + 0.125, CELL_W - 0.25, CELL_H - 0.25);
 
     // Cell top-left code & Latin genus.
     ctx.font = `500 ${pt(5.2)}px ${FONT.code}`;
-    ctx.fillStyle = isUv ? INK.lime : INK.navy;
+    ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
     ctx.textAlign = 'left';
     ctx.fillText(spec.cellCode, x0 + 1.8, y0 + 3.6);
 
     ctx.font = `italic 400 ${pt(5.5)}px ${FONT.text}`;
-    ctx.fillStyle = isUv ? TINT.limePale : TINT.muted;
+    ctx.fillStyle = isUv ? TINT.blueSoft : TINT.muted;
     ctx.textAlign = 'right';
     ctx.fillText(spec.latin, x0 + CELL_W - 1.8, y0 + 3.6);
 
@@ -300,11 +301,11 @@ function drawTray(
     const barY = y0 + CELL_H - 2.6;
     ctx.fillStyle = isUv ? INK.navy : TINT.line;
     ctx.fillRect(barX, barY, barW, 1.05);
-    ctx.fillStyle = cell.moisture > 0.5 ? (isUv ? INK.lime : INK.blue) : (isUv ? TINT.blueSoft : TINT.muted);
+    ctx.fillStyle = cell.moisture > 0.5 ? (isUv ? TINT.blueSoft : INK.blue) : (isUv ? TINT.blueSoft : TINT.muted);
     ctx.fillRect(barX, barY, barW * cell.moisture, 1.05);
 
     ctx.font = `400 ${pt(5)}px ${FONT.code}`;
-    ctx.fillStyle = isUv ? TINT.limePale : TINT.muted;
+    ctx.fillStyle = isUv ? TINT.blueSoft : TINT.muted;
     ctx.textAlign = 'right';
     ctx.fillText(`${Math.round(cell.age * 100)}%`, x0 + CELL_W - 1.6, y0 + CELL_H - 1.5);
 
@@ -452,6 +453,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.target !== event.currentTarget) return;
       if (event.key === 'ArrowRight') { event.preventDefault(); setSelected((s) => (s + 1) % 6); }
       else if (event.key === 'ArrowLeft') { event.preventDefault(); setSelected((s) => (s + 5) % 6); }
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); setSelected((s) => (s + 3) % 6); }
@@ -487,6 +489,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
         lang={lang}
         legend={
           <div
+            className="hoja-card-readout"
             style={{
               width: '100%',
               display: 'flex',
@@ -504,32 +507,14 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); waterAll(); }}
-                style={{
-                  border: `${0.2 * MM}px solid ${INK.navy}`,
-                  background: INK.blue,
-                  color: PAPER,
-                  fontFamily: FONT.code,
-                  fontSize: pt(5.5) * MM,
-                  padding: `${0.5 * MM}px ${2.2 * MM}px`,
-                  borderRadius: 0.5 * MM,
-                  cursor: 'pointer',
-                }}
+                className="hoja-printed-tab"
               >
                 {tx({ es: 'REGAR', en: 'WATER' }, lang)}
               </button>
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); resow(); }}
-                style={{
-                  border: `${0.2 * MM}px solid ${INK.navy}`,
-                  background: PAPER,
-                  color: INK.navy,
-                  fontFamily: FONT.code,
-                  fontSize: pt(5.5) * MM,
-                  padding: `${0.5 * MM}px ${2 * MM}px`,
-                  borderRadius: 0.5 * MM,
-                  cursor: 'pointer',
-                }}
+                className="hoja-printed-tab"
               >
                 {tx({ es: 'RESEMBRAR', en: 'RESOW' }, lang)}
               </button>

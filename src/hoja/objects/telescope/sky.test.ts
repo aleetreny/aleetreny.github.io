@@ -7,6 +7,7 @@ import {
   julianDate,
   lstDegrees,
   projectSkyPoint,
+  precessJ2000,
   saturnEquatorial,
 } from './sky';
 import { CONSTELLATIONS, STARS } from './catalogue';
@@ -82,6 +83,13 @@ describe('telescope astronomical sky engine', () => {
     expect(sat2000.decDeg).toBeLessThan(16);
 
     const ids = new Set(STARS.map((s) => s.id));
+    expect(ids.size).toBe(STARS.length);
+    for (const star of STARS) {
+      expect(star.ra).toBeGreaterThanOrEqual(0);
+      expect(star.ra).toBeLessThan(24);
+      expect(Math.abs(star.dec)).toBeLessThanOrEqual(90);
+      expect(Number.isFinite(star.mag)).toBe(true);
+    }
     for (const c of CONSTELLATIONS) {
       for (const [a, b] of c.lines) {
         expect(ids.has(a)).toBe(true);
@@ -89,4 +97,20 @@ describe('telescope astronomical sky engine', () => {
       }
     }
   });
+  it('matches ERFA GMST82, Pmat76 and Hd2ae for Sirius over Málaga on 2026-11-30 at 00:00 UTC', () => {
+    const jd = julianDate(new Date('2026-11-30T00:00:00Z'));
+    const sirius = STARS.find((star) => star.id === 'sirius')!;
+    const mean = precessJ2000(sirius.ra, sirius.dec, jd);
+    const lst = lstDegrees(jd, -4.42);
+    const result = equatorialToHorizontal(mean.raHours, mean.decDeg, lst, 36.72);
+    expect(lst).toBeCloseTo(64.461433382, 6);
+    expect(result.altDeg).toBeCloseTo(26.085805918, 4);
+    expect(result.azDeg).toBeCloseTo(139.943937178, 4);
+  });
+
+  it('rejects the antipode and includes the circular boundary', () => {
+    expect(projectSkyPoint(-90, 0, 90, 180, 180)).toMatchObject({ inFov: false, sepDeg: 180 });
+    expect(projectSkyPoint(0, 180, 90, 180, 180).inFov).toBe(true);
+  });
+
 });

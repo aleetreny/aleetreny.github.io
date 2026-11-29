@@ -2,13 +2,14 @@
 // the sheet's three inks. Clicking extends the draw tubes on a damped spring
 // and opens a circular eyepiece showing the real live sky above Málaga
 // (36°43'N, 04°25'W) computed from Hipparcos J2000 positions, GMST/LMST and an
-// exact Equatorial -> Horizontal alt-azimuth projection.
+// mean equator-of-date to horizontal conversion.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { tx } from '../../i18n';
-import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
+import { BODY_SHADOW_FILTER, TABLE_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import { CONSTELLATIONS, STARS, type Star } from './catalogue';
 import {
@@ -19,12 +20,14 @@ import {
   lstDegrees,
   normDeg,
   projectSkyPoint,
+  precessJ2000,
   saturnEquatorial,
 } from './sky';
 
 const W = 160;
 const H = 32;
 const OCULAR_PX = 368;
+const OCULAR_WIDTH = 'min(368px, calc(100vw - 56px), calc(100dvh - 170px))';
 
 type ViewMode = 'zenith' | 'slew';
 
@@ -46,6 +49,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
 
   const springRef = useRef({ pos: 0, vel: 0, target: 0 });
   const rafRef = useRef<number | null>(null);
+  const tubeRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number; alt: number; az: number }>({
     active: false, x: 0, y: 0, alt: 46, az: 180,
@@ -91,6 +96,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
 
   useEffect(() => () => {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
   }, []);
 
   // Update live sky clock once per second only while eyepiece is open and active.
@@ -98,6 +104,13 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
     if (!isOpen) return undefined;
     const id = window.setInterval(() => setTick(Date.now()), 1000);
     return () => window.clearInterval(id);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    closeRef.current?.focus();
+    const tube = tubeRef.current;
+    return () => tube?.focus({ preventScroll: true });
   }, [isOpen]);
 
   // Keyboard controls while eyepiece is open.
@@ -148,7 +161,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
     const starMap = new Map<string, { star: Star; altDeg: number; azDeg: number; x: number; y: number; inFov: boolean }>();
     const list: Array<{ star: Star; altDeg: number; azDeg: number; x: number; y: number; inFov: boolean }> = [];
     for (const star of STARS) {
-      const hz = equatorialToHorizontal(star.ra, star.dec, lst, MALAGA.latDeg);
+      const mean = precessJ2000(star.ra, star.dec, jd);
+      const hz = equatorialToHorizontal(mean.raHours, mean.decDeg, lst);
       const pr = projectSkyPoint(hz.altDeg, hz.azDeg, centerAlt, centerAz, fovDeg);
       const entry = { star, ...hz, x: pr.x, y: pr.y, inFov: pr.inFov && hz.altDeg > 0 };
       starMap.set(star.id, entry);
@@ -156,7 +170,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
     }
 
     const satEq = saturnEquatorial(jd);
-    const satHz = equatorialToHorizontal(satEq.raHours, satEq.decDeg, lst, MALAGA.latDeg);
+    const satMean = precessJ2000(satEq.raHours, satEq.decDeg, jd);
+    const satHz = equatorialToHorizontal(satMean.raHours, satMean.decDeg, lst);
     const satPr = projectSkyPoint(satHz.altDeg, satHz.azDeg, centerAlt, centerAz, fovDeg);
 
     // Closest bright star to the centre reticle.
@@ -201,9 +216,9 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
     const bg = isUv ? INK.navy : PAPER;
     const gridInk = isUv ? TINT.blueSoft : TINT.line;
     const axisInk = isUv ? INK.blue : TINT.fieldLine;
-    const conInk = isUv ? INK.lime : INK.blue;
+    const conInk = isUv ? TINT.blueSoft : INK.blue;
     const starInk = isUv ? PAPER : INK.navy;
-    const labelInk = isUv ? TINT.limePale : TINT.muted;
+    const labelInk = isUv ? TINT.blueSoft : TINT.muted;
 
     ctx.clearRect(0, 0, OCULAR_PX, OCULAR_PX);
 
@@ -259,7 +274,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       const raRad = Math.atan2(Math.sin(lRad) * Math.cos(eps), Math.cos(lRad));
       const decDeg = Math.asin(Math.sin(lRad) * Math.sin(eps)) * (180 / Math.PI);
       const raHours = ((raRad * 180) / Math.PI + 360) % 360 / 15;
-      const hz = equatorialToHorizontal(raHours, decDeg, lst, MALAGA.latDeg);
+      const mean = precessJ2000(raHours, decDeg, jd);
+      const hz = equatorialToHorizontal(mean.raHours, mean.decDeg, lst);
       if (hz.altDeg <= 0) { eclStarted = false; continue; }
       const p = projectSkyPoint(hz.altDeg, hz.azDeg, centerAlt, centerAz, fovDeg);
       if (p.sepDeg > fovDeg * 0.65) { eclStarted = false; continue; }
@@ -311,7 +327,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
 
       // Diffraction hairline cross for 1st-magnitude stars (mag < 0.9).
       if (mag < 0.9) {
-        ctx.strokeStyle = isUv ? INK.lime : INK.blue;
+        ctx.strokeStyle = isUv ? TINT.blueSoft : INK.blue;
         ctx.lineWidth = 0.7;
         ctx.beginPath();
         const sp = r * 2.4;
@@ -326,14 +342,14 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       if (entry.star.id === focusId) {
         ctx.beginPath();
         ctx.arc(sx, sy, r + 4.5, 0, Math.PI * 2);
-        ctx.strokeStyle = INK.lime;
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = isUv ? INK.lime : INK.blue;
+        ctx.lineWidth = 0.25 * MM;
         ctx.stroke();
       }
 
       ctx.beginPath();
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fillStyle = entry.star.id === 'polaris' ? (isUv ? INK.lime : INK.blue) : starInk;
+      ctx.fillStyle = entry.star.id === 'polaris' ? (isUv ? TINT.blueSoft : INK.blue) : starInk;
       ctx.fill();
 
       // Label brightest stars & Polaris without overlapping already-placed labels.
@@ -349,7 +365,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
         const collides = labelBoxes.some((b) => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1));
         if (!collides || entry.star.id === focusId) {
           labelBoxes.push(box);
-          ctx.fillStyle = entry.star.id === focusId ? (isUv ? INK.lime : INK.blue) : labelInk;
+          ctx.fillStyle = entry.star.id === focusId ? (isUv ? PAPER : INK.navy) : labelInk;
           ctx.textAlign = 'left';
           ctx.fillText(entry.star.name, lx, ly);
         }
@@ -363,23 +379,23 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(-0.32);
-      ctx.strokeStyle = isUv ? INK.lime : INK.blue;
+      ctx.strokeStyle = isUv ? TINT.blueSoft : INK.blue;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.ellipse(0, 0, 7.5, 2.5, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(0, 0, 3.1, 0, Math.PI * 2);
-      ctx.fillStyle = isUv ? INK.lime : INK.navy;
+      ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
       ctx.fill();
       ctx.restore();
       ctx.font = `600 9px ${FONT.code}`;
-      ctx.fillStyle = isUv ? INK.lime : INK.blue;
+      ctx.fillStyle = isUv ? TINT.blueSoft : INK.blue;
       ctx.fillText('Saturn', sx + 9, sy + 3);
     }
 
     // ---- Centre optical reticle (lime accent) ----
-    ctx.strokeStyle = isUv ? INK.lime : INK.navy;
+    ctx.strokeStyle = isUv ? TINT.blueSoft : INK.navy;
     ctx.globalAlpha = 0.7;
     ctx.lineWidth = 0.8;
     ctx.beginPath();
@@ -394,7 +410,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(cx, cy, 1.4, 0, Math.PI * 2);
-    ctx.fillStyle = INK.lime;
+    ctx.fillStyle = TINT.blueSoft;
     ctx.fill();
 
     ctx.restore();
@@ -402,7 +418,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
     // ---- Outer engraved azimuth compass ring ----
     ctx.beginPath();
     ctx.arc(cx, cy, chartR, 0, Math.PI * 2);
-    ctx.strokeStyle = isUv ? INK.lime : INK.navy;
+    ctx.strokeStyle = isUv ? TINT.blueSoft : INK.navy;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
@@ -421,7 +437,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(rad) * r0, cy + Math.sin(rad) * r0);
       ctx.lineTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
-      ctx.strokeStyle = major ? (isUv ? INK.lime : INK.navy) : gridInk;
+      ctx.strokeStyle = major ? (isUv ? TINT.blueSoft : INK.navy) : gridInk;
       ctx.lineWidth = major ? 1.2 : 0.7;
       ctx.stroke();
     }
@@ -436,10 +452,10 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       ];
       ctx.font = `600 10px ${FONT.code}`;
       ctx.textAlign = 'center';
-      ctx.fillStyle = isUv ? INK.lime : INK.navy;
+      ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
       for (const c of cardinals) ctx.fillText(c.label, c.x, c.y);
     }
-  }, [centerAlt, centerAz, fovDeg, isOpen, isUv, lst, mode, selectedStar, skyData]);
+  }, [centerAlt, centerAz, fovDeg, isOpen, isUv, jd, lst, mode, selectedStar, skyData]);
 
   const handleCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -521,6 +537,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
   const eyepiece = isOpen && typeof document !== 'undefined'
     ? createPortal(
       <div
+        className="hoja-eyepiece"
+        data-uv={isUv ? '' : undefined}
         role="dialog"
         aria-modal="false"
         aria-label={tx({ es: 'Ocular · Cielo sobre Málaga', en: 'Eyepiece · Sky over Málaga' }, lang)}
@@ -545,47 +563,39 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             gap: 10,
             padding: 18,
             background: isUv ? INK.navy : PAPER,
-            color: isUv ? PAPER : INK.navy,
-            border: `1.5px solid ${isUv ? INK.lime : INK.navy}`,
+            color: isUv ? TINT.blueSoft : TINT.muted,
+            border: `1px solid ${isUv ? TINT.blueSoft : INK.navy}`,
             borderRadius: 6,
-            boxShadow: isUv
-              ? '0 0 36px rgba(218, 239, 55, 0.22), 0 18px 44px rgba(11, 15, 36, 0.65)'
-              : '0 16px 40px rgba(23, 41, 89, 0.22)',
+            boxShadow: TABLE_SHADOW,
             fontFamily: FONT.code,
           }}
         >
           {/* Header telemetry strip */}
           <div
             style={{
-              width: OCULAR_PX,
+              width: OCULAR_WIDTH,
               display: 'flex',
               alignItems: 'baseline',
               justifyContent: 'space-between',
-              fontSize: 11,
+              fontSize: pt(5.5) * MM,
+              flexWrap: 'wrap',
+              gap: 4,
               borderBottom: `1px solid ${isUv ? INK.blue : TINT.line}`,
               paddingBottom: 6,
             }}
           >
             <div>
-              <strong style={{ fontFamily: FONT.display, fontSize: 18, fontWeight: 600, letterSpacing: '0.02em' }}>
+              <strong style={{ fontFamily: FONT.display, fontSize: pt(14) * MM, fontWeight: 600, letterSpacing: '0.02em' }}>
                 {tx({ es: 'CIELO SOBRE MÁLAGA', en: 'SKY OVER MÁLAGA' }, lang)}
               </strong>{' '}
               <span style={{ color: isUv ? TINT.blueSoft : TINT.muted }}>{MALAGA.label}</span>
             </div>
             <button
               type="button"
+              ref={closeRef}
               onClick={() => setOpen(false)}
               aria-label={tx({ es: 'Cerrar ocular', en: 'Close eyepiece' }, lang)}
-              style={{
-                border: `1px solid ${isUv ? INK.lime : INK.navy}`,
-                background: 'transparent',
-                color: isUv ? INK.lime : INK.navy,
-                fontFamily: FONT.code,
-                fontSize: 11,
-                padding: '2px 7px',
-                borderRadius: 2,
-                cursor: 'pointer',
-              }}
+              className="hoja-printed-tab"
             >
               × ESC
             </button>
@@ -598,8 +608,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             height={OCULAR_PX}
             onPointerDown={handleCanvasPointerDown}
             style={{
-              width: OCULAR_PX,
-              height: OCULAR_PX,
+              width: OCULAR_WIDTH,
+              height: OCULAR_WIDTH,
               borderRadius: '50%',
               cursor: 'grab',
               touchAction: 'none',
@@ -610,16 +620,16 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
           {/* Live astronomical readout & controls */}
           <div
             style={{
-              width: OCULAR_PX,
+              width: OCULAR_WIDTH,
               display: 'grid',
               gap: 6,
-              fontSize: 10.5,
+              fontSize: pt(5.5) * MM,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>
-                LST <strong style={{ color: isUv ? INK.lime : INK.blue }}>{formatSiderealTime(lst)}</strong>
+                LST <strong style={{ color: isUv ? TINT.blueSoft : INK.blue }}>{formatSiderealTime(lst)}</strong>
                 {' · '}UTC {obsDate.toISOString().slice(11, 16)}
                 {hourOffset !== 0 ? ` (${hourOffset > 0 ? '+' : ''}${hourOffset}h)` : ''}
               </span>
@@ -639,78 +649,42 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <span style={{ color: isUv ? INK.lime : INK.navy, whiteSpace: 'nowrap' }}>
+                <span style={{ color: isUv ? TINT.blueSoft : INK.navy, overflowWrap: 'anywhere' }}>
                   {focusedEntry
                     ? `${focusedEntry.star.name === focusedEntry.star.bayer ? focusedEntry.star.bayer : `${focusedEntry.star.bayer} ${focusedEntry.star.name}`} · m ${focusedEntry.star.mag.toFixed(2)} · alt ${focusedEntry.altDeg.toFixed(1)}° · az ${focusedEntry.azDeg.toFixed(0)}°`
                     : tx({ es: 'Arrastra para barrer el cielo', en: 'Drag to slew across the sky' }, lang)}
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: isUv ? TINT.blueSoft : TINT.muted, fontSize: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
+                <span style={{ color: isUv ? TINT.blueSoft : TINT.muted, fontSize: pt(5.5) * MM }}>
                   {tx({ es: 'Arrastra o usa flechas · Z zoom', en: 'Drag or arrows · Z zoom' }, lang)}
                 </span>
                 <div style={{ display: 'flex', gap: 4 }}>
                 <button
                   type="button"
                   onClick={() => setMode((m) => (m === 'zenith' ? 'slew' : 'zenith'))}
-                  style={{
-                    border: `1px solid ${isUv ? TINT.blueSoft : INK.navy}`,
-                    background: mode === 'slew' ? INK.lime : 'transparent',
-                    color: mode === 'slew' ? OVERPRINT.navyOnLime : (isUv ? PAPER : INK.navy),
-                    fontFamily: FONT.code,
-                    fontSize: 10,
-                    padding: '2px 6px',
-                    borderRadius: 2,
-                    cursor: 'pointer',
-                  }}
+                  className="hoja-printed-tab"
                 >
                   {mode === 'zenith' ? '2.6×' : '180°'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setHourOffset((h) => h - 1)}
-                  style={{
-                    border: `1px solid ${isUv ? TINT.blueSoft : INK.navy}`,
-                    background: 'transparent',
-                    color: isUv ? PAPER : INK.navy,
-                    fontFamily: FONT.code,
-                    fontSize: 10,
-                    padding: '2px 5px',
-                    borderRadius: 2,
-                    cursor: 'pointer',
-                  }}
+                  className="hoja-printed-tab"
                 >
                   −1h
                 </button>
                 <button
                   type="button"
                   onClick={() => setHourOffset(0)}
-                  style={{
-                    border: `1px solid ${isUv ? TINT.blueSoft : INK.navy}`,
-                    background: hourOffset === 0 ? INK.blue : 'transparent',
-                    color: hourOffset === 0 ? PAPER : (isUv ? PAPER : INK.navy),
-                    fontFamily: FONT.code,
-                    fontSize: 10,
-                    padding: '2px 5px',
-                    borderRadius: 2,
-                    cursor: 'pointer',
-                  }}
+                  className="hoja-printed-tab"
                 >
                   {tx({ es: 'AHORA', en: 'NOW' }, lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => setHourOffset((h) => h + 1)}
-                  style={{
-                    border: `1px solid ${isUv ? TINT.blueSoft : INK.navy}`,
-                    background: 'transparent',
-                    color: isUv ? PAPER : INK.navy,
-                    fontFamily: FONT.code,
-                    fontSize: 10,
-                    padding: '2px 5px',
-                    borderRadius: 2,
-                    cursor: 'pointer',
-                  }}
+                  className="hoja-printed-tab"
                 >
                   +1h
                 </button>
@@ -727,6 +701,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
   return (
     <>
       <div
+        ref={tubeRef}
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
@@ -749,9 +724,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
           height: H * MM,
           cursor: 'pointer',
           userSelect: 'none',
-          filter: isOpen && isUv
-            ? `drop-shadow(0 0 ${2 * MM}px rgba(218, 239, 55, 0.45)) ${BODY_SHADOW_FILTER}`
-            : BODY_SHADOW_FILTER,
+          filter: BODY_SHADOW_FILTER,
         }}
       >
         <svg
@@ -767,25 +740,25 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
           <rect x={0.5} y={1.5} width={21.4} height={5.2} fill={TINT.selectedSoft} />
           <rect x={0.5} y={23.5} width={21.4} height={7.1} fill={TINT.paperSoft} />
           {/* Anti-reflective coated objective lens rim groove */}
-          <rect x={0.2} y={2.2} width={2.4} height={27.6} rx={0.4} fill={INK.blue} stroke={INK.navy} strokeWidth={0.22} />
+          <rect x={0.2} y={2.2} width={2.4} height={27.6} rx={0.4} fill={INK.blue} stroke={INK.navy} strokeWidth={0.25} />
           {/* Machined objective collar ribs & knurling */}
-          <line x1={5.5} y1={1} x2={5.5} y2={31} stroke={INK.navy} strokeWidth={0.22} />
+          <line x1={5.5} y1={1} x2={5.5} y2={31} stroke={INK.navy} strokeWidth={0.25} />
           {[3.5, 6.2, 8.9, 11.6, 14.3, 17, 19.7, 22.4, 25.1, 27.8].map((yy) => (
-            <line key={yy} x1={19.3} y1={yy} x2={21.7} y2={yy} stroke={INK.navy} strokeWidth={0.22} strokeOpacity={0.5} />
+            <line key={yy} x1={19.3} y1={yy} x2={21.7} y2={yy} stroke={INK.navy} strokeWidth={0.25} strokeOpacity={0.5} />
           ))}
           <line x1={18.8} y1={1} x2={18.8} y2={31} stroke={INK.navy} strokeWidth={0.25} />
-          <rect x={18.8} y={1.2} width={3.4} height={29.6} fill={TINT.paperSoft} fillOpacity={0.65} stroke={INK.navy} strokeWidth={0.22} />
+          <rect x={18.8} y={1.2} width={3.4} height={29.6} fill={TINT.paperSoft} fillOpacity={0.65} stroke={INK.navy} strokeWidth={0.25} />
 
           {/* ---- Main leather-wrapped navy optical barrel (x = 22..90, Ø 27 mm) ---- */}
           <rect x={22.2} y={2.5} width={67.8} height={27} rx={0.6} fill={INK.navy} stroke={INK.navy} strokeWidth={0.25} />
           {/* Subtle highlight along top edge of cylindrical barrel */}
           <rect x={22.5} y={3.4} width={67.2} height={3.6} fill={TINT.blueSoft} fillOpacity={0.18} />
           {/* Top-mounted dovetail sight lug (north-alignment finder notch) */}
-          <rect x={31} y={1.2} width={8.5} height={2.2} rx={0.4} fill={PAPER} stroke={INK.navy} strokeWidth={0.22} />
+          <rect x={31} y={1.2} width={8.5} height={2.2} rx={0.4} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
           <line x1={35.25} y1={1.2} x2={35.25} y2={3.4} stroke={INK.blue} strokeWidth={0.35} />
           {/* Stitched leather wrap grip bands */}
           {[28, 32, 36, 40, 72, 76, 80, 84].map((xx) => (
-            <line key={xx} x1={xx} y1={3.5} x2={xx} y2={28.5} stroke={PAPER} strokeWidth={0.18} strokeOpacity={0.22} />
+            <line key={xx} x1={xx} y1={3.5} x2={xx} y2={28.5} stroke={PAPER} strokeWidth={0.25} strokeOpacity={0.22} />
           ))}
           {/* Engraved brass-style coordinate plaque on barrel */}
           <rect
@@ -795,7 +768,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             height={17}
             rx={0.7}
             fill={isUv ? INK.navy : PAPER}
-            stroke={isUv ? INK.lime : TINT.blueSoft}
+            stroke={isUv ? TINT.blueSoft : TINT.blueSoft}
             strokeWidth={0.25}
           />
           <text
@@ -805,7 +778,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             fontFamily={FONT.display}
             fontWeight={600}
             fontSize={pt(7.5)}
-            fill={isUv ? INK.lime : INK.navy}
+            fill={isUv ? TINT.blueSoft : INK.navy}
             letterSpacing="0.06em"
           >
             MÁLAGA
@@ -815,8 +788,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             y={18.4}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(4.5)}
-            fill={isUv ? TINT.limePale : TINT.muted}
+            fontSize={pt(5.5)}
+            fill={isUv ? TINT.blueSoft : TINT.muted}
           >
             36°43′N 04°25′W
           </text>
@@ -825,8 +798,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             y={22.3}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(4.5)}
-            fill={isUv ? INK.lime : INK.blue}
+            fontSize={pt(5.5)}
+            fill={isUv ? TINT.blueSoft : INK.blue}
           >
             f/8 · 400 mm
           </text>
@@ -850,12 +823,12 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
                 x2={xx}
                 y2={i % 2 === 0 ? 20.2 : 18.6}
                 stroke={INK.navy}
-                strokeWidth={0.22}
+                strokeWidth={0.25}
               />
             ))}
             <text x={99} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={INK.navy}>∞</text>
-            <text x={108} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(4.5)} fill={TINT.muted}>50</text>
-            <text x={117} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(4.5)} fill={TINT.muted}>15</text>
+            <text x={108} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>50</text>
+            <text x={117} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>15</text>
             <polygon points="105,20.7 104,22.4 106,22.4" fill={INK.blue} />
             {/* Knurled collar ring */}
             <rect x={123.4} y={4.5} width={3.2} height={23} rx={0.4} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
@@ -875,9 +848,9 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
               y={7.4}
               width={2.6}
               height={17.2}
-              fill={isOpen ? INK.lime : INK.blue}
+              fill={isOpen ? TINT.blueSoft : INK.blue}
               stroke={INK.navy}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
             />
 
             {/* Knurled navy eyepiece cup (x = 148..159.5, Ø 19 mm) */}
@@ -892,9 +865,9 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
               width={2.4}
               height={15.2}
               rx={0.5}
-              fill={isOpen ? INK.lime : INK.blue}
+              fill={isOpen ? TINT.blueSoft : INK.blue}
               stroke={INK.navy}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
             />
           </g>
         </svg>

@@ -310,7 +310,7 @@ export function buildPhyllotaxis(
 
   // Reserve leaf length margin so outermost leaf tip never overflows maxRadiusMm.
   const maxLeafLen = cfg.form === 'capitulum' ? maxRadiusMm * 0.24 : maxRadiusMm * 0.42;
-  const spiralSpan = Math.max(1, maxRadiusMm - maxLeafLen * 0.65);
+  const spiralSpan = maxRadiusMm - maxLeafLen * 0.85;
 
   const items: Primordium[] = [];
   for (let n = 0; n < count; n += 1) {

@@ -6,9 +6,10 @@
 // running a Newtonian gravity probe game. Controls: pointer (pad or LCD) and
 // arrow keys when focused. Pauses whenever `active` is false.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { tx, type Lang } from '../../i18n';
-import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt } from '../../tokens';
+import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import {
@@ -37,9 +38,10 @@ function drawLcd(
   bestSec: number,
   lang: Lang,
   isUv: boolean,
+  reducedMotion: boolean,
 ) {
   const running = state.status === 'playing';
-  const activeBg = running || isUv ? INK.lime : TINT.limePale;
+  const activeBg = running || isUv ? INK.lime : TINT.paperSoft;
 
   ctx.fillStyle = activeBg;
   ctx.fillRect(0, 0, LCD_W, LCD_H);
@@ -61,26 +63,26 @@ function drawLcd(
   ctx.globalAlpha = 1;
 
   // ---- Top LCD telemetry bar (0..6.2 mm) ----
-  ctx.fillStyle = OVERPRINT.navyOnLime;
+  ctx.fillStyle = INK.navy;
   ctx.fillRect(0, 0, LCD_W, 6.2);
 
   ctx.font = `600 ${pt(5.5)}px ${FONT.code}`;
-  ctx.fillStyle = INK.lime;
+  ctx.fillStyle = TINT.blueSoft;
   ctx.textAlign = 'left';
   ctx.fillText(`T ${state.elapsed.toFixed(1)}s`, 1.8, 4.2);
 
   // Fuel bar in centre.
   const barX = 19.5;
   const barW = 21;
-  ctx.strokeStyle = INK.lime;
+  ctx.strokeStyle = TINT.blueSoft;
   ctx.lineWidth = 0.3;
   ctx.strokeRect(barX, 1.8, barW, 2.6);
-  ctx.fillStyle = state.probe.fuel < 0.22 ? PAPER : INK.lime;
+  ctx.fillStyle = state.probe.fuel < 0.22 ? PAPER : TINT.blueSoft;
   ctx.fillRect(barX + 0.4, 2.2, Math.max(0, (barW - 0.8) * state.probe.fuel), 1.8);
 
   // Best time on right.
   ctx.textAlign = 'right';
-  ctx.fillStyle = TINT.limePale;
+  ctx.fillStyle = TINT.blueSoft;
   ctx.fillText(`HI ${bestSec.toFixed(1)}`, LCD_W - 1.8, 4.2);
 
   // ---- Drifting gravity wells ----
@@ -88,7 +90,7 @@ function drawLcd(
     // Two concentric equipotential rings.
     ctx.save();
     ctx.setLineDash([1.1, 1.1]);
-    ctx.strokeStyle = OVERPRINT.navyOnLime;
+    ctx.strokeStyle = INK.navy;
     ctx.globalAlpha = 0.34;
     ctx.lineWidth = 0.22;
     ctx.beginPath();
@@ -103,20 +105,20 @@ function drawLcd(
     // Solid navy gravity core with subtle eccentric highlight ring.
     ctx.beginPath();
     ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-    ctx.fillStyle = OVERPRINT.navyOnLime;
+    ctx.fillStyle = INK.navy;
     ctx.fill();
     ctx.beginPath();
     ctx.arc(m.x - m.r * 0.22, m.y - m.r * 0.22, m.r * 0.35, 0, Math.PI * 2);
-    ctx.strokeStyle = INK.lime;
+    ctx.strokeStyle = TINT.blueSoft;
     ctx.lineWidth = 0.22;
     ctx.stroke();
   }
 
-  // ---- Orbital sample capsules (ultramarine overprinted on lime -> deep blue-green) ----
+  // ---- Orbital sample capsules ----
   for (const pod of state.pods) {
     ctx.save();
     ctx.translate(pod.x, pod.y);
-    ctx.rotate(pod.phase);
+    if (!reducedMotion) ctx.rotate(pod.phase);
     const s = 1.9;
     ctx.beginPath();
     ctx.moveTo(0, -s);
@@ -124,14 +126,14 @@ function drawLcd(
     ctx.lineTo(0, s);
     ctx.lineTo(-s, 0);
     ctx.closePath();
-    ctx.fillStyle = OVERPRINT.blueOnLime;
+    ctx.fillStyle = INK.blue;
     ctx.fill();
     ctx.strokeStyle = INK.blue;
     ctx.lineWidth = 0.38;
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(0, 0, 0.55, 0, Math.PI * 2);
-    ctx.fillStyle = INK.lime;
+    ctx.fillStyle = TINT.blueSoft;
     ctx.fill();
     ctx.restore();
   }
@@ -157,7 +159,7 @@ function drawLcd(
     ctx.beginPath();
     ctx.moveTo(trail[0][0], trail[0][1]);
     for (let i = 1; i < trail.length; i += 1) ctx.lineTo(trail[i][0], trail[i][1]);
-    ctx.strokeStyle = OVERPRINT.blueOnLime;
+    ctx.strokeStyle = INK.blue;
     ctx.lineWidth = 0.45;
     ctx.globalAlpha = 0.65;
     ctx.stroke();
@@ -192,7 +194,7 @@ function drawLcd(
   ctx.lineTo(-1.1, 0);
   ctx.lineTo(-1.9, 1.65);
   ctx.closePath();
-  ctx.fillStyle = OVERPRINT.navyOnLime;
+  ctx.fillStyle = INK.navy;
   ctx.fill();
   ctx.strokeStyle = PAPER;
   ctx.lineWidth = 0.22;
@@ -205,16 +207,16 @@ function drawLcd(
     const boxH = state.status === 'over' ? 21 : 17;
     const bx = (LCD_W - boxW) / 2;
     const by = (LCD_H - boxH) / 2 + 2.5;
-    ctx.fillStyle = OVERPRINT.navyOnLime;
+    ctx.fillStyle = INK.navy;
     ctx.globalAlpha = 0.92;
     ctx.fillRect(bx, by, boxW, boxH);
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = INK.lime;
+    ctx.strokeStyle = TINT.blueSoft;
     ctx.lineWidth = 0.35;
     ctx.strokeRect(bx + 0.5, by + 0.5, boxW - 1, boxH - 1);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = INK.lime;
+    ctx.fillStyle = TINT.blueSoft;
     ctx.font = `600 ${pt(8)}px ${FONT.display}`;
     if (state.status === 'idle') {
       ctx.fillText('SONDA-06 · GRAVITÓN', LCD_W / 2, by + 6.8);
@@ -238,7 +240,7 @@ function drawLcd(
       ctx.fillStyle = PAPER;
       ctx.fillText(`${state.elapsed.toFixed(1)}s · ${state.samples} ◆`, LCD_W / 2, by + 12.2);
       ctx.font = `400 ${pt(5)}px ${FONT.code}`;
-      ctx.fillStyle = TINT.limePale;
+      ctx.fillStyle = TINT.blueSoft;
       ctx.fillText(tx({ es: 'START PARA REINTENTAR', en: 'START TO LAUNCH AGAIN' }, lang), LCD_W / 2, by + 17.5);
     }
   }
@@ -289,8 +291,8 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
       canvas.height = pxH;
     }
     ctx.setTransform(pxW / LCD_W, 0, 0, pxH / LCD_H, 0, 0);
-    drawLcd(ctx, gameRef.current, readInput(), bestRef.current, lang, isUv);
-  }, [isUv, lang, pxPerMm, readInput]);
+    drawLcd(ctx, gameRef.current, readInput(), bestRef.current, lang, isUv, reducedMotion);
+  }, [isUv, lang, pxPerMm, readInput, reducedMotion]);
 
   const startRun = useCallback(() => {
     runCountRef.current += 1;
@@ -515,9 +517,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         height: H * MM,
         userSelect: 'none',
         touchAction: 'none',
-        filter: isUv
-          ? `drop-shadow(0 0 ${2.4 * MM}px rgba(218, 239, 55, 0.36)) ${BODY_SHADOW_FILTER}`
-          : BODY_SHADOW_FILTER,
+        filter: BODY_SHADOW_FILTER,
       }}
     >
       {/* Architectural body SVG (74 × 120 mm) */}
@@ -540,8 +540,8 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           cx={62.2}
           cy={6.4}
           r={1.75}
-          fill={isUv ? OVERPRINT.navyOnLime : TINT.paperSoft}
-          stroke={isUv ? INK.lime : INK.navy}
+          fill={isUv ? INK.navy : TINT.paperSoft}
+          stroke={isUv ? TINT.blueSoft : INK.navy}
           strokeWidth={0.25}
         />
 
@@ -550,16 +550,16 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           cx={7.5}
           cy={7.2}
           r={1.15}
-          fill={isRunning || isUv ? INK.lime : TINT.line}
+          fill={isRunning || isUv ? TINT.blueSoft : TINT.line}
           stroke={INK.navy}
-          strokeWidth={0.22}
+          strokeWidth={0.25}
         />
         <text
           x={11}
           y={8.4}
           fontFamily={FONT.display}
           fontWeight={700}
-          fontSize={pt(8.5)}
+          fontSize={pt(9)}
           fill={isUv ? PAPER : INK.navy}
           letterSpacing="0.06em"
         >
@@ -570,8 +570,8 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           y={8.3}
           textAnchor="end"
           fontFamily={FONT.code}
-          fontSize={pt(5)}
-          fill={isUv ? TINT.limePale : TINT.muted}
+          fontSize={pt(5.5)}
+          fill={isUv ? TINT.blueSoft : TINT.muted}
         >
           Δv · G·M/r²
         </text>
@@ -584,12 +584,12 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           height={LCD_H + 2.8}
           rx={1.4}
           fill={INK.navy}
-          stroke={isUv ? INK.lime : INK.navy}
+          stroke={isUv ? TINT.blueSoft : INK.navy}
           strokeWidth={0.25}
         />
 
         {/* Datum bar separating display & control deck */}
-        <rect x={0.4} y={74.2} width={W - 0.8} height={1.4} fill={isUv ? INK.lime : INK.blue} />
+        <rect x={0.4} y={74.2} width={W - 0.8} height={1.4} fill={isUv ? TINT.blueSoft : INK.blue} />
 
         {/* Lower navy control deck */}
         <path
@@ -606,12 +606,12 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             cy={PAD_CY}
             r={PAD_R}
             fill={PAPER}
-            stroke={isUv ? INK.lime : TINT.blueSoft}
+            stroke={isUv ? TINT.blueSoft : TINT.blueSoft}
             strokeWidth={0.3}
           />
           {/* Concentric polar scale rings */}
-          <circle cx={PAD_CX} cy={PAD_CY} r={PAD_R * 0.68} fill="none" stroke={TINT.line} strokeWidth={0.22} />
-          <circle cx={PAD_CX} cy={PAD_CY} r={PAD_R * 0.34} fill="none" stroke={TINT.fieldLine} strokeWidth={0.22} />
+          <circle cx={PAD_CX} cy={PAD_CY} r={PAD_R * 0.68} fill="none" stroke={TINT.line} strokeWidth={0.25} />
+          <circle cx={PAD_CX} cy={PAD_CY} r={PAD_R * 0.34} fill="none" stroke={TINT.fieldLine} strokeWidth={0.25} />
           {/* Polar crosshair axes */}
           <path
             d={`M${PAD_CX - PAD_R + 2.2},${PAD_CY} H${PAD_CX + PAD_R - 2.2} M${PAD_CX},${PAD_CY - PAD_R + 2.2} V${PAD_CY + PAD_R - 2.2}`}
@@ -643,7 +643,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             cx={PAD_CX + padVec.tx * (PAD_R - 4.2)}
             cy={PAD_CY + padVec.ty * (PAD_R - 4.2)}
             r={2.8}
-            fill={Math.hypot(padVec.tx, padVec.ty) > 0.05 ? INK.lime : INK.navy}
+            fill={Math.hypot(padVec.tx, padVec.ty) > 0.05 ? TINT.blueSoft : INK.navy}
             stroke={INK.navy}
             strokeWidth={0.25}
           />
@@ -654,7 +654,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           y={115.4}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(4.8)}
+          fontSize={pt(5.5)}
           fill={TINT.blueSoft}
           letterSpacing="0.08em"
         >
@@ -678,7 +678,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             width={21.5}
             height={10.2}
             rx={5.1}
-            fill={brakeFlash ? INK.lime : INK.blue}
+            fill={brakeFlash ? TINT.blueSoft : INK.blue}
             stroke={PAPER}
             strokeWidth={0.28}
           />
@@ -687,9 +687,9 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             y={88.9}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5.2)}
+            fontSize={pt(5.5)}
             fontWeight={600}
-            fill={brakeFlash ? OVERPRINT.navyOnLime : PAPER}
+            fill={brakeFlash ? INK.navy : PAPER}
             letterSpacing="0.06em"
           >
             {isRunning ? tx({ es: 'FRENO', en: 'BRAKE' }, lang) : 'START'}
@@ -713,7 +713,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             width={21.5}
             height={9.2}
             rx={4.6}
-            fill={status === 'paused' ? INK.lime : TINT.paperSoft}
+            fill={status === 'paused' ? TINT.blueSoft : TINT.paperSoft}
             stroke={INK.navy}
             strokeWidth={0.25}
           />
@@ -722,9 +722,9 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             y={101.8}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5)}
+            fontSize={pt(5.5)}
             fontWeight={500}
-            fill={OVERPRINT.navyOnLime}
+            fill={INK.navy}
           >
             {status === 'over'
               ? tx({ es: 'REINICIO', en: 'RESET' }, lang)
@@ -738,7 +738,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         {[47, 50.5, 54, 57.5, 61, 64.5].map((xx) => (
           <rect key={xx} x={xx} y={109.5} width={1.4} height={4.4} rx={0.7} fill={TINT.blueSoft} fillOpacity={0.55} />
         ))}
-        <text x={67} y={117.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(4.5)} fill={TINT.blueSoft} fillOpacity={0.75}>
+        <text x={67} y={117.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.blueSoft} fillOpacity={0.75}>
           T3·06 · 74×120
         </text>
       </svg>

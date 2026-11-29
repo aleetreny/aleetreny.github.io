@@ -4,6 +4,8 @@ import {
   DEFAULT_BEVERLOO,
   NECK_Y,
   REPOSE_DEG,
+  SAND_CAPACITY_AREA,
+  innerRadiusAt,
   TAN_REPOSE,
   TARGET_DURATION_S,
   beverlooRate,
@@ -70,4 +72,26 @@ describe('hourglass Beverloo flow & granular geometry', () => {
     expect(yCentre).toBeGreaterThan(yWall);
     expect(yCentre).toBeLessThanOrEqual(NECK_Y);
   });
+  it('matches the tuned physical neck diameter and conserves projected sand area', () => {
+    expect(beverlooRate()).toBeCloseTo(304.5, 6);
+    expect(2 * innerRadiusAt(NECK_Y)).toBeCloseTo(DEFAULT_BEVERLOO.orificeDiameter, 8);
+    const integrate = (lo: number, hi: number, width: (y: number) => number) => {
+      const dy = (hi - lo) / 2048;
+      return Array.from({ length: 2048 }, (_, i) => width(lo + (i + 0.5) * dy) * dy)
+        .reduce((sum, area) => sum + area, 0);
+    };
+    for (const top of [0, 0.0005, 0.01, 0.25, 0.5, 0.75, 0.96, 0.9995, 1]) {
+      const crater = upperCraterGeometry(top);
+      const rimR = innerRadiusAt(crater.rimY);
+      const upper = integrate(crater.rimY, NECK_Y, (y) => {
+        const hole = Math.max(0, rimR - (y - crater.rimY) / crater.craterTan);
+        return 2 * Math.max(0, innerRadiusAt(y) - hole);
+      });
+      const apex = lowerHeapApexY(1 - top);
+      const lower = integrate(apex, BULB_BOT_Y, (y) => 2 * Math.min(innerRadiusAt(y), (y - apex) / TAN_REPOSE));
+      expect(Math.abs(upper / SAND_CAPACITY_AREA - top)).toBeLessThan(0.001);
+      expect(Math.abs(lower / SAND_CAPACITY_AREA - (1 - top))).toBeLessThan(0.001);
+    }
+  });
+
 });

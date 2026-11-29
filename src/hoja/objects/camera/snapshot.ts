@@ -5,6 +5,7 @@
 // - drives damped-spring ejection and stacking beside the camera (up to 5 prints).
 
 import { clamp, remap } from '../../../lib/world/rng';
+import { RECTO_FACES } from '../../sheet/ids';
 import type { Light, Rect, TableSnapshot, Vec2 } from '../../table/types';
 
 export const CAM_W = 108;
@@ -63,23 +64,22 @@ function makeProjector(view: Rect, targetSize = IMAGE_SIZE, pad = 4.5) {
   };
 }
 
-const FALLBACK_FACE_IDS = [
-  'A1', 'B1', 'C1', 'D1',
-  'A2', 'B2', 'C2', 'D2',
-  'A3', 'B3', 'C3', 'D3',
-  'A4', 'B4', 'C4', 'D4',
-] as const;
+function formatScale(k: number): string {
+  const ratio = k <= 1 ? 1 / k : k;
+  const significant = Number(ratio.toPrecision(3));
+  return k <= 1 ? `1:${significant}` : `${significant}:1`;
+}
 
 /** Build an architectural fallback composition of the 4×4 A0 sheet and knolled
  *  table perimeter directly from `snapshot.view` when the stub table is empty. */
 function buildFallbackScene(view: Rect, light: Light, shotIndex: number): ProjectedScene {
   // Vary crop slightly across shots (full A0 sheet, upper-left fold, lower-right grid, etc.)
-  const crops: Array<{ rx: number; ry: number; rw: number; rh: number; label: string }> = [
-    { rx: -0.14, ry: -0.06, rw: 1.28, rh: 1.12, label: 'A0 · 1:16' },
-    { rx: -0.06, ry: -0.05, rw: 0.62, rh: 0.58, label: 'A2 · 1:8' },
-    { rx: 0.44, ry: -0.05, rw: 0.62, rh: 0.58, label: 'C1–D2 · 1:8' },
-    { rx: -0.08, ry: 0.44, rw: 0.68, rh: 0.62, label: 'A3–B4 · 1:9' },
-    { rx: -0.18, ry: -0.1, rw: 1.36, rh: 1.2, label: 'MESA · 1:18' },
+  const crops: Array<{ rx: number; ry: number; rw: number; rh: number }> = [
+    { rx: -0.14, ry: -0.06, rw: 1.28, rh: 1.12 },
+    { rx: -0.06, ry: -0.05, rw: 0.62, rh: 0.58 },
+    { rx: 0.44, ry: -0.05, rw: 0.62, rh: 0.58 },
+    { rx: -0.08, ry: 0.44, rw: 0.68, rh: 0.62 },
+    { rx: -0.18, ry: -0.1, rw: 1.36, rh: 1.2 },
   ];
   const crop = crops[Math.abs(shotIndex) % crops.length];
   const framedView: Rect = {
@@ -106,7 +106,7 @@ function buildFallbackScene(view: Rect, light: Light, shotIndex: number): Projec
         { x: x0, y: y0 + fh },
       ];
       const mapped = quad.map(proj.mapPoint);
-      const id = FALLBACK_FACE_IDS[r * cols + c];
+      const id = RECTO_FACES[r * cols + c];
       // Alternating subtle fold valley/mountain Lambert shade
       const shade = ((c + r) % 2 === 0 ? 0.96 : 0.87) - r * 0.02;
       const xs = mapped.map((p) => p.x);
@@ -144,7 +144,7 @@ function buildFallbackScene(view: Rect, light: Light, shotIndex: number): Projec
   return {
     isFallback: true,
     light,
-    scaleLabel: crop.label,
+    scaleLabel: formatScale(proj.k),
     faces,
     objects,
     sheetBox: proj.mapRect(view),
@@ -184,11 +184,10 @@ export function projectSnapshotToPrint(snapshot: TableSnapshot, shotIndex = 0): 
     return { kind: obj.kind, label: obj.label, ...r };
   });
 
-  const invScale = Math.max(1, Math.round(1 / Math.max(0.01, proj.k)));
   return {
     isFallback: false,
     light: snapshot.light,
-    scaleLabel: `1:${invScale}`,
+    scaleLabel: formatScale(proj.k),
     faces,
     objects,
     sheetBox: proj.mapRect(snapshot.view),

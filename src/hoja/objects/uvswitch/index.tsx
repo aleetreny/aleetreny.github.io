@@ -4,6 +4,7 @@
 // entire table between daylight and 365 nm UV. Under UV, the rocker face and
 // hidden calibration markings fluoresce lime.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt } from '../../tokens';
@@ -245,7 +246,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
   const clipId = useId();
   const plateFill = isUv ? INK.navy : PAPER;
   const plateEdge = isUv ? TINT.blueSoft : INK.navy;
-  const recessFill = isUv ? OVERPRINT.navyOnLime : TINT.paperSoft;
+  const recessFill = isUv ? INK.navy : TINT.paperSoft;
   const rockerFill = uvOn ? INK.lime : PAPER;
   const rockerInk = uvOn ? OVERPRINT.navyOnLime : INK.navy;
   const rockerSubInk = uvOn ? OVERPRINT.blueOnLime : TINT.muted;
@@ -279,9 +280,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
         userSelect: 'none',
         touchAction: 'none',
         borderRadius: 1.4 * MM,
-        filter: uvOn
-          ? `drop-shadow(0 0 ${(2.6 * effectiveGlow) * MM}px rgba(218, 239, 55, ${(0.45 * effectiveGlow).toFixed(2)})) ${BODY_SHADOW_FILTER}`
-          : BODY_SHADOW_FILTER,
+        filter: BODY_SHADOW_FILTER,
       }}
     >
       <svg
@@ -318,7 +317,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
           rx={0.9}
           fill="none"
           stroke={isUv ? INK.blue : TINT.line}
-          strokeWidth={0.22}
+          strokeWidth={0.25}
         />
 
         {/* Inner frame datum */}
@@ -344,13 +343,13 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
               r={2.5}
               fill={isUv ? INK.navy : TINT.paperSoft}
               stroke={isUv ? TINT.blueSoft : INK.navy}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
             />
             <circle
               r={1.75}
               fill={isUv ? OVERPRINT.navyOnLime : PAPER}
               stroke={isUv ? INK.blue : TINT.fieldLine}
-              strokeWidth={0.16}
+              strokeWidth={0.25}
             />
             <g transform={`rotate(${screw.rot})`}>
               <line
@@ -358,7 +357,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
                 y1={0}
                 x2={1.65}
                 y2={0}
-                stroke={isUv ? INK.lime : INK.navy}
+                stroke={isUv ? TINT.blueSoft : INK.navy}
                 strokeWidth={0.42}
                 strokeOpacity={isUv ? effectiveGlow * 0.85 : 0.9}
               />
@@ -373,7 +372,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
           textAnchor="middle"
           fontFamily={FONT.code}
           fontSize={pt(5.5)}
-          fill={uvOn ? INK.lime : TINT.muted}
+          fill={uvOn ? TINT.blueSoft : TINT.muted}
           fillOpacity={uvOn ? effectiveGlow : 0.9}
           letterSpacing="0.08em"
         >
@@ -388,7 +387,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
           height={56}
           rx={0.9}
           fill={recessFill}
-          stroke={isUv ? INK.lime : INK.navy}
+          stroke={isUv ? TINT.blueSoft : INK.navy}
           strokeOpacity={isUv ? 0.5 + effectiveGlow * 0.5 : 1}
           strokeWidth={0.28}
         />
@@ -421,7 +420,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
               y={15.2}
               width={41.6}
               height={1.8 + topLip * 0.35}
-              fill={INK.lime}
+              fill={TINT.blueSoft}
               fillOpacity={0.22 * uvAmount * effectiveGlow}
             />
           )}
@@ -473,7 +472,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
                 height={bottomLip}
                 fill={TINT.selectedSoft}
                 stroke={INK.navy}
-                strokeWidth={0.24}
+                strokeWidth={0.25}
               />
               {/* Crisp underside bevel shading + milled grip rib */}
               <rect
@@ -504,9 +503,9 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
                 y={16.1}
                 width={41.5}
                 height={topLip}
-                fill={uvOn ? TINT.limePale : TINT.paperSoft}
+                fill={uvOn ? TINT.blueSoft : TINT.paperSoft}
                 stroke={uvOn ? OVERPRINT.navyOnLime : INK.navy}
-                strokeWidth={0.22}
+                strokeWidth={0.25}
               />
               <line
                 x1={24}
@@ -527,7 +526,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
             x2={62.5}
             y2={43}
             stroke={rockerSubInk}
-            strokeWidth={0.18}
+            strokeWidth={0.25}
             strokeDasharray="1.2 1.2"
             strokeOpacity={0.55}
           />
@@ -567,7 +566,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
             rx={0.5}
             fill={uvOn ? PAPER : TINT.paperSoft}
             stroke={uvOn ? OVERPRINT.navyOnLime : INK.navy}
-            strokeWidth={0.24}
+            strokeWidth={0.25}
           />
           {uvOn && (
             <rect
@@ -576,7 +575,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
               width={20.4}
               height={1.8}
               rx={0.3}
-              fill={INK.lime}
+              fill={TINT.blueSoft}
               fillOpacity={effectiveGlow}
             />
           )}
@@ -616,12 +615,12 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
             <path
               key={idx}
               d={`M${cx - 1.5} ${cy} H${cx + 1.5} M${cx} ${cy - 1.5} V${cy + 1.5}`}
-              stroke={INK.lime}
-              strokeWidth={0.24}
+              stroke={TINT.blueSoft}
+              strokeWidth={0.25}
             />
           ))}
           {/* IEC single-pole isolator schematic symbol revealed on left flank */}
-          <g transform="translate(10.5 64)" stroke={INK.lime} strokeWidth={0.26} fill="none">
+          <g transform="translate(10.5 64)" stroke={TINT.blueSoft} strokeWidth={0.26} fill="none">
             <line x1={0} y1={-4} x2={0} y2={-1} />
             <circle cx={0} cy={-0.6} r={0.6} />
             <line x1={0} y1={0} x2={2.2} y2={3.5} />
@@ -634,8 +633,8 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
             y={68}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5)}
-            fill={INK.lime}
+            fontSize={pt(5.5)}
+            fill={TINT.blueSoft}
             transform="rotate(-90 75.5 68)"
           >
             λ = 365 nm
@@ -649,7 +648,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
           textAnchor="middle"
           fontFamily={FONT.code}
           fontSize={pt(5.5)}
-          fill={uvOn ? INK.lime : TINT.muted}
+          fill={uvOn ? TINT.blueSoft : TINT.muted}
           fillOpacity={uvOn ? effectiveGlow : 0.78}
           letterSpacing="0.06em"
         >

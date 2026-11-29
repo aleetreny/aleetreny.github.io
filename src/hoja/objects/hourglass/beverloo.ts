@@ -23,9 +23,9 @@ export const TAN_REPOSE = Math.tan(REPOSE_RAD); // ≈ 0.6745
 export type BeverlooParams = {
   /** Gravity in mm/s² (9810 = 9.81 m/s²). */
   g: number;
-  /** Beverloo empirical discharge coefficient (~0.58 for quartz sand). */
+  /** Dimensionless empirical discharge coefficient (assumed 0.58). */
   C: number;
-  /** Grain shape constant (~1.4 for rounded silica grains). */
+  /** Dimensionless empirical empty-annulus coefficient (assumed 1.4). */
   k: number;
   /** Mean grain diameter in mm. */
   grainDiameter: number;
@@ -63,7 +63,9 @@ export const DEFAULT_BEVERLOO: BeverlooParams = {
   tailFraction: BASE_TAIL,
 };
 
-/** Steady-state volumetric discharge rate Q in mm³/s according to Beverloo's law. */
+/** Volumetric Beverloo discharge in mm³/s. The mass-rate law multiplies
+ *  this expression by bulk density. Both coefficients depend on the grains
+ *  and container, and the depletion taper is a separate modelling choice. */
 export function beverlooRate(params: BeverlooParams = DEFAULT_BEVERLOO): number {
   const effectiveD = params.orificeDiameter - params.k * params.grainDiameter;
   if (effectiveD <= 0 || params.g <= 0 || params.C <= 0) return 0;
@@ -84,7 +86,8 @@ export function fractionalFlowRate(fraction: number, params: BeverlooParams = DE
 export function remainingSeconds(fraction: number, params: BeverlooParams = DEFAULT_BEVERLOO): number {
   const f = Math.max(0, Math.min(1, fraction));
   const r0 = beverlooRate(params) / params.totalVolume;
-  if (r0 <= 0 || f <= 0) return 0;
+  if (f <= 0) return 0;
+  if (r0 <= 0) return Infinity;
   const ft = params.tailFraction;
   if (f <= ft) {
     return (2 * Math.sqrt(f * ft)) / r0;
@@ -126,6 +129,8 @@ export function stepSandFraction(
     rem -= timeToTail;
   }
 
+  if (ft <= 0) return 0;
+
   // Analytical tail solution: √f(t) = √f0 − (r0 / (2√ft)) · t
   const root = Math.sqrt(f) - (r0 / (2 * Math.sqrt(ft))) * rem;
   return root <= 0 ? 0 : root * root;
@@ -138,7 +143,8 @@ export function stepSandFraction(
 export function innerRadiusAt(y: number): number {
   const s = Math.min(1, Math.max(0, Math.abs(y - NECK_Y) / BULB_HALF_H));
   const profile = Math.sin(Math.pow(s, 0.88) * Math.PI * 0.74);
-  return 1.35 + 17.05 * profile;
+  const neckRadius = DEFAULT_BEVERLOO.orificeDiameter / 2;
+  return neckRadius + (18.4 - neckRadius) * profile;
 }
 
 /** Outer borosilicate glass radius in mm at y ∈ [10, 110]. */
@@ -190,7 +196,7 @@ export const SAND_CAPACITY_AREA = bulbCapacityArea();
  *  glass walls whose cross-sectional area matches `fraction * SAND_CAPACITY_AREA`. */
 export function lowerHeapApexY(fraction: number): number {
   const f = Math.max(0, Math.min(1, fraction));
-  if (f <= 0.0001) return BULB_BOT_Y;
+  if (f === 0) return BULB_BOT_Y;
   const target = f * SAND_CAPACITY_AREA;
 
   const areaForHeight = (hApex: number): number => {
@@ -208,7 +214,7 @@ export function lowerHeapApexY(fraction: number): number {
   };
 
   let lo = 0;
-  let hi = BULB_HALF_H - 3.5;
+  let hi = BULB_HALF_H;
   for (let iter = 0; iter < 18; iter += 1) {
     const mid = 0.5 * (lo + hi);
     if (areaForHeight(mid) < target) lo = mid;
@@ -225,7 +231,7 @@ export function upperCraterGeometry(fraction: number): {
   craterTan: number;
 } {
   const f = Math.max(0, Math.min(1, fraction));
-  if (f <= 0.0001) {
+  if (f === 0) {
     return { rimY: NECK_Y, centerY: NECK_Y, craterTan: TAN_REPOSE };
   }
   // Crater deepens smoothly from gentle dimple at f=1 to full 34° funnel by f=0.96
@@ -245,15 +251,13 @@ export function upperCraterGeometry(fraction: number): {
       const wallR = innerRadiusAt(y);
       // Crater wall sits at radius r_c(y) = rimR - (y - rimY) / craterTan
       const holeR = Math.max(0, rimR - (y - rimY) / craterTan);
-      // Wait: at y = rimY, sand touches wall (holeR = rimR → sand from rimR to rimR = 0).
-      // Deeper down (larger y), holeR shrinks toward 0, so sand occupies [holeR, wallR]!
       const band = Math.max(0, wallR - holeR);
       a += 2 * band * dy;
     }
     return a;
   };
 
-  let lo = BULB_TOP_Y + 2;
+  let lo = BULB_TOP_Y;
   let hi = NECK_Y;
   for (let iter = 0; iter < 18; iter += 1) {
     const mid = 0.5 * (lo + hi);

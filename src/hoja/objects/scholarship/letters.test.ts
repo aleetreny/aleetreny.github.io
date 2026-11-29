@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import settings from '../../../../fixtures/site-settings.json';
 import { tx } from '../../i18n';
 import {
   SCHOLARSHIP_CARDS,
@@ -9,6 +10,11 @@ import {
 describe('scholarship envelope & tri-fold letter data', () => {
   it('loads Kareema and Fundación Telefónica cards verbatim from site-settings fixture', () => {
     expect(SCHOLARSHIP_CARDS).toHaveLength(2);
+    const board = settings.find((row) => row.key === 'board')?.value as { cards: Array<{ id: string } & Record<string, unknown>> };
+    for (const letter of SCHOLARSHIP_CARDS) {
+      const source = board.cards.find((card) => card.id === letter.id);
+      for (const [key, value] of Object.entries(letter)) expect(value).toEqual(source?.[key]);
+    }
     const [kareema, telefonica] = SCHOLARSHIP_CARDS;
     expect(kareema.id).toBe('kareema-scholarship');
     expect(tx(kareema.title, 'es')).toBe('Fundación Kareema');

@@ -1,10 +1,11 @@
-// Pocket calculator — 70 × 120 mm, Braun ET66 spirit in three spot inks.
+// Pocket calculator — 70 × 120 mm in three spot inks.
 //
 // Features true algebraic precedence, exact seven-segment LCD with toggleable
 // lime backlight, four-cell solar panel, tactile spring-travel keycaps, full
 // keyboard support, and a subtle base-13 discovery for 6 × 9.
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import '../passport/object-style.css';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
@@ -82,6 +83,8 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
   const solarHatchId = `calc-solar-${uid}`;
 
   const [calc, setCalc] = useState<CalcState>(() => createCalculatorState());
+  const subscribeLight = useCallback((change: () => void) => table.on('light', change), [table]);
+  const uv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
   const [backlight, setBacklight] = useState(true);
   const [travel, setTravel] = useState<Record<string, number>>({});
   const [switchPos, setSwitchPos] = useState(1);
@@ -170,9 +173,10 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
   }, [active, stopLoop]);
 
   useEffect(() => {
-    if (!active) stopLoop();
+    const lightMoving = Math.abs(switchSpringRef.current.target - switchSpringRef.current.x) > 0.002;
+    if (active && !reducedMotion && (lightMoving || Object.keys(springsRef.current).length)) ensureLoop();
     return stopLoop;
-  }, [active, stopLoop]);
+  }, [active, ensureLoop, reducedMotion, stopLoop]);
 
   const setKeyTarget = useCallback(
     (id: string, target: number) => {
@@ -230,6 +234,11 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        handleToggleBase13();
+        return;
+      }
       if (e.key === 'Backspace') {
         e.preventDefault();
         triggerKey('BS');
@@ -254,7 +263,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
         pulseKey(id);
       }
     },
-    [pulseKey, toggleLight, triggerKey],
+    [handleToggleBase13, pulseKey, toggleLight, triggerKey],
   );
 
   const shown = displayText(calc);
@@ -268,8 +277,8 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
       onKeyDown={onKeyDown}
       aria-label={
         lang === 'es'
-          ? `Calculadora de bolsillo TR-42. Pantalla: ${shown}. Usa teclas numéricas y operadores.`
-          : `Pocket calculator TR-42. Display: ${shown}. Use number keys and operators.`
+          ? `Calculadora de bolsillo TR-42. Pantalla: ${shown}. Usa las teclas numéricas y operadores. L cambia la luz y B cambia la base.`
+          : `Pocket calculator TR-42. Display: ${shown}. Use number keys and operators. L toggles the light and B changes base.`
       }
       style={{
         position: 'relative',
@@ -278,7 +287,6 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
         borderRadius: 3.6 * MM,
         boxShadow: TABLE_SHADOW,
         userSelect: 'none',
-        outlineOffset: 3,
       }}
     >
       <svg
@@ -290,8 +298,8 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
         <defs>
           {/* Photovoltaic cell fine grid hatch */}
           <pattern id={solarHatchId} width="1.1" height="1.1" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="0" x2="0" y2="1.1" stroke={INK.blue} strokeWidth="0.16" strokeOpacity="0.55" />
-            <line x1="0" y1="0" x2="1.1" y2="0" stroke={INK.blue} strokeWidth="0.12" strokeOpacity="0.35" />
+            <line x1="0" y1="0" x2="0" y2="1.1" stroke={INK.blue} strokeWidth={0.25} strokeOpacity="0.55" />
+            <line x1="0" y1="0" x2="1.1" y2="0" stroke={INK.blue} strokeWidth={0.25} strokeOpacity="0.35" />
           </pattern>
         </defs>
 
@@ -315,7 +323,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
           rx={2.8}
           fill="none"
           stroke={TINT.line}
-          strokeWidth={0.22}
+          strokeWidth={0.25}
         />
 
         {/* Top header strip: model stamp, backlight toggle, 4-cell solar panel */}
@@ -337,7 +345,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
               x={6.2}
               y={13.5}
               fontFamily={FONT.code}
-              fontSize={pt(4.8)}
+              fontSize={pt(5.5)}
               fill={calc.base13 ? INK.blue : TINT.muted}
             >
               {calc.base13 ? 'BASE 13' : lang === 'es' ? 'PRECISIÓN' : 'PRECISION'}
@@ -347,6 +355,13 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
           {/* Backlight slide switch */}
           <g
             role="switch"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              event.stopPropagation();
+              toggleLight();
+            }}
             aria-checked={backlight}
             aria-label={lang === 'es' ? 'Luz de pantalla lima' : 'Lime LCD backlight'}
             onClick={toggleLight}
@@ -357,10 +372,10 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
               y={7.4}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(4.5)}
+              fontSize={pt(5.5)}
               fill={TINT.muted}
             >
-              {lang === 'es' ? 'LUZ' : 'EL'}
+              {uv ? 'UV' : lang === 'es' ? 'LUZ' : 'EL'}
             </text>
             <rect
               x={29.2}
@@ -368,15 +383,15 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
               width={10.6}
               height={4.8}
               rx={2.4}
-              fill={backlight ? INK.lime : TINT.paperSoft}
+              fill={backlight ? TINT.blueSoft : TINT.paperSoft}
               stroke={INK.navy}
               strokeWidth={0.25}
             />
             {/* Sliding knurled actuator thumb */}
             <g transform={`translate(${(29.8 + switchPos * 5.0).toFixed(2)} 9.0)`}>
               <rect x={0} y={0} width={4.4} height={3.6} rx={1.8} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
-              <line x1={1.6} y1={0.9} x2={1.6} y2={2.7} stroke={INK.navy} strokeWidth={0.18} />
-              <line x1={2.8} y1={0.9} x2={2.8} y2={2.7} stroke={INK.navy} strokeWidth={0.18} />
+              <line x1={1.6} y1={0.9} x2={1.6} y2={2.7} stroke={INK.navy} strokeWidth={0.25} />
+              <line x1={2.8} y1={0.9} x2={2.8} y2={2.7} stroke={INK.navy} strokeWidth={0.25} />
             </g>
           </g>
 
@@ -403,7 +418,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
                 fill={`url(#${solarHatchId})`}
                 stroke={TINT.blueSoft}
                 strokeOpacity={0.55}
-                strokeWidth={0.18}
+                strokeWidth={0.25}
               />
             ))}
             {/* Solar glass hairline reflection */}
@@ -466,7 +481,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
             spec.tone === 'eq'
               ? INK.blue
               : isPendingOp
-                ? INK.lime
+                ? (backlight ? TINT.blueSoft : INK.lime)
                 : spec.tone === 'op'
                   ? INK.navy
                   : spec.tone === 'fn'
@@ -489,7 +504,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
                 rx={2.2}
                 fill={TINT.line}
                 stroke={TINT.fieldLine}
-                strokeWidth={0.18}
+                strokeWidth={0.25}
               />
               {/* Physical cast shadow under raised keycap */}
               <rect
@@ -504,6 +519,14 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
               {/* Moving keycap */}
               <g
                 role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  triggerKey(spec.id === 'clear' ? clearMode : spec.key);
+                  pulseKey(spec.id);
+                }}
                 aria-label={spec.id === 'clear' ? clearMode : spec.key}
                 transform={`translate(${dx.toFixed(2)} ${dy.toFixed(2)})`}
                 onPointerDown={(e) => {
@@ -599,7 +622,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
           y={H - 1.7}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(4.2)}
+          fontSize={pt(5.5)}
           fill={TINT.muted}
           letterSpacing="0.14em"
         >

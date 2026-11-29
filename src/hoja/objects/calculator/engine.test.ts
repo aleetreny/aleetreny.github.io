@@ -30,7 +30,7 @@ describe('calculator arithmetic engine', () => {
 
     const third = runKeys(['1', '÷', '3', '×', '3', '=']);
     expect(displayText(third)).toBe('1');
-    expect(formatDecimal(-1e-16)).toBe('0');
+    expect(formatDecimal(-1e-16)).toBe('-1E-16');
   });
 
   it('handles %, ±, repeated =, backspace, and C vs AC', () => {
@@ -93,4 +93,27 @@ describe('calculator arithmetic engine', () => {
     expect(displayText(honest42)).toBe('42');
     expect(honest42.answer42Count).toBe(1);
   });
+  it('keeps round-off at the LCD boundary and repeats the root operation after precedence', () => {
+    expect(displayText(runKeys(['1', '÷', '3', '=', '×', '3', '=']))).toBe('1');
+    expect(displayText(runKeys(['2', '+', '3', '×', '4', '=', '=']))).toBe('26');
+    expect(displayText(runKeys(['1', '+', '2', '=', '4', '=']))).toBe('4');
+  });
+
+  it('distinguishes a missing operand from a cleared or negative operand', () => {
+    expect(displayText(runKeys(['5', '+', '9', 'C', '=']))).toBe('5');
+    expect(displayText(runKeys(['5', '×', '±', '2', '=']))).toBe('-10');
+    expect(displayText(runKeys(['2', '0', '0', '×', '5', '%', '=']))).toBe('10');
+    expect(displayText(runKeys(['2', '0', '0', '−', '5', '%', '=']))).toBe('190');
+  });
+
+  it('keeps the full value within the physical cells in both bases', () => {
+    for (const n of [-1234567890, -Number.MAX_VALUE, -Number.MIN_VALUE, 1e100, 13 ** 10, 13 ** -5]) {
+      expect(formatDecimal(n).replace('.', '').length).toBeLessThanOrEqual(10);
+      expect(formatBase13(n).replace('.', '').length).toBeLessThanOrEqual(10);
+    }
+    expect(formatBase13(13 ** 10)).toBe('1EA');
+    expect(formatBase13(13 ** -5)).toBe('1E-5');
+    expect(formatBase13(0.5)).toBe('0.66667');
+  });
+
 });

@@ -32,6 +32,7 @@ export default function T1Lab() {
   const initial = useMemo(() => readParams(), []);
   const [zoomPreset, setZoomPreset] = useState<ZoomPreset>(() => parseZoom(initial.get('zoom')));
   const [soloKind, setSoloKind] = useState<string | null>(() => initial.get('kind'));
+  const [active, setActive] = useState(() => initial.get('active') !== '0');
   const [dims, setDims] = useState<boolean>(() => initial.get('dims') !== '0');
   const [lang, setLang] = useState<Lang>(() => (initial.get('lang') === 'en' ? 'en' : 'es'));
   const [viewport, setViewport] = useState(() => ({
@@ -83,10 +84,12 @@ export default function T1Lab() {
   }, [shown, soloKind, viewport.h, viewport.w, zoomPreset]);
 
   const scale = pxPerMm / MM;
+  const stageWidth = soloKind ? 380 : 530;
+  const stageHeight = soloKind ? (shown[0]?.meta.size.h ?? 105) + 165 : 390;
 
   const chipStyle = (activeChip: boolean): React.CSSProperties => ({
     border: `1px solid ${activeChip ? INK.navy : uv ? 'rgba(157,180,246,0.35)' : TINT.fieldLine}`,
-    background: activeChip ? INK.lime : uv ? '#111a40' : PAPER,
+    background: activeChip ? TINT.selectedSoft : uv ? '#111a40' : PAPER,
     color: activeChip ? INK.navy : uv ? TINT.paperSoft : INK.navy,
     borderRadius: 4,
     padding: '4px 10px',
@@ -174,6 +177,9 @@ export default function T1Lab() {
           >
             {uv ? 'UV on' : 'UV off'}
           </button>
+          <button type="button" aria-pressed={active} onClick={() => setActive(!active)} style={chipStyle(false)}>
+            {active ? (lang === 'es' ? 'Pausar' : 'Pause') : (lang === 'es' ? 'Reanudar' : 'Resume')}
+          </button>
           <button type="button" onClick={() => setLang(lang === 'es' ? 'en' : 'es')} style={chipStyle(false)}>
             {lang.toUpperCase()}
           </button>
@@ -187,43 +193,46 @@ export default function T1Lab() {
           padding: 16,
         }}
       >
-        <div
-          style={{
-            transform: `scale(${scale})`,
-            transformOrigin: '0 0',
-            padding: `${26 * MM}px ${28 * MM}px ${140 * MM}px ${28 * MM}px`,
-            width: soloKind ? 380 * MM : 530 * MM,
-          }}
-        >
+        <div style={{ position: 'relative', width: stageWidth * pxPerMm, height: stageHeight * pxPerMm }}>
           <div
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'flex-start',
-              columnGap: 52 * MM,
-              rowGap: 48 * MM,
+              position: 'absolute',
+              transform: `scale(${scale})`,
+              transformOrigin: '0 0',
+              padding: `${26 * MM}px ${28 * MM}px`,
+              width: stageWidth * MM,
             }}
           >
-            {shown.map((object) => {
-              const index = t1Objects.findIndex((item) => item.meta.kind === object.meta.kind) + 1;
-              return (
-                <div
-                  key={object.meta.kind}
-                  data-t1-slot={object.meta.kind}
-                  style={{ paddingBottom: 16 * MM }}
-                >
-                  <ObjectFrame meta={object.meta} index={index} lang={lang} showDims={dims}>
-                    <object.Component
-                      lang={lang}
-                      active
-                      pxPerMm={pxPerMm}
-                      reducedMotion={reduced}
-                      table={table}
-                    />
-                  </ObjectFrame>
-                </div>
-              );
-            })}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'flex-start',
+                columnGap: 52 * MM,
+                rowGap: 48 * MM,
+              }}
+            >
+              {shown.map((object) => {
+                const index = t1Objects.findIndex((item) => item.meta.kind === object.meta.kind) + 1;
+                return (
+                  <div
+                    key={object.meta.kind}
+                    data-t1-slot={object.meta.kind}
+                    style={{ paddingBottom: 16 * MM }}
+                  >
+                    <ObjectFrame meta={object.meta} index={index} lang={lang} showDims={dims}>
+                      <object.Component
+                        lang={lang}
+                        active={active}
+                        pxPerMm={pxPerMm}
+                        reducedMotion={reduced}
+                        table={table}
+                      />
+                    </ObjectFrame>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

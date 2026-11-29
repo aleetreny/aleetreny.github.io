@@ -2,6 +2,7 @@
 // calibration tray, plus a printed paper slip that suggests a sheet face
 // without ever teleporting the visitor.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { plateOf } from '../../content/imposition';
 import { tx } from '../../i18n';
@@ -93,7 +94,7 @@ function FacePictogram({ faceKey, settledWild }: { faceKey: DieFaceKey; settledW
             cx={0}
             cy={1.15}
             r={0.65}
-            fill={settledWild ? INK.lime : INK.navy}
+            fill={settledWild ? TINT.blueSoft : INK.navy}
             stroke={INK.navy}
             strokeWidth={0.25}
           />
@@ -243,10 +244,11 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
 
   return (
     <div
+      data-die-slip={slipProgress > 0.015 ? '' : undefined}
       style={{
         position: 'relative',
-        width: 52 * MM,
-        height: 48 * MM,
+        width: TRAY_W * MM,
+        height: TRAY_H * MM,
         userSelect: 'none',
       }}
     >
@@ -279,11 +281,11 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
           <defs>
             {/* Fine metallic hatching for the machined tray rim */}
             <pattern id={hatchId} width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth="0.16" />
+              <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth={0.25} />
             </pattern>
             {/* Subtle shading hatch for steep side faces of the tumbling die */}
             <pattern id={shadeId} width="1.1" height="1.1" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-              <line x1="0" y1="0" x2="0" y2="1.1" stroke={TINT.muted} strokeWidth="0.14" strokeOpacity="0.45" />
+              <line x1="0" y1="0" x2="0" y2="1.1" stroke={TINT.muted} strokeWidth={0.25} strokeOpacity="0.45" />
             </pattern>
             <clipPath id={floorClipId}>
               <rect x={2.4} y={2.4} width={TRAY_W - 4.8} height={TRAY_H - 4.8} rx={1} />
@@ -332,15 +334,15 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
           {/* Engraved 16 × 16 mm calibration dock & axis ticks on the floor */}
           <g clipPath={`url(#${floorClipId})`}>
             {/* Faint centre crosshairs */}
-            <line x1={TRAY_W / 2} y1={3.4} x2={TRAY_W / 2} y2={TRAY_H - 3.4} stroke={TINT.line} strokeWidth={0.14} strokeDasharray="1.2 1.2" />
-            <line x1={3.4} y1={TRAY_H / 2} x2={TRAY_W - 3.4} y2={TRAY_H / 2} stroke={TINT.line} strokeWidth={0.14} strokeDasharray="1.2 1.2" />
+            <line x1={TRAY_W / 2} y1={3.4} x2={TRAY_W / 2} y2={TRAY_H - 3.4} stroke={TINT.line} strokeWidth={0.25} strokeDasharray="1.2 1.2" />
+            <line x1={3.4} y1={TRAY_H / 2} x2={TRAY_W - 3.4} y2={TRAY_H / 2} stroke={TINT.line} strokeWidth={0.25} strokeDasharray="1.2 1.2" />
 
             {/* Nominal 16 mm reference square at centre (18..34, 10..26) */}
             <path
               d="M18 12 V10 H20 M32 10 H34 V12 M34 24 V26 H32 M20 26 H18 V24"
               fill="none"
               stroke={TINT.fieldLine}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
             />
 
             {/* Corner micro-engravings */}
@@ -348,7 +350,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
               x={4.0}
               y={5.4}
               fontFamily={FONT.code}
-              fontSize={pt(5)}
+              fontSize={pt(5.5)}
               fill={TINT.muted}
             >
               D·16
@@ -358,7 +360,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
               y={5.4}
               textAnchor="end"
               fontFamily={FONT.code}
-              fontSize={pt(5)}
+              fontSize={pt(5.5)}
               fill={TINT.muted}
             >
               16³ mm
@@ -412,20 +414,20 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
                       rx={1.3}
                       fill="none"
                       stroke={TINT.fieldLine}
-                      strokeWidth={0.18}
+                      strokeWidth={0.25}
                     />
                     <path
                       d="M-5.4 6.55 H5.4 A1.2 1.2 0 0 0 6.55 5.4 V-5.4"
                       fill="none"
                       stroke={TINT.line}
-                      strokeWidth={0.22}
+                      strokeWidth={0.25}
                     />
                     {/* Corner index digit */}
                     <text
                       x={-5.5}
                       y={-4.7}
                       fontFamily={FONT.code}
-                      fontSize={pt(4.2)}
+                      fontSize={pt(5.5)}
                       fill={TINT.muted}
                     >
                       {face.def.index}
@@ -442,7 +444,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
                       textAnchor="middle"
                       fontFamily={FONT.display}
                       fontWeight={600}
-                      fontSize={pt(5.8)}
+                      fontSize={pt(6)}
                       letterSpacing="0.04em"
                       fill={INK.navy}
                     >
@@ -459,28 +461,8 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
         </svg>
       </button>
 
-      {/* Bottom area (y = 36..48 mm): either idle hint or printed suggestion slip */}
-      {!hasRolled ? (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 38.2 * MM,
-            width: TRAY_W * MM,
-            height: 8 * MM,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontFamily: FONT.code,
-            fontSize: pt(5.5) * MM,
-            color: TINT.muted,
-            letterSpacing: '0.06em',
-            pointerEvents: 'none',
-          }}
-        >
-          {lang === 'es' ? 'PULSA PARA TIRAR' : 'CLICK TO ROLL'}
-        </div>
-      ) : slipProgress > 0.015 ? (
+      {/* Printed suggestion slip from the tray. */}
+      {hasRolled && slipProgress > 0.015 ? (
         <div
           style={{
             position: 'absolute',
@@ -488,7 +470,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
             top: slipY * MM,
             width: (TRAY_W - 6) * MM,
             height: slipClipH * MM,
-            overflow: 'hidden',
+            overflow: slipProgress >= 0.99 ? 'visible' : 'hidden',
           }}
         >
           <button
@@ -507,7 +489,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
               background: PAPER,
               color: INK.navy,
               border: `${0.25 * MM}px solid ${INK.navy}`,
-              borderTop: `${0.22 * MM}px dashed ${TINT.muted}`,
+              borderTop: `${0.25 * MM}px dashed ${TINT.muted}`,
               borderRadius: `0 0 ${0.8 * MM}px ${0.8 * MM}px`,
               boxShadow: TABLE_SHADOW,
               display: 'flex',
@@ -516,7 +498,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
               gap: 1.5 * MM,
               cursor: body.settled ? 'pointer' : 'default',
               fontFamily: FONT.text,
-              fontSize: pt(6.5) * MM,
+              fontSize: pt(6) * MM,
               lineHeight: 1,
             }}
           >
@@ -539,10 +521,10 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
                   background: suggestedAck ? INK.lime : TINT.selectedSoft,
                   color: INK.navy,
                   fontFamily: FONT.code,
-                  fontSize: pt(5.8) * MM,
+                  fontSize: pt(5.5) * MM,
                   fontWeight: 500,
                   borderRadius: 0.5 * MM,
-                  border: `${0.18 * MM}px solid ${suggestedAck ? INK.navy : TINT.fieldLine}`,
+                  border: `${0.25 * MM}px solid ${suggestedAck ? INK.navy : TINT.fieldLine}`,
                 }}
               >
                 → {suggestedFace}
@@ -563,7 +545,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
             <span
               style={{
                 fontFamily: FONT.code,
-                fontSize: pt(5) * MM,
+                fontSize: pt(5.5) * MM,
                 color: suggestedAck ? INK.blue : TINT.muted,
                 flexShrink: 0,
               }}

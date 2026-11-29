@@ -1,7 +1,8 @@
+import './object-style.css';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { tx, type Lang } from '../../i18n';
-import { FONT, INK, MM, OVERPRINT, PAPER, SPRING, TINT, pt } from '../../tokens';
-import { TABLE_SHADOW, shadowOffset } from '../kit/shadow';
+import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
+import { TABLE_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import { lambertLeafLighting, stepSpring, type SpringState } from './spring';
 import {
@@ -36,18 +37,11 @@ type ActiveTurn = {
 };
 
 function inkColors(ink: StampInk, uv: boolean, selected: boolean) {
-  if (selected) {
-    return { stroke: INK.navy, fill: INK.lime, accent: INK.navy, overprint: false };
-  }
-  if (uv) {
-    if (ink === 'lime') return { stroke: INK.lime, fill: 'none', accent: INK.lime, overprint: false };
-    if (ink === 'blue') return { stroke: TINT.blueSoft, fill: 'none', accent: INK.lime, overprint: false };
-    return { stroke: TINT.line, fill: 'none', accent: TINT.blueSoft, overprint: false };
-  }
+  if (selected) return { stroke: INK.navy, fill: TINT.selectedSoft, accent: INK.navy, overprint: false };
+  if (uv) return { stroke: ink === 'navy' ? TINT.line : TINT.blueSoft, fill: 'none', accent: TINT.blueSoft, overprint: false };
   if (ink === 'navy') return { stroke: INK.navy, fill: 'none', accent: INK.navy, overprint: false };
   if (ink === 'blue') return { stroke: INK.blue, fill: 'none', accent: INK.blue, overprint: false };
-  // Lime rubber stamp uses real blue-over-lime overprint (#0a4532) with a pale lime ink pad ring.
-  return { stroke: OVERPRINT.blueOnLime, fill: TINT.limePale, accent: INK.navy, overprint: true };
+  return { stroke: INK.blue, fill: TINT.selectedSoft, accent: INK.navy, overprint: true };
 }
 
 function TransportGlyph({ kind, color }: { kind: TransportMark; color: string }) {
@@ -108,9 +102,9 @@ function RubberStamp({
           width={w + 1.8}
           height={h + 1.8}
           rx={stamp.shape === 'round' || stamp.shape === 'oval' ? rx : 2.2}
-          fill={INK.lime}
+          fill={TINT.blueSoft}
           fillOpacity={0.38}
-          stroke={INK.lime}
+          stroke={TINT.blueSoft}
           strokeWidth={0.55}
         />
       )}
@@ -138,8 +132,8 @@ function RubberStamp({
               strokeWidth={0.28}
               strokeDasharray="1.1 0.8"
             />
-            <line x1={-rx + 3.2} y1={-3.5} x2={rx - 3.2} y2={-3.5} stroke={colors.stroke} strokeWidth={0.24} />
-            <line x1={-rx + 3.2} y1={3.8} x2={rx - 3.2} y2={3.8} stroke={colors.stroke} strokeWidth={0.24} />
+            <line x1={-rx + 3.2} y1={-3.5} x2={rx - 3.2} y2={-3.5} stroke={colors.stroke} strokeWidth={0.25} />
+            <line x1={-rx + 3.2} y1={3.8} x2={rx - 3.2} y2={3.8} stroke={colors.stroke} strokeWidth={0.25} />
             <text
               x={0}
               y={-5.2}
@@ -157,7 +151,7 @@ function RubberStamp({
               y={1.9}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={6.8}
+              fontSize={pt(18)}
               fontWeight={700}
               letterSpacing={0.4}
               fill={colors.accent}
@@ -172,7 +166,7 @@ function RubberStamp({
               y={7.4}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={2.3}
+              fontSize={pt(5.5)}
               fontWeight={500}
               fill={colors.stroke}
             >
@@ -221,7 +215,7 @@ function RubberStamp({
               y={-ry + 6.8}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={4.8}
+              fontSize={pt(14)}
               fontWeight={700}
               fill={colors.accent}
             >
@@ -230,7 +224,7 @@ function RubberStamp({
             <g transform={`translate(${rx - 5.2}, ${-ry + 5.4})`}>
               <TransportGlyph kind={imp.transport} color={colors.stroke} />
             </g>
-            <line x1={-rx + 2.6} y1={0.5} x2={rx - 2.6} y2={0.5} stroke={colors.stroke} strokeWidth={0.22} />
+            <line x1={-rx + 2.6} y1={0.5} x2={rx - 2.6} y2={0.5} stroke={colors.stroke} strokeWidth={0.25} />
             <text
               x={0}
               y={4.2}
@@ -248,7 +242,7 @@ function RubberStamp({
               y={7.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={2.15}
+              fontSize={pt(5.5)}
               fill={colors.stroke}
             >
               {stamp.year} · E/{imp.serial}
@@ -296,7 +290,7 @@ function RubberStamp({
               y={2.1}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={6.4}
+              fontSize={pt(18)}
               fontWeight={700}
               letterSpacing={0.45}
               fill={colors.accent}
@@ -308,7 +302,7 @@ function RubberStamp({
               y={6.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={2.15}
+              fontSize={pt(5.5)}
               fill={colors.stroke}
             >
               {stamp.year}
@@ -330,7 +324,7 @@ function RubberStamp({
               d={`M${-rx + 2.6 + imp.doubleDx},${-ry + 2.6 + imp.doubleDy} H${rx - 2.6 + imp.doubleDx} V${-1.2} Q${rx - 2.6},${ry - 4.4} ${imp.doubleDx},${ry - 2.2} Q${-rx + 2.6},${ry - 4.4} ${-rx + 2.6 + imp.doubleDx},${-1.2} Z`}
               fill="none"
               stroke={colors.stroke}
-              strokeWidth={0.24}
+              strokeWidth={0.25}
             />
             <line x1={-rx + 2.8} y1={-5.2} x2={rx - 2.8} y2={-5.2} stroke={colors.stroke} strokeWidth={0.25} />
             <text
@@ -338,7 +332,7 @@ function RubberStamp({
               y={-6.6}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={2.05}
+              fontSize={pt(5.5)}
               letterSpacing={0.2}
               fill={colors.stroke}
             >
@@ -349,7 +343,7 @@ function RubberStamp({
               y={0.8}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={6.8}
+              fontSize={pt(18)}
               fontWeight={700}
               letterSpacing={0.35}
               fill={colors.accent}
@@ -452,7 +446,7 @@ function PassportLeaf({
   const fibres = useMemo(() => uvFibresForPage(page, 22), [page]);
   const isRemarksPage = page === TOTAL_PAGES && placed.length === 0;
   const pageBg = uv ? '#0c1433' : PAPER;
-  const borderCol = uv ? 'rgba(218, 239, 55, 0.34)' : TINT.line;
+  const borderCol = uv ? TINT.muted : TINT.line;
   const textCol = uv ? TINT.blueSoft : TINT.muted;
   const folioStr = String(page).padStart(2, '0');
   const radiusStyle =
@@ -504,7 +498,7 @@ function PassportLeaf({
           height={LEAF_H - 8.4}
           rx={1.2}
           fill="none"
-          stroke={uv ? 'rgba(218, 239, 55, 0.35)' : TINT.line}
+          stroke={uv ? TINT.muted : TINT.line}
           strokeWidth={0.2}
         />
         <rect
@@ -515,7 +509,7 @@ function PassportLeaf({
           rx={0.8}
           fill="none"
           stroke={uv ? 'rgba(157, 180, 246, 0.22)' : TINT.paperSoft}
-          strokeWidth={0.18}
+          strokeWidth={0.25}
           strokeDasharray="1.2 1.2"
         />
 
@@ -525,7 +519,7 @@ function PassportLeaf({
             d={INNER_GUILLOCHE}
             fill="none"
             stroke={uv ? TINT.blueSoft : TINT.paperSoft}
-            strokeWidth={0.22}
+            strokeWidth={0.25}
           />
           <circle
             cx={LEAF_W / 2}
@@ -533,7 +527,7 @@ function PassportLeaf({
             r={8.5}
             fill="none"
             stroke={uv ? TINT.blueSoft : TINT.line}
-            strokeWidth={0.18}
+            strokeWidth={0.25}
           />
         </g>
 
@@ -541,10 +535,10 @@ function PassportLeaf({
         {uv && (
           <g filter={`url(#pass-uv-glow-${page})`}>
             <g transform={`rotate(${page * 5} ${LEAF_W / 2} ${LEAF_H / 2})`}>
-              <path d={MICRO_GUILLOCHE} fill="none" stroke={INK.lime} strokeWidth={0.16} opacity={0.48} />
-              <path d={OUTER_GUILLOCHE} fill="none" stroke={INK.lime} strokeWidth={0.2} opacity={0.85} />
-              <path d={COUNTER_GUILLOCHE} fill="none" stroke={TINT.blueSoft} strokeWidth={0.16} opacity={0.62} />
-              <path d={INNER_GUILLOCHE} fill="none" stroke={TINT.limePale} strokeWidth={0.2} opacity={0.82} />
+              <path d={MICRO_GUILLOCHE} fill="none" stroke={TINT.blueSoft} strokeWidth={0.25} opacity={0.48} />
+              <path d={OUTER_GUILLOCHE} fill="none" stroke={side === 'left' && interactive ? INK.lime : TINT.blueSoft} strokeWidth={0.25} opacity={0.85} />
+              <path d={COUNTER_GUILLOCHE} fill="none" stroke={TINT.blueSoft} strokeWidth={0.25} opacity={0.62} />
+              <path d={INNER_GUILLOCHE} fill="none" stroke={TINT.blueSoft} strokeWidth={0.2} opacity={0.82} />
               {/* Fine compass radial security ticks */}
               {Array.from({ length: 24 }, (_, idx) => {
                 const a = (idx * Math.PI) / 12;
@@ -555,23 +549,23 @@ function PassportLeaf({
                     y1={LEAF_H / 2 + Math.sin(a) * 19.5}
                     x2={LEAF_W / 2 + Math.cos(a) * 23.2}
                     y2={LEAF_H / 2 + Math.sin(a) * 23.2}
-                    stroke={INK.lime}
-                    strokeWidth={idx % 3 === 0 ? 0.22 : 0.12}
+                    stroke={TINT.blueSoft}
+                    strokeWidth={0.25}
                     opacity={0.55}
                   />
                 );
               })}
             </g>
             {/* Cardinal UV registration crosshairs */}
-            <circle cx={LEAF_W / 2} cy={LEAF_H / 2} r={22} fill="none" stroke={INK.lime} strokeWidth={0.15} strokeDasharray="0.7 1.4" opacity={0.62} />
+            <circle cx={LEAF_W / 2} cy={LEAF_H / 2} r={22} fill="none" stroke={TINT.blueSoft} strokeWidth={0.25} strokeDasharray="0.7 1.4" opacity={0.62} />
             <text
               x={LEAF_W / 2}
               y={LEAF_H / 2 + 1.3}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={3.2}
+              fontSize={pt(9)}
               letterSpacing={1.1}
-              fill={INK.lime}
+              fill={TINT.blueSoft}
               opacity={0.58}
             >
               TD3 · {folioStr}
@@ -581,9 +575,9 @@ function PassportLeaf({
               y={16.5}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={1.9}
+              fontSize={pt(5.5)}
               letterSpacing={0.9}
-              fill={INK.lime}
+              fill={TINT.blueSoft}
               opacity={0.7}
             >
               UV SECURITY · UNA HOJA · 365 nm
@@ -594,8 +588,8 @@ function PassportLeaf({
                 key={idx}
                 d={fibre.d}
                 fill="none"
-                stroke={fibre.tone === 'lime' ? INK.lime : TINT.blueSoft}
-                strokeWidth={0.24}
+                stroke={fibre.tone === 'lime' ? TINT.blueSoft : TINT.blueSoft}
+                strokeWidth={0.25}
                 strokeLinecap="round"
                 opacity={fibre.opacity}
               />
@@ -604,15 +598,15 @@ function PassportLeaf({
         )}
 
         {/* Header micro-bar: VISADOS · VISAS and folio */}
-        <line x1={5.5} y1={10.4} x2={LEAF_W - 5.5} y2={10.4} stroke={borderCol} strokeWidth={0.18} />
+        <line x1={5.5} y1={10.4} x2={LEAF_W - 5.5} y2={10.4} stroke={borderCol} strokeWidth={0.25} />
         <text
           x={side === 'left' ? 6.5 : LEAF_W - 6.5}
           y={8.7}
           textAnchor={side === 'left' ? 'start' : 'end'}
           fontFamily={FONT.code}
-          fontSize={pt(6)}
+          fontSize={pt(5.5)}
           fontWeight={500}
-          fill={uv ? INK.lime : INK.navy}
+          fill={uv ? TINT.blueSoft : INK.navy}
         >
           {folioStr}
         </text>
@@ -636,7 +630,7 @@ function PassportLeaf({
               cx={16 + i * 3.1}
               cy={LEAF_H - 6.8}
               r={0.32}
-              fill={uv ? INK.lime : TINT.muted}
+              fill={uv ? TINT.blueSoft : TINT.muted}
             />
           ))}
         </g>
@@ -645,7 +639,7 @@ function PassportLeaf({
           y={LEAF_H - 9.1}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5)}
+          fontSize={pt(5.5)}
           letterSpacing={0.7}
           fill={textCol}
         >
@@ -686,7 +680,7 @@ function PassportLeaf({
             <div style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: pt(14) * MM, lineHeight: 1.05, letterSpacing: '0.02em' }}>
               {lang === 'es' ? 'Registro de viajes' : 'Travel Register'}
             </div>
-            <div style={{ marginTop: 2.5 * MM, height: 0.25 * MM, background: uv ? INK.lime : INK.navy }} />
+            <div style={{ marginTop: 2.5 * MM, height: 0.25 * MM, background: uv ? TINT.blueSoft : INK.navy }} />
             <dl
               style={{
                 margin: `${4 * MM}px 0 0`,
@@ -694,11 +688,11 @@ function PassportLeaf({
                 gridTemplateColumns: '1fr auto',
                 rowGap: 2.4 * MM,
                 fontFamily: FONT.code,
-                fontSize: pt(6) * MM,
+                fontSize: pt(5.5) * MM,
               }}
             >
               <dt style={{ color: textCol }}>{lang === 'es' ? 'SELLOS' : 'STAMPS'}</dt>
-              <dd style={{ margin: 0, fontWeight: 500, color: uv ? INK.lime : INK.navy }}>{PASSPORT_STATS.total}</dd>
+              <dd style={{ margin: 0, fontWeight: 500, color: uv ? TINT.blueSoft : INK.navy }}>{PASSPORT_STATS.total}</dd>
               <dt style={{ color: textCol }}>{lang === 'es' ? 'PAÍSES / CÓDIGOS' : 'COUNTRIES / CODES'}</dt>
               <dd style={{ margin: 0, fontWeight: 500 }}>{PASSPORT_STATS.countries}</dd>
               <dt style={{ color: textCol }}>{lang === 'es' ? 'PERIODO' : 'SPAN'}</dt>
@@ -715,7 +709,7 @@ function PassportLeaf({
               fontSize: pt(5.5) * MM,
               lineHeight: 1.45,
               color: textCol,
-              borderTop: `${0.2 * MM}px solid ${borderCol}`,
+              borderTop: `${0.25 * MM}px solid ${borderCol}`,
               paddingTop: 2.5 * MM,
             }}
           >
@@ -781,9 +775,9 @@ function ClosedCover({ uv }: { uv: boolean }) {
       <defs>
         {/* Fine staggered linen bookcloth micro-weave (authentic at 10 px/mm) */}
         <pattern id="pass-cloth-weave" width="0.9" height="0.9" patternUnits="userSpaceOnUse">
-          <path d="M0,0.22 H0.45 M0.45,0.67 H0.9" stroke="#ffffff" strokeWidth="0.14" opacity="0.045" />
-          <path d="M0.22,0.45 V0.9 M0.67,0 V0.45" stroke="#ffffff" strokeWidth="0.12" opacity="0.035" />
-          <path d="M0.45,0.22 H0.9 M0,0.67 H0.45" stroke="#000000" strokeWidth="0.14" opacity="0.1" />
+          <path d="M0,0.22 H0.45 M0.45,0.67 H0.9" stroke="#ffffff" strokeWidth={0.25} opacity="0.045" />
+          <path d="M0.22,0.45 V0.9 M0.67,0 V0.45" stroke="#ffffff" strokeWidth={0.25} opacity="0.035" />
+          <path d="M0.45,0.22 H0.9 M0,0.67 H0.45" stroke="#000000" strokeWidth={0.25} opacity="0.1" />
         </pattern>
         <clipPath id="pass-cover-clip">
           <path d={`M0,0 H${COVER_W - 3.2} Q${COVER_W},0 ${COVER_W},3.2 V${COVER_H - 3.2} Q${COVER_W},${COVER_H} ${COVER_W - 3.2},${COVER_H} H0 Z`} />
@@ -802,8 +796,8 @@ function ClosedCover({ uv }: { uv: boolean }) {
       <g clipPath="url(#pass-cover-clip)">
         {/* Stacked white pages peeking at right fore-edge (1.4 mm) */}
         <rect x={COVER_W - 1.6} y={1.5} width={1.6} height={COVER_H - 3} fill={PAPER} />
-        <line x1={COVER_W - 1.1} y1={1.8} x2={COVER_W - 1.1} y2={COVER_H - 1.8} stroke={TINT.line} strokeWidth={0.18} />
-        <line x1={COVER_W - 0.55} y1={1.8} x2={COVER_W - 0.55} y2={COVER_H - 1.8} stroke={TINT.fieldLine} strokeWidth={0.18} />
+        <line x1={COVER_W - 1.1} y1={1.8} x2={COVER_W - 1.1} y2={COVER_H - 1.8} stroke={TINT.line} strokeWidth={0.25} />
+        <line x1={COVER_W - 0.55} y1={1.8} x2={COVER_W - 0.55} y2={COVER_H - 1.8} stroke={TINT.fieldLine} strokeWidth={0.25} />
 
         {/* Navy cloth board */}
         <path
@@ -826,8 +820,8 @@ function ClosedCover({ uv }: { uv: boolean }) {
           height={COVER_H - 14}
           rx={1.4}
           fill="none"
-          stroke={INK.lime}
-          strokeWidth={0.22}
+          stroke={TINT.blueSoft}
+          strokeWidth={0.25}
           opacity={uv ? 0.55 : 0.28}
         />
 
@@ -841,7 +835,7 @@ function ClosedCover({ uv }: { uv: boolean }) {
             fontWeight={600}
             fontSize={pt(14)}
             letterSpacing={1.4}
-            fill={INK.lime}
+            fill={TINT.blueSoft}
           >
             PASAPORTE
           </text>
@@ -851,16 +845,16 @@ function ClosedCover({ uv }: { uv: boolean }) {
             textAnchor="middle"
             fontFamily={FONT.code}
             fontWeight={400}
-            fontSize={pt(6)}
+            fontSize={pt(5.5)}
             letterSpacing={1.3}
-            fill={INK.lime}
+            fill={TINT.blueSoft}
             opacity={0.84}
           >
             PASSPORT
           </text>
 
           {/* ORIGINAL emblem: meridian astrolabe + folded-sheet compass crest */}
-          <g transform="translate(46.5, 61.5)" fill="none" stroke={INK.lime}>
+          <g transform="translate(46.5, 61.5)" fill="none" stroke={TINT.blueSoft}>
             {/* Outer astrolabe degree ring */}
             <circle cx={0} cy={0} r={17.5} strokeWidth={0.42} />
             <circle cx={0} cy={0} r={15.6} strokeWidth={0.2} strokeDasharray="0.9 1.1" />
@@ -889,15 +883,15 @@ function ClosedCover({ uv }: { uv: boolean }) {
             <polygon
               points="0,-7.4 2.1,-2.1 7.4,0 2.1,2.1 0,7.4 -2.1,2.1 -7.4,0 -2.1,-2.1"
               fill={INK.navy}
-              stroke={INK.lime}
+              stroke={TINT.blueSoft}
               strokeWidth={0.42}
             />
-            <polygon points="0,-4.1 4.1,0 0,4.1 -4.1,0" fill={INK.lime} stroke="none" opacity={0.9} />
+            <polygon points="0,-4.1 4.1,0 0,4.1 -4.1,0" fill={TINT.blueSoft} stroke="none" opacity={0.9} />
             <circle cx={0} cy={0} r={1.35} fill={INK.navy} stroke="none" />
           </g>
 
           {/* Subtle meridian rule below crest */}
-          <line x1={29} y1={87} x2={64} y2={87} stroke={INK.lime} strokeWidth={0.22} opacity={0.55} />
+          <line x1={29} y1={87} x2={64} y2={87} stroke={TINT.blueSoft} strokeWidth={0.25} opacity={0.55} />
           <text
             x={46.5}
             y={93}
@@ -905,14 +899,14 @@ function ClosedCover({ uv }: { uv: boolean }) {
             fontFamily={FONT.code}
             fontSize={pt(5.5)}
             letterSpacing={0.8}
-            fill={INK.lime}
+            fill={TINT.blueSoft}
             opacity={0.78}
           >
             UNA HOJA · TD3 · {PASSPORT_STATS.total}
           </text>
 
           {/* Standard ICAO biometric e-Passport pictogram */}
-          <g transform="translate(46.5, 107.5)" stroke={INK.lime} fill="none">
+          <g transform="translate(46.5, 107.5)" stroke={TINT.blueSoft} fill="none">
             <rect x={-5.8} y={-3.4} width={11.6} height={6.8} rx={0.6} strokeWidth={0.42} />
             <line x1={-5.8} y1={0} x2={-2.1} y2={0} strokeWidth={0.42} />
             <line x1={2.1} y1={0} x2={5.8} y2={0} strokeWidth={0.42} />
@@ -985,11 +979,11 @@ function StampPhotoCard({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: `${0.2 * MM}px solid ${TINT.line}`,
+          borderBottom: `${0.25 * MM}px solid ${TINT.line}`,
           paddingBottom: 1.5 * MM,
         }}
       >
-        <span style={{ fontFamily: FONT.code, fontSize: pt(6) * MM, color: TINT.muted }}>
+        <span style={{ fontFamily: FONT.code, fontSize: pt(5.5) * MM, color: TINT.muted }}>
           <strong style={{ color: INK.navy }}>{stamp.code}</strong> · P.{String(stamp.page).padStart(2, '0')} · {stamp.year}
         </span>
         <button
@@ -997,7 +991,7 @@ function StampPhotoCard({
           onClick={onClose}
           aria-label={lang === 'es' ? 'Cerrar fotografía' : 'Close photograph'}
           style={{
-            border: `${0.2 * MM}px solid ${TINT.fieldLine}`,
+            border: `${0.25 * MM}px solid ${TINT.fieldLine}`,
             background: PAPER,
             color: INK.navy,
             borderRadius: 0.5 * MM,
@@ -1005,7 +999,7 @@ function StampPhotoCard({
             height: 5.5 * MM,
             lineHeight: 1,
             fontFamily: FONT.code,
-            fontSize: pt(7.5) * MM,
+            fontSize: pt(5.5) * MM,
             cursor: 'pointer',
             padding: 0,
             display: 'grid',
@@ -1023,7 +1017,7 @@ function StampPhotoCard({
           width: '100%',
           height: 54 * MM,
           background: TINT.paperSoft,
-          border: `${0.2 * MM}px solid ${INK.navy}`,
+          border: `${0.25 * MM}px solid ${INK.navy}`,
           overflow: 'hidden',
         }}
       >
@@ -1047,7 +1041,7 @@ function StampPhotoCard({
               display: 'grid',
               placeItems: 'center',
               fontFamily: FONT.code,
-              fontSize: pt(6) * MM,
+              fontSize: pt(5.5) * MM,
               color: TINT.muted,
               textAlign: 'center',
               padding: 3 * MM,
@@ -1078,7 +1072,7 @@ function StampPhotoCard({
           {place}
         </div>
         {city && (
-          <div style={{ fontFamily: FONT.code, fontSize: pt(6) * MM, color: INK.blue }}>
+          <div style={{ fontFamily: FONT.code, fontSize: pt(5.5) * MM, color: INK.blue }}>
             {city} · {stamp.year}
           </div>
         )}
@@ -1320,7 +1314,6 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
   const leafLighting = turnView ? lambertLeafLighting(turnView.progress) : null;
   const coverAngleDeg = -openP * 180;
   const spineShiftMm = openP * COVER_W;
-  const liftShadow = shadowOffset(Math.sin(openP * Math.PI) * 5);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (!isOpen) {
@@ -1357,6 +1350,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
             : 'Closed passport, 88 × 125 mm. Press to open.'
       }
       data-passport-open={isOpen ? 'true' : 'false'}
+      data-passport-spread={showSpread || isOpen ? '' : undefined}
       data-passport-uv={uv ? 'true' : 'false'}
       onKeyDown={handleKeyDown}
       style={{
@@ -1364,7 +1358,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
         width: COVER_W * MM,
         height: COVER_H * MM,
         zIndex: showSpread ? 24 : 1,
-        outlineOffset: 2 * MM,
+
         userSelect: 'none',
       }}
     >
@@ -1404,7 +1398,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
               height: LEAF_H * MM,
               background: uv ? '#15204a' : TINT.paperSoft,
               borderRadius: `${2.5 * MM}px 0 0 ${2.5 * MM}px`,
-              borderLeft: `${0.2 * MM}px solid ${TINT.line}`,
+              borderLeft: `${0.25 * MM}px solid ${TINT.line}`,
             }}
           />
           <div
@@ -1417,7 +1411,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
               height: LEAF_H * MM,
               background: uv ? '#15204a' : TINT.paperSoft,
               borderRadius: `0 ${2.5 * MM}px ${2.5 * MM}px 0`,
-              borderRight: `${0.2 * MM}px solid ${TINT.line}`,
+              borderRight: `${0.25 * MM}px solid ${TINT.line}`,
             }}
           />
 
@@ -1534,7 +1528,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
                 zIndex: 6,
               }}
             >
-              <line x1={2} y1={0} x2={2} y2={LEAF_H} stroke={INK.navy} strokeWidth={0.22} opacity={uv ? 0.6 : 0.25} />
+              <line x1={2} y1={0} x2={2} y2={LEAF_H} stroke={INK.navy} strokeWidth={0.25} opacity={uv ? 0.6 : 0.25} />
               {[18, 40, 60.5, 81, 103].map((y) => (
                 <line
                   key={y}
@@ -1542,7 +1536,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
                   y1={y - 2.6}
                   x2={2}
                   y2={y + 2.6}
-                  stroke={uv ? INK.lime : TINT.fieldLine}
+                  stroke={uv ? TINT.blueSoft : TINT.fieldLine}
                   strokeWidth={0.42}
                   strokeLinecap="round"
                 />
@@ -1573,7 +1567,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
               justifyContent: 'space-between',
               gap: 2 * MM,
               fontFamily: FONT.code,
-              fontSize: pt(6) * MM,
+              fontSize: pt(5.5) * MM,
               zIndex: 7,
             }}
           >
@@ -1662,10 +1656,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
               transform: `rotateY(${coverAngleDeg.toFixed(2)}deg)`,
               backfaceVisibility: 'hidden',
               borderRadius: `0 ${3.2 * MM}px ${3.2 * MM}px 0`,
-              boxShadow:
-                openP > 0.02
-                  ? `${liftShadow.dx * MM}px ${liftShadow.dy * MM}px ${liftShadow.blur * MM}px rgba(23,41,89,0.22)`
-                  : TABLE_SHADOW,
+              boxShadow: TABLE_SHADOW,
             }}
           >
             <ClosedCover uv={uv} />
@@ -1678,13 +1669,13 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
 
 function navBtnStyle(disabled: boolean, uv: boolean): React.CSSProperties {
   return {
-    border: `${0.25 * MM}px solid ${disabled ? TINT.line : uv ? INK.lime : INK.navy}`,
+    border: `${0.25 * MM}px solid ${disabled ? TINT.line : uv ? TINT.blueSoft : INK.navy}`,
     background: uv ? '#0c1433' : PAPER,
-    color: disabled ? TINT.muted : uv ? INK.lime : INK.navy,
+    color: disabled ? TINT.muted : uv ? TINT.blueSoft : INK.navy,
     borderRadius: 0.7 * MM,
     padding: `${0.9 * MM}px ${2.4 * MM}px`,
     fontFamily: FONT.code,
-    fontSize: pt(6) * MM,
+    fontSize: pt(5.5) * MM,
     lineHeight: 1.1,
     cursor: disabled ? 'default' : 'pointer',
     opacity: disabled ? 0.45 : 1,

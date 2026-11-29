@@ -4,10 +4,11 @@
 // aperture (S / M / L), arm the airbrush and click anywhere on the table to
 // shoot. Splats are emitted in table millimetres via `props.table.splat()`.
 
+import '../passport/object-style.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { tx } from '../../i18n';
-import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt, type InkName } from '../../tokens';
+import { FONT, INK, MM, PAPER, TINT, pt, type InkName } from '../../tokens';
 import type { Vec2 } from '../../table/types';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
@@ -84,7 +85,10 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
     rafRef.current = requestAnimationFrame(step);
   }, [active, reducedMotion]);
 
-  useEffect(() => () => stopLoop(), [stopLoop]);
+  useEffect(() => {
+    if (!active || reducedMotion) stopLoop();
+    return stopLoop;
+  }, [active, reducedMotion, stopLoop]);
 
   /** Convert screen coordinates to table millimetres using the table snapshot. */
   const clientToTableMm = useCallback(
@@ -235,8 +239,8 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
   );
 
   const inkHex = INK[ink];
+  const reticleInk = ink === 'lime' ? TINT.blueSoft : inkHex;
   const triggerPull = recoil * 2.4;
-  const limeActiveUv = isUv && ink === 'lime';
 
   const ariaLabel = tx(
     {
@@ -270,16 +274,16 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                   cx={cx}
                   cy={cx}
                   r={rPx}
-                  fill={inkHex}
+                  fill={reticleInk}
                   fillOpacity={0.14}
-                  stroke={isUv ? INK.lime : INK.navy}
+                  stroke={isUv ? TINT.blueSoft : INK.navy}
                   strokeWidth={1.1}
                   strokeDasharray="4 3"
                 />
-                <circle cx={cx} cy={cx} r={3} fill={inkHex} stroke={PAPER} strokeWidth={1} />
+                <circle cx={cx} cy={cx} r={3} fill={reticleInk} stroke={PAPER} strokeWidth={1} />
                 <path
                   d={`M${cx - rPx - 8} ${cx} H${cx - rPx + 4} M${cx + rPx - 4} ${cx} H${cx + rPx + 8} M${cx} ${cx - rPx - 8} V${cx - rPx + 4} M${cx} ${cx + rPx - 4} V${cx + rPx + 8}`}
-                  stroke={isUv ? INK.lime : INK.navy}
+                  stroke={isUv ? TINT.blueSoft : INK.navy}
                   strokeWidth={1.1}
                 />
               </svg>
@@ -290,8 +294,8 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                   top: cx - 10,
                   padding: '2px 6px',
                   background: isUv ? INK.navy : PAPER,
-                  color: isUv ? INK.lime : INK.navy,
-                  border: `1px solid ${isUv ? INK.lime : INK.navy}`,
+                  color: isUv ? TINT.blueSoft : INK.navy,
+                  border: `1px solid ${isUv ? TINT.blueSoft : INK.navy}`,
                   borderRadius: 2,
                   fontFamily: FONT.code,
                   fontSize: 10,
@@ -323,9 +327,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
           width: W * MM,
           height: H * MM,
           userSelect: 'none',
-          filter: limeActiveUv
-            ? `drop-shadow(0 0 ${2 * MM}px rgba(218, 239, 55, 0.45)) ${BODY_SHADOW_FILTER}`
-            : BODY_SHADOW_FILTER,
+          filter: BODY_SHADOW_FILTER,
         }}
       >
         <svg
@@ -348,7 +350,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             {recoil > 0.05 && (
               <path
                 d={`M0,18 L${-12 * recoil},${18 - 6 * recoil} L${-12 * recoil},${18 + 6 * recoil} Z`}
-                fill={inkHex}
+                fill={reticleInk}
                 fillOpacity={0.35 * Math.min(1, recoil)}
               />
             )}
@@ -371,8 +373,8 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               stroke={INK.navy}
               strokeWidth={0.25}
             />
-            <line x1={6.8} y1={15.5} x2={6.8} y2={20.5} stroke={INK.navy} strokeWidth={0.22} />
-            <line x1={11.2} y1={14.9} x2={11.2} y2={21.1} stroke={INK.navy} strokeWidth={0.22} />
+            <line x1={6.8} y1={15.5} x2={6.8} y2={20.5} stroke={INK.navy} strokeWidth={0.25} />
+            <line x1={11.2} y1={14.9} x2={11.2} y2={21.1} stroke={INK.navy} strokeWidth={0.25} />
             {/* Crown vent notches */}
             <rect x={4.8} y={17.1} width={2.4} height={1.8} fill={INK.navy} />
 
@@ -387,12 +389,12 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             <path d="M16,14.7 L42.5,12.8 L42.5,15.2 L16,16.4 Z" fill={TINT.selectedSoft} />
             <path d="M16,19.8 L42.5,20.8 L42.5,23.5 L16,21.5 Z" fill={TINT.paperSoft} />
             {/* Knurled air-valve ring at x = 28..33 */}
-            <rect x={27.5} y={12.9} width={5.5} height={10.2} fill={INK.navy} stroke={INK.navy} strokeWidth={0.22} />
+            <rect x={27.5} y={12.9} width={5.5} height={10.2} fill={INK.navy} stroke={INK.navy} strokeWidth={0.25} />
             {[14.2, 15.7, 17.2, 18.7, 20.2, 21.7].map((yy) => (
               <line key={yy} x1={28.2} y1={yy} x2={32.3} y2={yy} stroke={PAPER} strokeWidth={0.2} strokeOpacity={0.55} />
             ))}
             {/* Accent datum ring in ultramarine (or lime when armed) */}
-            <rect x={39.2} y={12.3} width={2.2} height={11.4} fill={isArmed ? INK.lime : INK.blue} stroke={INK.navy} strokeWidth={0.2} />
+            <rect x={39.2} y={12.3} width={2.2} height={11.4} fill={isArmed ? TINT.blueSoft : INK.blue} stroke={INK.navy} strokeWidth={0.2} />
 
             {/* Central body block (x = 43..92, height 13 mm) */}
             <rect
@@ -409,9 +411,9 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
 
             {/* Top-mounted circular gravity ink cup at (54, 18), Ø 21 mm */}
             <circle cx={54} cy={18} r={10.5} fill={PAPER} stroke={INK.navy} strokeWidth={0.28} />
-            <circle cx={54} cy={18} r={8.9} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.22} />
+            <circle cx={54} cy={18} r={8.9} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
             {/* Live spot ink meniscus */}
-            <circle cx={54} cy={18} r={7.3} fill={inkHex} stroke={INK.navy} strokeWidth={0.22} />
+            <circle cx={54} cy={18} r={7.3} fill={inkHex} stroke={INK.navy} strokeWidth={0.25} />
             {/* Meniscus specular crescent (top-left light) */}
             <path
               d="M49.2,14.8 A6.2,6.2 0 0 1 56.6,12.4"
@@ -425,7 +427,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             <circle cx={54} cy={18} r={1.3} fill={ink === 'navy' ? TINT.blueSoft : INK.navy} fillOpacity={0.55} />
 
             {/* Dual-action concave finger trigger lever (slides back on recoil) */}
-            <rect x={68.5} y={14.1} width={15} height={7.8} rx={1.1} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.22} />
+            <rect x={68.5} y={14.1} width={15} height={7.8} rx={1.1} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
             <g transform={`translate(${triggerPull} 0)`}>
               <rect
                 x={71.5}
@@ -433,7 +435,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                 width={9.2}
                 height={9.6}
                 rx={1.8}
-                fill={isArmed ? INK.lime : INK.navy}
+                fill={isArmed ? TINT.blueSoft : INK.navy}
                 stroke={INK.navy}
                 strokeWidth={0.25}
               />
@@ -445,7 +447,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                   y1={14.6}
                   x2={xx}
                   y2={21.4}
-                  stroke={isArmed ? OVERPRINT.navyOnLime : PAPER}
+                  stroke={isArmed ? INK.navy : PAPER}
                   strokeWidth={0.25}
                   strokeOpacity={0.7}
                 />
@@ -468,7 +470,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               rx={2.8}
               fill={PAPER}
               stroke={TINT.blueSoft}
-              strokeWidth={0.22}
+              strokeWidth={0.25}
             />
             {/* Tension spring coils inside window */}
             <path
@@ -479,14 +481,14 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             />
             {/* Needle rod + chuck nut sliding with recoil */}
             <line x1={97.5} y1={18} x2={121.5} y2={18} stroke={INK.navy} strokeWidth={0.65} />
-            <rect x={111.5 + triggerPull} y={15.8} width={5.2} height={4.4} rx={0.4} fill={INK.blue} stroke={INK.navy} strokeWidth={0.22} />
+            <rect x={111.5 + triggerPull} y={15.8} width={5.2} height={4.4} rx={0.4} fill={INK.blue} stroke={INK.navy} strokeWidth={0.25} />
 
             {/* Handle serial engraving & machined grip flutes */}
             {[124, 126.2, 128.4, 130.6].map((xx) => (
-              <line key={xx} x1={xx} y1={13.5} x2={xx} y2={15.2} stroke={PAPER} strokeWidth={0.22} strokeOpacity={0.35} />
+              <line key={xx} x1={xx} y1={13.5} x2={xx} y2={15.2} stroke={PAPER} strokeWidth={0.25} strokeOpacity={0.35} />
             ))}
             {[124, 126.2, 128.4, 130.6].map((xx) => (
-              <line key={`b-${xx}`} x1={xx} y1={20.8} x2={xx} y2={22.5} stroke={PAPER} strokeWidth={0.22} strokeOpacity={0.35} />
+              <line key={`b-${xx}`} x1={xx} y1={20.8} x2={xx} y2={22.5} stroke={PAPER} strokeWidth={0.25} strokeOpacity={0.35} />
             ))}
             <text
               x={128.5}
@@ -494,7 +496,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               textAnchor="middle"
               fontFamily={FONT.code}
               fontSize={pt(5.5)}
-              fill={isUv ? INK.lime : TINT.blueSoft}
+              fill={isUv ? TINT.blueSoft : TINT.blueSoft}
             >
               02
             </text>
@@ -521,14 +523,14 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               strokeWidth={0.25}
             />
             {[14.9, 16.5, 18.0, 19.5, 21.1].map((yy) => (
-              <line key={yy} x1={137} y1={yy} x2={141.2} y2={yy} stroke={INK.navy} strokeWidth={0.22} />
+              <line key={yy} x1={137} y1={yy} x2={141.2} y2={yy} stroke={INK.navy} strokeWidth={0.25} />
             ))}
             <text
               x={143.1}
               y={19.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5)}
+              fontSize={pt(5.5)}
               fontWeight={600}
               fill={INK.blue}
             >
@@ -536,7 +538,9 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             </text>
           </g>
 
-          {/* ---- Lower knolled dock: 3 spot-ink vials + armed/nozzle telemetry ---- */}
+          {/* Pressed-metal accessory channel under the airbrush. */}
+          <rect x={24} y={32.5} width={121.875} height={15.375} rx={2} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
+          <path d="M87 34.5 V46" stroke={TINT.fieldLine} strokeWidth={0.25} />
           {INKS.map((item, idx) => {
             const cx = 34 + idx * 20;
             const cy = 40.5;
@@ -559,20 +563,8 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                     cy={cy}
                     r={6.4}
                     fill="none"
-                    stroke={isUv ? INK.lime : INK.blue}
+                    stroke={isUv ? TINT.blueSoft : INK.blue}
                     strokeWidth={0.45}
-                  />
-                )}
-                {/* Subtle lime fluorescence ring on the L vial under UV */}
-                {isUv && item.id === 'lime' && !selected && (
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={6.1}
-                    fill="none"
-                    stroke={INK.lime}
-                    strokeOpacity={0.55}
-                    strokeWidth={0.3}
                   />
                 )}
                 {/* Cylindrical vial cap */}
@@ -588,7 +580,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                   cx={cx}
                   cy={cy}
                   r={3.5}
-                  fill={INK[item.id]}
+                  fill={item.id === 'lime' ? TINT.paperSoft : INK[item.id]}
                   stroke={INK.navy}
                   strokeWidth={0.2}
                 />
@@ -599,7 +591,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                   fontFamily={FONT.code}
                   fontSize={pt(5.5)}
                   fontWeight={600}
-                  fill={item.id === 'lime' ? OVERPRINT.navyOnLime : PAPER}
+                  fill={item.id === 'lime' ? INK.navy : PAPER}
                 >
                   {item.code}
                 </text>
@@ -623,7 +615,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               width={26}
               height={9.4}
               rx={1.1}
-              fill={isArmed ? INK.lime : PAPER}
+              fill={isArmed ? TINT.selectedSoft : PAPER}
               stroke={INK.navy}
               strokeWidth={0.25}
             />
@@ -631,7 +623,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               cx={96.2}
               cy={40.5}
               r={1.3}
-              fill={isArmed ? OVERPRINT.navyOnLime : INK.blue}
+              fill={isArmed ? INK.navy : INK.blue}
             />
             <text
               x={107.2}
@@ -640,7 +632,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               fontFamily={FONT.code}
               fontSize={pt(5.5)}
               fontWeight={500}
-              fill={isArmed ? OVERPRINT.navyOnLime : INK.navy}
+              fill={isArmed ? INK.navy : INK.navy}
             >
               {isArmed ? tx({ es: 'ACTIVO', en: 'ARMED' }, lang) : tx({ es: 'APUNTAR', en: 'AIM' }, lang)}
             </text>

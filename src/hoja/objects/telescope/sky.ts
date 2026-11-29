@@ -1,11 +1,11 @@
-// Exact astronomical coordinate transforms for the Málaga night sky.
+// Mean astronomical coordinate transforms for the Málaga night sky.
 //
 // Formulas follow Jean Meeus, *Astronomical Algorithms* (2nd ed.):
 // - Julian Date from UTC (Ch. 7)
 // - Greenwich & Local Mean Sidereal Time (IAU 1982, Eq. 12.4)
 // - Equatorial (RA, Dec) -> Horizontal (Alt, Az) (Ch. 13)
 // - Azimuthal equidistant sky-dome projection with North up, East left
-// - Low-precision J2000 Keplerian ephemeris for Saturn (Standish / JPL 1992)
+// - Low-precision J2000 Keplerian ephemeris for Saturn (JPL SSD)
 
 export const MALAGA = {
   latDeg: 36.7213,
@@ -21,14 +21,13 @@ export function normDeg(deg: number): number {
   return r < 0 ? r + 360 : r;
 }
 
-/** Exact Julian Date (UT) for a JavaScript Date. */
+/** Julian Date from UTC, used as an approximation to UT1 for the chart. */
 export function julianDate(date: Date): number {
   return date.getTime() / 86_400_000 + 2_440_587.5;
 }
 
 /**
  * Greenwich Mean Sidereal Time in degrees [0, 360), IAU 1982 / Meeus Eq. 12.4.
- * Accurate to < 0.1 arcsecond over centuries around J2000.0.
  */
 export function gmstDegrees(jd: number): number {
   const d = jd - 2_451_545.0;
@@ -87,6 +86,21 @@ export function equatorialToHorizontal(
   return { altDeg: alt * RAD, azDeg: az };
 }
 
+/** IAU 1976 precession from mean J2000 to the mean equator and equinox of date. */
+export function precessJ2000(raHours: number, decDeg: number, jd: number): { raHours: number; decDeg: number } {
+  const t = (jd - 2_451_545) / 36_525;
+  const arcsec = DEG / 3600;
+  const zeta = t * (2306.2181 + t * (0.30188 + t * 0.017998)) * arcsec;
+  const z = t * (2306.2181 + t * (1.09468 + t * 0.018203)) * arcsec;
+  const theta = t * (2004.3109 + t * (-0.42665 - t * 0.041833)) * arcsec;
+  const ra = raHours * 15 * DEG + zeta;
+  const dec = decDeg * DEG;
+  const a = Math.cos(dec) * Math.sin(ra);
+  const b = Math.cos(theta) * Math.cos(dec) * Math.cos(ra) - Math.sin(theta) * Math.sin(dec);
+  const c = Math.sin(theta) * Math.cos(dec) * Math.cos(ra) + Math.cos(theta) * Math.sin(dec);
+  return { raHours: normDeg((Math.atan2(a, b) + z) * RAD) / 15, decDeg: Math.atan2(c, Math.hypot(a, b)) * RAD };
+}
+
 export type ProjectedPoint = {
   /** Normalized eyepiece x in [-1, 1] at edge of field (East left at zenith). */
   x: number;
@@ -140,7 +154,7 @@ export function projectSkyPoint(
   const sinC = Math.sin(c);
 
   if (sinC < 1e-9) {
-    return { x: 0, y: 0, inFov: true, sepDeg: 0 };
+    return { x: 0, y: 0, inFov: cosC > 0, sepDeg: cosC > 0 ? 0 : 180 };
   }
 
   const dx = sx * rx + sy * ry;
@@ -148,7 +162,7 @@ export function projectSkyPoint(
   const scale = (c / sinC) / halfFov;
   const x = dx * scale;
   const y = -dy * scale;
-  return { x, y, inFov: c <= halfFov, sepDeg: c * RAD };
+  return { x, y, inFov: c <= halfFov + 1e-12, sepDeg: c * RAD };
 }
 
 /** Solve Kepler's equation E - e sin E = M (radians) via Newton-Raphson. */
@@ -161,8 +175,8 @@ function solveKepler(M: number, e: number): number {
 }
 
 /**
- * Geocentric J2000 equatorial coordinates of Saturn (Standish / JPL 1992
- * Keplerian elements, accurate to ~0.2° across 1800–2050).
+ * Geometric J2000 equatorial coordinates of Saturn relative to the Earth–Moon
+ * barycentre. Uses JPL SSD approximate planetary positions, Table 1 (1800–2050).
  */
 export function saturnEquatorial(jd: number): { raHours: number; decDeg: number } {
   const T = (jd - 2_451_545.0) / 36_525.0;
@@ -192,7 +206,7 @@ export function saturnEquatorial(jd: number): { raHours: number; decDeg: number 
   };
 
   const earth = helio({
-    a: 1.00000261,
+    a: 1.00000261 + 0.00000562 * T,
     e: 0.01671123 - 0.00004392 * T,
     I: -0.00001531 - 0.01294668 * T,
     L: 100.46457166 + 35999.37244981 * T,
@@ -201,19 +215,19 @@ export function saturnEquatorial(jd: number): { raHours: number; decDeg: number 
   });
 
   const saturn = helio({
-    a: 9.53667594 - 0.00125060 * T,
-    e: 0.05386179 - 0.00050991 * T,
-    I: 2.48599187 + 0.00193609 * T,
-    L: 49.95424423 + 1222.49362201 * T,
-    wbar: 92.59887831 - 0.41897216 * T,
-    O: 113.66242448 - 0.28867794 * T,
+    a: 9.54149883 - 0.00003065 * T,
+    e: 0.05550825 - 0.00032044 * T,
+    I: 2.49424102 + 0.00451969 * T,
+    L: 50.07571329 + 1222.11494724 * T,
+    wbar: 92.86136063 + 0.54179478 * T,
+    O: 113.63998702 - 0.25015002 * T,
   });
 
   // Geocentric ecliptic -> equatorial (mean obliquity ε = 23.439291°).
   const gx = saturn.x - earth.x;
   const gy = saturn.y - earth.y;
   const gz = saturn.z - earth.z;
-  const eps = (23.439291 - 0.0130042 * T) * DEG;
+  const eps = 23.43928 * DEG;
 
   const eqX = gx;
   const eqY = gy * Math.cos(eps) - gz * Math.sin(eps);

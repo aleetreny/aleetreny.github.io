@@ -56,4 +56,19 @@ describe('paintgun splatPath', () => {
     expect(splatPath(42, -5)).toBe('');
     expect(splatPath(42, Number.NaN)).toBe('');
   });
+  it('contains all emitted Bézier control points and stays within three radii across seeds', () => {
+    for (let seed = 0; seed < 100; seed += 1) {
+      for (const radius of [4, 10, 20]) {
+        const { bounds } = splatGeometry(seed, radius);
+        const coords = splatPath(seed, radius).matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g);
+        for (const [, x, y] of coords) {
+          expect(Number(x)).toBeGreaterThanOrEqual(Math.max(bounds.minX, -3 * radius));
+          expect(Number(x)).toBeLessThanOrEqual(Math.min(bounds.maxX, 3 * radius));
+          expect(Number(y)).toBeGreaterThanOrEqual(Math.max(bounds.minY, -3 * radius));
+          expect(Number(y)).toBeLessThanOrEqual(Math.min(bounds.maxY, 3 * radius));
+        }
+      }
+    }
+  });
+
 });
