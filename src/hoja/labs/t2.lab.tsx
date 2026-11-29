@@ -4,7 +4,7 @@
 // URL params on #/lab/t2:
 //   zoom=fit|4|10   kind=<object>   dims=1|0   lang=es|en   light=day|uv
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Lang } from '../i18n';
 import { ObjectFrame } from '../objects/kit/ObjectFrame';
 import { OBJECTS } from '../objects/registry';
@@ -46,6 +46,7 @@ export default function T2Lab() {
   const [active, setActive] = useState(() => initial.get('active') !== '0');
   const [forceReduced, setForceReduced] = useState(() => initial.get('reduced') === '1');
   const [events, setEvents] = useState<LoggedEvent[]>([]);
+  const eventSeqRef = useRef(0);
 
   const table = useMemo(() => {
     const created = createStubTable();
@@ -56,10 +57,10 @@ export default function T2Lab() {
   const light = useSyncExternalStore(table.subscribe, () => table.light);
 
   useEffect(() => {
-    let seq = 0;
     const record = (event: TableEvent) => {
-      seq += 1;
-      setEvents((prev) => [{ id: seq, at: nowStamp(), event }, ...prev].slice(0, 60));
+      eventSeqRef.current += 1;
+      const id = eventSeqRef.current;
+      setEvents((prev) => [{ id, at: nowStamp(), event }, ...prev].slice(0, 60));
     };
     const offs = [
       table.on('suggest', record),
@@ -193,38 +194,51 @@ export default function T2Lab() {
       >
         {/* Knolled specimen table */}
         <main style={{ overflow: 'auto', padding: isSingle ? 28 : 16 }}>
-          <div
-            style={{
-              transform: `scale(${cssScale})`,
-              transformOrigin: '0 0',
-              padding: `${16 * MM}px ${18 * MM}px`,
-              width: isSingle ? (shown[0].meta.size.w + 38) * MM : 370 * MM,
-              height: isSingle ? (shown[0].meta.size.h + 44) * MM : undefined,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'flex-start',
-                gap: `${34 * MM}px ${28 * MM}px`,
-              }}
-            >
-              {shown.map((object, idx) => (
-                <div key={object.meta.kind} style={{ paddingBottom: 14 * MM }}>
-                  <ObjectFrame meta={object.meta} index={idx + 1} lang={lang} showDims={dims}>
-                    <object.Component
-                      lang={lang}
-                      active={active}
-                      pxPerMm={pxPerMm}
-                      reducedMotion={reduced}
-                      table={table}
-                    />
-                  </ObjectFrame>
+          {(() => {
+            const innerW = isSingle ? (shown[0].meta.size.w + 38) * MM : 370 * MM;
+            const innerH = isSingle ? (shown[0].meta.size.h + 44) * MM : 330 * MM;
+            return (
+              <div
+                style={{
+                  width: innerW * cssScale,
+                  height: zoomMode === 'fit' && !isSingle ? innerH * cssScale : innerH * cssScale,
+                  position: 'relative',
+                }}
+              >
+                <div
+                  style={{
+                    transform: `scale(${cssScale})`,
+                    transformOrigin: '0 0',
+                    padding: `${16 * MM}px ${18 * MM}px`,
+                    width: innerW,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'flex-start',
+                      gap: `${34 * MM}px ${28 * MM}px`,
+                    }}
+                  >
+                    {shown.map((object, idx) => (
+                      <div key={object.meta.kind} style={{ paddingBottom: 14 * MM }}>
+                        <ObjectFrame meta={object.meta} index={idx + 1} lang={lang} showDims={dims}>
+                          <object.Component
+                            lang={lang}
+                            active={active}
+                            pxPerMm={pxPerMm}
+                            reducedMotion={reduced}
+                            table={table}
+                          />
+                        </ObjectFrame>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
+            );
+          })()}
         </main>
 
         {/* Live TableApi event log */}

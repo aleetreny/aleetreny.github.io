@@ -16,8 +16,8 @@ import type { ObjectProps } from '../types';
 const W = 80;
 const H = 80;
 const CX = 40;
-const CY = 43;
-const CAP_R = 17; // Ø 34 mm
+const CY = 41;
+const CAP_R = 15.5; // Ø 31 mm
 const RESET_DELAY_MS = 6500;
 
 type Spring1D = { x: number; v: number; target: number };
@@ -46,6 +46,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   const uid = useId().replace(/:/g, '');
   const metalHatchId = `dnp-metal-${uid}`;
   const alarmHatchId = `dnp-alarm-${uid}`;
+  const alarmHatchAltId = `dnp-alarm-alt-${uid}`;
   const ringHatchId = `dnp-ring-${uid}`;
 
   const [lidOpen, setLidOpen] = useState(false);
@@ -71,6 +72,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   const floatZSp = useRef<Spring1D>({ x: 0, v: 0, target: 0 });
 
   const stageRef = useRef(0);
+  const lidOpenRef = useRef(false);
   const floatTimeRef = useRef(0);
   const alarmTimeRef = useRef(0);
   const rafRef = useRef<number | null>(null);
@@ -174,6 +176,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   const resetAll = useCallback(() => {
     const wasZeroG = stageRef.current >= 5;
     stageRef.current = 0;
+    lidOpenRef.current = false;
     setStage(0);
     setLidOpen(false);
     setAlarmPhase(false);
@@ -199,22 +202,21 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   }, [ensureLoop, reducedMotion, table]);
 
   const toggleLid = useCallback(() => {
-    setLidOpen((prev) => {
-      const next = !prev;
-      const target = next ? 1 : 0;
-      if (reducedMotion) {
-        lidSp.current = { x: target, v: 0, target };
-        setAnim((a) => ({ ...a, lid: target }));
-      } else {
-        lidSp.current.target = target;
-        ensureLoop();
-      }
-      return next;
-    });
+    const next = !lidOpenRef.current;
+    lidOpenRef.current = next;
+    setLidOpen(next);
+    const target = next ? 1 : 0;
+    if (reducedMotion) {
+      lidSp.current = { x: target, v: 0, target };
+      setAnim((a) => ({ ...a, lid: target }));
+    } else {
+      lidSp.current.target = target;
+      ensureLoop();
+    }
   }, [ensureLoop, reducedMotion]);
 
   const pressMushroom = useCallback(() => {
-    if (!lidOpen) {
+    if (!lidOpenRef.current) {
       toggleLid();
       return;
     }
@@ -277,7 +279,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
     }
 
     if (!reducedMotion) ensureLoop();
-  }, [clearTimers, ensureLoop, lidOpen, reducedMotion, resetAll, table, toggleLid]);
+  }, [clearTimers, ensureLoop, reducedMotion, resetAll, table, toggleLid]);
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -297,20 +299,25 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   const sh = shadowOffset(boxH);
   const shadowAlpha = Math.max(0.08, 0.19 - anim.floatZ * 0.0032);
 
-  // Lid geometry: hinges around top piano hinge at y = 20 mm.
-  // When closed (lid=0): covers y = 20..65 (height 45 mm).
-  // As lid → 1 (105° open): foreshortens smoothly through y = 20 up to y = 8.
+  // Lid geometry: hinges around top piano hinge at y = 19.2 mm.
+  // When closed (lid=0): covers y = 19.2..60.8 (height 41.6 mm), clearing the
+  // 4-lamp bar at y = 63.4..68.0 completely.
   const lidAngleRad = anim.lid * 1.82; // 0 → ~104°
   const lidCos = Math.cos(lidAngleRad); // +1 → -0.25
-  const lidY2 = 20 + 45 * lidCos;
-  const lidTop = Math.min(20, lidY2);
-  const lidHeight = Math.max(1.2, Math.abs(lidY2 - 20));
+  const lidY2 = 19.2 + 41.6 * lidCos;
+  const lidTop = Math.min(19.2, lidY2);
+  const lidHeight = Math.max(1.2, Math.abs(lidY2 - 19.2));
   const lidShowsGlass = Math.abs(lidCos) > 0.07;
 
-  // Loose corner screw trajectory on press 2
-  const looseX = 73.5 + anim.screw * 9.5;
-  const looseY = 73.5 + anim.screw * 5.8 + Math.sin(Math.min(1, anim.screw) * Math.PI) * -3.5;
-  const looseRot = 18 + anim.screw * 560;
+  // Loose corner screw trajectory on press 2 (and weightless drift on press 5!)
+  const zeroGDrift = anim.floatZ / 24;
+  const looseX = 73.5 + anim.screw * 9.5 + zeroGDrift * (4.5 - anim.floatX * 0.7);
+  const looseY =
+    73.5 +
+    anim.screw * 5.8 +
+    Math.sin(Math.min(1, anim.screw) * Math.PI) * -3.5 +
+    zeroGDrift * (3.2 + anim.floatY * 0.9);
+  const looseRot = 18 + anim.screw * 560 + zeroGDrift * anim.floatRot * 14;
 
   // Mushroom button compression offset along top-left light vector
   const btnDx = anim.btn * 0.65;
@@ -341,6 +348,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
         position: 'relative',
         width: W * MM,
         height: H * MM,
+        borderRadius: 3.8 * MM,
         userSelect: 'none',
         outlineOffset: 3,
       }}
@@ -356,10 +364,15 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
           <pattern id={metalHatchId} width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth="0.16" />
           </pattern>
-          {/* Flashing caution diagonal hatch (lime + navy) */}
+          {/* Flashing caution diagonal hatch (lime + navy, phase A) */}
           <pattern id={alarmHatchId} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
             <rect x="0" y="0" width="2.2" height="4.4" fill={INK.lime} />
             <rect x="2.2" y="0" width="2.2" height="4.4" fill={INK.navy} />
+          </pattern>
+          {/* Flashing caution diagonal hatch (lime + pale lime, phase B so alarm never drops blank) */}
+          <pattern id={alarmHatchAltId} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <rect x="0" y="0" width="2.2" height="4.4" fill={TINT.limePale} />
+            <rect x="2.2" y="0" width="2.2" height="4.4" fill={INK.lime} />
           </pattern>
           {/* Radial-style fine hatch for guard ring */}
           <pattern id={ringHatchId} width="1.0" height="1.0" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
@@ -416,14 +429,14 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
             );
           })}
 
-          {/* Inner switch deck frame (flashes lime/navy diagonal hatch on Stage 4 alarm!) */}
+          {/* Inner switch deck frame (strobes lime/navy diagonal caution hatch on Stage 4!) */}
           <rect
             x={7.5}
             y={7.5}
             width={65}
             height={65}
             rx={2.2}
-            fill={stage === 4 && alarmPhase ? `url(#${alarmHatchId})` : TINT.paperSoft}
+            fill={stage === 4 ? (alarmPhase ? `url(#${alarmHatchId})` : `url(#${alarmHatchAltId})`) : TINT.paperSoft}
             stroke={INK.navy}
             strokeWidth={0.25}
           />
@@ -441,21 +454,21 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
 
           {/* Engraved legend plate: NO PULSAR / DO NOT PRESS */}
           <g>
-            <rect x={13.5} y={12.6} width={53} height={5.6} rx={0.7} fill={INK.navy} />
+            <rect x={13.5} y={12.0} width={53} height={5.2} rx={0.7} fill={INK.navy} />
             <text
               x={CX}
-              y={16.55}
+              y={15.75}
               textAnchor="middle"
               fontFamily={FONT.display}
               fontWeight={700}
-              fontSize={pt(9)}
+              fontSize={pt(8.5)}
               letterSpacing="0.1em"
               fill={stage === 4 && alarmPhase ? INK.lime : PAPER}
             >
               {lang === 'es' ? 'NO PULSAR' : 'DO NOT PRESS'}
             </text>
-            <circle cx={15.6} cy={15.4} r={0.65} fill={TINT.blueSoft} />
-            <circle cx={64.4} cy={15.4} r={0.65} fill={TINT.blueSoft} />
+            <circle cx={15.6} cy={14.6} r={0.6} fill={TINT.blueSoft} />
+            <circle cx={64.4} cy={14.6} r={0.6} fill={TINT.blueSoft} />
           </g>
 
           {/* Rotary guard collar around mushroom button (spins 405° on Press 3) */}
@@ -463,17 +476,17 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
             <circle
               cx={CX}
               cy={CY}
-              r={21.4}
+              r={19.8}
               fill={TINT.paperSoft}
               stroke={INK.navy}
               strokeWidth={0.25}
             />
-            <circle cx={CX} cy={CY} r={21.1} fill={`url(#${ringHatchId})`} />
+            <circle cx={CX} cy={CY} r={19.5} fill={`url(#${ringHatchId})`} />
             {/* 12 precision radial index ticks around collar */}
             {Array.from({ length: 12 }, (_, i) => {
               const a = (i * Math.PI) / 6;
-              const r1 = i % 3 === 0 ? 18.4 : 19.3;
-              const r2 = 21.0;
+              const r1 = i % 3 === 0 ? 17.0 : 17.8;
+              const r2 = 19.4;
               return (
                 <line
                   key={i}
@@ -482,16 +495,16 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
                   x2={(CX + Math.cos(a) * r2).toFixed(2)}
                   y2={(CY + Math.sin(a) * r2).toFixed(2)}
                   stroke={i % 3 === 0 ? INK.blue : INK.navy}
-                  strokeWidth={i % 3 === 0 ? 0.36 : 0.2}
+                  strokeWidth={i % 3 === 0 ? 0.34 : 0.2}
                 />
               );
             })}
             {/* Small index pointer triangle at top of collar so rotation is obvious */}
-            <polygon points={`${CX},22.0 ${CX - 1.5},24.4 ${CX + 1.5},24.4`} fill={INK.navy} />
+            <polygon points={`${CX},${CY - 19.3} ${CX - 1.35},${CY - 17.1} ${CX + 1.35},${CY - 17.1}`} fill={INK.navy} />
           </g>
 
           {/* Recessed dark button collar well */}
-          <circle cx={CX} cy={CY} r={18.2} fill={INK.navy} />
+          <circle cx={CX} cy={CY} r={16.7} fill={INK.navy} />
 
           {/* Ultramarine mushroom button (Ø 34 mm) */}
           <g
@@ -522,7 +535,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               <circle
                 cx={CX}
                 cy={CY}
-                r={12.4}
+                r={11.0}
                 fill="none"
                 stroke={TINT.blueSoft}
                 strokeOpacity={0.75}
@@ -531,7 +544,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               <circle
                 cx={CX}
                 cy={CY}
-                r={5.8}
+                r={5.0}
                 fill="none"
                 stroke={INK.navy}
                 strokeOpacity={0.35}
@@ -539,28 +552,28 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               />
               {/* Crisp top-left specular crescent reflection (plastic/glossy cap) */}
               <path
-                d={`M${CX - 12.2} ${CY - 4.5} A13 13 0 0 1 ${CX - 3.8} ${CY - 12.4}`}
+                d={`M${CX - 11.0} ${CY - 4.0} A11.8 11.8 0 0 1 ${CX - 3.4} ${CY - 11.2}`}
                 fill="none"
                 stroke={PAPER}
                 strokeOpacity={0.85}
-                strokeWidth={0.7}
+                strokeWidth={0.62}
                 strokeLinecap="round"
               />
               <path
-                d={`M${CX - 14.5} ${CY + 1.2} A14.6 14.6 0 0 1 ${CX - 12.8} ${CY - 6.8}`}
+                d={`M${CX - 13.0} ${CY + 1.0} A13.2 13.2 0 0 1 ${CX - 11.5} ${CY - 6.0}`}
                 fill="none"
                 stroke={PAPER}
                 strokeOpacity={0.45}
-                strokeWidth={0.35}
+                strokeWidth={0.3}
                 strokeLinecap="round"
               />
               {/* Bottom-right shaded rim crescent */}
               <path
-                d={`M${CX + 13.8} ${CY + 4.8} A14.6 14.6 0 0 1 ${CX + 4.4} ${CY + 14.0}`}
+                d={`M${CX + 12.4} ${CY + 4.3} A13.2 13.2 0 0 1 ${CX + 4.0} ${CY + 12.6}`}
                 fill="none"
                 stroke={INK.navy}
                 strokeOpacity={0.5}
-                strokeWidth={0.55}
+                strokeWidth={0.5}
                 strokeLinecap="round"
               />
             </g>
@@ -607,18 +620,18 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
 
           {/* Hinged clear polycarbonate safety lid + 3-knuckle top piano hinge */}
           <g>
-            {/* Piano hinge mounted along y = 19.3..21.3 */}
+            {/* Piano hinge mounted along y = 18.2..20.2 */}
             <g
               role="button"
               aria-label={lidOpen ? (lang === 'es' ? 'Cerrar tapa' : 'Close lid') : (lang === 'es' ? 'Abrir tapa' : 'Open lid')}
               onClick={toggleLid}
               style={{ cursor: 'pointer' }}
             >
-              <rect x={21} y={19.1} width={38} height={2.1} rx={0.4} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
+              <rect x={21} y={18.2} width={38} height={2.0} rx={0.4} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
               {[25.5, 36.5, 47.5].map((kx) => (
-                <rect key={kx} x={kx} y={18.8} width={7} height={2.7} rx={0.45} fill={PAPER} stroke={INK.navy} strokeWidth={0.24} />
+                <rect key={kx} x={kx} y={17.9} width={7} height={2.6} rx={0.45} fill={PAPER} stroke={INK.navy} strokeWidth={0.24} />
               ))}
-              <line x1={21.5} y1={20.15} x2={58.5} y2={20.15} stroke={TINT.muted} strokeWidth={0.2} />
+              <line x1={21.5} y1={19.2} x2={58.5} y2={19.2} stroke={TINT.muted} strokeWidth={0.2} />
             </g>
 
             {/* Clear polycarbonate lid body (foreshortens cleanly as it swings open) */}
@@ -631,9 +644,9 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               {/* Soft shadow cast by closed or angled lid */}
               {lidCos > 0.15 && (
                 <rect
-                  x={17.0}
-                  y={(lidTop + 0.9).toFixed(2)}
-                  width={47.0}
+                  x={18.2}
+                  y={(lidTop + 0.8).toFixed(2)}
+                  width={44.6}
                   height={lidHeight.toFixed(2)}
                   rx={2.0}
                   fill={INK.navy}
@@ -642,28 +655,28 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               )}
               {/* Translucent polycarbonate pane */}
               <rect
-                x={16.5}
+                x={17.7}
                 y={lidTop.toFixed(2)}
-                width={47.0}
+                width={44.6}
                 height={lidHeight.toFixed(2)}
                 rx={1.8}
                 fill={PAPER}
-                fillOpacity={lidCos >= 0 ? 0.26 : 0.42}
+                fillOpacity={lidCos >= 0 ? 0.24 : 0.42}
                 stroke={INK.navy}
                 strokeWidth={0.28}
               />
               {/* Inner molded plastic wall thickness */}
               {lidHeight > 4.2 && (
                 <rect
-                  x={18.0}
-                  y={(lidTop + 1.4).toFixed(2)}
-                  width={44.0}
-                  height={(lidHeight - 2.8).toFixed(2)}
+                  x={19.1}
+                  y={(lidTop + 1.3).toFixed(2)}
+                  width={41.8}
+                  height={(lidHeight - 2.6).toFixed(2)}
                   rx={1.1}
                   fill="none"
                   stroke={TINT.blueSoft}
                   strokeOpacity={0.85}
-                  strokeWidth={0.26}
+                  strokeWidth={0.24}
                 />
               )}
 
@@ -671,33 +684,33 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               {lidShowsGlass && lidCos > 0.12 && (
                 <g pointerEvents="none">
                   <line
-                    x1={20.5}
+                    x1={21.5}
                     y1={(lidTop + lidHeight * 0.78).toFixed(2)}
                     x2={35.5}
-                    y2={(lidTop + lidHeight * 0.12).toFixed(2)}
+                    y2={(lidTop + lidHeight * 0.14).toFixed(2)}
                     stroke={PAPER}
-                    strokeOpacity={0.9}
-                    strokeWidth={0.65}
+                    strokeOpacity={0.82}
+                    strokeWidth={0.36}
                     strokeLinecap="round"
                   />
                   <line
-                    x1={25.0}
-                    y1={(lidTop + lidHeight * 0.84).toFixed(2)}
-                    x2={40.0}
+                    x1={24.8}
+                    y1={(lidTop + lidHeight * 0.82).toFixed(2)}
+                    x2={38.8}
                     y2={(lidTop + lidHeight * 0.18).toFixed(2)}
                     stroke={PAPER}
-                    strokeOpacity={0.65}
-                    strokeWidth={0.26}
+                    strokeOpacity={0.58}
+                    strokeWidth={0.18}
                     strokeLinecap="round"
                   />
                   <line
-                    x1={45.0}
-                    y1={(lidTop + lidHeight * 0.86).toFixed(2)}
-                    x2={57.5}
-                    y2={(lidTop + lidHeight * 0.34).toFixed(2)}
+                    x1={45.5}
+                    y1={(lidTop + lidHeight * 0.84).toFixed(2)}
+                    x2={56.5}
+                    y2={(lidTop + lidHeight * 0.36).toFixed(2)}
                     stroke={TINT.blueSoft}
-                    strokeOpacity={0.75}
-                    strokeWidth={0.24}
+                    strokeOpacity={0.7}
+                    strokeWidth={0.18}
                     strokeLinecap="round"
                   />
                 </g>
@@ -706,8 +719,8 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               {/* Bottom lift tab handle */}
               {lidCos > 0.25 && (
                 <g transform={`translate(${CX} ${(lidTop + lidHeight).toFixed(2)})`}>
-                  <rect x={-7.5} y={-2.2} width={15} height={2.8} rx={0.7} fill={PAPER} fillOpacity={0.92} stroke={INK.navy} strokeWidth={0.24} />
-                  <line x1={-4.2} y1={-0.8} x2={4.2} y2={-0.8} stroke={INK.navy} strokeWidth={0.22} />
+                  <rect x={-7.2} y={-2.0} width={14.4} height={2.5} rx={0.65} fill={PAPER} fillOpacity={0.94} stroke={INK.navy} strokeWidth={0.24} />
+                  <line x1={-4.0} y1={-0.75} x2={4.0} y2={-0.75} stroke={INK.navy} strokeWidth={0.22} />
                 </g>
               )}
             </g>

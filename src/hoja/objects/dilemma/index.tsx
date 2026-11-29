@@ -20,8 +20,8 @@ import {
 
 const W = 92;
 const H = 68;
-const TRACK_TOP = 17;
-const TRACK_H = 24; // 17..41 mm
+const TRACK_TOP = 18.5;
+const TRACK_H = 22; // 18.5..40.5 mm
 const LEFT_X = 24;
 const RIGHT_X = 68;
 
@@ -347,20 +347,20 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
 
         {/* Top engraved nameplate: ELIGE UNA / PICK ONE */}
         <g>
-          <rect x={6.5} y={5.6} width={W - 13} height={6.2} rx={0.7} fill={INK.navy} />
+          <rect x={6.5} y={5.0} width={W - 13} height={5.8} rx={0.7} fill={INK.navy} />
           <text
             x={W / 2}
-            y={9.8}
+            y={9.0}
             textAnchor="middle"
             fontFamily={FONT.display}
             fontWeight={700}
-            fontSize={pt(9)}
+            fontSize={pt(8.5)}
             letterSpacing="0.1em"
             fill={PAPER}
           >
             {lang === 'es' ? 'ELIGE UNA' : 'PICK ONE'}
           </text>
-          <text x={9.2} y={9.55} fontFamily={FONT.code} fontSize={pt(4.8)} fill={TINT.blueSoft}>
+          <text x={9.2} y={8.75} fontFamily={FONT.code} fontSize={pt(4.8)} fill={TINT.blueSoft}>
             DL·02
           </text>
 
@@ -373,24 +373,24 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
               style={{ cursor: 'pointer' }}
             >
               <rect
-                x={W - 17.5}
-                y={6.6}
-                width={9.8}
-                height={4.2}
+                x={W - 21.2}
+                y={5.9}
+                width={13.5}
+                height={4.0}
                 rx={0.5}
                 fill={PAPER}
                 stroke={INK.navy}
                 strokeWidth={0.2}
               />
               <text
-                x={W - 12.6}
-                y={9.45}
+                x={W - 14.45}
+                y={8.65}
                 textAnchor="middle"
                 fontFamily={FONT.code}
-                fontSize={pt(4.8)}
+                fontSize={pt(4.5)}
                 fill={INK.navy}
               >
-                ↺ {lang === 'es' ? 'OK' : 'RST'}
+                ↺ {lang === 'es' ? 'NUEVO' : 'RESET'}
               </text>
             </g>
           )}
@@ -458,10 +458,10 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
 
           return (
             <g key={lv.side} opacity={lockedOut ? 0.52 : 1}>
-              {/* Engraved lever title above track */}
+              {/* Engraved lever title above track with clean breathing room */}
               <text
                 x={lv.x}
-                y={15.3}
+                y={14.8}
                 textAnchor="middle"
                 fontFamily={FONT.display}
                 fontWeight={700}

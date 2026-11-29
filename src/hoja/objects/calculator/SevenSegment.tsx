@@ -29,22 +29,24 @@ const GLYPHS: Record<string, SegMask> = {
   ' ': 0,
 };
 
-// Cell geometry in mm: 4.35 × 8.8 mm, segment stroke 0.82 mm with 45° bevels
+// Symmetric upright cell geometry (4.20 × 8.80 mm) with exact 45° mitred
+// hexagonal ends and uniform 0.16 mm optical gaps. Wrapped in skewX(-5) for
+// authentic reflective-LCD italic slant so every junction aligns to the micron.
 const SEG_POLYS: readonly { bit: number; points: string }[] = [
   // a (top horizontal)
-  { bit: 1, points: '0.62,0.08 3.73,0.08 3.25,0.82 1.10,0.82' },
+  { bit: 1, points: '0.56,0.08 3.64,0.08 3.18,0.82 1.02,0.82' },
   // b (upper right vertical)
-  { bit: 2, points: '3.92,0.28 4.28,0.68 4.10,4.06 3.70,4.28 3.36,3.88 3.52,0.96' },
+  { bit: 2, points: '3.78,0.22 4.14,0.62 4.14,3.96 3.74,4.28 3.34,3.88 3.34,0.96' },
   // c (lower right vertical)
-  { bit: 4, points: '3.68,4.54 4.08,4.78 3.90,8.14 3.52,8.52 3.16,7.86 3.32,4.94' },
+  { bit: 4, points: '3.74,4.52 4.14,4.84 4.14,8.18 3.78,8.58 3.34,7.84 3.34,4.92' },
   // d (bottom horizontal)
-  { bit: 8, points: '0.86,7.98 3.00,7.98 3.38,8.72 0.28,8.72' },
+  { bit: 8, points: '1.02,7.98 3.18,7.98 3.64,8.72 0.56,8.72' },
   // e (lower left vertical)
-  { bit: 16, points: '0.46,4.54 0.86,4.94 0.70,7.86 0.14,8.52 0.04,8.14 0.22,4.78' },
+  { bit: 16, points: '0.46,4.52 0.86,4.92 0.86,7.84 0.42,8.58 0.06,8.18 0.06,4.84' },
   // f (upper left vertical)
-  { bit: 32, points: '0.46,0.28 0.94,0.96 0.78,3.88 0.44,4.28 0.14,4.06 0.32,0.68' },
+  { bit: 32, points: '0.42,0.22 0.86,0.96 0.86,3.88 0.46,4.28 0.06,3.96 0.06,0.62' },
   // g (middle horizontal)
-  { bit: 64, points: '0.62,4.40 1.00,4.02 3.24,4.02 3.58,4.40 3.20,4.78 0.96,4.78' },
+  { bit: 64, points: '0.62,4.40 1.00,4.02 3.20,4.02 3.58,4.40 3.20,4.78 1.00,4.78' },
 ];
 
 type Cell = { mask: SegMask; dot: boolean };
@@ -207,11 +209,11 @@ export function SevenSegment({
         />
       </g>
 
-      {/* Ten 7-segment crystal digit cells */}
+      {/* Ten 7-segment crystal digit cells with crisp 5° LCD italic slant */}
       {cells.map((cell, idx) => {
         const cx = startX + idx * cellPitch;
         return (
-          <g key={idx} transform={`translate(${cx.toFixed(2)} ${digitY.toFixed(2)})`}>
+          <g key={idx} transform={`translate(${(cx + 0.35).toFixed(2)} ${digitY.toFixed(2)}) skewX(-5)`}>
             {SEG_POLYS.map((seg) => {
               const on = (cell.mask & seg.bit) !== 0;
               return (
@@ -225,10 +227,10 @@ export function SevenSegment({
             })}
             {/* Decimal point */}
             <rect
-              x={4.25}
-              y={7.92}
-              width={0.72}
-              height={0.78}
+              x={4.42}
+              y={7.96}
+              width={0.68}
+              height={0.76}
               rx={0.14}
               fill={INK.navy}
               fillOpacity={cell.dot ? 1 : ghostOpacity * 0.75}
@@ -237,7 +239,7 @@ export function SevenSegment({
         );
       })}
 
-      {/* Diagonal clear-glass hairline reflections (no gradients, crisp strokes) */}
+      {/* Diagonal clear-glass hairline reflections (crisp optical strokes) */}
       <g pointerEvents="none">
         <line
           x1={x + 2.5}
@@ -245,18 +247,18 @@ export function SevenSegment({
           x2={x + 15.5}
           y2={y + 1.2}
           stroke={PAPER}
-          strokeOpacity={backlight ? 0.34 : 0.65}
-          strokeWidth={0.55}
+          strokeOpacity={backlight ? 0.36 : 0.7}
+          strokeWidth={0.38}
           strokeLinecap="round"
         />
         <line
-          x1={x + 6.2}
+          x1={x + 5.6}
           y1={y + h - 1.2}
-          x2={x + 19.2}
+          x2={x + 18.6}
           y2={y + 1.2}
           stroke={PAPER}
-          strokeOpacity={backlight ? 0.22 : 0.42}
-          strokeWidth={0.24}
+          strokeOpacity={backlight ? 0.24 : 0.45}
+          strokeWidth={0.18}
           strokeLinecap="round"
         />
       </g>

@@ -5,6 +5,7 @@
 // ticket (or press T) to tear it cleanly off the serrated steel bar.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { hashString, mulberry32 } from '../../../lib/world/rng';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from '../kit/shadow';
@@ -12,12 +13,12 @@ import type { ObjectProps } from '../types';
 import { CURIOSITY_PROMPTS } from './questions';
 
 const TOTAL_W = 86;
-const TOTAL_H = 124;
+const TOTAL_H = 112;
 const BODY_W = 72;
 const BODY_H = 64;
 const ROLL_W = 57; // Standard 57 mm thermal receipt roll
 const ROLL_X = (BODY_W - ROLL_W) / 2; // 7.5 mm
-const TICKET_H = 52; // mm printed ticket height
+const TICKET_H = 44; // mm printed ticket height
 
 type Spring1D = { x: number; v: number; target: number };
 
@@ -58,12 +59,12 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
   const [phase, setPhase] = useState<'idle' | 'printing' | 'ready' | 'tearing'>('idle');
 
   const [anim, setAnim] = useState({
-    crankRad: 0,
+    crankRad: 0.78, // Rest ergonomic 45° upward so the full crank arm reads clearly
     feed: 0, // 0 = leader tongue only, 1 = full 52 mm ticket out
     tear: 0, // 0 = attached, 1 = torn away
   });
 
-  const crankSp = useRef<Spring1D>({ x: 0, v: 0, target: 0 });
+  const crankSp = useRef<Spring1D>({ x: 0.78, v: 0, target: 0.78 });
   const feedSp = useRef<Spring1D>({ x: 0, v: 0, target: 0 });
   const tearSp = useRef<Spring1D>({ x: 0, v: 0, target: 0 });
   const phaseRef = useRef<'idle' | 'printing' | 'ready' | 'tearing'>('idle');
@@ -364,7 +365,7 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
                 {tx(currentPrompt.prompt, lang)}
               </p>
 
-              {/* Micro thermal footer & tear affordance */}
+              {/* Micro thermal footer: tear affordance + deterministic specimen barcode */}
               <div
                 style={{
                   display: 'flex',
@@ -379,9 +380,27 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
                 }}
               >
                 <span>{lang === 'es' ? '— ARRANCAR' : '— TEAR OFF'}</span>
-                <span style={{ color: TINT.muted }}>
-                  {lang === 'es' ? 'SIN RESPUESTA' : 'UNSETTLED'}
-                </span>
+                <svg
+                  aria-hidden
+                  width={16 * MM}
+                  height={3.2 * MM}
+                  viewBox="0 0 16 3.2"
+                  style={{ display: 'block', flexShrink: 0 }}
+                >
+                  {(() => {
+                    const rand = mulberry32(hashString(currentPrompt.id));
+                    const bars: Array<{ x: number; w: number }> = [];
+                    let x = 0;
+                    while (x < 15.2) {
+                      const w = rand() > 0.55 ? 0.55 : 0.25;
+                      bars.push({ x, w });
+                      x += w + (rand() > 0.5 ? 0.45 : 0.25);
+                    }
+                    return bars.map((b, i) => (
+                      <rect key={i} x={b.x.toFixed(2)} y={0} width={b.w.toFixed(2)} height={3.2} fill={INK.navy} />
+                    ));
+                  })()}
+                </svg>
               </div>
             </button>
           </div>
@@ -539,23 +558,23 @@ export default function Curiosity({ lang, active, reducedMotion, table }: Object
           {/* Clear inspection glass diagonal hairline reflections */}
           <g pointerEvents="none">
             <line
-              x1={ROLL_X + 4}
-              y1={44.5}
-              x2={ROLL_X + 20}
-              y2={18.5}
+              x1={ROLL_X + 4.5}
+              y1={44.2}
+              x2={ROLL_X + 19.5}
+              y2={18.8}
               stroke={PAPER}
-              strokeOpacity={0.85}
-              strokeWidth={0.65}
+              strokeOpacity={0.82}
+              strokeWidth={0.36}
               strokeLinecap="round"
             />
             <line
-              x1={ROLL_X + 8.5}
-              y1={44.5}
-              x2={ROLL_X + 24.5}
-              y2={18.5}
+              x1={ROLL_X + 7.8}
+              y1={44.2}
+              x2={ROLL_X + 22.8}
+              y2={18.8}
               stroke={TINT.blueSoft}
-              strokeOpacity={0.65}
-              strokeWidth={0.26}
+              strokeOpacity={0.68}
+              strokeWidth={0.2}
               strokeLinecap="round"
             />
           </g>

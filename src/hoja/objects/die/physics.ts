@@ -247,11 +247,15 @@ export function topFaceOf(q: Quat): DieFaceDef {
 export function launchRoll(current: DieBody, seed: number): DieBody {
   const rand = mulberry32(seed);
   const angle = rand() * Math.PI * 2;
-  const speed = 75 + rand() * 85; // mm/s horizontal throw
-  // Strong 3D tumble angular velocity so all 6 faces are uniformly reachable.
-  const wx = (rand() < 0.5 ? -1 : 1) * (10 + rand() * 11);
-  const wy = (rand() < 0.5 ? -1 : 1) * (10 + rand() * 11);
-  const wz = (rand() - 0.5) * 14;
+  const speed = 78 + rand() * 82; // mm/s horizontal throw
+  // Isotropic random 3D tumble axis so all six faces are uniformly reachable.
+  const zAxis = rand() * 2 - 1;
+  const phi = rand() * Math.PI * 2;
+  const rAxis = Math.sqrt(Math.max(0, 1 - zAxis * zAxis));
+  const spinMag = 16 + rand() * 12; // rad/s
+  const wx = rAxis * Math.cos(phi) * spinMag;
+  const wy = rAxis * Math.sin(phi) * spinMag;
+  const wz = zAxis * spinMag * 0.7;
   return {
     x: current.x,
     y: current.y,
@@ -301,11 +305,12 @@ export function stepDie(body: DieBody, dtSec: number): DieBody {
     y += vy * h;
     z += vz * h;
 
+    // World-frame quaternion kinematics: dq/dt = 0.5 * (0, wx, wy, wz) ⊗ q
     const dq: Quat = [
-      0.5 * (-q[1] * wx - q[2] * wy - q[3] * wz),
-      0.5 * (q[0] * wx + q[2] * wz - q[3] * wy),
-      0.5 * (q[0] * wy - q[1] * wz + q[3] * wx),
-      0.5 * (q[0] * wz + q[1] * wy - q[2] * wx),
+      0.5 * (-wx * q[1] - wy * q[2] - wz * q[3]),
+      0.5 * (wx * q[0] + wy * q[3] - wz * q[2]),
+      0.5 * (wy * q[0] + wz * q[1] - wx * q[3]),
+      0.5 * (wz * q[0] + wx * q[2] - wy * q[1]),
     ];
     q = qNorm([q[0] + dq[0] * h, q[1] + dq[1] * h, q[2] + dq[2] * h, q[3] + dq[3] * h]);
 
@@ -386,13 +391,13 @@ export function stepDie(body: DieBody, dtSec: number): DieBody {
       }
 
       // Rolling / sliding drag on the tray floor
-      const floorLin = Math.exp(-3.4 * h);
-      const floorAng = Math.exp(-4.2 * h);
+      const floorLin = Math.exp(-5.4 * h);
+      const floorAng = Math.exp(-6.4 * h);
       vx *= floorLin;
       vy *= floorLin;
       wx *= floorAng;
       wy *= floorAng;
-      wz *= Math.exp(-5.0 * h);
+      wz *= Math.exp(-6.8 * h);
 
       // Gravitational restoring torque onto the nearest flat face so the cube
       // never balances unnaturally on a corner or edge.
@@ -401,7 +406,7 @@ export function stepDie(body: DieBody, dtSec: number): DieBody {
       const torque = cross(topN, [0, 0, 1]);
       // Gentle torque while tumbling fast, decisive once slowing down
       const spin = Math.hypot(wx, wy, wz);
-      const kRestore = spin < 8 ? 160 : 55;
+      const kRestore = spin < 11 ? 230 : 85;
       wx += torque[0] * kRestore * h;
       wy += torque[1] * kRestore * h;
       wz += torque[2] * kRestore * h;
@@ -434,20 +439,20 @@ export function stepDie(body: DieBody, dtSec: number): DieBody {
     const angSpeed = Math.hypot(wx, wy, wz);
     const top = topFaceOf(q);
 
-    if (onFloor && elapsed > 0.35 && linSpeed < 12 && angSpeed < 2.2) {
+    if (onFloor && elapsed > 0.35 && linSpeed < 22 && angSpeed < 3.6) {
       // Gently align to the upright canonical flat quaternion of the winning face
-      q = qSlerp(q, top.restQuat, Math.min(1, 14 * h));
-      z += (DIE_HALF - z) * Math.min(1, 16 * h);
-      vx *= Math.exp(-10 * h);
-      vy *= Math.exp(-10 * h);
-      wx *= Math.exp(-12 * h);
-      wy *= Math.exp(-12 * h);
-      wz *= Math.exp(-12 * h);
+      q = qSlerp(q, top.restQuat, Math.min(1, 18 * h));
+      z += (DIE_HALF - z) * Math.min(1, 20 * h);
+      vx *= Math.exp(-12 * h);
+      vy *= Math.exp(-12 * h);
+      wx *= Math.exp(-14 * h);
+      wy *= Math.exp(-14 * h);
+      wz *= Math.exp(-14 * h);
 
       const dotFinal = Math.abs(
         q[0] * top.restQuat[0] + q[1] * top.restQuat[1] + q[2] * top.restQuat[2] + q[3] * top.restQuat[3],
       );
-      if (dotFinal > 0.9996 && linSpeed < 1.5 && angSpeed < 0.25 && Math.abs(z - DIE_HALF) < 0.08) {
+      if (dotFinal > 0.9994 && linSpeed < 2.5 && angSpeed < 0.45 && Math.abs(z - DIE_HALF) < 0.1) {
         // Keep cube strictly inside arena at rest
         const restX = Math.min(ARENA.maxX - DIE_HALF, Math.max(ARENA.minX + DIE_HALF, x));
         const restY = Math.min(ARENA.maxY - DIE_HALF, Math.max(ARENA.minY + DIE_HALF, y));

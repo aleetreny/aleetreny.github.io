@@ -403,7 +403,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
                   />
                   {isDarkSide && <polygon points={pts} fill={`url(#${shadeId})`} />}
                   <g transform={face.matrix}>
-                    {/* Milled inner bevel ring on the cube face */}
+                    {/* Milled inner bevel ring + top-left chamfer highlight on cube face */}
                     <rect
                       x={-6.7}
                       y={-6.7}
@@ -413,6 +413,12 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
                       fill="none"
                       stroke={TINT.fieldLine}
                       strokeWidth={0.18}
+                    />
+                    <path
+                      d="M-5.4 6.55 H5.4 A1.2 1.2 0 0 0 6.55 5.4 V-5.4"
+                      fill="none"
+                      stroke={TINT.line}
+                      strokeWidth={0.22}
                     />
                     {/* Corner index digit */}
                     <text
@@ -474,14 +480,14 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
         >
           {lang === 'es' ? 'PULSA PARA TIRAR' : 'CLICK TO ROLL'}
         </div>
-      ) : (
+      ) : slipProgress > 0.015 ? (
         <div
           style={{
             position: 'absolute',
             left: 3 * MM,
             top: slipY * MM,
             width: (TRAY_W - 6) * MM,
-            height: Math.max(0.1, slipClipH) * MM,
+            height: slipClipH * MM,
             overflow: 'hidden',
           }}
         >
@@ -566,7 +572,7 @@ export default function Die({ lang, active, reducedMotion, table }: ObjectProps)
             </span>
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

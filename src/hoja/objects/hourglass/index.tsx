@@ -116,7 +116,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
   // Draw granular stippled sand onto DPR-aware canvas (in mm coordinates)
   const drawSand = useCallback(
-    (fTop: number, timeSec: number, rev: boolean) => {
+    (fTop: number, timeSec: number, rev: boolean, tilted = false) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -251,9 +251,10 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         ctx.fill();
       }
 
-      // 3. Crisp hairline surface contours for crater & 34° angle-of-repose cone
-      ctx.lineWidth = 0.22;
+      // 3. Delicate granular surface rim & dense crest grains (organic, never heavy)
+      ctx.lineWidth = 0.14;
       ctx.strokeStyle = INK.navy;
+      ctx.globalAlpha = 0.42;
       if (fTop > 0.004) {
         const rimR = innerRadiusAt(crater.rimY);
         ctx.beginPath();
@@ -264,8 +265,19 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
           else ctx.lineTo(x, sy);
         }
         ctx.stroke();
+        ctx.globalAlpha = 1;
+        // Stipple a crisp rim of individual grains along the funnel slope
+        for (let i = 1; i < 24; i += 1) {
+          const x = HG_CX - rimR + (2 * rimR * i) / 24;
+          const sy = upperSurfaceY(Math.abs(x - HG_CX), crater.rimY, crater.craterTan);
+          ctx.fillStyle = i % 2 === 0 ? INK.navy : INK.blue;
+          ctx.beginPath();
+          ctx.arc(x, sy + 0.28, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       if (fBot > 0.004) {
+        ctx.globalAlpha = 0.42;
         ctx.beginPath();
         let started = false;
         for (let i = -20; i <= 20; i += 1) {
@@ -283,10 +295,24 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
           }
         }
         ctx.stroke();
+        ctx.globalAlpha = 1;
+        // Stipple grains along the 34° slip face
+        for (let i = -18; i <= 18; i += 1) {
+          const dx = (i / 18) * 17.8;
+          const sy = lowerSurfaceY(Math.abs(dx), apexY);
+          const wallR = innerRadiusAt(sy) - 0.3;
+          if (Math.abs(dx) <= wallR) {
+            ctx.fillStyle = i >= 0 ? INK.navy : INK.blue;
+            ctx.beginPath();
+            ctx.arc(HG_CX + dx, sy + 0.26, 0.24, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
+      ctx.globalAlpha = 1;
 
       // 4. Falling granular jet (accelerating free-fall dots) + apex saltation
-      const canFlow = rev ? fTop < 0.998 : fTop > 0.0005;
+      const canFlow = !tilted && (rev ? fTop < 0.998 : fTop > 0.0005);
       const jetLen = Math.max(0, apexY - NECK_Y);
       if (canFlow && jetLen > 0.6) {
         // Fine central core thread
@@ -410,8 +436,8 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       const flowingNow = isRev || fractionRef.current > 0;
       setIsFlowing((prevFlow) => (prevFlow === flowingNow ? prevFlow : flowingNow));
 
-      // Draw sand canvas
-      drawSand(fractionRef.current, simTimeRef.current, isRev);
+      // Draw sand canvas (hide vertical falling jet while tilted > 18° mid-flip)
+      drawSand(fractionRef.current, simTimeRef.current, isRev, Math.abs(fl.angle) > 18);
 
       if (keepGoing && active) {
         rafRef.current = requestAnimationFrame(tick);
@@ -638,7 +664,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
           <path d={specBot1} fill="none" stroke={PAPER} strokeOpacity={0.85} strokeWidth={0.75} strokeLinecap="round" />
           <path d={specBot2} fill="none" stroke={TINT.blueSoft} strokeOpacity={0.55} strokeWidth={0.24} strokeLinecap="round" />
 
-          {/* Engraved time-graduation ticks along lower bulb right glass shoulder */}
+          {/* Engraved time-graduation ticks etched onto inner-right glass shoulder */}
           {[
             { y: 74, label: '60' },
             { y: 84, label: '45' },
@@ -648,10 +674,11 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
             const xEdge = HG_CX + outerRadiusAt(tick.y);
             return (
               <g key={tick.label}>
-                <line x1={xEdge - 2.0} y1={tick.y} x2={xEdge} y2={tick.y} stroke={INK.navy} strokeWidth={0.2} />
+                <line x1={xEdge - 2.6} y1={tick.y} x2={xEdge - 0.6} y2={tick.y} stroke={INK.navy} strokeWidth={0.2} />
                 <text
-                  x={xEdge + 1.1}
-                  y={tick.y + 0.65}
+                  x={xEdge - 3.3}
+                  y={tick.y + 0.6}
+                  textAnchor="end"
                   fontFamily={FONT.code}
                   fontSize={pt(4.2)}
                   fill={TINT.muted}
@@ -661,6 +688,28 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
               </g>
             );
           })}
+
+          {/* Turned metal seating ferrules clamping the glass bulb into both caps */}
+          <rect
+            x={HG_CX - 15.8}
+            y={CAP_H}
+            width={31.6}
+            height={1.7}
+            rx={0.45}
+            fill={TINT.paperSoft}
+            stroke={INK.navy}
+            strokeWidth={0.24}
+          />
+          <rect
+            x={HG_CX - 15.8}
+            y={BULB_BOT_Y - 1.7}
+            width={31.6}
+            height={1.7}
+            rx={0.45}
+            fill={TINT.paperSoft}
+            stroke={INK.navy}
+            strokeWidth={0.24}
+          />
 
           {/* Orifice collar hairline marks at waist y = 60 */}
           <line x1={HG_CX - 4.8} y1={NECK_Y} x2={HG_CX - 3.0} y2={NECK_Y} stroke={INK.blue} strokeWidth={0.22} />

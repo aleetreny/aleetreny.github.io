@@ -538,18 +538,56 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
                 {spec.id === 'clear' && (
                   <circle cx={kx + 2.1} cy={ky + 2.1} r={0.55} fill={INK.blue} />
                 )}
-                <text
-                  x={kx + kw / 2}
-                  y={ky + kh / 2 + 1.55}
-                  textAnchor="middle"
-                  fontFamily={spec.tone === 'fn' && displayLabel.length > 1 ? FONT.code : FONT.display}
-                  fontWeight={600}
-                  fontSize={spec.tone === 'fn' && displayLabel.length > 1 ? pt(8.2) : pt(12)}
-                  fill={textFill}
-                  pointerEvents="none"
-                >
-                  {displayLabel}
-                </text>
+                {/* Crisp geometric SVG operator glyphs for Braun precision */}
+                {spec.tone === 'op' || spec.tone === 'eq' ? (
+                  <g
+                    transform={`translate(${(kx + kw / 2).toFixed(2)} ${(ky + kh / 2).toFixed(2)})`}
+                    stroke={textFill}
+                    strokeWidth={0.62}
+                    strokeLinecap="round"
+                    pointerEvents="none"
+                  >
+                    {spec.key === '+' && (
+                      <>
+                        <line x1={-2.1} y1={0} x2={2.1} y2={0} />
+                        <line x1={0} y1={-2.1} x2={0} y2={2.1} />
+                      </>
+                    )}
+                    {spec.key === '−' && <line x1={-2.1} y1={0} x2={2.1} y2={0} />}
+                    {spec.key === '×' && (
+                      <>
+                        <line x1={-1.65} y1={-1.65} x2={1.65} y2={1.65} />
+                        <line x1={1.65} y1={-1.65} x2={-1.65} y2={1.65} />
+                      </>
+                    )}
+                    {spec.key === '÷' && (
+                      <>
+                        <line x1={-2.1} y1={0} x2={2.1} y2={0} />
+                        <circle cx={0} cy={-1.65} r={0.42} fill={textFill} stroke="none" />
+                        <circle cx={0} cy={1.65} r={0.42} fill={textFill} stroke="none" />
+                      </>
+                    )}
+                    {spec.key === '=' && (
+                      <>
+                        <line x1={-2.1} y1={-0.95} x2={2.1} y2={-0.95} />
+                        <line x1={-2.1} y1={0.95} x2={2.1} y2={0.95} />
+                      </>
+                    )}
+                  </g>
+                ) : (
+                  <text
+                    x={kx + kw / 2}
+                    y={ky + kh / 2 + 1.55}
+                    textAnchor="middle"
+                    fontFamily={spec.tone === 'fn' && displayLabel.length > 1 ? FONT.code : FONT.display}
+                    fontWeight={600}
+                    fontSize={spec.tone === 'fn' && displayLabel.length > 1 ? pt(8.2) : pt(12)}
+                    fill={textFill}
+                    pointerEvents="none"
+                  >
+                    {displayLabel}
+                  </text>
+                )}
               </g>
             </g>
           );

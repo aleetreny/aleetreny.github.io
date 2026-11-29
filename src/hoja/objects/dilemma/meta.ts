@@ -10,6 +10,6 @@ export const meta: ObjectMeta = {
   dims: [
     { kind: 'linear', from: [0, 0], to: [92, 0], offset: -5.5, label: '92 mm' },
     { kind: 'linear', from: [92, 0], to: [92, 68], offset: -5.5, label: '68 mm' },
-    { kind: 'linear', from: [0, 17], to: [0, 41], offset: 5.5, label: '24 mm' },
+    { kind: 'linear', from: [0, 18.5], to: [0, 40.5], offset: 5.5, label: '22 mm' },
   ],
 };
