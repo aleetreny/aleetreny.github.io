@@ -81,4 +81,14 @@ describe('garden botanical growth models', () => {
     expect(state.age).toBeGreaterThan(0.9);
     expect(state.moisture).toBeGreaterThanOrEqual(0);
   });
+  it('keeps the outer rosette blade tips within the annotated specimen radius', () => {
+    for (const spec of SPECIMENS.filter((item) => item.phyllotaxis && item.phyllotaxis.form !== 'capitulum')) {
+      for (const radius of [0.5, 15]) {
+        const leaves = buildPhyllotaxis(spec, 123, 1, radius);
+        expect(leaves.length).toBeGreaterThan(0);
+        for (const leaf of leaves) expect(leaf.radius + 0.85 * leaf.length).toBeLessThanOrEqual(radius);
+      }
+    }
+  });
+
 });

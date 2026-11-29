@@ -33,11 +33,11 @@ export function detentWarp(raw: number): number {
 /** Step a free (non-dragged) lever under a double-well spring + detent cam.
  *  Returns true while still in motion. */
 export function stepLever(body: LeverBody, dtSec: number): boolean {
-  if (body.dragging) return false;
+  if (body.dragging || dtSec <= 0) return false;
   const dt = Math.min(0.05, Math.max(0.001, dtSec));
 
   // If moving strongly downward across the ridge, switch target well to 1
-  if (body.well === 0 && body.p > DETENT_POS) {
+  if (body.well === 0 && body.p > DETENT_POS && body.v >= 0) {
     body.well = 1;
   } else if (body.well === 1 && body.p < DETENT_POS - 0.12 && body.v < 0) {
     body.well = 0;

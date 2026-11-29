@@ -20,6 +20,7 @@ describe('flower herbarium botanical geometry', () => {
   });
 
   it('spaces stamens by the exact golden angle and expands radially when unpressing', () => {
+    expect((GOLDEN_ANGLE * 180) / Math.PI).toBeCloseTo(137.507764, 5);
     const pressed = buildCorolla(0);
     const open = buildCorolla(1);
 

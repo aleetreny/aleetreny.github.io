@@ -31,4 +31,12 @@ describe('dilemma weighted detent lever physics', () => {
     expect(detentWarp(0)).toBe(0);
     expect(detentWarp(1)).toBe(1);
   });
+  it('re-arms a thrown lever from the latched stop', () => {
+    const body = { p: 1, v: -2.4, well: 0 as const, dragging: false };
+    for (let i = 0; i < 120 && stepLever(body, 1 / 60); i += 1) {
+      // Follow the return spring through its full travel.
+    }
+    expect(body).toMatchObject({ p: 0, v: 0, well: 0 });
+  });
+
 });

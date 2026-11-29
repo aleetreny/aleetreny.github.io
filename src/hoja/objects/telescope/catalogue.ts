@@ -1,6 +1,7 @@
-// Bright star catalogue (J2000 equatorial coordinates derived from Hipparcos /
-// FK5 public astronomical facts) and constellation stick-figures visible from
-// Málaga (36.7213° N, 4.4214° W).
+// Bright-star sampler for the Málaga chart. The 111 Bayer/Flamsteed
+// designations and J2000 coordinates were cross-checked against the Yale Bright
+// Star Catalogue (VizieR V/50). Visual magnitudes are representative and can
+// describe unresolved systems. Stick figures are drawn from the selected stars.
 
 export type Star = {
   /** Short catalogue id (used by constellation segments). */
