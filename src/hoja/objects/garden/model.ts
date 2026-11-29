@@ -46,16 +46,16 @@ export const SPECIMENS: readonly SpecimenDef[] = [
     latin: 'Rosmarinus',
     name: { es: 'Romero', en: 'Rosemary' },
     model: 'lsystem',
-    growthRate: 0.055,
+    growthRate: 0.068,
     evapRate: 0.042,
-    initialAge: 0.44,
+    initialAge: 0.62,
     lsystem: {
       axiom: 'X',
       rules: { X: 'F[+X][-X]FX', F: 'FF' },
       iterations: 3,
-      angleDeg: 27,
-      spokes: 3,
-      lengthDecay: 0.72,
+      angleDeg: 28,
+      spokes: 5,
+      lengthDecay: 0.74,
     },
   },
   {
@@ -64,9 +64,9 @@ export const SPECIMENS: readonly SpecimenDef[] = [
     latin: 'Aeonium',
     name: { es: 'Siempreviva', en: 'Aeonium' },
     model: 'phyllotaxis',
-    growthRate: 0.048,
+    growthRate: 0.056,
     evapRate: 0.032,
-    initialAge: 0.52,
+    initialAge: 0.58,
     phyllotaxis: {
       maxCount: 55,
       leafAspect: 0.54,
@@ -79,16 +79,16 @@ export const SPECIMENS: readonly SpecimenDef[] = [
     latin: 'Lavandula',
     name: { es: 'Lavanda', en: 'Lavender' },
     model: 'lsystem',
-    growthRate: 0.052,
+    growthRate: 0.064,
     evapRate: 0.045,
-    initialAge: 0.38,
+    initialAge: 0.6,
     lsystem: {
       axiom: 'X',
-      rules: { X: 'F[+L][-L]F[+X][-X]', F: 'FF', L: 'F' },
+      rules: { X: 'F[+L][-L]F[+X][-X]FX', F: 'F', L: 'F' },
       iterations: 3,
-      angleDeg: 32,
-      spokes: 4,
-      lengthDecay: 0.7,
+      angleDeg: 30,
+      spokes: 5,
+      lengthDecay: 0.76,
     },
   },
   {
@@ -97,9 +97,9 @@ export const SPECIMENS: readonly SpecimenDef[] = [
     latin: 'Helianthus',
     name: { es: 'Girasol', en: 'Sunflower' },
     model: 'phyllotaxis',
-    growthRate: 0.05,
+    growthRate: 0.058,
     evapRate: 0.05,
-    initialAge: 0.48,
+    initialAge: 0.56,
     phyllotaxis: {
       maxCount: 89,
       leafAspect: 0.72,
@@ -112,16 +112,16 @@ export const SPECIMENS: readonly SpecimenDef[] = [
     latin: 'Thymus',
     name: { es: 'Tomillo', en: 'Thyme' },
     model: 'lsystem',
-    growthRate: 0.06,
+    growthRate: 0.07,
     evapRate: 0.04,
-    initialAge: 0.41,
+    initialAge: 0.64,
     lsystem: {
       axiom: 'X',
-      rules: { X: 'F[+X]F[-X]+X', F: 'F' },
+      rules: { X: 'F[+X][-X]F[+X]X', F: 'F' },
       iterations: 3,
-      angleDeg: 24,
+      angleDeg: 25,
       spokes: 4,
-      lengthDecay: 0.76,
+      lengthDecay: 0.78,
     },
   },
   {
@@ -130,11 +130,11 @@ export const SPECIMENS: readonly SpecimenDef[] = [
     latin: 'Lactuca',
     name: { es: 'Lechuga', en: 'Lettuce' },
     model: 'phyllotaxis',
-    growthRate: 0.064,
+    growthRate: 0.068,
     evapRate: 0.056,
-    initialAge: 0.46,
+    initialAge: 0.62,
     phyllotaxis: {
-      maxCount: 34,
+      maxCount: 42,
       leafAspect: 0.78,
       form: 'foliage',
     },
@@ -260,8 +260,8 @@ export function buildLSystemSegments(
   }
 
   // Scale to fit strictly within `maxRadiusMm` and reveal continuously along `order`.
-  const scale = (maxRadiusMm * (0.38 + 0.62 * Math.sqrt(clampedAge))) / maxDist;
-  const frontier = clampedAge * (maxOrder + 0.5);
+  const scale = (maxRadiusMm * (0.48 + 0.52 * Math.sqrt(clampedAge))) / maxDist;
+  const frontier = (0.28 + 0.72 * clampedAge) * (maxOrder + 0.5);
   const out: BranchSegment[] = [];
 
   for (const seg of raw) {

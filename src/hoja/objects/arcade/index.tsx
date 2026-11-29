@@ -25,9 +25,9 @@ import {
 const W = 74;
 const H = 120;
 const LCD_X = 6;
-const LCD_Y = 11;
+const LCD_Y = 14;
 const PAD_CX = 23;
-const PAD_CY = 95;
+const PAD_CY = 96.5;
 const PAD_R = 14;
 
 function drawLcd(
@@ -490,7 +490,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
   }, []);
 
   const isRunning = status === 'playing';
-  const chassisPath = `M3,0.2 H61 L73.8,13 V117 Q73.8,119.8 71,119.8 H3 Q0.2,119.8 0.2,117 V3 Q0.2,0.2 3,0.2 Z`;
+  const chassisPath = `M3,0.2 H60.5 L73.8,13.5 V117 Q73.8,119.8 71,119.8 H3 Q0.2,119.8 0.2,117 V3 Q0.2,0.2 3,0.2 Z`;
 
   const ariaLabel = tx(
     {
@@ -535,11 +535,11 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           strokeWidth={0.28}
         />
 
-        {/* Machined lanyard eyelet on top-right diagonal chamfer */}
+        {/* Machined lanyard eyelet cleanly inset inside the top-right chamfer */}
         <circle
-          cx={65.5}
-          cy={8.2}
-          r={2.3}
+          cx={62.2}
+          cy={6.4}
+          r={1.75}
           fill={isUv ? OVERPRINT.navyOnLime : TINT.paperSoft}
           stroke={isUv ? INK.lime : INK.navy}
           strokeWidth={0.25}
@@ -548,7 +548,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         {/* Top model header strip */}
         <circle
           cx={7.5}
-          cy={6}
+          cy={7.2}
           r={1.15}
           fill={isRunning || isUv ? INK.lime : TINT.line}
           stroke={INK.navy}
@@ -556,7 +556,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         />
         <text
           x={11}
-          y={7.2}
+          y={8.4}
           fontFamily={FONT.display}
           fontWeight={700}
           fontSize={pt(8.5)}
@@ -566,8 +566,8 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           SONDA-06
         </text>
         <text
-          x={57.5}
-          y={7.1}
+          x={56}
+          y={8.3}
           textAnchor="end"
           fontFamily={FONT.code}
           fontSize={pt(5)}
@@ -589,11 +589,11 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         />
 
         {/* Datum bar separating display & control deck */}
-        <rect x={0.4} y={71.5} width={W - 0.8} height={1.4} fill={isUv ? INK.lime : INK.blue} />
+        <rect x={0.4} y={74.2} width={W - 0.8} height={1.4} fill={isUv ? INK.lime : INK.blue} />
 
         {/* Lower navy control deck */}
         <path
-          d="M0.3,73 H73.7 V117 Q73.7,119.7 71,119.7 H3 Q0.3,119.7 0.3,117 Z"
+          d="M0.3,75.6 H73.7 V117 Q73.7,119.7 71,119.7 H3 Q0.3,119.7 0.3,117 Z"
           fill={INK.navy}
           stroke={isUv ? TINT.blueSoft : INK.navy}
           strokeWidth={0.25}
@@ -651,7 +651,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
 
         <text
           x={PAD_CX}
-          y={114}
+          y={115.4}
           textAnchor="middle"
           fontFamily={FONT.code}
           fontSize={pt(4.8)}
@@ -674,17 +674,17 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         >
           <rect
             x={45.5}
-            y={80.5}
+            y={82.5}
             width={21.5}
-            height={10.5}
-            rx={5.25}
+            height={10.2}
+            rx={5.1}
             fill={brakeFlash ? INK.lime : INK.blue}
             stroke={PAPER}
             strokeWidth={0.28}
           />
           <text
             x={56.25}
-            y={87.1}
+            y={88.9}
             textAnchor="middle"
             fontFamily={FONT.code}
             fontSize={pt(5.2)}
@@ -709,17 +709,17 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         >
           <rect
             x={45.5}
-            y={94.5}
+            y={96}
             width={21.5}
-            height={9.5}
-            rx={4.75}
+            height={9.2}
+            rx={4.6}
             fill={status === 'paused' ? INK.lime : TINT.paperSoft}
             stroke={INK.navy}
             strokeWidth={0.25}
           />
           <text
             x={56.25}
-            y={100.5}
+            y={101.8}
             textAnchor="middle"
             fontFamily={FONT.code}
             fontSize={pt(5)}
@@ -736,7 +736,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
 
         {/* Piezo acoustic speaker micro-slots + serial */}
         {[47, 50.5, 54, 57.5, 61, 64.5].map((xx) => (
-          <rect key={xx} x={xx} y={109.5} width={1.4} height={4.8} rx={0.7} fill={TINT.blueSoft} fillOpacity={0.55} />
+          <rect key={xx} x={xx} y={109.5} width={1.4} height={4.4} rx={0.7} fill={TINT.blueSoft} fillOpacity={0.55} />
         ))}
         <text x={67} y={117.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(4.5)} fill={TINT.blueSoft} fillOpacity={0.75}>
           T3·06 · 74×120

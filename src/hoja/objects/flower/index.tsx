@@ -137,7 +137,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             <span>
               {open
                 ? tx({ es: 'FLOR VIVA · 5+8+34', en: 'LIVING BLOOM · 5+8+34' }, lang)
-                : tx({ es: 'PRENSADA · A6 · FICTIÓN', en: 'PRESSED · A6 · FICTITIOUS' }, lang)}
+                : tx({ es: 'PRENSADA · A6 · FICCIÓN', en: 'PRESSED · A6 · FICTITIOUS' }, lang)}
             </span>
             <span
               style={{
@@ -181,8 +181,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
 
           {/* Herbarium top-right accession stamp */}
           <text
-            x={FIG_W - 3.5}
-            y={7.2}
+            x={FIG_W - 5}
+            y={8.4}
             textAnchor="end"
             fontFamily={FONT.code}
             fontSize={pt(5)}
@@ -202,23 +202,23 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
 
           {/* ---- Woody stem, root collar & opposite botanical leaves ---- */}
           <g>
-            {/* Primary stem from root base to flower receptacle */}
+            {/* Primary stem routed clearly left of the herbarium specimen label */}
             <path
-              d={`M36,112 C39,96 42,84 44.5,69 C46,60 47.2,52 ${COROLLA_CX},${COROLLA_CY + 5}`}
+              d={`M30.5,111.5 C34,97 38,83 41.5,69 C44,59 46.5,51 ${COROLLA_CX},${COROLLA_CY + 5}`}
               fill="none"
               stroke={isUv ? PAPER : INK.navy}
               strokeWidth={1.15}
               strokeLinecap="round"
             />
             <path
-              d={`M36.3,112 C39.3,96 42.3,84 44.8,69 C46.3,60 47.4,52 ${COROLLA_CX + 0.3},${COROLLA_CY + 5}`}
+              d={`M30.8,111.5 C34.3,97 38.3,83 41.8,69 C44.3,59 46.7,51 ${COROLLA_CX + 0.3},${COROLLA_CY + 5}`}
               fill="none"
               stroke={isUv ? TINT.blueSoft : TINT.paperSoft}
               strokeWidth={0.32}
             />
             {/* Root fibres at base */}
             <path
-              d="M36,112 C33,115 29,116 26,117 M36,112 C35,116 34,118 32,120 M36,112 C39,115 41,117 43,119"
+              d="M30.5,111.5 C27.5,114.5 23.5,115.8 20.5,116.5 M30.5,111.5 C29.5,115.5 28.5,118 26.5,120 M30.5,111.5 C33.5,114.8 36,117 38.5,119.5"
               fill="none"
               stroke={isUv ? TINT.blueSoft : INK.navy}
               strokeWidth={0.35}
@@ -226,15 +226,15 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             />
 
             {/* Left botanical leaf (rotates gently outward as specimen comes alive) */}
-            <g transform={`translate(43.2 76) rotate(${-38 - leafLift})`}>
+            <g transform={`translate(40.2 75.5) rotate(${-36 - leafLift})`}>
               <path
-                d="M0,0 C-5,-4 -16,-5 -25,-1 C-16,4 -6,5 0,0 Z"
+                d="M0,0 C-5,-4.2 -16,-5.2 -25.5,-1 C-16,4.2 -6,5.2 0,0 Z"
                 fill={isUv ? INK.blue : TINT.paperSoft}
                 stroke={isUv ? PAPER : INK.navy}
                 strokeWidth={0.26}
               />
               <path
-                d="M-0.5,0 C-7,-0.4 -15,-0.8 -24,-1 M-6,-0.3 L-11,-2.8 M-11,-0.5 L-17,-2.6 M-7,0.1 L-12,2.8 M-13,-0.1 L-18,2.2"
+                d="M-0.5,0 C-7,-0.4 -15,-0.8 -24.2,-1 M-5.5,-0.3 L-10.5,-3 M-11,-0.5 L-17,-2.7 M-16.5,-0.7 L-21,-2.1 M-6.5,0.1 L-11.5,3 M-12.5,-0.1 L-18,2.4"
                 fill="none"
                 stroke={isUv ? INK.lime : INK.blue}
                 strokeWidth={0.18}
@@ -242,41 +242,46 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             </g>
 
             {/* Right botanical leaf */}
-            <g transform={`translate(44.2 71) rotate(${24 + leafLift})`}>
+            <g transform={`translate(41.8 69.5) rotate(${22 + leafLift})`}>
               <path
-                d="M0,0 C6,-5 17,-6 27,-1 C18,5 7,5 0,0 Z"
+                d="M0,0 C6,-5.2 17,-6.2 27.5,-1 C18,5.2 7,5.2 0,0 Z"
                 fill={isUv ? INK.blue : TINT.selectedSoft}
                 stroke={isUv ? PAPER : INK.navy}
                 strokeWidth={0.26}
               />
               <path
-                d="M0.5,0 C8,-0.5 16,-0.8 25.5,-1 M6,-0.2 L12,-3.2 M13,-0.5 L19,-2.7 M7,0.2 L13,2.9 M14,0 L20,2.3"
+                d="M0.5,0 C8,-0.5 16,-0.8 26,-1 M6,-0.2 L12,-3.3 M13,-0.5 L19,-2.8 M19,-0.7 L23.5,-2.1 M7,0.2 L13,3 M14,0 L20,2.4"
                 fill="none"
                 stroke={isUv ? INK.lime : INK.blue}
                 strokeWidth={0.18}
               />
             </g>
 
-            {/* Lower secondary lateral shoot bud */}
-            <g transform={`translate(40.2 91) rotate(${-50 - leafLift * 0.6})`}>
+            {/* Lower secondary lateral shoot leaf, well clear of specimen label */}
+            <g transform={`translate(36.2 89) rotate(${-44 - leafLift * 0.6})`}>
               <path
-                d="M0,0 C-4,-2.5 -10,-3 -15.5,-0.5 C-10,2.5 -4,2.8 0,0 Z"
+                d="M0,0 C-4,-2.6 -10.5,-3.2 -16.5,-0.5 C-10.5,2.6 -4,3 0,0 Z"
                 fill={isUv ? INK.navy : PAPER}
                 stroke={isUv ? TINT.blueSoft : INK.navy}
                 strokeWidth={0.24}
               />
-              <line x1={-0.5} y1={0} x2={-14} y2={-0.5} stroke={isUv ? INK.lime : INK.blue} strokeWidth={0.16} />
+              <path
+                d="M-0.5,0 L-15,-0.5 M-5,-0.2 L-9,-1.8 M-9.5,-0.3 L-13,-1.5 M-5.5,0.1 L-9.5,1.8"
+                fill="none"
+                stroke={isUv ? INK.lime : INK.blue}
+                strokeWidth={0.16}
+              />
             </g>
 
-            {/* Archival linen herbarium mounting strips strapping the stem */}
+            {/* Archival linen herbarium mounting strips strapping bare stem internodes */}
             <g opacity={tapeOpacity}>
-              <g transform="translate(41.8 84) rotate(12)">
-                <rect x={-9.5} y={-1.8} width={19} height={3.6} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.22} fillOpacity={0.92} />
-                <line x1={-8.5} y1={0} x2={8.5} y2={0} stroke={TINT.line} strokeWidth={0.16} strokeDasharray="0.8 0.8" />
+              <g transform="translate(44.2 61.5) rotate(13)">
+                <rect x={-7.5} y={-1.6} width={15} height={3.2} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.22} fillOpacity={0.94} />
+                <line x1={-6.5} y1={0} x2={6.5} y2={0} stroke={TINT.line} strokeWidth={0.16} strokeDasharray="0.8 0.8" />
               </g>
-              <g transform="translate(38.1 102) rotate(-8)">
-                <rect x={-8.5} y={-1.7} width={17} height={3.4} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.22} fillOpacity={0.92} />
-                <line x1={-7.5} y1={0} x2={7.5} y2={0} stroke={TINT.line} strokeWidth={0.16} strokeDasharray="0.8 0.8" />
+              <g transform="translate(33.4 100.5) rotate(-11)">
+                <rect x={-7.2} y={-1.6} width={14.4} height={3.2} fill={isUv ? INK.navy : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.22} fillOpacity={0.94} />
+                <line x1={-6.2} y1={0} x2={6.2} y2={0} stroke={TINT.line} strokeWidth={0.16} strokeDasharray="0.8 0.8" />
               </g>
             </g>
           </g>

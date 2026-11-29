@@ -103,8 +103,10 @@ function drawTray(
 
     if (spec.model === 'lsystem') {
       const segments = buildLSystemSegments(spec, cell.seed, cell.age, maxR);
+      const isNeedle = spec.id === 'rosmarinus';
+      const isSpike = spec.id === 'lavandula';
       for (const seg of segments) {
-        const strokeW = Math.max(0.22, 0.56 - seg.depth * 0.1);
+        const strokeW = Math.max(0.18, 0.48 - seg.depth * 0.09);
         ctx.beginPath();
         ctx.moveTo(seg.x1, seg.y1);
         ctx.lineTo(seg.x2, seg.y2);
@@ -115,48 +117,65 @@ function drawTray(
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // Paired elliptical leaves along nodes / apical buds at tips.
+        // Species-distinct botanical leaves & apical buds along L-system internodes.
         const dx = seg.x2 - seg.x1;
         const dy = seg.y2 - seg.y1;
         const len = Math.hypot(dx, dy);
-        if (len > 0.6) {
+        if (len > 0.45) {
           const ang = Math.atan2(dy, dx);
           if (seg.tip) {
             ctx.save();
             ctx.translate(seg.x2, seg.y2);
             ctx.rotate(ang);
             ctx.beginPath();
-            const lr = Math.min(2.1, 0.8 + seg.growth * 1.1);
-            ctx.ellipse(lr * 0.45, 0, lr, lr * 0.44, 0, 0, Math.PI * 2);
+            const lr = isNeedle
+              ? Math.min(2.2, 1.0 + seg.growth * 1.1)
+              : Math.min(1.65, 0.65 + seg.growth * 0.9);
+            const lw = isNeedle ? lr * 0.24 : isSpike ? lr * 0.52 : lr * 0.62;
+            ctx.ellipse(lr * 0.45, 0, lr, lw, 0, 0, Math.PI * 2);
             const activeTip = cell.moisture > 0.45 || isUv;
-            ctx.fillStyle = activeTip ? INK.lime : TINT.blueSoft;
+            ctx.fillStyle = activeTip ? INK.lime : (isSpike ? INK.blue : TINT.blueSoft);
             ctx.fill();
             ctx.strokeStyle = isUv ? INK.lime : INK.navy;
-            ctx.lineWidth = 0.2;
+            ctx.lineWidth = 0.18;
             ctx.stroke();
             ctx.restore();
-          } else if (seg.depth >= 1) {
+          } else {
             const mx = (seg.x1 + seg.x2) * 0.5;
             const my = (seg.y1 + seg.y2) * 0.5;
             for (const side of [-1, 1]) {
               ctx.save();
               ctx.translate(mx, my);
-              ctx.rotate(ang + side * 0.85);
+              ctx.rotate(ang + side * (isNeedle ? 0.65 : 0.88));
               ctx.beginPath();
-              ctx.ellipse(1.0, 0, 1.15, 0.45, 0, 0, Math.PI * 2);
-              ctx.fillStyle = isUv ? TINT.blueSoft : PAPER;
+              if (isNeedle) {
+                ctx.ellipse(1.1, 0, 1.4, 0.26, 0, 0, Math.PI * 2);
+              } else {
+                ctx.ellipse(0.8, 0, 0.92, 0.46, 0, 0, Math.PI * 2);
+              }
+              ctx.fillStyle = isUv ? TINT.blueSoft : (seg.depth === 0 ? PAPER : TINT.selectedSoft);
               ctx.fill();
               ctx.strokeStyle = isUv ? PAPER : INK.navy;
-              ctx.lineWidth = 0.18;
+              ctx.lineWidth = 0.16;
               ctx.stroke();
               ctx.restore();
             }
           }
         }
       }
+      // UV-only branching angle arc annotation.
+      if (isUv && spec.lsystem) {
+        ctx.beginPath();
+        ctx.arc(0, 0, maxR * 0.42, -0.5, -0.5 + (spec.lsystem.angleDeg * Math.PI) / 180);
+        ctx.strokeStyle = INK.lime;
+        ctx.setLineDash([0.7, 0.7]);
+        ctx.lineWidth = 0.22;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
       // Root crown dot.
       ctx.beginPath();
-      ctx.arc(0, 0, 0.9, 0, Math.PI * 2);
+      ctx.arc(0, 0, 0.85, 0, Math.PI * 2);
       ctx.fillStyle = isUv ? INK.lime : INK.navy;
       ctx.fill();
     } else {
@@ -240,6 +259,21 @@ function drawTray(
           ctx.globalAlpha = 1;
         }
         ctx.restore();
+      }
+      // UV-only Fibonacci parastichy trace (connecting every 5th primordium).
+      if (isUv && prims.length > 10) {
+        ctx.strokeStyle = INK.lime;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 0.18;
+        for (let start = 0; start < 5; start += 1) {
+          ctx.beginPath();
+          for (let i = start; i < prims.length; i += 5) {
+            if (i === start) ctx.moveTo(prims[i].x, prims[i].y);
+            else ctx.lineTo(prims[i].x, prims[i].y);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
       }
     }
     ctx.restore();

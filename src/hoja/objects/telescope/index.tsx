@@ -287,11 +287,21 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       ctx.stroke();
     }
 
-    // ---- Stars scaled by visual magnitude ----
+    // ---- Stars scaled by visual magnitude (with collision-free label placement) ----
     ctx.globalAlpha = 1;
     const focusId = selectedStar ?? skyData.nearest?.star.id ?? null;
 
-    for (const entry of skyData.list) {
+    // Sort stars so focused star and brightest stars claim label space first.
+    const ordered = [...skyData.list].sort((a, b) => {
+      if (a.star.id === focusId) return -1;
+      if (b.star.id === focusId) return 1;
+      if (a.star.id === 'polaris') return -1;
+      if (b.star.id === 'polaris') return 1;
+      return a.star.mag - b.star.mag;
+    });
+    const labelBoxes: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+
+    for (const entry of ordered) {
       if (!entry.inFov) continue;
       const sx = cx + entry.x * chartR;
       const sy = cy + entry.y * chartR;
@@ -326,15 +336,23 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       ctx.fillStyle = entry.star.id === 'polaris' ? (isUv ? INK.lime : INK.blue) : starInk;
       ctx.fill();
 
-      // Label brightest stars & Polaris.
+      // Label brightest stars & Polaris without overlapping already-placed labels.
       const showLabel = mag <= (mode === 'slew' ? 2.3 : 1.4)
         || entry.star.id === 'polaris'
         || entry.star.id === focusId;
       if (showLabel) {
         ctx.font = `500 9px ${FONT.code}`;
-        ctx.fillStyle = entry.star.id === focusId ? (isUv ? INK.lime : INK.blue) : labelInk;
-        ctx.textAlign = 'left';
-        ctx.fillText(entry.star.name, sx + r + 3.5, sy + 3);
+        const lx = sx + r + 3.5;
+        const ly = sy + 3;
+        const tw = ctx.measureText(entry.star.name).width;
+        const box = { x0: lx - 1, y0: ly - 9, x1: lx + tw + 2, y1: ly + 2 };
+        const collides = labelBoxes.some((b) => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1));
+        if (!collides || entry.star.id === focusId) {
+          labelBoxes.push(box);
+          ctx.fillStyle = entry.star.id === focusId ? (isUv ? INK.lime : INK.blue) : labelInk;
+          ctx.textAlign = 'left';
+          ctx.fillText(entry.star.name, lx, ly);
+        }
       }
     }
 
@@ -614,20 +632,24 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
 
             <div
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                display: 'grid',
+                gap: 6,
                 paddingTop: 5,
                 borderTop: `1px solid ${isUv ? INK.blue : TINT.line}`,
-                gap: 6,
               }}
             >
-              <span style={{ color: isUv ? INK.lime : INK.navy, minHeight: 16 }}>
-                {focusedEntry
-                  ? `${focusedEntry.star.bayer} ${focusedEntry.star.name} · m ${focusedEntry.star.mag.toFixed(2)} · alt ${focusedEntry.altDeg.toFixed(1)}° az ${focusedEntry.azDeg.toFixed(0)}°`
-                  : tx({ es: 'Arrastra para barrer el cielo', en: 'Drag to slew across the sky' }, lang)}
-              </span>
-              <div style={{ display: 'flex', gap: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <span style={{ color: isUv ? INK.lime : INK.navy, whiteSpace: 'nowrap' }}>
+                  {focusedEntry
+                    ? `${focusedEntry.star.name === focusedEntry.star.bayer ? focusedEntry.star.bayer : `${focusedEntry.star.bayer} ${focusedEntry.star.name}`} · m ${focusedEntry.star.mag.toFixed(2)} · alt ${focusedEntry.altDeg.toFixed(1)}° · az ${focusedEntry.azDeg.toFixed(0)}°`
+                    : tx({ es: 'Arrastra para barrer el cielo', en: 'Drag to slew across the sky' }, lang)}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ color: isUv ? TINT.blueSoft : TINT.muted, fontSize: 10 }}>
+                  {tx({ es: 'Arrastra o usa flechas · Z zoom', en: 'Drag or arrows · Z zoom' }, lang)}
+                </span>
+                <div style={{ display: 'flex', gap: 4 }}>
                 <button
                   type="button"
                   onClick={() => setMode((m) => (m === 'zenith' ? 'slew' : 'zenith'))}
@@ -692,6 +714,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
                 >
                   +1h
                 </button>
+                </div>
               </div>
             </div>
           </div>
@@ -745,15 +768,21 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
           <rect x={0.5} y={23.5} width={21.4} height={7.1} fill={TINT.paperSoft} />
           {/* Anti-reflective coated objective lens rim groove */}
           <rect x={0.2} y={2.2} width={2.4} height={27.6} rx={0.4} fill={INK.blue} stroke={INK.navy} strokeWidth={0.22} />
-          {/* Machined objective collar ribs */}
+          {/* Machined objective collar ribs & knurling */}
           <line x1={5.5} y1={1} x2={5.5} y2={31} stroke={INK.navy} strokeWidth={0.22} />
+          {[3.5, 6.2, 8.9, 11.6, 14.3, 17, 19.7, 22.4, 25.1, 27.8].map((yy) => (
+            <line key={yy} x1={19.3} y1={yy} x2={21.7} y2={yy} stroke={INK.navy} strokeWidth={0.22} strokeOpacity={0.5} />
+          ))}
           <line x1={18.8} y1={1} x2={18.8} y2={31} stroke={INK.navy} strokeWidth={0.25} />
-          <rect x={18.8} y={1.2} width={3.4} height={29.6} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.22} />
+          <rect x={18.8} y={1.2} width={3.4} height={29.6} fill={TINT.paperSoft} fillOpacity={0.65} stroke={INK.navy} strokeWidth={0.22} />
 
           {/* ---- Main leather-wrapped navy optical barrel (x = 22..90, Ø 27 mm) ---- */}
           <rect x={22.2} y={2.5} width={67.8} height={27} rx={0.6} fill={INK.navy} stroke={INK.navy} strokeWidth={0.25} />
           {/* Subtle highlight along top edge of cylindrical barrel */}
           <rect x={22.5} y={3.4} width={67.2} height={3.6} fill={TINT.blueSoft} fillOpacity={0.18} />
+          {/* Top-mounted dovetail sight lug (north-alignment finder notch) */}
+          <rect x={31} y={1.2} width={8.5} height={2.2} rx={0.4} fill={PAPER} stroke={INK.navy} strokeWidth={0.22} />
+          <line x1={35.25} y1={1.2} x2={35.25} y2={3.4} stroke={INK.blue} strokeWidth={0.35} />
           {/* Stitched leather wrap grip bands */}
           {[28, 32, 36, 40, 72, 76, 80, 84].map((xx) => (
             <line key={xx} x1={xx} y1={3.5} x2={xx} y2={28.5} stroke={PAPER} strokeWidth={0.18} strokeOpacity={0.22} />
@@ -812,20 +841,27 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             <rect x={95} y={5.4} width={30.6} height={4.2} fill={TINT.selectedSoft} />
             <rect x={95} y={21.2} width={30.6} height={5.5} fill={TINT.paperSoft} />
             {/* Engraved focus vernier graduation ticks */}
+            <line x1={98} y1={16} x2={121} y2={16} stroke={TINT.line} strokeWidth={0.2} />
             {[99, 102, 105, 108, 111, 114, 117, 120].map((xx, i) => (
               <line
                 key={xx}
                 x1={xx}
-                y1={12.5}
+                y1={i % 2 === 0 ? 11.8 : 13.4}
                 x2={xx}
-                y2={i % 2 === 0 ? 19.5 : 17.5}
+                y2={i % 2 === 0 ? 20.2 : 18.6}
                 stroke={INK.navy}
                 strokeWidth={0.22}
               />
             ))}
-            <text x={105} y={10.8} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(4.5)} fill={TINT.muted}>∞</text>
-            {/* Collar ring */}
+            <text x={99} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={INK.navy}>∞</text>
+            <text x={108} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(4.5)} fill={TINT.muted}>50</text>
+            <text x={117} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(4.5)} fill={TINT.muted}>15</text>
+            <polygon points="105,20.7 104,22.4 106,22.4" fill={INK.blue} />
+            {/* Knurled collar ring */}
             <rect x={123.4} y={4.5} width={3.2} height={23} rx={0.4} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
+            {[7, 9.5, 12, 14.5, 17, 19.5, 22, 24.5].map((yy) => (
+              <line key={yy} x1={123.9} y1={yy} x2={126.1} y2={yy} stroke={INK.navy} strokeWidth={0.2} strokeOpacity={0.45} />
+            ))}
           </g>
 
           {/* ---- Second draw tube + knurled ocular eyepiece (x = 126.6..160, Ø 17 -> 19 mm) ---- */}

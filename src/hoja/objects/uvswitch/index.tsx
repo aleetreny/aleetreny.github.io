@@ -471,18 +471,27 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
                 y={69.9 - bottomLip}
                 width={41.5}
                 height={bottomLip}
-                fill={TINT.paperSoft}
+                fill={TINT.selectedSoft}
                 stroke={INK.navy}
-                strokeWidth={0.22}
+                strokeWidth={0.24}
               />
-              {/* Fine milled grip rib on the proud flank */}
+              {/* Crisp underside bevel shading + milled grip rib */}
+              <rect
+                x={22.35}
+                y={69.9 - bottomLip * 0.42}
+                width={41.3}
+                height={bottomLip * 0.4}
+                fill={TINT.fieldLine}
+                fillOpacity={0.65}
+              />
               <line
-                x1={24}
-                y1={69.9 - bottomLip * 0.45}
-                x2={62}
-                y2={69.9 - bottomLip * 0.45}
-                stroke={TINT.fieldLine}
-                strokeWidth={0.22}
+                x1={25}
+                y1={69.9 - bottomLip * 0.56}
+                x2={61}
+                y2={69.9 - bottomLip * 0.56}
+                stroke={INK.navy}
+                strokeWidth={0.2}
+                strokeOpacity={0.35}
               />
             </g>
           )}
@@ -639,12 +648,12 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
           y={77.8}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.2)}
+          fontSize={pt(5.5)}
           fill={uvOn ? INK.lime : TINT.muted}
           fillOpacity={uvOn ? effectiveGlow : 0.78}
           letterSpacing="0.06em"
         >
-          {uvOn ? 'TINTA UV ACTIVA · S1' : 'IEC 60669 · T3·01'}
+          {uvOn ? tx({ es: 'TINTA UV ACTIVA · S1', en: 'UV INK ACTIVE · S1' }, lang) : 'IEC 60669 · T3·01'}
         </text>
       </svg>
     </div>

@@ -148,15 +148,22 @@ export default function T3Lab() {
 
   return (
     <div
+      className={isUv ? 't3-lab-uv' : undefined}
       style={{
         minHeight: '100vh',
         background: isUv
-          ? 'radial-gradient(circle at 18% 22%, rgba(218, 239, 55, 0.14) 0%, rgba(12, 74, 234, 0.08) 38%, #0b0f24 72%)'
+          ? 'radial-gradient(circle at 18% 22%, rgba(218, 239, 55, 0.16) 0%, rgba(12, 74, 234, 0.12) 32%, rgba(11, 15, 36, 0) 64%), #0b0f24'
           : TABLE,
         color: isUv ? PAPER : INK.navy,
         transition: reduced ? 'none' : 'background 260ms ease',
       }}
     >
+      {isUv && (
+        <style>{`
+          .t3-lab-uv figure figcaption { color: ${TINT.blueSoft} !important; }
+          .t3-lab-uv figure figcaption span { color: ${INK.lime} !important; }
+        `}</style>
+      )}
       <header
         style={{
           position: 'sticky',

@@ -162,7 +162,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
         return;
       }
       if (ev.button !== 0) return;
-      const target = ev.target as HTMLElement | null;
+      const target = ev.target instanceof Element ? ev.target : null;
       // Do not shoot when interacting with lab controls or the gun's own buttons.
       if (target?.closest('[data-paintgun-ui], header, button, input, select')) return;
       ev.preventDefault();
@@ -481,13 +481,19 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             <line x1={97.5} y1={18} x2={121.5} y2={18} stroke={INK.navy} strokeWidth={0.65} />
             <rect x={111.5 + triggerPull} y={15.8} width={5.2} height={4.4} rx={0.4} fill={INK.blue} stroke={INK.navy} strokeWidth={0.22} />
 
-            {/* Handle serial engraving */}
+            {/* Handle serial engraving & machined grip flutes */}
+            {[124, 126.2, 128.4, 130.6].map((xx) => (
+              <line key={xx} x1={xx} y1={13.5} x2={xx} y2={15.2} stroke={PAPER} strokeWidth={0.22} strokeOpacity={0.35} />
+            ))}
+            {[124, 126.2, 128.4, 130.6].map((xx) => (
+              <line key={`b-${xx}`} x1={xx} y1={20.8} x2={xx} y2={22.5} stroke={PAPER} strokeWidth={0.22} strokeOpacity={0.35} />
+            ))}
             <text
               x={128.5}
-              y={19.2}
+              y={19.4}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(4.5)}
+              fontSize={pt(5.5)}
               fill={isUv ? INK.lime : TINT.blueSoft}
             >
               02
@@ -555,6 +561,18 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                     fill="none"
                     stroke={isUv ? INK.lime : INK.blue}
                     strokeWidth={0.45}
+                  />
+                )}
+                {/* Subtle lime fluorescence ring on the L vial under UV */}
+                {isUv && item.id === 'lime' && !selected && (
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={6.1}
+                    fill="none"
+                    stroke={INK.lime}
+                    strokeOpacity={0.55}
+                    strokeWidth={0.3}
                   />
                 )}
                 {/* Cylindrical vial cap */}
@@ -655,7 +673,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               fontSize={pt(5.5)}
               fill={INK.navy}
             >
-              Ø {Math.round(nozzle.r * 2)}
+              {nozzle.id} · R {nozzle.r.toFixed(0)}
             </text>
           </g>
         </svg>
