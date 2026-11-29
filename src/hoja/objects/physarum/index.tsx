@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from 'react';
+import { tx } from '../../i18n';
+import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
+import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import type { ObjectProps } from '../types';
+import { advance, AGENTS, CENTRE, createCulture, GRID, placeFood, RADIUS } from './model';
+
+const FIELD = 54;
+const ratio = FIELD / GRID;
+const palette = [PAPER, TINT.selectedSoft, TINT.blueSoft, TINT.blueSoft, INK.blue, INK.blue, TINT.blueHover].map(
+  (c) => [1, 3, 5].map((start) => parseInt(c.slice(start, start + 2), 16)),
+);
+const arrows: Record<string, [number, number]> = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
+
+export default function Physarum({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const model = useRef<ReturnType<typeof createCulture> | null>(null);
+  const [aim, setAim] = useState<[number, number] | null>(null);
+  const [revision, redraw] = useState(0);
+
+  useEffect(() => {
+    const el = canvas.current;
+    const ctx = el?.getContext('2d');
+    if (!el || !ctx) return;
+    if (!model.current) {
+      model.current = createCulture();
+      for (let i = 0; i < 110; i += 1) advance(model.current);
+    }
+    const culture = model.current;
+    el.width = el.height = Math.min(900, Math.max(GRID, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
+    const source = document.createElement('canvas');
+    source.width = source.height = GRID;
+    const sourceCtx = source.getContext('2d')!;
+    const image = sourceCtx.createImageData(GRID, GRID);
+    const scale = el.width / GRID;
+    const draw = () => {
+      const data = image.data;
+      for (let i = 0, p = 0; i < culture.trail.length; i += 1, p += 4) {
+        const [r, g, b] = palette[Math.max(0, Math.min(6, Math.floor(culture.trail[i] * 9 - 0.7)))];
+        data[p] = r;
+        data[p + 1] = g;
+        data[p + 2] = b;
+        data[p + 3] = 255;
+      }
+      sourceCtx.putImageData(image, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(source, 0, 0, el.width, el.height);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.lineWidth = 0.25 / ratio;
+      for (const food of culture.food) {
+        ctx.beginPath();
+        ctx.arc(food.x, food.y, 1.65, 0, Math.PI * 2);
+        ctx.fillStyle = INK.lime;
+        ctx.fill();
+        ctx.strokeStyle = INK.navy;
+        ctx.stroke();
+      }
+    };
+    draw();
+    if (!active || reducedMotion || !revision) return;
+    let id = 0;
+    let samples = 0;
+    let sum = 0;
+    const tick = () => {
+      const start = performance.now();
+      advance(culture);
+      advance(culture);
+      draw();
+      sum += performance.now() - start;
+      if (++samples === 30) {
+        el.dataset.frameMs = (sum / samples).toFixed(3);
+        sum = samples = 0;
+      }
+      id = requestAnimationFrame(tick);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(id);
+      if (entry.isIntersecting) id = requestAnimationFrame(tick);
+    });
+    observer.observe(el);
+    return () => { observer.disconnect(); cancelAnimationFrame(id); };
+  }, [active, pxPerMm, reducedMotion, revision]);
+
+  function drop(x: number, y: number) {
+    const culture = model.current;
+    if (!active || !culture || !placeFood(culture, x, y)) return;
+    if (reducedMotion) for (let i = 0; i < 26; i += 1) advance(culture);
+    redraw((value) => value + 1);
+  }
+
+  return (
+    <div style={{ position: 'relative', width: 60 * MM, height: 60 * MM, filter: BODY_SHADOW_FILTER }}>
+      <svg width={60 * MM} height={60 * MM} viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r="29.875" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
+        <circle cx="30" cy="30" r="28.85" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
+        <circle cx="30" cy="30" r="27.25" fill={TINT.fieldLine} stroke={INK.navy} strokeWidth=".25" />
+      </svg>
+      <button
+        type="button" data-nodrag data-action="food"
+        aria-label={tx({ es: 'Depositar alimento. Usa las flechas para elegir el punto.', en: 'Place food. Use the arrow keys to aim.' }, lang)}
+        onPointerDown={(event) => { event.stopPropagation(); setAim(null); }}
+        onBlur={() => setAim(null)}
+        onKeyDown={(event) => {
+          const delta = arrows[event.key];
+          if (!delta) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const [x, y] = aim ?? [CENTRE, CENTRE];
+          const nextX = x + delta[0], nextY = y + delta[1];
+          if (Math.hypot(nextX - CENTRE, nextY - CENTRE) < RADIUS - 1) setAim([nextX, nextY]);
+        }}
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          if (event.detail) drop((event.clientX - box.left) / box.width * GRID, (event.clientY - box.top) / box.height * GRID);
+          else drop(...(aim ?? [CENTRE, CENTRE]));
+        }}
+        style={{ position: 'absolute', inset: 3 * MM, border: 0, padding: 0, borderRadius: '50%', overflow: 'hidden', background: PAPER, cursor: 'crosshair' }}
+      >
+        <canvas ref={canvas} aria-hidden="true" style={{ width: '100%', height: '100%', display: 'block' }} />
+      </button>
+      <svg width={60 * MM} height={60 * MM} viewBox="0 0 60 60" aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        <path d="M 2 29 A 28 28 0 0 1 23 2.9" stroke={PAPER} strokeWidth=".25" fill="none" />
+        <rect x="17" y="45" width="26" height="10" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
+        <text x="30" y="48.8" fontFamily={FONT.text} fontSize={pt(7.5)} fontStyle="italic" textAnchor="middle" fill={INK.navy}>P. polycephalum</text>
+        <text x="30" y="52.6" fontFamily={FONT.code} fontSize={pt(6)} textAnchor="middle" fill={INK.navy}>{AGENTS} {tx({ es: 'agentes', en: 'agents' }, lang)}</text>
+        {aim && <path transform={`translate(${3 + aim[0] * ratio} ${3 + aim[1] * ratio})`} d="M-2 0h4 M0-2v4" stroke={INK.navy} strokeWidth=".25" />}
+      </svg>
+    </div>
+  );
+}
