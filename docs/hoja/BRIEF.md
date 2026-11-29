@@ -331,3 +331,37 @@ pnpm check                                          # validate + lint + typechec
 - **The report.** Give your branch name, head SHA, the files you created,
   your screenshots, the dependencies you added, any contract changes you
   need, and anything unfinished or uncertain, stated plainly.
+
+## 7. Object style rules (added after the first build)
+
+Thirty-three objects built by six workstreams have to sit in one ring and
+look like one family. These rules override any local habit.
+
+1. **Controls are physical.**
+   - No generic web buttons on an object.
+   - A control is part of the thing: a key, a switch, a knob, a lever, a dial,
+     or a printed tab.
+   - A printed tab on a card has a 0.25 mm navy outline, no fill, and Barlow
+     Condensed 600 at 6 pt in capitals with 0.04 em tracking.
+2. **Lime: at most one element per object at any moment.**
+   - It marks the selected or active thing ("on", the chosen door, the live
+     regime).
+   - It is never a button fill at rest.
+   - A lit LCD is the one exception, and it then counts as the object's lime.
+3. **Readouts:** JetBrains Mono 5.5 pt in `TINT.muted`, tabular, with a thin
+   space before units. The live value may be navy.
+4. **Card objects** use `kit/Card` for their head and legend. No custom card
+   heads.
+5. **No visible pixels.**
+   - A simulation never shows raster blocks at any zoom.
+   - Back its canvas at ≥ pxPerMm × DPR (capped).
+   - Upsample fields with bilinear interpolation or draw them as ink
+     (contours, halftone dots, stipple).
+6. **Shadows:** only `kit/shadow`.
+7. **Focus:** a 0.25 mm ultramarine hairline 1 mm outside the control,
+   keyboard only (`:focus-visible`).
+8. **Text placement.** The table label (ObjectFrame) is the only caption.
+   Instructions live in `meta.caption`, not printed loose around the object.
+   Text that is part of the object (a legend plate, an engraving) is fine.
+9. **Open states** may overflow `meta.size` (a passport spread, a letter). The
+   shell raises an object that is being used above its neighbours.
