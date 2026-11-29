@@ -34,13 +34,13 @@ export function measureLines(content: HTMLElement): LineBox[] {
     const lineHeight = Number.isFinite(parsedLineHeight)
       ? parsedLineHeight
       : Number.isFinite(fontSize) ? fontSize * 1.25 : Number.NaN;
-    for (const match of (node.textContent ?? '').matchAll(/\S+/gu)) {
-      range.setStart(node, match.index);
-      range.setEnd(node, match.index + match[0].length);
-      for (const rect of range.getClientRects()) {
-        const extra = Number.isFinite(lineHeight) ? Math.max(0, (lineHeight - rect.height / scale) / 2) : 0;
-        add(rect, extra);
-      }
+    if (!(node.textContent ?? '').trim()) continue;
+    range.selectNodeContents(node);
+    // Each rect is a laid-out fragment. Shaping and inline boundaries stay
+    // with the browser, including ligatures and text split by links.
+    for (const rect of range.getClientRects()) {
+      const extra = Number.isFinite(lineHeight) ? Math.max(0, (lineHeight - rect.height / scale) / 2) : 0;
+      add(rect, extra);
     }
   }
   const lines: LineBox[] = [];
@@ -63,4 +63,19 @@ export function measureLines(content: HTMLElement): LineBox[] {
     if (before.bottom > after.top) before.bottom = after.top = (before.center + after.center) / 2;
   }
   return lines;
+}
+
+
+// The impression is moved out of the scroll viewport. Carry its exact
+// subpixel width and resolved font context into that new containing block.
+export function copyPrintMetrics(source: HTMLElement, impression: HTMLElement) {
+  const style = getComputedStyle(source);
+  for (const property of [
+    'width', 'box-sizing', 'font-family', 'font-size', 'font-weight', 'font-style',
+    'font-stretch', 'font-feature-settings', 'font-kerning', 'font-optical-sizing',
+    'font-variation-settings', 'font-variant', 'line-height', 'letter-spacing',
+    'word-spacing', 'text-rendering', 'text-size-adjust', 'color', 'direction',
+  ]) {
+    impression.style.setProperty(property, style.getPropertyValue(property));
+  }
 }

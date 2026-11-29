@@ -4,9 +4,11 @@ import { articleSlug, normaliseExternalHref, linksForLanguage, linksForLanguageA
 import { FACE_GRID, mm } from '../tokens';
 import { describeEntry, entryBySlug, faceForEntry, photoOf } from '../content/model';
 import type { FaceProps } from '../faces/types';
-import { EntryPhoto } from '../faces/Furniture';
+import type { RectoFaceId } from '../sheet/ids';
+import { EntryPhoto, Locator } from '../faces/Furniture';
 import { bi, tx, type Lang } from '../i18n';
 import { Scroller } from './Scroller';
+import './reader.css';
 
 type BlockProps = Pick<FaceProps, 'lang' | 'onRead'>;
 type LinkProps = { href: string; children: ReactNode; onRead: FaceProps['onRead'] };
@@ -41,7 +43,7 @@ function localeOf(value: unknown, lang: Lang) {
   ) ?? lang;
 }
 
-function ReaderBlock({ block, lang, onRead }: BlockProps & { block: ContentBlock }) {
+function ReaderBlock({ block, lang, onRead, lede = false }: BlockProps & { block: ContentBlock; lede?: boolean }) {
   const { props } = block;
   const items = Array.isArray(props.items) ? props.items : [];
   switch (block.type) {
@@ -65,7 +67,7 @@ function ReaderBlock({ block, lang, onRead }: BlockProps & { block: ContentBlock
     case 'text': {
       const text = tx(props.text, lang);
       const links = linksForLanguage(props.textLinks, localeOf(props.text, lang), text.length);
-      return <p data-ink-line data-ink-prose><span className="hf-prose-text"><InlineWords text={text} links={links} onRead={onRead} /></span></p>;
+      return <p className={lede ? "hf-lede" : undefined} data-ink-line data-ink-prose><span className="hf-prose-text"><InlineWords text={text} links={links} onRead={onRead} /></span></p>;
     }
     default:
       return null;
@@ -82,13 +84,14 @@ function Step({ slug, lang, forward, onRead }: BlockProps & { slug?: string; for
 }
 
 export function Dossier({
-  entry, lang, entries, onRead, open, region,
+  entry, lang, entries, face, onRead, open, region,
 }: BlockProps & {
-  entry: StoredPortfolioEntry; entries: string[]; open: boolean; region: Ref<HTMLElement>;
+  entry: StoredPortfolioEntry; entries: string[]; face: RectoFaceId; open: boolean; region: Ref<HTMLElement>;
 }) {
   const titleId = useId();
   const { title, kicker, when, where, blocks } = describeEntry(entry, lang);
   const index = entries.indexOf(entry.slug);
+  const lede = blocks.find(({ type }) => type === 'text');
   const body = useRef<HTMLDivElement>(null);
   const baseline = FACE_GRID.baseline;
   const [height, setHeight] = useState(baseline * 41);
@@ -109,13 +112,23 @@ export function Dossier({
       onRead(null);
     }}>
     <header className="hf-dossier-head">
-      <p data-ink-line>{kicker}</p>
+      <div className="hf-dossier-kicker" data-ink-line>
+        <code>{face} / {String(index + 1).padStart(2, '0')}</code>
+        <span>{kicker}</span>
+        <Locator face={face} />
+      </div>
       <h2 id={titleId}><span data-dossier-title>{title}</span></h2>
-      <p className="hf-dossier-meta" data-ink-line>{[when, where].filter(Boolean).join(' · ')}</p>
+      {(when || where) && <p className="hf-dossier-meta" data-ink-line><span>{when}</span><span>{where}</span></p>}
     </header>
     <div className="hf-dossier-body" ref={body}>
-      <Scroller key={entry.slug} height={height}>
-        {blocks.map((block) => <ReaderBlock key={block.id} block={block} lang={lang} onRead={onRead} />)}
+      <Scroller key={entry.slug} height={height} lang={lang}>
+        {lede && <ReaderBlock block={lede} lang={lang} onRead={onRead} lede />}
+        {blocks.filter((block) => block !== lede).map((block) =>
+          <ReaderBlock key={block.id} block={block} lang={lang} onRead={onRead} />,
+        )}
+        <div className="hf-dossier-end" data-ink-line role="img" aria-label={tx(bi('Fin del dossier', 'End of dossier'), lang)}>
+          <span aria-hidden="true" />
+        </div>
       </Scroller>
     </div>
     <footer className="hf-dossier-nav" data-ink-line>

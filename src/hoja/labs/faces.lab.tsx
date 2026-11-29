@@ -41,6 +41,8 @@ function Specimen({ lang }: { lang: Lang }) {
 const query = new URLSearchParams(window.location.search);
 const initialFace = RECTO_FACES.find((id) => id === query.get('face')) ?? 'A1';
 const initialRead = query.get('read');
+// At world scale a screenshot at DPR 2.5 records exactly 10 px/mm.
+const proofScale = query.get('scale') === 'world';
 const initialView = (Object.keys(views) as View[]).find((key) => key === query.get('view')) ?? 'atlas';
 
 export default function FacesLab() {
@@ -77,7 +79,7 @@ export default function FacesLab() {
   const worldWidth = gridSide * mm(SHEET.faceW) + (gridSide - 1) * gap;
   const worldHeight = gridSide * mm(SHEET.faceH) + (gridSide - 1) * gap;
   const physical = 96 / 25.4 / MM;
-  const scale = Math.min(single ? physical : .28, (width - 32) / worldWidth);
+  const scale = Math.min(single ? (proofScale ? 1 : physical) : .28, (width - 32) / worldWidth);
   const visibleFaces = single ? [face] : RECTO_FACES;
 
   return <main className="hf-lab" lang={lang} data-lab-light={uv ? 'uv' : 'day'}>
