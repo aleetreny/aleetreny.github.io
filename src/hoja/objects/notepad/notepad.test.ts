@@ -113,4 +113,13 @@ describe('notepad perforation & spike physics', () => {
     expect(atEnd.y + pose.punctureY).toBeCloseTo(SPIKE_CY, 4);
     expect(atEnd.scale).toBe(1);
   });
+  it('uses centripetal knots on uneven chords and collapses coincident endpoints to a dot', () => {
+    const raw = [{ x: 0, y: 0, t: 0 }, { x: 1, y: 0, t: 10 }, { x: 1, y: 4, t: 20 }];
+    // Mirrored endpoint and chord lengths 1, 1, 4 give knots 0, 1, 2, 4.
+    const midpoint = fitSmoothCurve(raw, 2)[1];
+    expect(midpoint.x).toBeCloseTo(13 / 24, 8);
+    expect(midpoint.y).toBeCloseTo(-1 / 12, 8);
+    expect(fitSmoothCurve([raw[0], { ...raw[0], t: 20 }])).toHaveLength(1);
+  });
+
 });

@@ -35,13 +35,12 @@ function wrapAngle(a: number): number {
 }
 
 /** Compute the exact deterministic splat geometry around (0, 0) for radius `r` mm. */
-export function splatGeometry(seed: number, r: number): SplatGeometry {
+function makeSplat(seed: number, r: number): Omit<SplatGeometry, 'bounds'> {
   if (!Number.isFinite(r) || r <= 0) {
     return {
       angle: 0,
       core: [],
       satellites: [],
-      bounds: { minX: 0, maxX: 0, minY: 0, maxY: 0 },
     };
   }
 
@@ -70,18 +69,6 @@ export function splatGeometry(seed: number, r: number): SplatGeometry {
 
   const samples = 36;
   const core: Array<[number, number]> = [];
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-
-  const track = (x: number, y: number, pad = 0) => {
-    if (x - pad < minX) minX = x - pad;
-    if (x + pad > maxX) maxX = x + pad;
-    if (y - pad < minY) minY = y - pad;
-    if (y + pad > maxY) maxY = y + pad;
-  };
-
   for (let i = 0; i < samples; i += 1) {
     const theta = (i / samples) * Math.PI * 2;
     const harmonic = Math.sin(theta * lobeCount + lobePhase) * lobeAmp;
@@ -101,7 +88,6 @@ export function splatGeometry(seed: number, r: number): SplatGeometry {
     const x = round2(Math.cos(theta) * radius);
     const y = round2(Math.sin(theta) * radius);
     core.push([x, y]);
-    track(x, y);
   }
 
   // Detached satellite droplets: primary drops off ligament tips + fine forward mist.
@@ -118,7 +104,6 @@ export function splatGeometry(seed: number, r: number): SplatGeometry {
     const y = round2(Math.sin(theta) * dist);
     const dropStretch = round2(1.12 + satRand() * 0.42);
     satellites.push({ x, y, r: dropR, angle: theta, stretch: dropStretch });
-    track(x, y, dropR * dropStretch);
   }
 
   const mistCount = 5 + Math.floor(satRand() * 6); // 5..10 fine satellites
@@ -134,20 +119,25 @@ export function splatGeometry(seed: number, r: number): SplatGeometry {
     const y = round2(Math.sin(theta) * dist);
     const dropStretch = round2(1.0 + (1 - u) * 0.25);
     satellites.push({ x, y, r: dropR, angle: theta, stretch: dropStretch });
-    track(x, y, dropR * dropStretch);
   }
 
-  return {
-    angle,
-    core,
-    satellites,
-    bounds: {
-      minX: round2(minX),
-      maxX: round2(maxX),
-      minY: round2(minY),
-      maxY: round2(maxY),
-    },
-  };
+  return { angle, core, satellites };
+}
+
+export function splatGeometry(seed: number, r: number): SplatGeometry {
+  const { angle, core, satellites } = makeSplat(seed, r);
+  // A cubic Bézier lies inside the convex hull of its control points. Use
+  // the emitted coordinates, including the rounded control points, as bounds.
+  const points = buildPath(core, satellites).match(/-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?/g) ?? [];
+  let minX = 0, maxX = 0, minY = 0, maxY = 0;
+  for (const point of points) {
+    const [x, y] = point.split(',').map(Number);
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  return { angle, core, satellites, bounds: { minX, maxX, minY, maxY } };
 }
 
 /** Closed Catmull-Rom spline converted to exact cubic Béziers. */
@@ -217,11 +207,10 @@ function dropletSubpath(sat: SplatSatellite): string {
  * or `new Path2D(splatPath(seed, r))`.
  */
 export function splatPath(seed: number, r: number): string {
-  const geom = splatGeometry(seed, r);
-  if (geom.core.length === 0) return '';
-  let path = closedCatmullRom(geom.core);
-  for (const sat of geom.satellites) {
-    path += dropletSubpath(sat);
-  }
-  return path;
+  const { core, satellites } = makeSplat(seed, r);
+  return buildPath(core, satellites);
+}
+
+function buildPath(core: Array<[number, number]>, satellites: SplatSatellite[]): string {
+  return closedCatmullRom(core) + satellites.map(dropletSubpath).join('');
 }

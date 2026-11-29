@@ -3,6 +3,9 @@ import {
   ARENA,
   DIE_FACES,
   DIE_HALF,
+  GRAVITY,
+  INV_INERTIA,
+  type DieBody,
   WILD_FACES,
   createRestBody,
   launchRoll,
@@ -12,6 +15,8 @@ import {
   suggestedFaceFor,
   topFaceOf,
 } from './physics';
+import { plateOf } from '../../content/imposition';
+import { RECTO_FACES } from '../../sheet/ids';
 import { LIGHT } from '../../tokens';
 
 describe('die rigid-body physics', () => {
@@ -81,4 +86,40 @@ describe('die rigid-body physics', () => {
       expect(WILD_FACES).toContain(suggestedFaceFor(wild, s));
     }
   });
+  it('keeps unit orientation, contains all corners, and dissipates mechanical energy', () => {
+    const energy = (b: DieBody) => GRAVITY * b.z +
+      (b.vx ** 2 + b.vy ** 2 + b.vz ** 2 + (b.wx ** 2 + b.wy ** 2 + b.wz ** 2) / INV_INERTIA) / 2;
+    for (let seed = 0; seed < 64; seed += 1) {
+      let body = launchRoll(createRestBody(DIE_FACES[seed % 6].key), seed);
+      while (!body.settled && body.elapsed < 3.3) {
+        const next = stepDie(body, 1 / 60);
+        expect(energy(next)).toBeLessThanOrEqual(energy(body) + 1e-8);
+        expect(Math.hypot(...next.q)).toBeCloseTo(1, 12);
+        for (const x of [-DIE_HALF, DIE_HALF]) {
+          for (const y of [-DIE_HALF, DIE_HALF]) {
+            for (const z of [-DIE_HALF, DIE_HALF]) {
+              const [dx, dy, dz] = qRotate(next.q, [x, y, z]);
+              expect(next.z + dz).toBeGreaterThanOrEqual(-1e-8);
+              expect(next.x + dx).toBeGreaterThanOrEqual(ARENA.minX - 1e-8);
+              expect(next.x + dx).toBeLessThanOrEqual(ARENA.maxX + 1e-8);
+              expect(next.y + dy).toBeGreaterThanOrEqual(ARENA.minY - 1e-8);
+              expect(next.y + dy).toBeLessThanOrEqual(ARENA.maxY + 1e-8);
+            }
+          }
+        }
+        body = next;
+      }
+      expect(body.settled).toBe(true);
+    }
+  });
+
+  it('maps the landed faces to their printed recto plates', () => {
+    expect(DIE_FACES.map((face) => plateOf(suggestedFaceFor(face, 12))?.group).slice(0, 5))
+      .toEqual(['work', 'lab', 'experiencias-internacionales', 'random', 'repos']);
+    for (const face of WILD_FACES) {
+      expect(RECTO_FACES).toContain(face);
+      expect(plateOf(face)).toBeDefined();
+    }
+  });
+
 });

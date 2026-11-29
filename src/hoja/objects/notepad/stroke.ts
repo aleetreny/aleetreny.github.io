@@ -28,7 +28,7 @@ const MAX_RADIUS_MM = 0.56;
 /** Filter raw pointer samples to remove sub-0.35 mm jitter clusters while
  *  always preserving the first and last point. */
 export function filterStrokePoints(points: readonly RawStrokePoint[], minDist = MIN_STEP_MM): RawStrokePoint[] {
-  if (points.length <= 2) return [...points];
+  if (points.length <= 1) return [...points];
   const out: RawStrokePoint[] = [points[0]];
   for (let i = 1; i < points.length - 1; i += 1) {
     const prev = out[out.length - 1];
@@ -39,7 +39,7 @@ export function filterStrokePoints(points: readonly RawStrokePoint[], minDist = 
   }
   const last = points[points.length - 1];
   const prev = out[out.length - 1];
-  if (Math.hypot(last.x - prev.x, last.y - prev.y) > 0.05 || out.length === 1) {
+  if (Math.hypot(last.x - prev.x, last.y - prev.y) > 0.05) {
     out.push(last);
   }
   return out;
@@ -94,10 +94,11 @@ function catmullRomValue(p0: number, p1: number, p2: number, p3: number, t0: num
 }
 
 /** Fit a centripetal Catmull-Rom spline (alpha = 0.5) through filtered pointer
- *  points so curves never form loops or cusps, returning evenly subdivided
+ *  points to avoid cusps and loops within a segment, returning subdivided
  *  samples with interpolated pressure radii. */
 export function fitSmoothCurve(rawPoints: readonly RawStrokePoint[], subdivisions = 4): SmoothedSample[] {
   const pts = filterStrokePoints(rawPoints);
+  const divisions = Math.max(1, Math.round(subdivisions));
   if (pts.length === 0) return [];
   const radii = computePointRadii(pts);
   if (pts.length === 1) {
@@ -105,8 +106,8 @@ export function fitSmoothCurve(rawPoints: readonly RawStrokePoint[], subdivision
   }
   if (pts.length === 2) {
     const out: SmoothedSample[] = [];
-    for (let s = 0; s <= subdivisions; s += 1) {
-      const k = s / subdivisions;
+    for (let s = 0; s <= divisions; s += 1) {
+      const k = s / divisions;
       out.push({
         x: pts[0].x + (pts[1].x - pts[0].x) * k,
         y: pts[0].y + (pts[1].y - pts[0].y) * k,
@@ -132,7 +133,7 @@ export function fitSmoothCurve(rawPoints: readonly RawStrokePoint[], subdivision
     const t2 = t1 + Math.sqrt(d12);
     const t3 = t2 + Math.sqrt(d23);
 
-    const steps = Math.max(2, Math.min(8, Math.round((d12 / 1.4) * subdivisions)));
+    const steps = Math.max(2, Math.min(8, Math.round((d12 / 1.4) * divisions)));
     const startStep = i === 1 ? 0 : 1;
     for (let s = startStep; s <= steps; s += 1) {
       const k = s / steps;

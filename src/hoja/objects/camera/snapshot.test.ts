@@ -83,4 +83,20 @@ describe('instant camera snapshot projection & 8 s development', () => {
     expect(rest0.x).toBeGreaterThan(CAM_W);
     expect(rest4.x).toBeGreaterThan(rest0.x);
   });
+  it('preserves aspect, offset and painter order for a non-square view', () => {
+    const scene = projectSnapshotToPrint({
+      view: { x: -50, y: 80, w: 144, h: 72 },
+      faces: [
+        { id: 'B2', quad: [{ x: -50, y: 80 }, { x: 22, y: 80 }, { x: 22, y: 152 }, { x: -50, y: 152 }], title: '', shade: 0.8 },
+        { id: 'A1', quad: [{ x: 22, y: 80 }, { x: 94, y: 80 }, { x: 94, y: 152 }, { x: 22, y: 152 }], title: '', shade: 1 },
+      ],
+      objects: [],
+      light: 'day',
+    });
+    expect(scene.sheetBox).toEqual({ x: 3.5, y: 21.5, w: 72, h: 36 });
+    expect(scene.scaleLabel).toBe('1:2');
+    expect(scene.faces.map((face) => face.id)).toEqual(['B2', 'A1']);
+    expect(scene.faces[0].points).toBe('3.50,21.50 39.50,21.50 39.50,57.50 3.50,57.50');
+  });
+
 });
