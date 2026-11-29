@@ -1,0 +1,112 @@
+.hoja-dog-ear {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.hoja-fold-print {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+}
+.hoja-fold-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.hoja-fold-probe {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 1;
+  transform-style: preserve-3d;
+}
+.hoja-fold-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-blue);
+  width: calc(12 * var(--mm));
+  height: calc(12 * var(--mm));
+  touch-action: none;
+  cursor: grab;
+}
+.hoja-fold-handle:active { cursor: grabbing; }
+.hoja-fold-handle[data-corner$='right'] { right: 0; }
+.hoja-fold-handle[data-corner^='bottom'] { bottom: 0; }
+.hoja-fold-handle::before {
+  content: '';
+  width: calc(4 * var(--mm));
+  height: calc(4 * var(--mm));
+  border-left: calc(0.32 * var(--mm)) solid currentColor;
+  border-top: calc(0.32 * var(--mm)) solid currentColor;
+}
+.hoja-fold-handle[data-corner='top-right']::before { rotate: 90deg; }
+.hoja-fold-handle[data-corner='bottom-right']::before { rotate: 180deg; }
+.hoja-fold-handle[data-corner='bottom-left']::before { rotate: 270deg; }
+.hoja-fold-handle[aria-pressed='true']::before { background: var(--ink-lime); }
+.hoja-fold-handle[data-fold-lifted]:not(:focus-visible)::before { visibility: hidden; }
+
+.hoja-roller {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--paper);
+}
+.hoja-roller-viewport {
+  position: absolute;
+  inset: var(--roller-radius) 0;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  outline-offset: -2px;
+}
+.hoja-roller-viewport::-webkit-scrollbar { display: none; }
+.hoja-roller-print { display: flow-root; }
+.hoja-roller-edges,
+.hoja-roller-optics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hoja-roller-edges { z-index: 1; }
+.hoja-roller-optics { perspective: calc(170 * var(--mm)); }
+.hoja-roller-optics-top {
+  clip-path: inset(0 0 calc(100% - var(--roller-radius)) 0);
+  perspective-origin: 50% var(--roller-radius);
+}
+.hoja-roller-optics-bottom {
+  clip-path: inset(calc(100% - var(--roller-radius)) 0 0 0);
+  perspective-origin: 50% calc(100% - var(--roller-radius));
+}
+.hoja-roller[data-roller-top] .hoja-roller-optics-top {
+  background: linear-gradient(to bottom, var(--tint-field-line), var(--paper) var(--roller-radius));
+}
+.hoja-roller[data-roller-bottom] .hoja-roller-optics-bottom {
+  background: linear-gradient(to top, var(--tint-field-line), var(--paper) var(--roller-radius));
+}
+.hoja-roller-strip {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  background: var(--paper);
+  transform-origin: 50% 50%;
+}
+.hoja-roller-impression { position: absolute; left: 0; right: 0; }
+.hoja-roller-grip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: calc(3 * var(--mm));
+  cursor: grab;
+}
+.hoja-roller[data-roller-grabbing],
+.hoja-roller[data-roller-grabbing] * { cursor: grabbing; user-select: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-roller-viewport { inset-block: 0; }
+  .hoja-roller-edges { display: none; }
+}
