@@ -1,0 +1,99 @@
+import { demoEntries, demoSettings } from '../../content/demo';
+import type { BoardCard, BoardGroup, Marginal, Polaroid } from '../../lib/board';
+import type { Localised } from '../../lib/i18n';
+import type { TourConfig, TourStop } from '../../lib/tour';
+import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
+import { tx, type Lang } from '../i18n';
+import { RECTO_PLATES, type Plate } from './imposition';
+
+type TextFields<T, K extends keyof T> = Omit<T, K> & { [P in K as P]: Localised | undefined };
+type CardText = 'kicker' | 'title' | 'subtitle' | 'intro' | 'name' | 'hint' | 'label' |
+  'currentTitle' | 'currentSub' | 'nextLabel' | 'nextTitle' | 'nextSub' | 'blurb' | 'barCaption' | 'note';
+type CardTuples = 'tags' | 'stats' | 'tech' | 'footer' | 'footerLink' | 'links' | 'grid' | 'langs';
+export type Card = Omit<TextFields<BoardCard, CardText>, CardTuples> & {
+  tags?: (Localised | { label: Localised; accent?: boolean })[];
+  stats?: [Localised, Localised][];
+  tech?: Localised[];
+  footer?: Localised[] | Localised;
+  footerLink?: [Localised, string];
+  links?: [Localised, string][];
+  grid?: [Localised, Localised][];
+  langs?: [Localised, Localised, number][];
+};
+
+type Board = {
+  groups: TextFields<BoardGroup, 'label'>[];
+  cards: Card[];
+  marginalia: TextFields<Marginal, 'text'>[];
+  polaroids: TextFields<Polaroid, 'caption' | 'hint' | 'placeholder'>[];
+};
+type Tour = Omit<TourConfig, 'stops' | 'bar'> & {
+  stops: TextFields<TourStop, 'label'>[];
+  bar: { [K in keyof TourConfig['bar']]: Localised };
+};
+
+const board = demoSettings.board as Board;
+export const { groups, cards, marginalia, polaroids } = board;
+export const tour = demoSettings['board.tour'] as Tour;
+export const tourStops = (lang: Lang) => tour.stops.map((stop) => ({ ...stop, label: tx(stop.label, lang) }));
+export const boardGroups = (lang: Lang) => groups.map((group) => ({ ...group, label: tx(group.label, lang) }));
+export const boardNotes = (lang: Lang) => marginalia.map((note) => ({ ...note, text: tx(note.text, lang) }));
+export const boardPhotos = (lang: Lang) => polaroids.map((photo) => ({
+  ...photo, caption: tx(photo.caption, lang), hint: tx(photo.hint, lang), placeholder: tx(photo.placeholder, lang),
+}));
+
+export const publishedEntries = demoEntries.filter(({ status }) => status === 'published');
+const entriesBySlug = new Map(publishedEntries.map((entry) => [entry.slug, entry]));
+const cardsById = new Map(cards.map((card) => [card.id, card]));
+export const entryBySlug = (slug: string) => entriesBySlug.get(slug);
+export const cardById = (id: string) => cardsById.get(id);
+
+function orderOf(entry: StoredPortfolioEntry) {
+  const order = entry.metadata.order;
+  return typeof order === 'number' && Number.isFinite(order) ? order : Infinity;
+}
+
+export function entriesForGroup(group: string) {
+  return publishedEntries.filter((entry) => entry.metadata.group === group)
+    .sort((a, b) => orderOf(a) - orderOf(b));
+}
+
+export function describeEntry(entry: StoredPortfolioEntry, lang: Lang) {
+  const { slug, title, summary, metadata, blocks } = entry;
+  return {
+    slug, title: tx(title, lang).trim(), summary: tx(summary, lang).trim(),
+    kicker: tx(metadata.kicker, lang), when: tx(metadata.when, lang), where: tx(metadata.where, lang),
+    blocks: [...blocks].sort((a, b) => a.position - b.position),
+    source: entry,
+  };
+}
+
+export function photoOf(block: ContentBlock, lang: Lang) {
+  const { url, caption, alt } = block.props;
+  return {
+    url: typeof url === 'string' ? url : '',
+    caption: tx(caption, lang),
+    alt: tx(alt, lang),
+  };
+}
+
+export function cardsOnPlate(plate: Plate) {
+  return plate.cards.map((id) => {
+    const card = cardById(id);
+    if (!card) throw new Error(`Missing card ${id} on ${plate.face}`);
+    return card;
+  });
+}
+
+export function entriesOnPlate(plate: Plate) {
+  const groupEntries = plate.group ? entriesForGroup(plate.group).map((entry) => entry.slug) : [];
+  const targets = cardsOnPlate(plate).flatMap(({ open, current, next }) =>
+    [open, current, next].filter((slug): slug is string => Boolean(slug)));
+  return [...new Set([...groupEntries, ...targets])];
+}
+
+const readingFaces = new Map(
+  RECTO_PLATES.flatMap((plate) => entriesOnPlate(plate).map((slug) => [slug, plate.face] as const)),
+);
+/** Group impositions follow shortcut cards, so Work and Studies remain canonical. */
+export const faceForEntry = (slug: string) => readingFaces.get(slug);

@@ -1,37 +1,20 @@
-// PLACEHOLDER for the recto. The faces workstream replaces the recto part of
-// this file with the real faces (see src/hoja/content/imposition.ts); the
-// verso always comes from the poster workstream. Until then every recto face
-// is a numbered blank so the engine has something to fold.
-
-import { FONT, INK, MM, SHEET, TINT } from '../tokens';
-import { RECTO_FACES, cellOf, type FaceId, type RectoFaceId } from '../sheet/ids';
+import { plateOf } from '../content/imposition';
+import { entriesOnPlate } from '../content/model';
 import { VERSO_FACE_DEFS } from '../poster/faces';
+import { RECTO_FACES, type FaceId, type RectoFaceId } from '../sheet/ids';
+import { RectoFace } from './RectoFace';
 import type { FaceDef, FaceProps } from './types';
 
-function Blank({ id }: FaceProps) {
-  const { side } = cellOf(id);
-  return (
-    <div
-      style={{
-        width: SHEET.faceW * MM,
-        height: SHEET.faceH * MM,
-        boxSizing: 'border-box',
-        padding: 14 * MM,
-        background: '#fff',
-        color: INK.navy,
-        fontFamily: FONT.display,
-        border: `${0.25 * MM}px solid ${TINT.line}`,
-      }}
-    >
-      <div style={{ fontSize: 60 * MM, lineHeight: 1, fontWeight: 600 }}>{id}</div>
-      <div style={{ fontFamily: FONT.code, fontSize: 3 * MM, color: TINT.muted }}>{side}</div>
-    </div>
-  );
-}
-
-const RECTO = Object.fromEntries(
-  RECTO_FACES.map((id): [RectoFaceId, FaceDef] => [id, { id, title: { es: id, en: id }, entries: [], Component: Blank }]),
+export const RECTO_FACE_DEFS = Object.fromEntries(
+  RECTO_FACES.map((id, index) => {
+    const plate = plateOf(id)!;
+    const entries = entriesOnPlate(plate);
+    return [id, {
+      id, title: plate.title, section: plate.group, entries,
+      Component: (props: FaceProps) => <RectoFace {...props} plate={plate} entries={entries} order={index + 1} />,
+    } satisfies FaceDef];
+  }),
 ) as Record<RectoFaceId, FaceDef>;
 
-/** All 32 faces. The verso always comes from src/hoja/poster/faces.tsx. */
-export const FACES: Record<FaceId, FaceDef> = { ...RECTO, ...VERSO_FACE_DEFS };
+/** All 32 faces. The verso comes from the poster workstream. */
+export const FACES: Record<FaceId, FaceDef> = { ...RECTO_FACE_DEFS, ...VERSO_FACE_DEFS };

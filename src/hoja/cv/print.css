@@ -1,0 +1,27 @@
+.hf-cv-print {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  --mm: 1mm;
+}
+
+@page { size: A4; margin: 0; }
+
+@media print {
+  html:has(.hf-cv-print),
+  body:has(.hf-cv-print) {
+    width: 210mm;
+    height: 297mm;
+    overflow: visible;
+    margin: 0;
+    background: white;
+  }
+
+  body:has(.hf-cv-print) > :not(.hf-cv-print) { display: none !important; }
+
+  .hf-cv-print {
+    position: static;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
