@@ -81,7 +81,7 @@
     "value": {
       "size": {
         "width": 4120,
-        "height": 2680
+        "height": 2760
       },
       "groups": [
         {
@@ -788,14 +788,14 @@
           "rot": -1.2,
           "tone": "paperCream",
           "layout": "list",
-          "maxItems": 4,
+          "maxItems": 6,
           "title": {
             "es": "Trabajos de investigación",
             "en": "Research work"
           },
           "subtitle": {
-            "es": "Dos TFG, un TFM y un paper.",
-            "en": "Two undergraduate theses, a master’s thesis and a paper."
+            "es": "Dos TFG, un TFM y tres papers.",
+            "en": "Two undergraduate theses, a master’s thesis and three papers."
           }
         }
       ],
@@ -1303,8 +1303,8 @@
         {
           "id": "stop-research",
           "label": {
-            "es": "11 · De los TFG al paper",
-            "en": "11 · From undergraduate theses to a paper"
+            "es": "11 · De los TFG a los papers",
+            "en": "11 · From undergraduate theses to papers"
           },
           "items": [
             "research"

@@ -1,7 +1,19 @@
-// Four works, newest first. Mapping Science is the UC3M master's thesis.
+// Six works, newest first. Mapping Science is the UC3M master's thesis. The two
+// UCL papers carry negative orders so they sit first without renumbering the
+// four dossiers already live, which keeps their owner edits untouched.
 const text = (es, en) => ({ type: 'text', props: { text: { es, en } } });
 const link = (es, en, href) => [{ es, en }, href];
 const links = (...items) => ({ type: 'links', props: { items } });
+// Text with inline links: each [phrase, href] pair links the first occurrence of
+// that phrase in the Spanish and English text respectively.
+const linkedText = (es, en, esLinks, enLinks) => {
+  const spans = (body, pairs) => pairs.map(([phrase, href]) => {
+    const start = body.indexOf(phrase);
+    if (start < 0) throw new Error(`Link phrase not found: ${phrase}`);
+    return { start, end: start + phrase.length, href };
+  });
+  return { type: 'text', props: { text: { es, en }, textLinks: { es: spans(es, esLinks), en: spans(en, enLinks) } } };
+};
 
 export const RESEARCH_GROUP = { id: 'research', label: { es: 'Investigación', en: 'Research' } };
 // The first release accidentally gave the TFM a second dossier. Keep its
@@ -9,6 +21,30 @@ export const RESEARCH_GROUP = { id: 'research', label: { es: 'Investigación', e
 export const RETIRED_RESEARCH_SLUGS = ['investigacion-tfm'];
 
 export const RESEARCH_ITEMS = {
+  'investigacion-atajos': {
+    group: RESEARCH_GROUP.id, order: -2,
+    kicker: { es: 'Artículo · arXiv', en: 'Article · arXiv' },
+    when: { es: 'Noviembre 2026', en: 'November 2026' }, where: { es: 'University College London', en: 'University College London' },
+    title: { es: 'Pistas tramposas', en: 'Misleading clues' },
+    lede: { es: 'A AdamW le importa mucho dónde esté la trampa. A SGD le da igual.', en: 'AdamW cares a lot about where the trick is. SGD could not care less.' },
+    blocks: [
+      linkedText('En la asignatura de Deep Learning del máster en UCL había varias opciones para el proyecto, y de una salió el artículo de las galaxias. Este sale de otra que también exploré. Entrené una red para reconocer números escritos a mano y al lado de cada imagen le puse una pista que casi siempre acertaba. En el examen le cambié la pista, a ver quién se había fiado de ella.', 'In the Deep Learning module of my master’s at UCL there were several options for the project, and one of them became the galaxy paper. This one comes from another I also explored. I trained a network to recognise handwritten digits and next to each image I added a clue that was almost always right. In the exam I swapped the clue, to see who had trusted it.', [['artículo de las galaxias', 'article:investigacion-galaxias']], [['galaxy paper', 'article:investigacion-galaxias']]),
+      text('La pista podía ser una esquinita de color o un tinte muy suave por toda la imagen. Con SGD daba exactamente igual, pero con AdamW, uno de los optimizadores más usados, la cosa cambia mucho. Con la esquinita se fía bastante menos que SGD, y con el tinte bastante más. Lo bonito es que se explica con geometría, porque AdamW guarda los pesos en una caja y SGD en una bola. Lo he subido a arXiv y el código está abierto, por si alguien quiere comprobar que no me lo he inventado.', 'The clue could be a little coloured corner or a very faint tint over the whole image. With SGD it made no difference at all, but with AdamW, one of the most widely used optimisers, things change a lot. With the corner it trusts the clue much less than SGD, and with the tint much more. The nice part is that geometry explains it, because AdamW keeps the weights in a box and SGD in a ball. I have posted it on arXiv and the code is open, in case anyone wants to check I did not make it up.'),
+      links(link('Leer el paper', 'Read the paper', 'https://aleetreny.github.io/adamw-shortcut-geometry/paper/preprint.pdf'), link('Código y resultados', 'Code and results', 'https://github.com/aleetreny/adamw-shortcut-geometry'), link('El artículo de las galaxias', 'The galaxy paper', 'article:investigacion-galaxias')),
+    ],
+  },
+  'investigacion-galaxias': {
+    group: RESEARCH_GROUP.id, order: -1,
+    kicker: { es: 'Artículo · arXiv', en: 'Article · arXiv' },
+    when: { es: 'Noviembre 2026', en: 'November 2026' }, where: { es: 'University College London', en: 'University College London' },
+    title: { es: 'Galaxias del revés', en: 'Upside-down galaxies' },
+    lede: { es: 'Si giras una galaxia sigue siendo la misma galaxia. A la red no siempre se lo parecía.', en: 'Turn a galaxy round and it is still the same galaxy. The network did not always agree.' },
+    blocks: [
+      text('Este artículo sale de la asignatura de Deep Learning del máster en UCL. Hay redes diseñadas para que les dé igual si la imagen está girada o dada la vuelta, algo muy útil con galaxias, porque en el cielo no hay un arriba. Cogí un modelo público de este tipo que clasifica radiogalaxias y me puse a girarlas para ver si de verdad respondía lo mismo. Pues más o menos una de cada diez veces cambiaba de opinión.', 'This paper came out of the Deep Learning module of my master’s at UCL. Some networks are designed so that it makes no difference whether an image is rotated or flipped, which is very handy with galaxies, because there is no up in the sky. I took a public model of this kind that classifies radio galaxies and started rotating them to see whether it really gave the same answer. Well, roughly one time in ten it changed its mind.'),
+      text('Encontré dos culpables. Uno estaba en cómo la red junta todo al final para decidir, y el otro era un solo píxel de relleno que rompía la simetría desde el principio. Todo por un píxel. Con un par de cambios la red ya responde lo mismo al girar la galaxia de 90 en 90 grados o al verla en espejo, y además aguanta mejor cuando no está bien centrada. Lo he subido a arXiv y el código está abierto para quien quiera curiosear.', 'I found two culprits. One was in how the network puts everything together at the end to decide, and the other was a single pixel of padding that broke the symmetry from the very start. All because of one pixel. With a couple of changes the network now gives the same answer when the galaxy is turned in steps of 90 degrees or mirrored, and it also copes better when the galaxy is off-centre. I have posted it on arXiv and the code is open for anyone who wants to have a look.'),
+      links(link('Leer el paper', 'Read the paper', 'https://aleetreny.github.io/steerable-galaxy-invariance/paper/preprint.pdf'), link('Código y resultados', 'Code and results', 'https://github.com/aleetreny/steerable-galaxy-invariance'), link('El otro que salió de la asignatura', 'The other one from that module', 'article:investigacion-atajos')),
+    ],
+  },
   'investigacion-articulo': {
     group: RESEARCH_GROUP.id, order: 0,
     kicker: { es: 'Artículo · arXiv', en: 'Article · arXiv' },

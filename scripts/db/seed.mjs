@@ -25,7 +25,7 @@ const releaseSettings = ['board', 'board.tour', 'board.layout', 'board.objects']
 const releaseSlugs = Object.keys(RESEARCH_ITEMS);
 if (additiveBoard && ((only.length > 0 && (only.length !== releaseSlugs.length || !releaseSlugs.every((slug) => only.includes(slug))))
   || onlySettings.length !== releaseSettings.length || !releaseSettings.every((key) => onlySettings.includes(key)))) {
-  throw new Error('SEED_BOARD_ADDITIONS requires board, board.tour, board.layout and board.objects, optionally with all four research slugs.');
+  throw new Error('SEED_BOARD_ADDITIONS requires board, board.tour, board.layout and board.objects, optionally with all research slugs.');
 }
 const unknown = only.filter((slug) => !catalogue.some((entry) => entry.slug === slug));
 if (unknown.length > 0) {

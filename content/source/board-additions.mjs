@@ -23,17 +23,17 @@ export const ADDED_CARDS = [
   {
     id: 'research', type: 'drawer', presentation: 'research', group: RESEARCH_GROUP.id,
     kicker: '11',
-    x: 1080, y: 2190, w: 470, rot: -1.2, tone: 'paperCream', layout: 'list', maxItems: 4,
+    x: 1080, y: 2190, w: 470, rot: -1.2, tone: 'paperCream', layout: 'list', maxItems: 6,
     title: { es: 'Trabajos de investigación', en: 'Research work' },
     subtitle: {
-      es: 'Dos TFG, un TFM y un paper.',
-      en: 'Two undergraduate theses, a master’s thesis and a paper.',
+      es: 'Dos TFG, un TFM y tres papers.',
+      en: 'Two undergraduate theses, a master’s thesis and three papers.',
     },
   },
 ];
 
 const ADDED_STOPS = [
-  { after: 'random', stop: { id: 'stop-research', label: { es: '11 · De los TFG al paper', en: '11 · From undergraduate theses to a paper' }, items: ['research'], reveal: { style: 'rise' }, motion: 'glide', motif: 'ink' } },
+  { after: 'random', stop: { id: 'stop-research', label: { es: '11 · De los TFG a los papers', en: '11 · From undergraduate theses to papers' }, items: ['research'], reveal: { style: 'rise' }, motion: 'glide', motif: 'ink' } },
   { after: 'pod', stop: { id: 'stop-scholarships', label: { es: 'Kareema y Fundación Telefónica', en: 'Kareema and Fundación Telefónica' }, items: ['kareema-scholarship', 'telefonica-scholarship'], keepTogether: true, reveal: { style: 'flip' }, motion: 'glide', motif: 'ink' } },
 ];
 
@@ -49,7 +49,7 @@ export function applyBoardAdditions(documents) {
   board.cards = board.cards.filter((card) => card.id !== 'science-map-paper');
   if (!board.groups) board.groups = [];
   if (!board.groups.some((group) => group.id === RESEARCH_GROUP.id)) board.groups.push(structuredClone(RESEARCH_GROUP));
-  board.size = { ...board.size, height: Math.max(board.size?.height ?? 2500, 2680) };
+  board.size = { ...board.size, height: Math.max(board.size?.height ?? 2500, 2760) };
   for (const card of ADDED_CARDS) {
     if (!board.cards.some((existing) => existing.id === card.id) && !board.dismissed?.includes(card.id)) {
       board.cards.push(structuredClone(card));
@@ -94,9 +94,17 @@ function applyReleaseCopy(documents) {
   const research = cards.find((card) => card.id === 'research');
   if (research) {
     if (!research.kicker) research.kicker = '11';
-    for (const [lang, sentence] of Object.entries({ es: 'Dos TFG, un TFM y un paper.', en: 'Two undergraduate theses, a master’s thesis and a paper.' })) {
-      if (research.subtitle?.[lang]?.startsWith(sentence)) research.subtitle[lang] = sentence;
+    // Earlier releases said one paper (sometimes followed by a longer tail).
+    // Move both to three papers; any other wording is the owner's and stays.
+    const subtitles = { es: ['Dos TFG, un TFM y un paper.', 'Dos TFG, un TFM y tres papers.'], en: ['Two undergraduate theses, a master’s thesis and a paper.', 'Two undergraduate theses, a master’s thesis and three papers.'] };
+    for (const [lang, [before, after]] of Object.entries(subtitles)) {
+      if (research.subtitle?.[lang]?.startsWith(before)) research.subtitle[lang] = after;
     }
+    // The drawer showed four dossiers; the two UCL papers make six.
+    if (research.maxItems === 4) research.maxItems = 6;
+    // Two more slips make the folder about 110px taller; keep room below it.
+    const board = documents.find((row) => row.key === 'board')?.value;
+    if (board && research.maxItems === 6 && (board.size?.height ?? 0) < 2760) board.size = { ...board.size, height: 2760 };
   }
   for (const [id, oldNumber, newNumber] of [['pod', '11', '12'], ['contact', '12', '13']]) {
     const card = cards.find((item) => item.id === id);
@@ -114,6 +122,9 @@ function applyReleaseCopy(documents) {
   if (researchStop?.label && typeof researchStop.label === 'object') {
     for (const lang of Object.keys(researchStop.label)) {
       if (!/^\d/.test(researchStop.label[lang])) researchStop.label[lang] = `11 · ${researchStop.label[lang]}`;
+      researchStop.label[lang] = researchStop.label[lang]
+        .replace(/De los TFG al paper$/, 'De los TFG a los papers')
+        .replace(/From undergraduate theses to a paper$/, 'From undergraduate theses to papers');
     }
   }
   return documents;

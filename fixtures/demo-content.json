@@ -6328,6 +6328,208 @@
     ]
   },
   {
+    "id": "b18fef2c-ab9e-5579-8166-72182404cc41",
+    "version": 1,
+    "slug": "investigacion-atajos",
+    "title": "Pistas tramposas",
+    "summary": "A AdamW le importa mucho dónde esté la trampa. A SGD le da igual.",
+    "entryType": "note",
+    "status": "published",
+    "publishedAt": "2026-08-05T00:00:00.000Z",
+    "metadata": {
+      "kicker": {
+        "es": "Artículo · arXiv",
+        "en": "Article · arXiv"
+      },
+      "when": {
+        "es": "Noviembre 2026",
+        "en": "November 2026"
+      },
+      "where": {
+        "es": "University College London",
+        "en": "University College London"
+      },
+      "group": "research",
+      "order": -2,
+      "i18n": {
+        "title": {
+          "es": "Pistas tramposas",
+          "en": "Misleading clues"
+        },
+        "summary": {
+          "es": "A AdamW le importa mucho dónde esté la trampa. A SGD le da igual.",
+          "en": "AdamW cares a lot about where the trick is. SGD could not care less."
+        }
+      }
+    },
+    "blocks": [
+      {
+        "id": "f20e4793-a329-5cd8-814e-d52a1bd1be81",
+        "type": "text",
+        "position": 0,
+        "props": {
+          "text": {
+            "es": "En la asignatura de Deep Learning del máster en UCL había varias opciones para el proyecto, y de una salió el artículo de las galaxias. Este sale de otra que también exploré. Entrené una red para reconocer números escritos a mano y al lado de cada imagen le puse una pista que casi siempre acertaba. En el examen le cambié la pista, a ver quién se había fiado de ella.",
+            "en": "In the Deep Learning module of my master’s at UCL there were several options for the project, and one of them became the galaxy paper. This one comes from another I also explored. I trained a network to recognise handwritten digits and next to each image I added a clue that was almost always right. In the exam I swapped the clue, to see who had trusted it."
+          },
+          "textLinks": {
+            "es": [
+              {
+                "start": 110,
+                "end": 134,
+                "href": "article:investigacion-galaxias"
+              }
+            ],
+            "en": [
+              {
+                "start": 121,
+                "end": 133,
+                "href": "article:investigacion-galaxias"
+              }
+            ]
+          }
+        },
+        "layout": {}
+      },
+      {
+        "id": "2a89044c-fbd9-5861-85fa-bfa684c425a2",
+        "type": "text",
+        "position": 1,
+        "props": {
+          "text": {
+            "es": "La pista podía ser una esquinita de color o un tinte muy suave por toda la imagen. Con SGD daba exactamente igual, pero con AdamW, uno de los optimizadores más usados, la cosa cambia mucho. Con la esquinita se fía bastante menos que SGD, y con el tinte bastante más. Lo bonito es que se explica con geometría, porque AdamW guarda los pesos en una caja y SGD en una bola. Lo he subido a arXiv y el código está abierto, por si alguien quiere comprobar que no me lo he inventado.",
+            "en": "The clue could be a little coloured corner or a very faint tint over the whole image. With SGD it made no difference at all, but with AdamW, one of the most widely used optimisers, things change a lot. With the corner it trusts the clue much less than SGD, and with the tint much more. The nice part is that geometry explains it, because AdamW keeps the weights in a box and SGD in a ball. I have posted it on arXiv and the code is open, in case anyone wants to check I did not make it up."
+          }
+        },
+        "layout": {}
+      },
+      {
+        "id": "ae895248-26fe-5406-815d-61150fac1258",
+        "type": "links",
+        "position": 2,
+        "props": {
+          "items": [
+            [
+              {
+                "es": "Leer el paper",
+                "en": "Read the paper"
+              },
+              "https://aleetreny.github.io/adamw-shortcut-geometry/paper/preprint.pdf"
+            ],
+            [
+              {
+                "es": "Código y resultados",
+                "en": "Code and results"
+              },
+              "https://github.com/aleetreny/adamw-shortcut-geometry"
+            ],
+            [
+              {
+                "es": "El artículo de las galaxias",
+                "en": "The galaxy paper"
+              },
+              "article:investigacion-galaxias"
+            ]
+          ]
+        },
+        "layout": {}
+      }
+    ]
+  },
+  {
+    "id": "2455e3f4-a1ab-5bc9-bf90-3db065cc140e",
+    "version": 1,
+    "slug": "investigacion-galaxias",
+    "title": "Galaxias del revés",
+    "summary": "Si giras una galaxia sigue siendo la misma galaxia. A la red no siempre se lo parecía.",
+    "entryType": "note",
+    "status": "published",
+    "publishedAt": "2026-08-05T00:00:00.000Z",
+    "metadata": {
+      "kicker": {
+        "es": "Artículo · arXiv",
+        "en": "Article · arXiv"
+      },
+      "when": {
+        "es": "Noviembre 2026",
+        "en": "November 2026"
+      },
+      "where": {
+        "es": "University College London",
+        "en": "University College London"
+      },
+      "group": "research",
+      "order": -1,
+      "i18n": {
+        "title": {
+          "es": "Galaxias del revés",
+          "en": "Upside-down galaxies"
+        },
+        "summary": {
+          "es": "Si giras una galaxia sigue siendo la misma galaxia. A la red no siempre se lo parecía.",
+          "en": "Turn a galaxy round and it is still the same galaxy. The network did not always agree."
+        }
+      }
+    },
+    "blocks": [
+      {
+        "id": "463df4c4-7408-59ce-806e-0ec8d8a5332d",
+        "type": "text",
+        "position": 0,
+        "props": {
+          "text": {
+            "es": "Este artículo sale de la asignatura de Deep Learning del máster en UCL. Hay redes diseñadas para que les dé igual si la imagen está girada o dada la vuelta, algo muy útil con galaxias, porque en el cielo no hay un arriba. Cogí un modelo público de este tipo que clasifica radiogalaxias y me puse a girarlas para ver si de verdad respondía lo mismo. Pues más o menos una de cada diez veces cambiaba de opinión.",
+            "en": "This paper came out of the Deep Learning module of my master’s at UCL. Some networks are designed so that it makes no difference whether an image is rotated or flipped, which is very handy with galaxies, because there is no up in the sky. I took a public model of this kind that classifies radio galaxies and started rotating them to see whether it really gave the same answer. Well, roughly one time in ten it changed its mind."
+          }
+        },
+        "layout": {}
+      },
+      {
+        "id": "96977637-78f4-51b1-8e71-fac1516461b6",
+        "type": "text",
+        "position": 1,
+        "props": {
+          "text": {
+            "es": "Encontré dos culpables. Uno estaba en cómo la red junta todo al final para decidir, y el otro era un solo píxel de relleno que rompía la simetría desde el principio. Todo por un píxel. Con un par de cambios la red ya responde lo mismo al girar la galaxia de 90 en 90 grados o al verla en espejo, y además aguanta mejor cuando no está bien centrada. Lo he subido a arXiv y el código está abierto para quien quiera curiosear.",
+            "en": "I found two culprits. One was in how the network puts everything together at the end to decide, and the other was a single pixel of padding that broke the symmetry from the very start. All because of one pixel. With a couple of changes the network now gives the same answer when the galaxy is turned in steps of 90 degrees or mirrored, and it also copes better when the galaxy is off-centre. I have posted it on arXiv and the code is open for anyone who wants to have a look."
+          }
+        },
+        "layout": {}
+      },
+      {
+        "id": "ab5d4e4f-8cee-50de-85d3-e90958f95752",
+        "type": "links",
+        "position": 2,
+        "props": {
+          "items": [
+            [
+              {
+                "es": "Leer el paper",
+                "en": "Read the paper"
+              },
+              "https://aleetreny.github.io/steerable-galaxy-invariance/paper/preprint.pdf"
+            ],
+            [
+              {
+                "es": "Código y resultados",
+                "en": "Code and results"
+              },
+              "https://github.com/aleetreny/steerable-galaxy-invariance"
+            ],
+            [
+              {
+                "es": "El otro que salió de la asignatura",
+                "en": "The other one from that module"
+              },
+              "article:investigacion-atajos"
+            ]
+          ]
+        },
+        "layout": {}
+      }
+    ]
+  },
+  {
     "id": "6122e260-27bc-594e-ab8a-398ce3e320c9",
     "version": 1,
     "slug": "investigacion-articulo",

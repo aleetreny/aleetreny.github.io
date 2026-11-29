@@ -59,11 +59,11 @@ describe('additive board release', () => {
       .toBe(lang === 'es' ? 'Beca de posgrado' : 'Postgraduate scholarship');
     const catalogue = localise(demoEntries, lang, 'es') as PortfolioEntry[];
     const entries = entriesForGroup(catalogue, 'research');
-    expect(entries).toHaveLength(4);
-    expect(entries.map((entry) => entry.slug)).toEqual(['investigacion-articulo', 'mapping-science', 'investigacion-ade', 'investigacion-economia']);
+    expect(entries).toHaveLength(6);
+    expect(entries.map((entry) => entry.slug)).toEqual(['investigacion-atajos', 'investigacion-galaxias', 'investigacion-articulo', 'mapping-science', 'investigacion-ade', 'investigacion-economia']);
     expect(catalogue.filter((entry) => entry.slug === 'mapping-science')).toHaveLength(1);
     expect(catalogue.some((entry) => entry.slug === 'investigacion-tfm')).toBe(false);
-    expect(entries[1].id).toBe('4339eddf-208b-5edf-a06d-700019dc03c8');
+    expect(entries[3].id).toBe('4339eddf-208b-5edf-a06d-700019dc03c8');
     const urls = entries.flatMap((entry) => entry.blocks.filter((block) => block.type === 'links').flatMap((block) => block.props.items as string[][]).map((pair) => pair[1]));
     for (const file of ['TFG-Economia.pdf', 'TFG-ADE.pdf', 'TFM-UC3M.pdf']) {
       expect(urls).toContain(`https://aleetreny.github.io/trabajos-academicos/${file}`);
@@ -71,6 +71,13 @@ describe('additive board release', () => {
     expect(urls).toContain('https://arxiv.org/abs/2610.16639');
     expect(urls).toContain('article:mapping-science');
     expect(urls).toContain('article:investigacion-articulo');
+    expect(urls).toContain('article:investigacion-galaxias');
+    expect(urls).toContain('article:investigacion-atajos');
+    const inline = entries[0].blocks[0].props.textLinks as Record<string, { start: number; end: number; href: string }[]>;
+    const body = entries[0].blocks[0].props.text as string;
+    const span = (inline[lang] ?? inline.es)[0];
+    expect(span.href).toBe('article:investigacion-galaxias');
+    expect(body.slice(span.start, span.end)).toBe(lang === 'es' ? 'artículo de las galaxias' : 'galaxy paper');
     for (const entry of entries) {
       expect(typeof entry.title).toBe('string');
       expect(entry.blocks.filter((block) => block.type === 'text').length).toBeLessThanOrEqual(3);
@@ -108,7 +115,7 @@ describe('additive board release', () => {
     expect(output[3].value[0].visible).toBe(false);
     expect(output[3].value[1]).toMatchObject({ x: 2680, y: 2250 });
     expect(output[3].value[2]).toEqual({ id: 'blackhole', x: 2324, y: 1090 });
-    expect(output[0].value.size.height).toBe(2680);
+    expect(output[0].value.size.height).toBe(2760);
     expect(applyBoardAdditions(output)).toEqual(output);
   });
 });
