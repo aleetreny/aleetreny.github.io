@@ -7,6 +7,13 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    rollupOptions: {
+      // The first portfolio at /, the second ("Una hoja") at /hoja/.
+      input: {
+        main: 'index.html',
+        hoja: 'hoja/index.html',
+      },
+    },
   },
   test: {
     environment: 'node',

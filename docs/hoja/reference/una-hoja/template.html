@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una hoja</title>
+<meta name="description" content="Alejandro Treny Ortega, en una sola hoja de papel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="desk" aria-live="polite">
+  <div id="viewport">
+    <div id="shadow" aria-hidden="true">
+      <svg id="sh-far" class="sh"><path/></svg>
+      <svg id="sh-amb" class="sh"><path/></svg>
+      <svg id="sh-con" class="sh"><path/></svg>
+    </div>
+    <div id="world"></div>
+  </div>
+</div>
+
+<header class="bar">
+  <p class="brand"><span data-t="brand"></span></p>
+  <nav class="ctrl" aria-label="Hoja">
+    <button type="button" id="b-back" data-t="unfold"></button>
+    <button type="button" id="b-flip" data-t="flip"></button>
+    <button type="button" id="b-cv" data-t="cv"></button>
+    <button type="button" id="b-print" data-t="print"></button>
+    <span class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" lang="es">ES</button><button type="button" data-lang="en" lang="en">EN</button>
+    </span>
+  </nav>
+</header>
+
+<footer class="foot">
+  <div id="locator" aria-label="Mapa de la hoja"></div>
+  <p id="hint"></p>
+</footer>
+
+<main id="strip" aria-label="Una hoja"></main>
+
+<section id="print-cv" aria-hidden="true"></section>
+
+<script>
+/*CONTENT*/
+/*JS*/
+</script>
+</body>
+</html>

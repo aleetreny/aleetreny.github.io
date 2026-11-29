@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'legacy', 'node_modules'] },
+  { ignores: ['dist', 'coverage', 'legacy', 'node_modules', 'docs/hoja/reference/**', '_local/**'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -1,0 +1,73 @@
+/* Una hoja — base layer. Tokens mirror src/hoja/tokens.ts; change both. */
+
+:root {
+  --ink-navy: #172959;
+  --ink-blue: #0c4aea;
+  --ink-lime: #daef37;
+  --tint-muted: #5b6580;
+  --tint-line: #dce0e8;
+  --tint-field-line: #cbd3e3;
+  --tint-paper-soft: #eef1f9;
+  --tint-selected-soft: #eef2ff;
+  --tint-blue-hover: #1a37b4;
+  --tint-lime-pale: #edf5a8;
+  --tint-blue-soft: #9db4f6;
+  --paper: #ffffff;
+  --table: #f5f6f4;
+
+  /* one millimetre in world units (tokens.ts MM) */
+  --mm: 4px;
+  /* one typographic point in world units */
+  --pt: calc(var(--mm) * 0.352778);
+
+  --font-display: 'Barlow Condensed', 'Barlow', sans-serif;
+  --font-text: 'Barlow', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, monospace;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--table);
+  color: var(--ink-navy);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--ink-lime);
+  color: var(--ink-navy);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-blue);
+  outline-offset: 2px;
+}
+
+#root {
+  min-height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
