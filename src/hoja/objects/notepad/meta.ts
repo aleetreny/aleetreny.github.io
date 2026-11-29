@@ -6,11 +6,11 @@ export const meta: ObjectMeta = {
   cluster: 'T1',
   name: { es: 'Bloc A7 y pincho', en: 'A7 Pad & Spike' },
   caption: { es: '74 × 105 mm · escribe y arranca', en: '74 × 105 mm · write & tear' },
-  size: { w: 132, h: 105 },
+  size: { w: 138, h: 105 },
   scale: 'real',
   dims: [
     { kind: 'linear', from: [0, 0], to: [74, 0], offset: -6, label: '74 mm (A7)' },
     { kind: 'linear', from: [0, 105], to: [0, 0], offset: -6, label: '105 mm' },
-    { kind: 'diameter', centre: [114, 58], r: 18, angle: -Math.PI / 4, label: 'Ø 36 mm' },
+    { kind: 'diameter', centre: [120, 58], r: 18, angle: -Math.PI / 4, label: 'Ø 36 mm' },
   ],
 };

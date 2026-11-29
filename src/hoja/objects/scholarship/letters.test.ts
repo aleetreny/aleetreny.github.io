@@ -30,11 +30,11 @@ describe('scholarship envelope & tri-fold letter data', () => {
     expect(closed.slide).toBe(0);
     expect(Math.abs(closed.topPanelDeg)).toBeGreaterThan(170);
 
-    expect(mid.flapDeg).toBeGreaterThan(120);
+    expect(mid.flapDeg).toBeGreaterThan(105);
     expect(mid.slide).toBeGreaterThan(0.4);
     expect(mid.slide).toBeLessThan(0.7);
 
-    expect(open.flapDeg).toBeGreaterThan(120);
+    expect(open.flapDeg).toBeGreaterThan(105);
     expect(open.slide).toBe(1);
     expect(open.topPanelDeg).toBeCloseTo(0, 4);
     expect(open.bottomPanelDeg).toBeCloseTo(0, 4);

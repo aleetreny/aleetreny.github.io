@@ -8,7 +8,7 @@ export const PAD_H = 105;
 /** Top glued header & binding tape height above the micro-perforation line. */
 export const PERF_Y = 11;
 export const SHEET_H = PAD_H - PERF_Y; // 94 mm detachable sheet height
-export const SPIKE_CX = 114;
+export const SPIKE_CX = 120;
 export const SPIKE_CY = 58;
 export const SPIKE_R = 18;
 export const TEAR_COMMIT_THRESHOLD = 0.48;

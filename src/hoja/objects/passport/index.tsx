@@ -82,7 +82,11 @@ function RubberStamp({
   const colors = inkColors(stamp.ink, uv, selected);
   const place = tx(stamp.place, lang).toUpperCase();
   const city = tx(stamp.city, lang);
-  const shortPlace = place.length > 13 ? `${place.slice(0, 12)}·` : place;
+  const fullPlace = place.length > 16 ? `${place.slice(0, 15)}·` : place;
+  const placeSizeRound = fullPlace.length > 11 ? 1.55 : fullPlace.length > 8 ? 1.75 : 2.05;
+  const placeSizeRect = fullPlace.length > 12 ? 2.65 : fullPlace.length > 9 ? 3.05 : 3.45;
+  const placeSizeOval = fullPlace.length > 11 ? 1.55 : fullPlace.length > 8 ? 1.8 : 2.0;
+  const placeSizeShield = fullPlace.length > 10 ? 2.15 : 2.75;
   const w = stamp.w;
   const h = stamp.h;
   const rx = w / 2;
@@ -141,12 +145,12 @@ function RubberStamp({
               y={-5.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={2.05}
+              fontSize={placeSizeRound}
               fontWeight={500}
-              letterSpacing={0.28}
+              letterSpacing={0.2}
               fill={colors.stroke}
             >
-              {shortPlace.slice(0, 10)}
+              {fullPlace}
             </text>
             <text
               x={-1.8}
@@ -232,12 +236,12 @@ function RubberStamp({
               y={4.2}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={3.5}
+              fontSize={placeSizeRect}
               fontWeight={600}
-              letterSpacing={0.35}
+              letterSpacing={0.28}
               fill={colors.stroke}
             >
-              {shortPlace}
+              {fullPlace}
             </text>
             <text
               x={0}
@@ -281,11 +285,11 @@ function RubberStamp({
               y={-3.6}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={2.0}
-              letterSpacing={0.25}
+              fontSize={placeSizeOval}
+              letterSpacing={0.18}
               fill={colors.stroke}
             >
-              {shortPlace.slice(0, 11)}
+              {fullPlace}
             </text>
             <text
               x={0}
@@ -357,12 +361,12 @@ function RubberStamp({
               y={5.3}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={2.9}
+              fontSize={placeSizeShield}
               fontWeight={600}
-              letterSpacing={0.2}
+              letterSpacing={0.16}
               fill={colors.stroke}
             >
-              {shortPlace.slice(0, 10)}
+              {fullPlace}
             </text>
             <g transform="translate(0, 8.6) scale(0.75)">
               <TransportGlyph kind={imp.transport} color={colors.stroke} />
@@ -413,10 +417,11 @@ function RubberStamp({
   );
 }
 
-/** Static guilloché security rosette shared across leaves (different phase per page). */
-const OUTER_GUILLOCHE = buildGuillochePath(LEAF_W / 2, LEAF_H / 2, 27, 16, 2.2, 220);
-const INNER_GUILLOCHE = buildGuillochePath(LEAF_W / 2, LEAF_H / 2, 16, 12, 1.5, 180);
-const MICRO_GUILLOCHE = buildGuillochePath(LEAF_W / 2, LEAF_H / 2, 34, 24, 1.1, 260);
+/** Static guilloché security rosettes shared across leaves (finely detailed banknote filigree). */
+const OUTER_GUILLOCHE = buildGuillochePath(LEAF_W / 2, LEAF_H / 2, 28, 24, 1.9, 320);
+const COUNTER_GUILLOCHE = buildGuillochePath(LEAF_W / 2, LEAF_H / 2, 26.2, 24, -1.9, 320);
+const INNER_GUILLOCHE = buildGuillochePath(LEAF_W / 2, LEAF_H / 2, 16.5, 16, 1.25, 240);
+const MICRO_GUILLOCHE = buildGuillochePath(LEAF_W / 2, LEAF_H / 2, 34.5, 36, 0.85, 360);
 
 function PassportLeaf({
   page,
@@ -532,37 +537,54 @@ function PassportLeaf({
           />
         </g>
 
-        {/* UV-only security printing: hidden guilloché weave, fibres, and UV serial */}
+        {/* UV-only security printing: intricate counter-phased guilloché weave, fibres, and UV serial */}
         {uv && (
           <g filter={`url(#pass-uv-glow-${page})`}>
-            <g transform={`rotate(${page * 7} ${LEAF_W / 2} ${LEAF_H / 2})`}>
-              <path d={MICRO_GUILLOCHE} fill="none" stroke={INK.lime} strokeWidth={0.22} opacity={0.55} />
-              <path d={OUTER_GUILLOCHE} fill="none" stroke={INK.lime} strokeWidth={0.32} opacity={0.82} />
-              <path d={INNER_GUILLOCHE} fill="none" stroke={TINT.limePale} strokeWidth={0.28} opacity={0.78} />
+            <g transform={`rotate(${page * 5} ${LEAF_W / 2} ${LEAF_H / 2})`}>
+              <path d={MICRO_GUILLOCHE} fill="none" stroke={INK.lime} strokeWidth={0.16} opacity={0.48} />
+              <path d={OUTER_GUILLOCHE} fill="none" stroke={INK.lime} strokeWidth={0.2} opacity={0.85} />
+              <path d={COUNTER_GUILLOCHE} fill="none" stroke={TINT.blueSoft} strokeWidth={0.16} opacity={0.62} />
+              <path d={INNER_GUILLOCHE} fill="none" stroke={TINT.limePale} strokeWidth={0.2} opacity={0.82} />
+              {/* Fine compass radial security ticks */}
+              {Array.from({ length: 24 }, (_, idx) => {
+                const a = (idx * Math.PI) / 12;
+                return (
+                  <line
+                    key={idx}
+                    x1={LEAF_W / 2 + Math.cos(a) * 19.5}
+                    y1={LEAF_H / 2 + Math.sin(a) * 19.5}
+                    x2={LEAF_W / 2 + Math.cos(a) * 23.2}
+                    y2={LEAF_H / 2 + Math.sin(a) * 23.2}
+                    stroke={INK.lime}
+                    strokeWidth={idx % 3 === 0 ? 0.22 : 0.12}
+                    opacity={0.55}
+                  />
+                );
+              })}
             </g>
             {/* Cardinal UV registration crosshairs */}
-            <circle cx={LEAF_W / 2} cy={LEAF_H / 2} r={22} fill="none" stroke={INK.lime} strokeWidth={0.18} strokeDasharray="0.8 1.6" opacity={0.65} />
+            <circle cx={LEAF_W / 2} cy={LEAF_H / 2} r={22} fill="none" stroke={INK.lime} strokeWidth={0.15} strokeDasharray="0.7 1.4" opacity={0.62} />
             <text
               x={LEAF_W / 2}
-              y={LEAF_H / 2 + 1.4}
+              y={LEAF_H / 2 + 1.3}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={3.6}
+              fontSize={3.2}
               letterSpacing={1.1}
               fill={INK.lime}
-              opacity={0.75}
+              opacity={0.78}
             >
               TD3 · {folioStr}
             </text>
             <text
               x={LEAF_W / 2}
-              y={17.5}
+              y={16.5}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={2.1}
+              fontSize={1.9}
               letterSpacing={0.9}
               fill={INK.lime}
-              opacity={0.72}
+              opacity={0.7}
             >
               UV SECURITY · UNA HOJA · 365 nm
             </text>
@@ -573,7 +595,7 @@ function PassportLeaf({
                 d={fibre.d}
                 fill="none"
                 stroke={fibre.tone === 'lime' ? INK.lime : TINT.blueSoft}
-                strokeWidth={0.28}
+                strokeWidth={0.24}
                 strokeLinecap="round"
                 opacity={fibre.opacity}
               />
@@ -757,10 +779,11 @@ function ClosedCover({ uv }: { uv: boolean }) {
       aria-hidden="true"
     >
       <defs>
-        {/* Subtle bookcloth linen micro-weave */}
-        <pattern id="pass-cloth-weave" width="1.6" height="1.6" patternUnits="userSpaceOnUse">
-          <path d="M0,0.4 H1.6 M0.8,0 V1.6" stroke="#ffffff" strokeWidth="0.14" opacity="0.055" />
-          <path d="M0,1.2 H1.6 M0,0 V1.6" stroke="#000000" strokeWidth="0.12" opacity="0.12" />
+        {/* Fine staggered linen bookcloth micro-weave (authentic at 10 px/mm) */}
+        <pattern id="pass-cloth-weave" width="0.9" height="0.9" patternUnits="userSpaceOnUse">
+          <path d="M0,0.22 H0.45 M0.45,0.67 H0.9" stroke="#ffffff" strokeWidth="0.14" opacity="0.045" />
+          <path d="M0.22,0.45 V0.9 M0.67,0 V0.45" stroke="#ffffff" strokeWidth="0.12" opacity="0.035" />
+          <path d="M0.45,0.22 H0.9 M0,0.67 H0.45" stroke="#000000" strokeWidth="0.14" opacity="0.1" />
         </pattern>
         <clipPath id="pass-cover-clip">
           <path d={`M0,0 H${COVER_W - 3.2} Q${COVER_W},0 ${COVER_W},3.2 V${COVER_H - 3.2} Q${COVER_W},${COVER_H} ${COVER_W - 3.2},${COVER_H} H0 Z`} />
@@ -1537,13 +1560,14 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
             />
           )}
 
-          {/* Tactile bottom navigation strip (strictly inside/flush with open booklet) */}
+          {/* Tactile bottom navigation strip positioned cleanly under the right leaf
+              so it never overlaps ObjectFrame's left-aligned table caption. */}
           <div
             style={{
               position: 'absolute',
-              left: 0,
+              left: (COVER_W + 2) * MM,
               right: 0,
-              top: (COVER_H + 2.2) * MM,
+              top: (COVER_H + 3.2) * MM,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

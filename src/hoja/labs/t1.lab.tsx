@@ -73,10 +73,10 @@ export default function T1Lab() {
     const availH = Math.max(240, viewport.h - 86);
     if (soloKind && shown[0]) {
       const obj = shown[0].meta.size;
-      // Leave generous space around a solo object so opening spreads/prints fits comfortably.
-      const padW = obj.w + 130;
-      const padH = obj.h + 110;
-      return Math.min(4.2, Math.max(1.2, Math.min(availW / padW, availH / padH)));
+      // Leave generous space around a solo object so opening spreads/letters/prints fits cleanly.
+      const padW = obj.w + (soloKind === 'camera' ? 145 : 120);
+      const padH = obj.h + (soloKind === 'scholarship' ? 140 : 100);
+      return Math.min(4.0, Math.max(1.2, Math.min(availW / padW, availH / padH)));
     }
     // 5-object table layout spans ~540 mm wide × 375 mm tall (2 neat rows).
     return Math.min(2.6, Math.max(0.8, Math.min(availW / 540, availH / 385)));

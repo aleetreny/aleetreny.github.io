@@ -80,8 +80,8 @@ function SpikeBase() {
         <circle cx={0} cy={0} r={SPIKE_R} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.3} />
         <circle cx={0} cy={0} r={SPIKE_R - 1.8} fill={PAPER} stroke={TINT.fieldLine} strokeWidth={0.2} />
         {/* Machined concentric lathe grooves */}
-        <circle cx={0} cy={0} r={12.5} fill="none" stroke={TINT.line} strokeWidth={0.22} />
-        <circle cx={0} cy={0} r={8.6} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.22} />
+        <circle cx={0} cy={0} r={12.8} fill="none" stroke={TINT.line} strokeWidth={0.22} />
+        <circle cx={0} cy={0} r={7.6} fill={TINT.paperSoft} stroke={TINT.fieldLine} strokeWidth={0.22} />
         {/* Light specular crescent toward top-left LIGHT */}
         <path
           d={`M${-SPIKE_R + 3.2},0 A${SPIKE_R - 3.2},${SPIKE_R - 3.2} 0 0,1 0,${-SPIKE_R + 3.2}`}
@@ -91,9 +91,9 @@ function SpikeBase() {
           strokeLinecap="round"
           opacity={0.9}
         />
-        {/* Brass/navy collar around base of pin */}
-        <circle cx={0} cy={0} r={4.2} fill={INK.navy} />
-        <circle cx={-0.6} cy={-0.6} r={2.3} fill={TINT.blueSoft} opacity={0.45} />
+        {/* Turned machined steel collar (light center so Ø 36 mm dim reads cleanly) */}
+        <circle cx={0} cy={0} r={3.6} fill={PAPER} stroke={INK.navy} strokeWidth={0.28} />
+        <circle cx={0} cy={0} r={2.2} fill={TINT.paperSoft} stroke={TINT.fieldLine} strokeWidth={0.2} />
       </g>
 
       {/* Long orthographic cast shadow of the vertical 38 mm spindle along LIGHT */}
@@ -324,7 +324,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
     const ptMm = clientToSheetMm(event.clientX, event.clientY);
     if (!ptMm) return;
     event.stopPropagation();
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     const first: RawStrokePoint = {
       x: ptMm.x,
       y: ptMm.y,
@@ -353,7 +353,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
   const finishStroke = (event: React.PointerEvent<SVGSVGElement>) => {
     const current = activeStrokeRef.current;
     if (!current || current.pointerId !== event.pointerId) return;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    try { event.currentTarget.releasePointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     const finalPath = strokeToPath(current.points);
     activeStrokeRef.current = null;
     setLivePath('');
@@ -368,7 +368,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
     event.preventDefault();
     const svg = sheetSurfaceRef.current;
     const widthPx = svg ? svg.getBoundingClientRect().width : PAD_W * MM;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     tearDragRef.current = { pointerId: event.pointerId, startClientX: event.clientX, widthPx: Math.max(40, widthPx) };
     tearAutoLaunchRef.current = false;
     setDraggingTear(true);
@@ -386,7 +386,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
   const onTearHandleUp = (event: React.PointerEvent<HTMLButtonElement>) => {
     const drag = tearDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    try { event.currentTarget.releasePointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     const dragged = Math.abs(event.clientX - drag.startClientX);
     const p = tearSpringRef.current.value;
     tearDragRef.current = null;
@@ -518,24 +518,14 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
           <line x1={0} y1={2.4} x2={PAD_W} y2={2.4} stroke={PAPER} strokeWidth={0.14} opacity={0.14} />
           <line x1={0} y1={5.2} x2={PAD_W} y2={5.2} stroke={PAPER} strokeWidth={0.14} opacity={0.14} />
           <text
-            x={4.2}
+            x={3.6}
             y={5.1}
             fontFamily={FONT.code}
             fontSize={pt(5.5)}
-            letterSpacing={0.6}
+            letterSpacing={0.5}
             fill={PAPER}
           >
-            A7 · 74×105
-          </text>
-          <text
-            x={PAD_W - 4.2}
-            y={5.1}
-            textAnchor="end"
-            fontFamily={FONT.code}
-            fontSize={pt(5.5)}
-            fill={TINT.blueSoft}
-          >
-            #{String(sheetNo).padStart(2, '0')}
+            A7 · #{String(sheetNo).padStart(2, '0')}
           </text>
 
           {/* Unperforated paper stub between cloth tape and perforation (7.6..11 mm) */}
@@ -645,43 +635,21 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
           ▸
         </button>
 
-        {/* Minimal hairline footer actions tucked cleanly beneath the A7 pad */}
+        {/* Integrated tear & clear buttons tucked inside the 7.6 mm navy cloth binding tape
+            so nothing protrudes below PAD_H (105 mm) or overlaps ObjectFrame's table caption. */}
         <div
           style={{
             position: 'absolute',
-            left: 0,
-            right: 0,
-            top: (PAD_H + 2.2) * MM,
+            right: 2.2 * MM,
+            top: 1.1 * MM,
+            height: 5.4 * MM,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 1.5 * MM,
-            zIndex: 8,
+            gap: 1.4 * MM,
+            zIndex: 9,
           }}
         >
-          <button
-            type="button"
-            data-notepad-tear
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerTear();
-            }}
-            style={{
-              border: `${0.25 * MM}px solid ${INK.navy}`,
-              background: strokes.length > 0 ? INK.blue : PAPER,
-              color: strokes.length > 0 ? PAPER : INK.navy,
-              borderRadius: 0.7 * MM,
-              padding: `${0.85 * MM}px ${2.4 * MM}px`,
-              fontFamily: FONT.code,
-              fontSize: pt(6) * MM,
-              lineHeight: 1.1,
-              cursor: 'pointer',
-            }}
-          >
-            {lang === 'es' ? 'Arrancar ✂' : 'Tear off ✂'}
-          </button>
-
-          {strokes.length > 0 ? (
+          {strokes.length > 0 && (
             <button
               type="button"
               data-notepad-clear
@@ -691,32 +659,64 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
                 setLivePath('');
               }}
               style={{
-                border: `${0.2 * MM}px solid ${TINT.fieldLine}`,
-                background: PAPER,
-                color: TINT.muted,
-                borderRadius: 0.7 * MM,
-                padding: `${0.85 * MM}px ${2 * MM}px`,
+                border: `${0.2 * MM}px solid rgba(255,255,255,0.35)`,
+                background: 'transparent',
+                color: TINT.paperSoft,
+                borderRadius: 0.6 * MM,
+                padding: `${0.4 * MM}px ${1.5 * MM}px`,
                 fontFamily: FONT.code,
-                fontSize: pt(5.5) * MM,
+                fontSize: pt(5) * MM,
                 lineHeight: 1.1,
                 cursor: 'pointer',
               }}
             >
               {lang === 'es' ? 'Limpiar' : 'Clear'}
             </button>
-          ) : (
-            <span style={{ fontFamily: FONT.code, fontSize: pt(5.5) * MM, color: TINT.muted }}>
-              {spiked.length > 0
-                ? lang === 'es'
-                  ? `${spiked.length} en pincho`
-                  : `${spiked.length} spiked`
-                : lang === 'es'
-                  ? 'solo sesión'
-                  : 'session only'}
-            </span>
           )}
+          <button
+            type="button"
+            data-notepad-tear
+            onClick={(e) => {
+              e.stopPropagation();
+              triggerTear();
+            }}
+            style={{
+              border: `${0.2 * MM}px solid ${strokes.length > 0 ? INK.lime : 'rgba(255,255,255,0.45)'}`,
+              background: strokes.length > 0 ? INK.lime : 'transparent',
+              color: strokes.length > 0 ? INK.navy : PAPER,
+              borderRadius: 0.6 * MM,
+              padding: `${0.4 * MM}px ${1.8 * MM}px`,
+              fontFamily: FONT.code,
+              fontSize: pt(5.2) * MM,
+              fontWeight: 500,
+              lineHeight: 1.1,
+              cursor: 'pointer',
+            }}
+          >
+            {lang === 'es' ? 'Arrancar ✂' : 'Tear ✂'}
+          </button>
         </div>
       </div>
+
+      {/* Subtle session counter pill below the spike, strictly inside PAD_H = 105 mm */}
+      {spiked.length > 0 && (
+        <span
+          style={{
+            position: 'absolute',
+            left: (SPIKE_CX - 18) * MM,
+            width: 36 * MM,
+            top: (SPIKE_CY + SPIKE_R + 4) * MM,
+            textAlign: 'center',
+            fontFamily: FONT.code,
+            fontSize: pt(5.5) * MM,
+            color: TINT.muted,
+            pointerEvents: 'none',
+            zIndex: 2,
+          }}
+        >
+          {lang === 'es' ? `${spiked.length} en pincho` : `${spiked.length} spiked`}
+        </span>
+      )}
 
       {/* Sheet currently in flight from the pad onto the spike */}
       {flying && (() => {

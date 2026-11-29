@@ -112,25 +112,35 @@ function PrintImage({ scene, elapsedMs }: { scene: ProjectedScene; elapsedMs: nu
                     <line
                       x1={face.cx - face.w * 0.36}
                       y1={face.cy - face.h * 0.08}
-                      x2={face.cx + face.w * 0.26}
+                      x2={face.cx + face.w * (face.id === 'A1' ? 0.34 : 0.26)}
                       y2={face.cy - face.h * 0.08}
                       stroke={lineInk}
-                      strokeWidth={0.28}
+                      strokeWidth={face.id === 'A1' ? 0.65 : 0.28}
                     />
+                    {face.id === 'A1' && (
+                      <line
+                        x1={face.cx - face.w * 0.36}
+                        y1={face.cy + face.h * 0.01}
+                        x2={face.cx + face.w * 0.22}
+                        y2={face.cy + face.h * 0.01}
+                        stroke={lineInk}
+                        strokeWidth={0.55}
+                      />
+                    )}
                     <line
                       x1={face.cx - face.w * 0.36}
-                      y1={face.cy + face.h * 0.06}
+                      y1={face.cy + face.h * 0.11}
                       x2={face.cx + face.w * 0.34}
-                      y2={face.cy + face.h * 0.06}
+                      y2={face.cy + face.h * 0.11}
                       stroke={lineInk}
                       strokeWidth={0.18}
                       opacity={0.55}
                     />
                     <line
                       x1={face.cx - face.w * 0.36}
-                      y1={face.cy + face.h * 0.19}
+                      y1={face.cy + face.h * 0.22}
                       x2={face.cx + face.w * 0.16}
-                      y2={face.cy + face.h * 0.19}
+                      y2={face.cy + face.h * 0.22}
                       stroke={lineInk}
                       strokeWidth={0.18}
                       opacity={0.45}
@@ -161,19 +171,19 @@ function PrintImage({ scene, elapsedMs }: { scene: ProjectedScene; elapsedMs: nu
                   y2={obj.y + obj.h - 0.6}
                   stroke={accentInk}
                   strokeWidth={0.14}
-                  opacity={0.45}
+                  opacity={0.35}
                 />
               )}
-              {obj.w > 6 && (
+              {obj.w > 7.5 && (
                 <text
                   x={obj.x + obj.w / 2}
-                  y={obj.y + obj.h / 2 + 0.7}
+                  y={obj.y + obj.h / 2 + 0.6}
                   textAnchor="middle"
                   fontFamily={FONT.code}
-                  fontSize={1.65}
+                  fontSize={1.5}
                   fill={lineInk}
                 >
-                  {obj.label.slice(0, 6)}
+                  {obj.label.slice(0, 4)}
                 </text>
               )}
             </g>
@@ -288,7 +298,7 @@ function CameraBodySvg({
           strokeWidth={0.28}
         />
 
-        {/* Subtle recessed matte deck plate */}
+        {/* Subtle recessed matte deck plate + 4 machined corner screws + accessory cold shoe */}
         <rect
           x={4.5}
           y={17.5}
@@ -299,6 +309,25 @@ function CameraBodySvg({
           stroke={TINT.fieldLine}
           strokeWidth={0.22}
         />
+        {[
+          [6.8, 19.8, 35],
+          [CAM_W - 6.8, 19.8, -25],
+          [6.8, 106.2, -40],
+          [CAM_W - 6.8, 106.2, 20],
+        ].map(([sx, sy, rot], idx) => (
+          <g key={idx} transform={`translate(${sx}, ${sy}) rotate(${rot})`}>
+            <circle cx={0} cy={0} r={1.05} fill={PAPER} stroke={INK.navy} strokeWidth={0.2} />
+            <line x1={-0.75} y1={0} x2={0.75} y2={0} stroke={INK.navy} strokeWidth={0.22} />
+          </g>
+        ))}
+
+        {/* Machined accessory cold-shoe mount aligned behind lens barrel */}
+        <g transform="translate(41, 21.5)">
+          <rect x={0} y={0} width={18} height={15} rx={0.9} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
+          <path d="M2.2,0 V12.6 H15.8 V0" fill="none" stroke={INK.navy} strokeWidth={0.22} />
+          <rect x={4.2} y={2.4} width={9.6} height={8.4} rx={0.4} fill={TINT.paperSoft} stroke={TINT.fieldLine} strokeWidth={0.18} />
+          <circle cx={9} cy={6.6} r={1.4} fill="none" stroke={INK.navy} strokeWidth={0.22} />
+        </g>
 
         {/* Right-hand ergonomic textured grip strip */}
         <rect

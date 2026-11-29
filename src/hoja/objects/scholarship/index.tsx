@@ -65,11 +65,19 @@ function WaxSeal({ cx, cy }: { cx: number; cy: number }) {
         <path d="M-4.6,-2.2 Q-5.4,0 -4.2,2.6 M4.6,-2.2 Q5.4,0 4.2,2.6" strokeWidth={0.42} strokeLinecap="round" />
       </g>
 
-      {/* Raised ultramarine top ridge */}
+      {/* Raised ultramarine top ridge + crisp top-left wax catchlight */}
       <g fill="none" stroke={INK.blue}>
         <polygon points="0,-4.4 3.4,0 0,4.4 -3.4,0" strokeWidth={0.32} />
         <circle cx={0} cy={0} r={1.05} fill={TINT.blueSoft} stroke={INK.navy} strokeWidth={0.22} />
       </g>
+      <path
+        d="M-8.8,-2.2 A9.1,9.1 0 0,1 -2.2,-8.8"
+        fill="none"
+        stroke={PAPER}
+        strokeWidth={0.65}
+        strokeLinecap="round"
+        opacity={0.45}
+      />
     </g>
   );
 }
@@ -104,7 +112,7 @@ function ScholarshipPanelContent({
         position: 'relative',
         width: '100%',
         height: '100%',
-        padding: `${6.5 * MM}px ${9 * MM}px`,
+        padding: `${5.5 * MM}px ${9 * MM}px`,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -474,9 +482,17 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
         }}
       >
         <svg width={ENV_W * MM} height={ENV_H * MM} viewBox={`0 0 ${ENV_W} ${ENV_H}`} style={{ display: 'block' }} aria-hidden="true">
+          <defs>
+            {/* Fine cotton laid-paper micro-lines */}
+            <pattern id="schol-laid-paper" width="12" height="2.4" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="1.2" x2="12" y2="1.2" stroke={TINT.line} strokeWidth="0.14" opacity="0.5" />
+            </pattern>
+          </defs>
           {/* Left & right folded triangular side gussets */}
           <polygon points={`0,0 76,56 0,${ENV_H}`} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
           <polygon points={`${ENV_W},0 ${ENV_W - 76},56 ${ENV_W},${ENV_H}`} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
+          <polygon points={`0,0 76,56 0,${ENV_H}`} fill="url(#schol-laid-paper)" />
+          <polygon points={`${ENV_W},0 ${ENV_W - 76},56 ${ENV_W},${ENV_H}`} fill="url(#schol-laid-paper)" />
 
           {/* Lower trapezoidal envelope pocket overlapping the side gussets */}
           <path
@@ -485,6 +501,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
             stroke={INK.navy}
             strokeWidth={0.25}
           />
+          <path d={`M0,${ENV_H} L64,52 Q81,46 98,52 L${ENV_W},${ENV_H} Z`} fill="url(#schol-laid-paper)" />
           {/* Subtle top-left paper bevel line along the bottom pocket seam */}
           <path d="M4,111 L65,54 Q81,48.5 97,54 L158,111" fill="none" stroke={TINT.line} strokeWidth={0.22} />
 
@@ -608,7 +625,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                 boxSizing: 'border-box',
               }}
             >
-              {/* Wire paperclip clipped at top-right */}
+              {/* Wire paperclip clipped cleanly left of the Close button */}
               <svg
                 aria-hidden="true"
                 width={10 * MM}
@@ -616,7 +633,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                 viewBox="0 0 10 20"
                 style={{
                   position: 'absolute',
-                  right: 11 * MM,
+                  right: 30 * MM,
                   top: -3.2 * MM,
                   pointerEvents: 'none',
                 }}

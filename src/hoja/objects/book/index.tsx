@@ -45,22 +45,24 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
       aria-hidden="true"
     >
       <defs>
-        {/* Crisp warp-and-weft bookcloth linen micro-weave */}
-        <pattern id="book-cloth-weave" width="1.4" height="1.4" patternUnits="userSpaceOnUse">
-          <path d="M0,0.35 H1.4 M0.7,0 V1.4" stroke={PAPER} strokeWidth="0.16" opacity="0.09" />
-          <path d="M0,1.05 H1.4 M0,0 V1.4" stroke={INK.navy} strokeWidth="0.16" opacity="0.18" />
+        {/* True staggered warp-and-weft linen bookcloth micro-weave (crisp at 10 px/mm) */}
+        <pattern id="book-cloth-weave" width="0.9" height="0.9" patternUnits="userSpaceOnUse">
+          <path d="M0,0.22 H0.45 M0.45,0.67 H0.9" stroke={PAPER} strokeWidth="0.14" opacity="0.08" />
+          <path d="M0.22,0.45 V0.9 M0.67,0 V0.45" stroke={PAPER} strokeWidth="0.12" opacity="0.06" />
+          <path d="M0.45,0.22 H0.9 M0,0.67 H0.45" stroke={INK.navy} strokeWidth="0.14" opacity="0.14" />
         </pattern>
       </defs>
 
-      {/* Silk bookmark ribbon tail peeking out the bottom foot */}
-      <g transform="translate(26, 146)">
+      {/* Silk bookmark ribbon tail peeking cleanly at bottom-right (clear of OBJ caption on left) */}
+      <g transform="translate(76, 146.5)">
         <path
-          d="M0,0 L4.6,0 L5.8,10.2 L3.1,8.1 L0.4,10.2 Z"
+          d="M0,0 L3.8,0 L4.5,7.2 L2.3,5.5 L0.1,7.2 Z"
           fill={ribbonAtTitle ? INK.navy : INK.lime}
           stroke={INK.navy}
           strokeWidth={0.25}
         />
-        <line x1={2.6} y1={0} x2={3.1} y2={8.1} stroke={INK.navy} strokeWidth={0.14} opacity={0.35} />
+        <line x1={0.7} y1={0} x2={0.8} y2={6.2} stroke={PAPER} strokeWidth={0.14} opacity={0.35} />
+        <line x1={3.1} y1={0} x2={3.7} y2={6.2} stroke={INK.navy} strokeWidth={0.14} opacity={0.35} />
       </g>
 
       <g style={{ filter: BODY_SHADOW_FILTER }}>
@@ -400,17 +402,18 @@ function BookLeaf({
           </g>
         )}
 
-        {/* Spine gutter curvature shadow */}
-        {side === 'left' ? (
-          <>
-            <rect x={LEAF_W - 6} y={0} width={6} height={LEAF_H} fill={INK.navy} opacity={0.055} />
-            <rect x={LEAF_W - 1.6} y={0} width={1.6} height={LEAF_H} fill={INK.navy} opacity={0.12} />
-          </>
-        ) : (
-          <>
-            <rect x={0} y={0} width={6} height={LEAF_H} fill={INK.navy} opacity={0.045} />
-            <rect x={0} y={0} width={1.6} height={LEAF_H} fill={INK.navy} opacity={0.1} />
-          </>
+        {/* Bowed-page gutter curvature shading (lit by top-left LIGHT) */}
+        <defs>
+          <linearGradient id={`book-gutter-${side}`} x1={side === 'left' ? '0' : '1'} y1="0" x2={side === 'left' ? '1' : '0'} y2="0">
+            <stop offset="0%" stopColor={INK.navy} stopOpacity="0" />
+            <stop offset="82%" stopColor={INK.navy} stopOpacity="0" />
+            <stop offset="94%" stopColor={INK.navy} stopOpacity={side === 'left' ? '0.07' : '0.05'} />
+            <stop offset="100%" stopColor={INK.navy} stopOpacity={side === 'left' ? '0.16' : '0.13'} />
+          </linearGradient>
+        </defs>
+        <rect x={0} y={0} width={LEAF_W} height={LEAF_H} fill={`url(#book-gutter-${side})`} />
+        {side === 'right' && (
+          <rect x={5} y={0} width={10} height={LEAF_H} fill={PAPER} opacity={0.35} />
         )}
       </svg>
 
@@ -610,7 +613,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
     }
     const box = spreadBoxRef.current?.getBoundingClientRect();
     const leafPx = Math.max(48, (box?.width ?? LEAF_W * 2 * MM) / 2);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     dragRef.current = { pointerId: event.pointerId, dir, startX: event.clientX, leafPx };
     const startP = dir === 1 ? 0.04 : 0.96;
     turnRef.current = {
@@ -640,7 +643,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
     const drag = dragRef.current;
     const current = turnRef.current;
     if (!drag || !current || drag.pointerId !== event.pointerId) return;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    try { event.currentTarget.releasePointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     const moved = Math.abs(event.clientX - drag.startX);
     dragRef.current = null;
     current.dragging = false;
@@ -889,28 +892,36 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
             >
               {onRibbon ? (
                 <g>
-                  {/* Ribbon shadow */}
+                  {/* Soft organic S-curve cast shadow */}
                   <path
-                    d={`M${LEAF_W + 0.5},-2 C${LEAF_W + 2},42 ${LEAF_W + 9},96 ${LEAF_W + 13},${LEAF_H + 12} L${LEAF_W + 10.6},${LEAF_H + 9.2} L${LEAF_W + 8.3},${LEAF_H + 12} C${LEAF_W + 4.5},96 ${LEAF_W - 1.5},42 ${LEAF_W - 2.6},-2 Z`}
+                    d={`M${LEAF_W + 0.6},-2 C${LEAF_W + 4.5},36 ${LEAF_W + 1.5},82 ${LEAF_W + 14.5},${LEAF_H + 10.5} L${LEAF_W + 12.6},${LEAF_H + 8.3} L${LEAF_W + 10.9},${LEAF_H + 10.5} C${LEAF_W - 1.8},82 ${LEAF_W + 1.2},36 ${LEAF_W - 2.6},-2 Z`}
                     fill={INK.navy}
                     opacity={0.14}
-                    transform="translate(1.2, 1.4)"
+                    transform="translate(1.2, 1.5)"
                   />
-                  {/* Active silk ribbon in lime (L3: selected/active state) */}
+                  {/* Active silk ribbon in lime with fine selvedge edges (L3: selected state) */}
                   <path
-                    d={`M${LEAF_W + 0.5},-2 C${LEAF_W + 2},42 ${LEAF_W + 9},96 ${LEAF_W + 13},${LEAF_H + 12} L${LEAF_W + 10.6},${LEAF_H + 9.2} L${LEAF_W + 8.3},${LEAF_H + 12} C${LEAF_W + 4.5},96 ${LEAF_W - 1.5},42 ${LEAF_W - 2.6},-2 Z`}
+                    d={`M${LEAF_W + 0.6},-2 C${LEAF_W + 4.5},36 ${LEAF_W + 1.5},82 ${LEAF_W + 14.5},${LEAF_H + 10.5} L${LEAF_W + 12.6},${LEAF_H + 8.3} L${LEAF_W + 10.9},${LEAF_H + 10.5} C${LEAF_W - 1.8},82 ${LEAF_W + 1.2},36 ${LEAF_W - 2.6},-2 Z`}
                     fill={INK.lime}
                     stroke={INK.navy}
                     strokeWidth={0.25}
+                  />
+                  <path
+                    d={`M${LEAF_W - 0.9},-2 C${LEAF_W + 2.8},36 ${LEAF_W - 0.1},82 ${LEAF_W + 12.6},${LEAF_H + 8.3}`}
+                    fill="none"
+                    stroke={INK.navy}
+                    strokeWidth={0.14}
+                    strokeDasharray="0.9 0.7"
+                    opacity={0.35}
                   />
                 </g>
               ) : (
                 /* Ribbon tucked inside the page block on either left or right side */
                 <g
-                  transform={`translate(${ribbonSpread < displayedSpread ? LEAF_W - 18 : LEAF_W + 14}, ${LEAF_H - 1})`}
+                  transform={`translate(${ribbonSpread < displayedSpread ? LEAF_W - 24 : LEAF_W + 18}, ${LEAF_H - 0.5})`}
                 >
                   <path
-                    d="M0,0 L4.2,0 L4.8,10.5 L2.4,8.4 L0,10.5 Z"
+                    d="M0,0 L3.6,0 L4.1,8.8 L2.0,6.9 L0,8.8 Z"
                     fill={INK.blue}
                     stroke={INK.navy}
                     strokeWidth={0.25}
@@ -970,19 +981,19 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
             )}
           </div>
 
-          {/* Crisp minimal control strip below open book */}
+          {/* Crisp minimal control strip cleanly below the right leaf (never overlaps OBJ·03 caption) */}
           <div
             style={{
               position: 'absolute',
-              left: 0,
+              left: (BOOK_W + 2) * MM,
               right: 0,
-              top: (BOOK_H + 2.4) * MM,
+              top: (BOOK_H + 3.2) * MM,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 2 * MM,
+              gap: 1.5 * MM,
               fontFamily: FONT.code,
-              fontSize: pt(6) * MM,
+              fontSize: pt(5.8) * MM,
               zIndex: 9,
             }}
           >

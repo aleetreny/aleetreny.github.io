@@ -8,10 +8,10 @@ import { LIGHT } from '../../tokens';
 
 export const ENV_W = 162;
 export const ENV_H = 114;
-/** Tri-folded ISO A5 letter sheet (148 × 210 mm = 3 panels × 70 mm). */
+/** Tri-folded letter sheet (148 × 180 mm = 3 equal 60 mm panels, fits neatly in C6). */
 export const SHEET_W = 148;
-export const PANEL_H = 70;
-export const SHEET_H = PANEL_H * 3; // 210 mm
+export const PANEL_H = 60;
+export const SHEET_H = PANEL_H * 3; // 180 mm
 
 export type ScholarshipRecord = {
   id: 'kareema-scholarship' | 'telefonica-scholarship';
@@ -89,13 +89,13 @@ export function envelopeKinematics(rawP: number): EnvelopeKinematics {
   const unfoldTop = remap(p, 0.52, 0.96, 0, 1);
   const unfoldBottom = remap(p, 0.58, 1.0, 0, 1);
 
-  const flapDeg = flap * 126;
+  const flapDeg = flap * 112;
   const topPanelDeg = (1 - unfoldTop) * -178;
   const bottomPanelDeg = (1 - unfoldBottom) * 178;
 
   // Inside envelope pocket the middle panel rests at y = 26 mm; when slid out
-  // and unfolded, the top panel sits cleanly at y = 16 mm, so center panel is at y = 86 mm.
-  const sheetCenterTopMm = 26 + slide * 60;
+  // and unfolded, the top panel sits at y = 10 mm, so center panel is at y = 70 mm.
+  const sheetCenterTopMm = 26 + slide * 44;
 
   // Lambert shading along Y-tilt for horizontal crease panels
   const flapRad = (flapDeg * Math.PI) / 180;

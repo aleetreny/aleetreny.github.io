@@ -131,7 +131,7 @@ function buildFallbackScene(view: Rect, light: Light, shotIndex: number): Projec
   // Subtle knolled T1 objects lying along the left & right table margins
   const rawObjects: Array<{ kind: string; label: string; rect: Rect }> = [
     { kind: 'passport', label: 'TD3', rect: { x: view.x - 108, y: view.y + 40, w: 88, h: 125 } },
-    { kind: 'book', label: '102×148', rect: { x: view.x - 122, y: view.y + 195, w: 102, h: 148 } },
+    { kind: 'book', label: 'BK', rect: { x: view.x - 122, y: view.y + 195, w: 102, h: 148 } },
     { kind: 'notepad', label: 'A7', rect: { x: view.x - 94, y: view.y + 375, w: 74, h: 105 } },
     { kind: 'scholarship', label: 'C6', rect: { x: view.x + view.w + 22, y: view.y + 50, w: 162, h: 114 } },
     { kind: 'camera', label: 'CAM', rect: { x: view.x + view.w + 22, y: view.y + 198, w: 108, h: 118 } },

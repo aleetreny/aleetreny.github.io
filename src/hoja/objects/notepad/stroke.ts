@@ -22,8 +22,8 @@ export type SmoothedSample = {
 };
 
 const MIN_STEP_MM = 0.35;
-const MIN_RADIUS_MM = 0.16;
-const MAX_RADIUS_MM = 0.46;
+const MIN_RADIUS_MM = 0.2;
+const MAX_RADIUS_MM = 0.56;
 
 /** Filter raw pointer samples to remove sub-0.35 mm jitter clusters while
  *  always preserving the first and last point. */
