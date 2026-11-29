@@ -3962,11 +3962,12 @@
     "publishedAt": "2026-08-05T00:00:00.000Z",
     "metadata": {
       "kicker": {
-        "es": "TFM · UC3M",
-        "en": "Master’s thesis · UC3M"
+        "es": "TFM",
+        "en": "Master’s thesis"
       },
       "when": {
-        "es": "2026"
+        "es": "2026",
+        "en": "2026"
       },
       "where": {
         "es": "Universidad Carlos III de Madrid",
@@ -4054,7 +4055,7 @@
               "article:investigacion-articulo"
             ],
             [
-              "María Luz Durbán · UC3M",
+              "María Luz Durbán",
               "https://researchportal.uc3m.es/display/inv18373"
             ]
           ]
@@ -6338,12 +6339,12 @@
     "publishedAt": "2026-08-05T00:00:00.000Z",
     "metadata": {
       "kicker": {
-        "es": "Artículo · arXiv",
-        "en": "Article · arXiv"
+        "es": "Workshop Paper",
+        "en": "Workshop Paper"
       },
       "when": {
-        "es": "Noviembre 2026",
-        "en": "November 2026"
+        "es": "2026",
+        "en": "2026"
       },
       "where": {
         "es": "University College London",
@@ -6447,12 +6448,12 @@
     "publishedAt": "2026-08-05T00:00:00.000Z",
     "metadata": {
       "kicker": {
-        "es": "Artículo · arXiv",
-        "en": "Article · arXiv"
+        "es": "Workshop Paper",
+        "en": "Workshop Paper"
       },
       "when": {
-        "es": "Noviembre 2026",
-        "en": "November 2026"
+        "es": "2026",
+        "en": "2026"
       },
       "where": {
         "es": "University College London",
@@ -6540,16 +6541,16 @@
     "publishedAt": "2026-08-05T00:00:00.000Z",
     "metadata": {
       "kicker": {
-        "es": "Artículo · arXiv",
-        "en": "Article · arXiv"
+        "es": "Paper",
+        "en": "Paper"
       },
       "when": {
-        "es": "Octubre 2026",
-        "en": "October 2026"
+        "es": "2026",
+        "en": "2026"
       },
       "where": {
-        "es": "Preprint en arXiv",
-        "en": "arXiv preprint"
+        "es": "University College London",
+        "en": "University College London"
       },
       "group": "research",
       "order": 0,
@@ -6633,15 +6634,16 @@
     "publishedAt": "2026-08-05T00:00:00.000Z",
     "metadata": {
       "kicker": {
-        "es": "TFG · ADE",
-        "en": "Undergraduate thesis · Business"
+        "es": "TFG",
+        "en": "Undergraduate thesis"
       },
       "when": {
-        "es": "2025"
+        "es": "2025",
+        "en": "2025"
       },
       "where": {
-        "es": "Universidad de Málaga · con Ignacio Ortiz Serratosa",
-        "en": "University of Málaga · with Ignacio Ortiz Serratosa"
+        "es": "Universidad de Málaga",
+        "en": "University of Málaga"
       },
       "group": "research",
       "order": 2,
@@ -6663,8 +6665,8 @@
         "position": 0,
         "props": {
           "text": {
-            "es": "Este fue mi TFG de ADE, con Ignacio Ortiz Serratosa. Miramos la pobreza laboral en España usando la Encuesta de Condiciones de Vida de 2024. Nos salía que un 11,3 % de las personas ocupadas vivía bajo el umbral de pobreza. Lo de encontrar trabajo y tenerlo todo resuelto, pues no siempre.",
-            "en": "This was my Business undergraduate thesis, with Ignacio Ortiz Serratosa. We looked at in-work poverty in Spain using the 2024 Living Conditions Survey. We found that 11.3% of employed people lived below the poverty threshold. So finding a job and having everything sorted, well, not always."
+            "es": "Este fue mi TFG de ADE, con Nacho también, lo tengo hasta en la sopa. Miramos la pobreza laboral en España usando la Encuesta de Condiciones de Vida de 2024. Nos salía que un 11,3 % de las personas ocupadas vivía bajo el umbral de pobreza. Lo de encontrar trabajo y tenerlo todo resuelto, pues no siempre.",
+            "en": "This was my Business undergraduate thesis, with Nacho again, I just can’t get rid of him. We looked at in-work poverty in Spain using the 2024 Living Conditions Survey. We found that 11.3% of employed people lived below the poverty threshold. So finding a job and having everything sorted, well, not always."
           }
         },
         "layout": {}
@@ -6687,8 +6689,8 @@
         "position": 2,
         "props": {
           "text": {
-            "es": "Contamos con Elena Bárcena, catedrática de Economía Aplicada en la UMA y experta en pobreza y desigualdad. Poder trabajar este tema con alguien que lo conoce tan de cerca fue un lujo.",
-            "en": "We had support from Elena Bárcena, Professor of Applied Economics at UMA and an expert on poverty and inequality. Getting to work on this with someone who knows the subject so closely was a real privilege."
+            "es": "Contamos con Elena Bárcena, catedrática de Economía Aplicada en la UMA y experta en pobreza y desigualdad. Poder trabajar este tema con alguien que lo conoce tan de cerca fue un lujo. Y a día de hoy se ha convertido en una amiga y mentora.",
+            "en": "We had support from Elena Bárcena, Professor of Applied Economics at UMA and an expert on poverty and inequality. Getting to work on this with someone who knows the subject so closely was a real privilege. And these days she has become a friend and a mentor."
           }
         },
         "layout": {}
@@ -6707,7 +6709,7 @@
               "https://aleetreny.github.io/trabajos-academicos/TFG-ADE.pdf"
             ],
             [
-              "Elena Bárcena · UMA",
+              "Elena Bárcena",
               "https://www.uma.es/departamento-de-estadistica-y-econometria/info/78808/elena-barcena-martin/"
             ]
           ]
@@ -6721,21 +6723,22 @@
     "version": 1,
     "slug": "investigacion-economia",
     "title": "IA, automatización y sector público",
-    "summary": "Si las máquinas trabajan más, ¿qué hacemos con los impuestos y el empleo?",
+    "summary": "Si las máquinas trabajan más, qué hacemos con los impuestos y el empleo?",
     "entryType": "note",
     "status": "published",
     "publishedAt": "2026-08-05T00:00:00.000Z",
     "metadata": {
       "kicker": {
-        "es": "TFG · Economía",
-        "en": "Undergraduate thesis · Economics"
+        "es": "TFG",
+        "en": "Undergraduate thesis"
       },
       "when": {
-        "es": "2025"
+        "es": "2025",
+        "en": "2025"
       },
       "where": {
-        "es": "Universidad de Málaga · con Ignacio Ortiz Serratosa",
-        "en": "University of Málaga · with Ignacio Ortiz Serratosa"
+        "es": "Universidad de Málaga",
+        "en": "University of Málaga"
       },
       "group": "research",
       "order": 3,
@@ -6745,7 +6748,7 @@
           "en": "AI, automation and the public sector"
         },
         "summary": {
-          "es": "Si las máquinas trabajan más, ¿qué hacemos con los impuestos y el empleo?",
+          "es": "Si las máquinas trabajan más, qué hacemos con los impuestos y el empleo?",
           "en": "If machines do more of the work, what happens to taxes and jobs?"
         }
       }
@@ -6757,8 +6760,8 @@
         "position": 0,
         "props": {
           "text": {
-            "es": "Para el TFG de Economía, Ignacio Ortiz Serratosa y yo nos metimos en un tema que me sigue interesando mucho: qué pasa con el empleo, la desigualdad y las cuentas públicas cuando automatizamos cada vez más cosas.",
-            "en": "For our Economics undergraduate thesis, Ignacio Ortiz Serratosa and I got into a subject I am still very interested in: what happens to jobs, inequality and public finances as we automate more and more things."
+            "es": "Para el TFG de Economía, Nacho y yo nos metimos en un tema que me sigue interesando mucho: qué pasa con el empleo, la desigualdad y las cuentas públicas cuando automatizamos cada vez más cosas.",
+            "en": "For our Economics undergraduate thesis, Nacho and I got into a subject I am still very interested in: what happens to jobs, inequality and public finances as we automate more and more things."
           }
         },
         "layout": {}
@@ -6769,8 +6772,8 @@
         "position": 1,
         "props": {
           "text": {
-            "es": "Fue una revisión de literatura y de propuestas, desde gravar robots hasta la renta básica. Muchas ideas suenan muy bien hasta que toca ver cómo se pagan y qué efectos tienen. Ahí estaba buena parte de la gracia.",
-            "en": "It was a review of the literature and policy proposals, from taxing robots to basic income. Lots of ideas sound great until you have to work out how to pay for them and what effects they have. That was a big part of the interest."
+            "es": "Básicamente fue una revisión de literatura y de propuestas, desde poner impuestos a los robots hasta la renta básica. Fuera de camaras deliramos un poco sobre como funcionaria una sociedad donde todo trabajo lo hace mejor una IA, como retribuimos a las personas, como funciona el merito y donde se encuentra el propósito. Pasarse todo el día leyendo puede estar bien para una semanita, pero hasta el más vago acaba queriendo trabajar. ",
+            "en": "Basically it was a review of the literature and of policy proposals, from taxing robots to a basic income. Off camera we let our imaginations run a bit wild about how a society would work if AI did every job better, how we would pay people, how merit would work and where purpose would come from. Spending all day reading can be nice for a week or so, but even the laziest of us ends up wanting to work."
           }
         },
         "layout": {}
@@ -6801,7 +6804,7 @@
               "https://aleetreny.github.io/trabajos-academicos/TFG-Economia.pdf"
             ],
             [
-              "José Manuel Domínguez · Fundación Unicaja",
+              "José Manuel Domínguez",
               "https://www.fundacionunicaja.com/event/presentacion-del-libro-enrique-fuentes-quintana-1924-2007-in-memoriam-en-el-centenario-de-su-nacimiento-de-la-academia-de-ciencias-sociales-y-medio-ambiente-de-andalucia/"
             ]
           ]
