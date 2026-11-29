@@ -4,7 +4,7 @@ import { cardById, describeEntry, entriesForGroup } from '../content/model';
 import { plateOf, type Plate } from '../content/imposition';
 import { bi, tx, type Lang } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
-import { ContactLinks, RunningFoot } from '../faces/Furniture';
+import { ContactLinks, PlateNumber, RunningFoot } from '../faces/Furniture';
 import { ownerIdentity } from '../faces/Plates';
 import { Curriculum } from '../pictograms';
 import { faceGrid } from '../faces/grid';
@@ -38,6 +38,7 @@ export function Cv({ lang }: { lang: Lang }) {
   const languages = cardById('langs')!;
   const cvPlate = plateOf('B1') as Plate;
   return <div className="hf-cv" style={faceGrid} lang={lang}>
+    <PlateNumber order={2} />
     <header className="hf-cv-head">
       <div>
         <p className="hf-cv-kicker"><Curriculum size={4.5} /><code>B1</code> {tx(bi('Currículum', 'Curriculum vitae'), lang)}</p>

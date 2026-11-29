@@ -1,10 +1,21 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { tx, type Lang, bi } from '../i18n';
 import { cellOf, type RectoFaceId } from '../sheet/ids';
 import { FACE_GRID, INK, SHEET } from '../tokens';
 import { SECTION_MARKS } from '../pictograms';
 import type { Plate } from '../content/imposition';
 import type { Card } from '../content/model';
+import type { FaceProps } from './types';
+
+export function ReadTitle({ slug, children, onRead }: {
+  slug: string | undefined; children: ReactNode; onRead: FaceProps['onRead'];
+}) {
+  return slug
+    ? <button className="hf-read-title" type="button" data-nodrag onClick={() => onRead(slug)}>
+        <span data-read-title={slug}>{children}</span>
+      </button>
+    : <span>{children}</span>;
+}
 
 export function Locator({ face }: { face: RectoFaceId }) {
   const { col, row } = cellOf(face);
@@ -22,15 +33,16 @@ export function RunningFoot({ plate, lang }: { plate: Plate; lang: Lang }) {
   </footer>;
 }
 
-export function PlateHead({ plate, lang, order }: { plate: Plate; lang: Lang; order: number }) {
+export function PlateNumber({ order }: { order: number }) {
+  return <div className="hf-numeral" aria-hidden="true">{String(order).padStart(2, '0')}</div>;
+}
+
+export function PlateHead({ plate, lang }: { plate: Plate; lang: Lang }) {
   const Symbol = SECTION_MARKS[plate.face];
-  return <>
-    <div className="hf-numeral" aria-hidden="true">{String(order).padStart(2, '0')}</div>
-    <header className="hf-head">
-      <div className="hf-heading-key"><Symbol size={12} /><code>{plate.face}</code></div>
-      <h2>{tx(plate.title, lang)}</h2>
-    </header>
-  </>;
+  return <header className="hf-head">
+    <div className="hf-heading-key"><Symbol size={12} /><code>{plate.face}</code></div>
+    <h2>{tx(plate.title, lang)}</h2>
+  </header>;
 }
 
 const b = FACE_GRID.baseline;
@@ -46,11 +58,13 @@ export function CreaseGraphics({ face }: { face: RectoFaceId }) {
   const { col, row } = cellOf(face);
   return <svg className="hf-register" viewBox={`${col * w} ${row * h} ${w} ${h}`} aria-hidden="true">
     <g fill="none" stroke={INK.blue} strokeWidth=".35">
+      <path d={`M${w * 2 + FACE_GRID.margin.left} ${b * 18}H${total - FACE_GRID.margin.right}`} />
       <path d={`M0 ${row2}H${total}`} />
       <path d={`M0 ${row3}H${total}m-6 -2.25v4.5M6 ${row3 - 2.25}v4.5`} />
       <path d={`M0 ${row4}H${w * 3 - 6}l6 -4.5 6 4.5H${total}`} />
     </g>
     <g fill={INK.blue}>
+      <path d={`M${w * 3 - 6} ${b * 18 - .7}h12v1.4h-12z`} />
       <rect x={w * 2 - 6} y={row2 - 1.1} width="12" height="2.2" />
       <path d={`M${w - 6} ${row3}l6 -3 6 3-6 3z`} />
       <path d={`M${w * 2 - 7} ${row4 - 1.5}h14v3h-14z`} />

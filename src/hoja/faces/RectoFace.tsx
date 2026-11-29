@@ -6,11 +6,13 @@ import { tx } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 import { Dossier } from '../reader/Dossier';
 import { prepareReprint, type Reprint } from '../reader/reprint';
-import { CreaseGraphics, PlateHead, RunningFoot } from './Furniture';
-import { ContactPlate, CoverPlate, LanguagesPlate, NowPlate, SectionPlate, SpotlightPlate } from './Plates';
+import { CreaseGraphics, PlateHead, PlateNumber, RunningFoot } from './Furniture';
+import { ContactPlate, CoverPlate, LanguagesPlate, NowPlate, SpotlightPlate } from './Plates';
 import type { FaceProps } from './types';
+import { SectionPlate } from './SectionCompositions';
 import { faceGrid } from './grid';
 import './faces.css';
+import './compositions.css';
 
 const plates: Record<PlateKind, React.ComponentType<FaceProps & { plate: Plate }>> = {
   cover: CoverPlate, cv: Cv, now: NowPlate, section: SectionPlate,
@@ -63,12 +65,13 @@ export function RectoFace({ plate, entries, order, ...props }: FaceProps & {
   return <div className="hf-face" style={faceGrid} ref={face} lang={lang} data-recto={plate.face} data-light={light}>
     <div className="hf-list-layer" ref={list} inert={!!slug}>
       <CreaseGraphics face={plate.face} />
-      {plate.kind !== 'cover' && plate.kind !== 'cv' && <PlateHead plate={plate} lang={lang} order={order} />}
+      {plate.kind !== 'cv' && <PlateNumber order={order} />}
+      {plate.kind !== 'cover' && plate.kind !== 'cv' && <PlateHead plate={plate} lang={lang} />}
       <Content {...props} plate={plate} />
       {plate.kind !== 'cv' && <RunningFoot plate={plate} lang={lang} />}
       {note && <p data-uv-ink>{tx(note.text, lang)}</p>}
     </div>
-    {shownEntry && <Dossier entry={shownEntry} entries={entries} lang={lang}
+    {shownEntry && <Dossier entry={shownEntry} entries={entries} face={plate.face} lang={lang}
       open={!!slug} onRead={props.onRead} region={dossier} />}
   </div>;
 }

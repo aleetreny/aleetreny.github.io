@@ -1,35 +1,20 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { mm } from '../tokens';
+import type { ReactNode } from 'react';
+import type { Lang } from '../i18n';
+import { Roller } from '../physics';
+import { FACE_GRID } from '../tokens';
 
 export type ScrollerProps = {
   children: ReactNode;
   height: number;
+  lang: Lang;
   /** The current scroll position as a fraction in [0, 1]. */
   onProgress?: (progress: number) => void;
 };
 
-export function Scroller({ children, height, onProgress }: ScrollerProps) {
-  const viewport = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = viewport.current;
-    if (!element || !onProgress) return;
-    const report = () => {
-      const range = element.scrollHeight - element.clientHeight;
-      onProgress(range > 0 ? Math.max(0, Math.min(1, element.scrollTop / range)) : 0);
-    };
-    const resize = new ResizeObserver(report);
-    resize.observe(element);
-    if (element.firstElementChild) resize.observe(element.firstElementChild);
-    element.addEventListener('scroll', report, { passive: true });
-    report();
-    return () => {
-      resize.disconnect();
-      element.removeEventListener('scroll', report);
-    };
-  }, [onProgress]);
-
-  return <div className="hf-scroller" tabIndex={0} data-nodrag style={{ height: mm(height) }} ref={viewport}>
-    <div>{children}</div>
+export function Scroller({ children, height, lang, onProgress }: ScrollerProps) {
+  return <div className="hf-scroller" data-nodrag>
+    <Roller heightMm={height} radiusMm={3 * FACE_GRID.baseline} lang={lang} onProgress={onProgress}>
+      <div className="hf-reading-print">{children}</div>
+    </Roller>
   </div>;
 }

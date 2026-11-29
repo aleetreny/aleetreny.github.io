@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { Lang } from '../i18n';
 import { INK, LIGHT, MM } from '../tokens';
 import { lambert, type Vector } from './geometry';
-import { measureLines, type LineBox } from './measureLines';
-import { firstLineAfter, rollerPose } from './rollerMath';
+import { copyPrintMetrics, measureLines } from './measureLines';
+import { rollerPose } from './rollerMath';
 import './physics.css';
 
 export type RollerProps = {
@@ -17,18 +17,30 @@ export type RollerProps = {
   light?: Vector;
 };
 
-type Strip = { element: HTMLDivElement; print: HTMLElement; shade: HTMLDivElement };
+type Slice = { element: HTMLDivElement; print: HTMLElement };
 type Grab = { id: number; y: number; time: number; velocity: number };
-const quarter = Math.PI / 2;
+
+const FOCAL_LENGTH = 170; // mm from the flat reading surface
+const SLICES = 16;
+const SLICE_PAD = 0.65;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
 
 /** Size the parent as you would a plain scrolling column. The original
  * children remain in the focusable native scroller, including at zoom. */
 export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', label, light = LIGHT }: RollerProps) {
+  const shadowId = `roller-${useId()}`;
   const root = useRef<HTMLDivElement>(null);
   const source = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const topCopies = useRef<HTMLDivElement>(null);
   const bottomCopies = useRef<HTMLDivElement>(null);
+  const chromeRef = useRef<SVGSVGElement>(null);
   const progress = useRef(onProgress);
   const radius = Math.max(0, Math.min(radiusMm, heightMm / 2 - 1));
   const rx = radius * MM;
@@ -40,30 +52,112 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
     const region = root.current!;
     const scrolling = viewport.current!;
     const paper = source.current!;
-    const top = { overlay: topCopies.current!, strips: [] as Strip[] };
-    const bottom = { overlay: bottomCopies.current!, strips: [] as Strip[] };
+    const chrome = chromeRef.current!;
+    const top = { overlay: topCopies.current!, slices: [] as Slice[] };
+    const bottom = { overlay: bottomCopies.current!, slices: [] as Slice[] };
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const lightVector = { x: lx, y: ly, z: lz };
+    const flatLit = Math.max(0.05, lambert({ x: 0, y: 0, z: 1 }, lightVector));
     let snapshot: HTMLElement | null = null;
-    let boxes: LineBox[] = [];
+    let paperLeft = 0;
     let measured = false;
+    let disposed = false;
     let frame = 0;
     let momentum = 0;
     let visible = true;
     let grab: Grab | null = null;
     let lastProgress = -1;
+    let lastChromeKey = '';
 
-    function makeStrip(overlay: HTMLDivElement): Strip {
+    // Leave a 3px physical lip at the far rim so the 90° horizon edge and
+    // cast shadow underneath the curved sheet remain cleanly visible.
+    const lipPx = Math.min(4, rx * 0.12);
+    const effectiveRadius = Math.max(0, radius - lipPx / MM);
+    const erx = effectiveRadius * MM;
+
+    const silhouette = Math.acos(effectiveRadius / (FOCAL_LENGTH + effectiveRadius));
+    const focal = FOCAL_LENGTH * MM;
+
+    function project(angle: number) {
+      if (angle <= 0) return { y: 0, scale: 1 };
+      const pose = rollerPose(effectiveRadius * angle, 0, effectiveRadius);
+      const scale = focal / (focal - pose.z * MM);
+      return { y: pose.y * MM * scale, scale };
+    }
+
+    function makeSlice(overlay: HTMLDivElement): Slice {
       const element = document.createElement('div');
       element.className = 'hoja-roller-strip';
       const print = snapshot!.cloneNode(true) as HTMLElement;
       print.classList.add('hoja-roller-impression');
-      const shade = document.createElement('div');
-      shade.className = 'hoja-fold-layer';
-      shade.style.background = INK.navy;
-      element.append(print, shade);
+      print.style.left = `${paperLeft}px`;
+      print.style.right = 'auto';
+      element.append(print);
       overlay.append(element);
-      return { element, print, shade };
+      return { element, print };
+    }
+
+    function paintChrome(topAngle: number, bottomAngle: number, w: number, flatH: number) {
+      const h = rx * 2 + flatH;
+      const key = `${topAngle}:${bottomAngle}:${w}:${h}`;
+      if (key === lastChromeKey) return;
+      lastChromeKey = key;
+      chrome.replaceChildren();
+      if ((!topAngle && !bottomAngle) || w <= 0) return;
+      chrome.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+      const defs = svgEl('defs', {});
+      chrome.append(defs);
+      function drawEdge(angle: number, bottom: boolean) {
+        if (!angle) return;
+        const sign = bottom ? 1 : -1;
+        const tangent = bottom ? rx + flatH : rx;
+        const id = shadowId + (bottom ? '-b' : '-t');
+        const shadow = svgEl('linearGradient', { id, x1: 0, y1: bottom ? 0 : 1, x2: 0, y2: bottom ? 1 : 0 });
+        shadow.append(
+          svgEl('stop', { offset: 0, 'stop-color': INK.navy, 'stop-opacity': .28 }),
+          svgEl('stop', { offset: 1, 'stop-color': INK.navy, 'stop-opacity': 0 }),
+        );
+        defs.append(shadow);
+
+        const rim = project(angle);
+        const rimY = tangent + sign * rim.y;
+        const rimInset = w * (1 - rim.scale) / 2;
+        const surfaceId = id + '-surface';
+        const surface = svgEl('linearGradient', {
+          id: surfaceId, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: tangent, y2: rimY,
+        });
+        const left = [];
+        const right = [];
+        const stepSize = silhouette / SLICES;
+        const count = Math.ceil(angle / stepSize);
+        for (let step = 0; step <= count; step++) {
+          const theta = Math.min(angle, step * stepSize);
+          const { y, scale } = project(theta);
+          const inset = w * (1 - scale) / 2;
+          left.push(`${inset},${tangent + sign * y}`);
+          right.push(`${w - inset},${tangent + sign * y}`);
+          const normal = { x: 0, y: sign * Math.sin(theta), z: Math.cos(theta) };
+          const lit = lambert(normal, lightVector);
+          const falloff = Math.max(0, 1 - lit / flatLit);
+          const turning = Math.sin(theta) ** 2.6;
+          const opacity = (bottom ? .28 : .18) * falloff + (bottom ? .17 : .13) * turning;
+          surface.append(svgEl('stop', { offset: y / rim.y, 'stop-color': INK.navy, 'stop-opacity': opacity }));
+        }
+        defs.append(surface);
+
+        const outline = [...left, ...right.reverse()].join(' ');
+        const shade = Math.min(5, Math.max(1, -lx * 8)) * angle / silhouette;
+        chrome.append(
+          svgEl('rect', { x: rimInset, y: bottom ? rimY : rimY - shade,
+            width: w * rim.scale, height: shade, fill: `url(#${id})` }),
+          svgEl('polygon', { points: outline, fill: `url(#${surfaceId})`, style: 'mix-blend-mode:multiply' }),
+          svgEl('polyline', { points: outline, fill: 'none',
+            stroke: INK.navy, 'stroke-opacity': bottom ? .33 : .23, 'stroke-width': 1 }),
+        );
+      }
+      drawEdge(topAngle, false);
+      drawEdge(bottomAngle, true);
     }
 
     function paint() {
@@ -76,37 +170,50 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
         lastProgress = value;
         progress.current?.(value);
       }
-      const curved = rx > 0 && !reduced.matches && visible;
-      region.toggleAttribute('data-roller-top', curved && offset > 0.5);
-      region.toggleAttribute('data-roller-bottom', curved && offset < max - 0.5);
-      const extent = quarter * rx;
-      const overscan = boxes.length ? boxes[0].bottom - boxes[0].top + 48 : 0;
+      const curved = erx > 0 && !reduced.matches && visible && snapshot;
+      const topAngle = curved && offset > .5 ? Math.min(silhouette, offset / erx) : 0;
+      const bottomAngle = curved && max - offset > .5 ? Math.min(silhouette, (max - offset) / erx) : 0;
+      region.toggleAttribute('data-roller-top', topAngle > 0);
+      region.toggleAttribute('data-roller-bottom', bottomAngle > 0);
 
-      function paintEdge({ overlay, strips }: typeof top, start: number, end: number) {
-        let count = 0;
-        if (curved && snapshot) {
-          for (let i = firstLineAfter(boxes, start); i < boxes.length && boxes[i].center < end; i++) {
-            const box = boxes[i];
-            const pose = rollerPose((box.center - offset) / MM, flatHeight / MM, radius);
-            if (pose.turned >= quarter) continue;
-            const strip = strips[count] ?? (strips[count] = makeStrip(overlay));
-            const height = box.bottom - box.top;
-            const y = rx + pose.y * MM - (box.center - box.top);
-            strip.element.style.cssText = `height:${height}px;transform:translate3d(0,${y}px,${pose.z * MM}px) rotateX(${pose.rotate}rad)`;
-            strip.print.style.top = `${-box.top}px`;
-            const normal = { x: 0, y: -Math.sin(pose.rotate), z: Math.cos(pose.rotate) };
-            strip.shade.style.opacity = String(0.22 * (1 - lambert(normal, lightVector)));
-            count++;
-          }
+      function paintEdge({ overlay, slices }: typeof top, angle: number, bottom: boolean) {
+        const sign = bottom ? 1 : -1;
+        const flatEdge = bottom ? flatHeight : 0;
+        const tangent = rx + flatEdge;
+        // Project each narrow chord as a trapezoid. Adjacent chords share
+        // both endpoints, so the curve carries the same strokes and spacing
+        // continuously across the boundaries between slices.
+        const step = silhouette / SLICES;
+        const count = Math.ceil(angle / step);
+        for (let k = 0; k < count; k++) {
+          const t0 = k * step;
+          const t1 = Math.min(angle, t0 + step);
+          const near = project(t0), far = project(t1);
+          const first = bottom ? near : far;
+          const last = bottom ? far : near;
+          const arcH = erx * (t1 - t0);
+          const y0 = tangent + sign * first.y;
+          const y1 = tangent + sign * last.y;
+          const q0 = 1 / first.scale;
+          const q1 = 1 / last.scale;
+          const ySlope = (q1 * y1 - q0 * y0) / arcH;
+          const qSlope = (q1 - q0) / arcH;
+          const arcTop = offset + flatEdge + sign * erx * (bottom ? t0 : t1);
+          const bleed = (bottom ? k < count - 1 : k > 0) ? SLICE_PAD : 0;
+
+          const slice = slices[k] ?? (slices[k] = makeSlice(overlay));
+          slice.element.hidden = false;
+          slice.element.style.height = `${arcH + bleed}px`;
+          slice.element.style.transformOrigin = '50% 0';
+          slice.element.style.transform = `matrix3d(1,0,0,0,0,${ySlope},0,${qSlope},0,0,1,0,0,${q0 * y0},0,${q0})`;
+          slice.print.style.top = `${-arcTop}px`;
         }
-        for (let i = 0; i < strips.length; i++) {
-          const hidden = i >= count;
-          if (strips[i].element.hidden !== hidden) strips[i].element.hidden = hidden;
-        }
+        for (let k = count; k < slices.length; k++) slices[k].element.hidden = true;
       }
-      // Include the adjoining flat line if it straddles a tangency.
-      paintEdge(top, Math.max(0, offset - extent), offset > 0.5 ? offset + overscan : 0);
-      paintEdge(bottom, offset + flatHeight - overscan, offset < max - 0.5 ? offset + flatHeight + extent : 0);
+
+      paintEdge(top, topAngle, false);
+      paintEdge(bottom, bottomAngle, true);
+      paintChrome(topAngle, bottomAngle, region.clientWidth, flatHeight);
     }
 
     const schedule = () => {
@@ -116,19 +223,31 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
     let measureFrame = 0;
     const queueMeasure = () => {
       measured = false;
-      if (measureFrame || !visible) return;
+      if (disposed || measureFrame || !visible) return;
       measureFrame = requestAnimationFrame(() => {
         measureFrame = 0;
         if (!visible) return;
-        boxes = !reduced.matches && rx > 0 ? measureLines(paper) : [];
-        snapshot = boxes.length ? paper.cloneNode(true) as HTMLElement : null;
-        // Only the original DOM participates in focus, selection and document
-        // links. The curved impressions are paint, with no duplicate IDs.
-        snapshot?.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+        paperLeft = paper.offsetLeft;
+        const overflows = paper.offsetHeight > scrolling.clientHeight;
+        if (!reduced.matches && erx > 0 && overflows && measureLines(paper).length) {
+          const clone = paper.cloneNode(true) as HTMLElement;
+          clone.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+          clone.querySelectorAll('[data-reprint-copy], .hf-prose-copy').forEach((element) => element.remove());
+          // Ensure prose text is fully visible inside curved impressions even if a reprint animation ran.
+          clone.querySelectorAll<HTMLElement>('.hf-prose-text, [data-ink-line]').forEach((el) => {
+            el.style.opacity = '';
+            el.style.transform = '';
+          });
+          copyPrintMetrics(paper, clone);
+          snapshot = clone;
+        } else {
+          snapshot = null;
+        }
         for (const edge of [top, bottom]) {
           edge.overlay.replaceChildren();
-          edge.strips.length = 0;
+          edge.slices.length = 0;
         }
+        lastChromeKey = '';
         measured = true;
         schedule();
       });
@@ -204,7 +323,19 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
     const resize = new ResizeObserver(queueMeasure);
     resize.observe(scrolling);
     resize.observe(paper);
-    const mutations = new MutationObserver(queueMeasure);
+    const mutations = new MutationObserver((records) => {
+      const ignoredOnly = records.every((record) => {
+        const target = record.target instanceof Element ? record.target : record.target.parentElement;
+        if (target?.closest('[data-reprint-copy], .hf-prose-copy')) return true;
+        if (record.type === 'childList') {
+          const touched = [...record.addedNodes, ...record.removedNodes];
+          return touched.length > 0 && touched.every((node) =>
+            node instanceof Element && (node.hasAttribute('data-reprint-copy') || node.classList.contains('hf-prose-copy')));
+        }
+        return false;
+      });
+      if (!ignoredOnly) queueMeasure();
+    });
     mutations.observe(paper, { childList: true, characterData: true, subtree: true, attributes: true });
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -214,6 +345,7 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
     });
     visibility.observe(region);
     document.fonts.addEventListener('loadingdone', queueMeasure);
+    void document.fonts.ready.then(queueMeasure);
     reduced.addEventListener('change', queueMeasure);
     scrolling.addEventListener('scroll', schedule, { passive: true });
     scrolling.addEventListener('keydown', key);
@@ -226,6 +358,7 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
     queueMeasure();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(measureFrame);
       cancelAnimationFrame(frame);
       stopMomentum();
@@ -244,8 +377,9 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
       region.removeEventListener('lostpointercapture', release);
       top.overlay.replaceChildren();
       bottom.overlay.replaceChildren();
+      chrome.replaceChildren();
     };
-  }, [radius, rx, lx, ly, lz]);
+  }, [radius, rx, lx, ly, lz, shadowId]);
 
   return (
     <div className="hoja-roller" ref={root} lang={lang}
@@ -255,8 +389,12 @@ export function Roller({ heightMm, radiusMm, onProgress, children, lang = 'es', 
         <div ref={source} className="hoja-roller-print">{children}</div>
       </div>
       <div className="hoja-roller-edges" aria-hidden="true" inert>
-        <div ref={topCopies} className="hoja-roller-optics hoja-roller-optics-top" />
-        <div ref={bottomCopies} className="hoja-roller-optics hoja-roller-optics-bottom" />
+        <div ref={topCopies} className="hoja-roller-optics hoja-roller-optics-top"
+          style={{ perspective: 'none', background: 'none' }} />
+        <div ref={bottomCopies} className="hoja-roller-optics hoja-roller-optics-bottom"
+          style={{ perspective: 'none', background: 'none' }} />
+        <svg ref={chromeRef} className="hoja-roller-chrome"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
       </div>
       <div className="hoja-roller-grip" aria-hidden="true" title={lang === 'es' ? 'Arrastrar para desplazar' : 'Drag to scroll'} />
     </div>

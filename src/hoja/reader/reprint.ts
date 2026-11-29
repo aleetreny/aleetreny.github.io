@@ -1,5 +1,6 @@
-import { mm, SPRING } from '../tokens';
+import { FACE_GRID, mm, SPRING } from '../tokens';
 
+const BASELINE = mm(FACE_GRID.baseline);
 const STEP = 1 / 120;
 const DURATION = 820;
 const FRAME_COUNT = Math.ceil(DURATION / 1000 / STEP);
@@ -61,17 +62,19 @@ export function prepareReprint(face: HTMLElement, list: HTMLElement, dossier: HT
   };
 
   const rows = [...list.querySelectorAll<HTMLElement>('[data-list-line]')];
-  animate(list, (time) => ({ opacity: 1 - opacity(spring(time - (reduced ? 0 : .065))) }));
+  animate(list, (time) => ({ opacity: 1 - opacity(spring(time * 1.25)) }));
   rows.forEach((row, i) => animate(row, (time) => {
     const progress = spring(time - i * .014);
     return {
       opacity: 1 - opacity(progress),
-      transform: reduced ? 'none' : `translateY(${-mm(2.25) * progress}px)`,
+      transform: reduced ? 'none' : `translateY(${-(BASELINE / 2) * progress}px)`,
     };
   }));
 
   // Give each visible baseline its own impression. The clipped copies are
   // inert and leave the original text, selection and links in the document.
+  const optics = dossier.querySelector<HTMLElement>('.hoja-roller-edges');
+  if (optics) animate(optics, (time) => ({ opacity: opacity(spring(time - (reduced ? 0 : .36))) }));
   const lines = [...dossier.querySelectorAll<HTMLElement>('[data-ink-line]')];
   let lineIndex = 0;
   let copies = 0;
@@ -85,7 +88,7 @@ export function prepareReprint(face: HTMLElement, list: HTMLElement, dossier: HT
       const progress = spring(time - delay(index));
       return {
         opacity: opacity(progress),
-        transform: reduced ? 'none' : `translateY(${mm(4.5) * (1 - progress)}px)`,
+        transform: reduced ? 'none' : `translateY(${BASELINE * (1 - progress)}px)`,
       };
     });
 
@@ -95,6 +98,8 @@ export function prepareReprint(face: HTMLElement, list: HTMLElement, dossier: HT
       for (let i = 0; i < count; i++) {
         const copy = prose.cloneNode(true) as HTMLElement;
         copy.className = 'hf-prose-copy';
+        copy.style.inset = `${prose.offsetTop}px auto auto ${prose.offsetLeft}px`;
+        copy.style.width = getComputedStyle(prose).width;
         copy.inert = true;
         copy.setAttribute('aria-hidden', 'true');
         // The mask is static. Only opacity and position change during a reprint.
@@ -103,7 +108,7 @@ export function prepareReprint(face: HTMLElement, list: HTMLElement, dossier: HT
         marks.push(copy);
         animate(copy, (time) => ({
           opacity: time >= DURATION / 1000 ? 0 : opacity(spring(time - delay(lineIndex + i))) * (1 - opacity(spring(time - catchup))),
-          transform: `translateY(${mm(4.5) * (1 - spring(time - delay(lineIndex + i)))}px)`,
+          transform: `translateY(${BASELINE * (1 - spring(time - delay(lineIndex + i)))}px)`,
         }));
       }
       copies += count;
@@ -112,7 +117,10 @@ export function prepareReprint(face: HTMLElement, list: HTMLElement, dossier: HT
     }
     lineIndex += Math.max(1, count);
   }
-  animate(destination, (time) => ({ opacity: opacity(spring(time - (travel ? .3 : .08))) }));
+  // At handoff both impressions are at the same position and scale. Keeping
+  // only one visible avoids printing two baselines during the crossover.
+  const handoff = .52;
+  animate(destination, (time) => ({ opacity: travel ? Number(time >= handoff) : opacity(spring(time - .08)) }));
 
   if (travel && source) {
     const from = position(source, face);
@@ -131,10 +139,11 @@ export function prepareReprint(face: HTMLElement, list: HTMLElement, dossier: HT
     marks.push(twin);
     animate(source, (time) => ({ opacity: 1 - opacity(spring(time)) }));
     animate(twin, (time) => {
-      const progress = spring(time);
+      const progress = time >= handoff ? 1 : spring(time);
       const k = scale + (1 - scale) * progress;
       return {
-        opacity: opacity(spring(time)) * (1 - opacity(spring(time - .28))),
+        opacity: time >= handoff ? 0 : opacity(spring(time * 2)),
+        color: `color-mix(in srgb, var(--ink-navy) ${opacity(progress) * 100}%, var(--ink-blue))`,
         transform: `translate(${(from.x - to.x) * (1 - progress)}px, ${(from.y - to.y) * (1 - progress)}px) scale(${k})`,
       };
     });
