@@ -1,0 +1,76 @@
+import { useState, useSyncExternalStore } from 'react';
+import { ObjectFrame } from '../objects/kit/ObjectFrame';
+import type { RegisteredObject } from '../objects/registry';
+import { tx, type Lang } from '../i18n';
+import type { LiveTable, PlacedSplat } from './services';
+import { InkMarks } from './InkMarks';
+
+type State = { active: boolean; pxPerMm: number };
+export class ObjectActivity {
+  private state: State = { active: false, pxPerMm: 1 };
+  private readonly listeners = new Set<() => void>();
+  get = () => this.state;
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => { this.listeners.delete(fn); };
+  };
+  set(state: State) {
+    if (this.state.active === state.active && this.state.pxPerMm === state.pxPerMm) return;
+    this.state = state;
+    this.listeners.forEach((fn) => fn());
+  }
+}
+
+type TileProps = {
+  object: RegisteredObject;
+  i: number;
+  lang: Lang;
+  table: LiveTable;
+  marks: readonly PlacedSplat[];
+  reduced: boolean;
+};
+function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm }: TileProps & State) {
+  const [seen, setSeen] = useState(active);
+  if (active && !seen) setSeen(true);
+  const mounted = !object.meta.heavy || seen || active;
+  return (
+    <ObjectFrame meta={object.meta} index={i + 1} lang={lang}>
+      {mounted && <object.Component active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
+      <InkMarks marks={marks} kind="object" id={object.meta.kind} />
+    </ObjectFrame>
+  );
+}
+
+function DesktopTile(props: TileProps & { activity: ObjectActivity }) {
+  const state = useSyncExternalStore(props.activity.subscribe, props.activity.get);
+  const { i, object: { meta }, lang } = props;
+  return (
+    <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} inert={!state.active}>
+      <Tile {...props} {...state} />
+      <button type="button" className="hoja-object-grab" data-object-grab={meta.kind}
+        aria-label={`${lang === 'es' ? 'Mover' : 'Move'} ${tx(meta.name, lang)}`}
+        title={lang === 'es' ? 'Arrastrar o usar las flechas' : 'Drag or use arrow keys'}>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 1v14M1 8h14M6 3l2-2 2 2M6 13l2 2 2-2M3 6 1 8l2 2m10-4 2 2-2 2" stroke="currentColor" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+export function ObjectLayer({
+  objects, activities, ...props
+}: Omit<TileProps, 'i' | 'object'> & { objects: readonly RegisteredObject[]; activities: Map<string, ObjectActivity> }) {
+  return (
+    <div className="hoja-table-plane" data-table-plane>
+      <InkMarks marks={props.marks} kind="table" />
+      {objects.map((object, i) => (
+        <DesktopTile key={object.meta.kind} object={object} i={i} activity={activities.get(object.meta.kind)!} {...props} />
+      ))}
+    </div>
+  );
+}
+
+export function PhoneObject(props: TileProps & State) {
+  return <Tile {...props} />;
+}
