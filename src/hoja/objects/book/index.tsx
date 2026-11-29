@@ -89,8 +89,14 @@ function ClosedClothCover({ lang, ribbonSpread }: { lang: Lang; ribbonSpread: nu
         ))}
 
         {/* Woven cotton headband & tailband hints at top/bottom of spine */}
-        <rect x={2} y={0.8} width={8} height={1.2} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.2} />
-        <rect x={2} y={BOOK_H - 2} width={8} height={1.2} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.2} />
+        <rect x={2} y={0.8} width={9.5} height={1.3} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.2} />
+        {[3.4, 5.2, 7.0, 8.8, 10.4].map((x) => (
+          <line key={`hb-${x}`} x1={x} y1={0.8} x2={x} y2={2.1} stroke={INK.blue} strokeWidth={0.35} />
+        ))}
+        <rect x={2} y={BOOK_H - 2.1} width={9.5} height={1.3} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.2} />
+        {[3.4, 5.2, 7.0, 8.8, 10.4].map((x) => (
+          <line key={`tb-${x}`} x1={x} y1={BOOK_H - 2.1} x2={x} y2={BOOK_H - 0.8} stroke={INK.blue} strokeWidth={0.35} />
+        ))}
 
         {/* Hardcover cloth board */}
         <rect
@@ -892,22 +898,23 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
             >
               {onRibbon ? (
                 <g>
-                  {/* Soft organic S-curve cast shadow */}
+                  {/* Soft organic S-curve cast shadow draping gently left of spine
+                      so the V-tail sits cleanly in the gap clear of both caption and controls */}
                   <path
-                    d={`M${LEAF_W + 0.6},-2 C${LEAF_W + 4.5},36 ${LEAF_W + 1.5},82 ${LEAF_W + 14.5},${LEAF_H + 10.5} L${LEAF_W + 12.6},${LEAF_H + 8.3} L${LEAF_W + 10.9},${LEAF_H + 10.5} C${LEAF_W - 1.8},82 ${LEAF_W + 1.2},36 ${LEAF_W - 2.6},-2 Z`}
+                    d={`M${LEAF_W + 1.4},-2 C${LEAF_W - 2.2},36 ${LEAF_W + 0.5},82 ${LEAF_W - 11.5},${LEAF_H + 9.5} L${LEAF_W - 13.4},${LEAF_H + 7.4} L${LEAF_W - 15.1},${LEAF_H + 9.5} C${LEAF_W - 3.0},82 ${LEAF_W - 5.4},36 ${LEAF_W - 1.8},-2 Z`}
                     fill={INK.navy}
                     opacity={0.14}
                     transform="translate(1.2, 1.5)"
                   />
                   {/* Active silk ribbon in lime with fine selvedge edges (L3: selected state) */}
                   <path
-                    d={`M${LEAF_W + 0.6},-2 C${LEAF_W + 4.5},36 ${LEAF_W + 1.5},82 ${LEAF_W + 14.5},${LEAF_H + 10.5} L${LEAF_W + 12.6},${LEAF_H + 8.3} L${LEAF_W + 10.9},${LEAF_H + 10.5} C${LEAF_W - 1.8},82 ${LEAF_W + 1.2},36 ${LEAF_W - 2.6},-2 Z`}
+                    d={`M${LEAF_W + 1.4},-2 C${LEAF_W - 2.2},36 ${LEAF_W + 0.5},82 ${LEAF_W - 11.5},${LEAF_H + 9.5} L${LEAF_W - 13.4},${LEAF_H + 7.4} L${LEAF_W - 15.1},${LEAF_H + 9.5} C${LEAF_W - 3.0},82 ${LEAF_W - 5.4},36 ${LEAF_W - 1.8},-2 Z`}
                     fill={INK.lime}
                     stroke={INK.navy}
                     strokeWidth={0.25}
                   />
                   <path
-                    d={`M${LEAF_W - 0.9},-2 C${LEAF_W + 2.8},36 ${LEAF_W - 0.1},82 ${LEAF_W + 12.6},${LEAF_H + 8.3}`}
+                    d={`M${LEAF_W - 0.2},-2 C${LEAF_W - 3.8},36 ${LEAF_W - 1.2},82 ${LEAF_W - 13.3},${LEAF_H + 7.4}`}
                     fill="none"
                     stroke={INK.navy}
                     strokeWidth={0.14}

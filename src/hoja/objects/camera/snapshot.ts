@@ -237,10 +237,10 @@ export function printStackTransform(
   const slotStartY = CAM_H - PRINT_H + 8; // tucked inside camera body
   const slotOutY = CAM_H + 5;
 
-  // Resting stack beside the camera (x = 116 mm rightward)
+  // Resting stack beside the camera (x = 118 mm rightward, slightly fanned so stacked prints peek clearly)
   const restAngles = [-2.4, 1.8, -1.2, 2.5, -0.6];
-  const restX = CAM_W + 10 + stackSlot * 5.5;
-  const restY = 3 + stackSlot * 4.2;
+  const restX = CAM_W + 10 + stackSlot * 9;
+  const restY = 3 + stackSlot * 5.2;
   const restRot = restAngles[stackSlot % restAngles.length];
 
   if (p < 0.42) {

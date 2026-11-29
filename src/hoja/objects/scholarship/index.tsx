@@ -404,6 +404,11 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
             style={{ display: 'block', overflow: 'visible' }}
             aria-hidden="true"
           >
+            <defs>
+              <pattern id="schol-flap-laid" width="12" height="2.4" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="1.2" x2="12" y2="1.2" stroke={TINT.line} strokeWidth="0.14" opacity="0.5" />
+              </pattern>
+            </defs>
             {/* Subtle cast shadow beneath triangular flap onto envelope body */}
             <path
               d={`M0,0 L${ENV_W},0 L${ENV_W / 2 + 3.5},61.5 Q${ENV_W / 2},64.8 ${ENV_W / 2 - 3.5},61.5 Z`}
@@ -417,6 +422,10 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
               fill={PAPER}
               stroke={INK.navy}
               strokeWidth={0.25}
+            />
+            <path
+              d={`M0.125,0.125 L${ENV_W - 0.125},0.125 L${ENV_W / 2 + 3.5},61.2 Q${ENV_W / 2},64.4 ${ENV_W / 2 - 3.5},61.2 Z`}
+              fill="url(#schol-flap-laid)"
             />
             {/* Delicate inner deckle/crease border */}
             <path
@@ -808,8 +817,8 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
               >
                 <circle cx={0} cy={0} r={6.8} fill="none" stroke={TINT.fieldLine} strokeWidth={0.28} />
                 <circle cx={0} cy={0} r={5.4} fill="none" stroke={TINT.line} strokeWidth={0.22} strokeDasharray="0.8 0.8" />
-                <text x={0} y={1.1} textAnchor="middle" fontFamily={FONT.code} fontSize={2.4} fill={TINT.fieldLine}>
-                  C6 · A5
+                <text x={0} y={1.1} textAnchor="middle" fontFamily={FONT.code} fontSize={2.2} fill={TINT.fieldLine}>
+                  C6 · 3×60
                 </text>
               </svg>
 

@@ -576,7 +576,27 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
             zIndex: 4,
           }}
         >
-          <path d={currentOutline} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
+          {/* Sheet body: dashed along untorn perforation, serrated solid contour once tearing */}
+          <path d={currentOutline} fill={PAPER} stroke={tearProgress > 0.01 ? INK.navy : 'none'} strokeWidth={0.25} />
+          {tearProgress <= 0.01 && (
+            <>
+              <path
+                d={`M0,0 V${SHEET_H} H${PAD_W} V0`}
+                fill="none"
+                stroke={INK.navy}
+                strokeWidth={0.25}
+              />
+              <line
+                x1={0.8}
+                y1={0}
+                x2={PAD_W - 0.8}
+                y2={0}
+                stroke={TINT.muted}
+                strokeWidth={0.25}
+                strokeDasharray="1.05 0.95"
+              />
+            </>
+          )}
           <SheetRules />
 
           {/* Subtle watermark hint when blank */}

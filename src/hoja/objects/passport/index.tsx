@@ -85,7 +85,7 @@ function RubberStamp({
   const fullPlace = place.length > 16 ? `${place.slice(0, 15)}·` : place;
   const placeSizeRound = fullPlace.length > 11 ? 1.55 : fullPlace.length > 8 ? 1.75 : 2.05;
   const placeSizeRect = fullPlace.length > 12 ? 2.65 : fullPlace.length > 9 ? 3.05 : 3.45;
-  const placeSizeOval = fullPlace.length > 11 ? 1.55 : fullPlace.length > 8 ? 1.8 : 2.0;
+  const placeSizeOval = fullPlace.length > 11 ? 1.4 : fullPlace.length > 8 ? 1.72 : 2.0;
   const placeSizeShield = fullPlace.length > 10 ? 2.15 : 2.75;
   const w = stamp.w;
   const h = stamp.h;
@@ -572,7 +572,7 @@ function PassportLeaf({
               fontSize={3.2}
               letterSpacing={1.1}
               fill={INK.lime}
-              opacity={0.78}
+              opacity={0.58}
             >
               TD3 · {folioStr}
             </text>
