@@ -6,7 +6,7 @@
 // bloom via parametric petals and golden-angle stamens, and presses it back.
 // Under UV light, bee-visible nectar guides fluoresce lime at the petal claws.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';

@@ -8,7 +8,7 @@
 //   4. Visual alarm: flashing lime/navy diagonal caution hatch
 //   5. Gravity goes: emits `gravity-off` and floats weightlessly, then resets
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
 import { shadowOffset } from '../kit/shadow';

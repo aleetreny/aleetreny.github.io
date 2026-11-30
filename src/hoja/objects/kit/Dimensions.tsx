@@ -3,7 +3,8 @@
 // Drawn in navy hairline (0.18 mm) with filled arrowheads, the label set in
 // JetBrains Mono at 6 pt, centred on the dimension line and lifted off it.
 // Coordinates are the object's own millimetres; the SVG is laid over the
-// object at world scale (1 mm = MM px).
+// object at world scale (1 mm = MM px). Circular diameters are always
+// dimensioned outside the circle with tangent extension lines, never across it.
 
 import { memo } from 'react';
 import { FONT, INK, MM, PAPER, pt } from '../../tokens';
@@ -13,6 +14,7 @@ const HAIR = 0.18;
 const ARROW = 1.6;
 const EXT_GAP = 0.8;
 const EXT_OVER = 1.4;
+export const DIAMETER_OFFSET = 5;
 
 function arrowHead(x: number, y: number, ux: number, uy: number) {
   const px = -uy;
@@ -71,21 +73,56 @@ function Linear({ d }: { d: Extract<Dimension, { kind: 'linear' }> }) {
   );
 }
 
-function Radial({ d }: { d: Extract<Dimension, { kind: 'diameter' | 'radius' }> }) {
+/** Tangent-parallel external geometry for a circular diameter dimension.
+ *  Every segment lies strictly outside the circle of radius `d.r`. */
+export function diameterGeometry(d: Extract<Dimension, { kind: 'diameter' }>) {
   const [cx, cy] = d.centre;
-  const ux = Math.cos(d.angle);
-  const uy = Math.sin(d.angle);
-  const end = { x: cx + ux * d.r, y: cy + uy * d.r };
-  const start = d.kind === 'diameter' ? { x: cx - ux * d.r, y: cy - uy * d.r } : { x: cx, y: cy };
+  const ox = Math.cos(d.angle);
+  const oy = Math.sin(d.angle);
+  const tx = -oy;
+  const ty = ox;
+  const standOff = d.r + (d.offset ?? DIAMETER_OFFSET);
+  const p1 = { x: cx - tx * d.r, y: cy - ty * d.r };
+  const p2 = { x: cx + tx * d.r, y: cy + ty * d.r };
+  const a = { x: p1.x + ox * standOff, y: p1.y + oy * standOff };
+  const b = { x: p2.x + ox * standOff, y: p2.y + oy * standOff };
+  const ext1Start = { x: p1.x + ox * EXT_GAP, y: p1.y + oy * EXT_GAP };
+  const ext1End = { x: a.x + ox * EXT_OVER, y: a.y + oy * EXT_OVER };
+  const ext2Start = { x: p2.x + ox * EXT_GAP, y: p2.y + oy * EXT_GAP };
+  const ext2End = { x: b.x + ox * EXT_OVER, y: b.y + oy * EXT_OVER };
+  return { ox, oy, tx, ty, a, b, ext1Start, ext1End, ext2Start, ext2End, lineAngle: Math.atan2(ty, tx) };
+}
+
+function Diameter({ d }: { d: Extract<Dimension, { kind: 'diameter' }> }) {
+  const g = diameterGeometry(d);
   return (
     <g>
-      <path d={`M${start.x},${start.y} L${end.x},${end.y}`} stroke={INK.navy} strokeWidth={HAIR} />
       <path
-        d={`${arrowHead(end.x, end.y, ux, uy)}${d.kind === 'diameter' ? ` ${arrowHead(start.x, start.y, -ux, -uy)}` : ''}`}
-        fill={INK.navy}
+        d={`M${g.ext1Start.x},${g.ext1Start.y} L${g.ext1End.x},${g.ext1End.y}
+            M${g.ext2Start.x},${g.ext2Start.y} L${g.ext2End.x},${g.ext2End.y}
+            M${g.a.x},${g.a.y} L${g.b.x},${g.b.y}`}
+        stroke={INK.navy}
+        strokeWidth={HAIR}
+        fill="none"
       />
-      {d.kind === 'radius' && <circle cx={cx} cy={cy} r={0.35} fill={INK.navy} />}
-      <Label x={(start.x + end.x) / 2} y={(start.y + end.y) / 2} angle={d.angle} text={d.label} />
+      <path d={`${arrowHead(g.a.x, g.a.y, -g.tx, -g.ty)} ${arrowHead(g.b.x, g.b.y, g.tx, g.ty)}`} fill={INK.navy} />
+      <Label x={(g.a.x + g.b.x) / 2} y={(g.a.y + g.b.y) / 2} angle={g.lineAngle} text={d.label} />
+    </g>
+  );
+}
+
+function Radius({ d }: { d: Extract<Dimension, { kind: 'radius' }> }) {
+  const [cx, cy] = d.centre;
+  const ox = Math.cos(d.angle);
+  const oy = Math.sin(d.angle);
+  const rim = { x: cx + ox * d.r, y: cy + oy * d.r };
+  const lead = d.offset ?? 7;
+  const outer = { x: rim.x + ox * lead, y: rim.y + oy * lead };
+  return (
+    <g>
+      <path d={`M${rim.x},${rim.y} L${outer.x},${outer.y}`} stroke={INK.navy} strokeWidth={HAIR} fill="none" />
+      <path d={arrowHead(rim.x, rim.y, -ox, -oy)} fill={INK.navy} />
+      <Label x={(rim.x + outer.x) / 2} y={(rim.y + outer.y) / 2} angle={d.angle} text={d.label} />
     </g>
   );
 }
@@ -108,7 +145,11 @@ export const Dimensions = memo(function Dimensions({ dims, w, h, visible }: { di
         transition: 'opacity 220ms ease',
       }}
     >
-      {dims.map((d, i) => (d.kind === 'linear' ? <Linear key={i} d={d} /> : <Radial key={i} d={d} />))}
+      {dims.map((d, i) => (
+        d.kind === 'linear' ? <Linear key={i} d={d} />
+          : d.kind === 'diameter' ? <Diameter key={i} d={d} />
+            : <Radius key={i} d={d} />
+      ))}
     </svg>
   );
 });

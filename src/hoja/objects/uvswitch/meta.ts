@@ -21,6 +21,7 @@ export const meta: ObjectMeta = {
   size: { w: 86, h: 86 },
   scale: 'real',
   uv: true,
+  direct: true,
   dims: [
     { kind: 'linear', from: [0, 0], to: [86, 0], offset: -9, label: '86 mm' },
     { kind: 'linear', from: [13, 0], to: [73, 0], offset: -4, label: '60 mm' },

@@ -6,7 +6,7 @@
 // running a Newtonian gravity probe game. Controls: pointer (pad or LCD) and
 // arrow keys when focused. Pauses whenever `active` is false.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { tx, type Lang } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';

@@ -22,6 +22,6 @@ export const meta: ObjectMeta = {
   scale: 'real',
   heavy: true,
   dims: [
-    { kind: 'linear', from: [0, 60], to: [120, 60], offset: -65, label: 'Ø 120 mm' },
+    { kind: 'diameter', centre: [60, 60], r: 60, angle: -Math.PI / 2, label: 'Ø 120 mm' },
   ],
 };
