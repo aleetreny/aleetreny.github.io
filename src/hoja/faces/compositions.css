@@ -34,7 +34,7 @@
 .hf-section-photo figcaption { margin-top: calc(var(--hf-b) / 4); }
 
 /* A1 · The folded packet and its dimensioned index */
-[data-recto="A1"] .hf-numeral, .hf-cv .hf-numeral { color: var(--tint-paper-soft); }
+[data-recto="A1"] .hf-numeral { display: none; }
 .hf-cover { top: calc(3 * var(--hf-b)); }
 .hf-cover-mast {
   display: flex;
