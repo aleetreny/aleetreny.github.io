@@ -21,7 +21,13 @@
   font-family: var(--font-text);
   line-height: 1.15;
 }
+.hp-crop {
+  background-image: var(--hoja-poster-plate-motion, var(--hoja-poster-plate, none));
+}
 .hp-sheet { position: relative; background-size: 100% 100%; overflow: visible; }
+.hoja-poster-overlay[data-moving] .hp-sheet {
+  background-image: var(--hoja-poster-plate-motion, var(--hoja-poster-plate, none));
+}
 .hp-crop :is(h1, h2, p, dl, dd, ol, figure), .hp-sheet :is(h1, h2, p, dl, dd, ol, figure) { margin: 0; padding: 0; }
 .hp-crop button, .hp-sheet button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .hp-crop .hp-mark, .hp-sheet .hp-mark { background: var(--ink-navy); }

@@ -55,7 +55,7 @@
 
 .hoja-table-plane, .hoja-table-ink { width: 0; height: 0; }
 .hoja-table-ink { z-index: 1; }
-.hoja-paper-layer { z-index: 2; }
+.hoja-paper-layer { z-index: 2; contain: layout style; }
 
 .hoja-object {
   position: absolute;
@@ -66,6 +66,7 @@
   transform-origin: 0 0;
   pointer-events: auto;
   overflow: visible;
+  contain: layout style;
 }
 .hoja-object[data-raised],
 [data-route="table"] .hoja-object:has([data-table-detail], [data-table-lifted]) { z-index: 3; }
@@ -103,6 +104,7 @@
   transform-origin: 0 0;
   overflow: hidden;
   pointer-events: auto;
+  contain: strict;
   isolation: isolate;
   cursor: zoom-in;
 }
@@ -112,8 +114,8 @@
 
 .hoja-paper-face[data-culled] {
   visibility: hidden;
-  content-visibility: hidden;
   pointer-events: none;
+  transform: translate3d(-100000px, 0, 0);
 }
 
 .hoja-bound-print { position: relative; }
@@ -126,8 +128,14 @@
   height: calc(841 * var(--mm));
   transform-origin: 0 0;
   pointer-events: auto;
+  contain: layout style paint;
+  isolation: isolate;
 }
-.hoja-poster-overlay[hidden] { display: none; }
+.hoja-poster-overlay[data-culled] {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-100000px, 0, 0);
+}
 .hoja-paper-layer[data-poster-flat] .hp-crop { visibility: hidden; }
 /* The lamp: on a face route the rest of the paper falls back into the table. */
 .hoja-paper-face::after {
