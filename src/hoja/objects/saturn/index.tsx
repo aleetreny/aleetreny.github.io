@@ -34,7 +34,7 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
   const particles = useMemo(() => createRingParticles(460), []);
   const fragments = useMemo(() => createMoonFragments(26), []);
 
-  const [moonR, setMoonR] = useState(2.65); // starts outside Roche limit (2.21 R_S)
+  const [moonR, setMoonR] = useState(2.65); // starts outside the fluid Roche limit
   const [tiltDeg, setTiltDeg] = useState(32); // 26.7° realistic axial view up to 78° polar
   const [running, setRunning] = useState(true);
   const timeRef = useRef(0);
@@ -98,7 +98,7 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
         ctx.lineWidth = 0.24;
         ctx.stroke();
 
-        // Fluid Roche limit dashed ring (d_R ≈ 2.21 R_S)
+        // Fluid Roche limit dashed ring
         ctx.setLineDash([0.7, 0.9]);
         ctx.beginPath();
         ctx.ellipse(0, 0, ROCHE_LIMIT_RS * RS_MM, ROCHE_LIMIT_RS * RS_MM * sinTilt, 0, startA, endA);
