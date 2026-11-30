@@ -4,7 +4,7 @@ import { tx, type Lang } from '../i18n';
 import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET, mm } from '../tokens';
 import {
-  boxes, countryIndex, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks, years,
+  boxes, countryIndex, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks, stampsPerYear, years,
   type Box, type PlaceMark,
 } from './landscape';
 import { preparePosterPlate } from './plate';
@@ -70,6 +70,20 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
       {shows(markBox(mark.world, 40)) &&
         <Mark mark={mark} at={mark.world} size={MARK.world} crop={crop} lang={lang} onRead={onRead} kind="world" />}
     </span>)}
+
+    {shows(boxes.perYear) && <section className="hp-per-year" style={place(boxes.perYear, crop)}>
+      <h2>{tx(posterText.perYear, lang)} <code>{years}</code></h2>
+      <ol>
+        {stampsPerYear.map(({ year, marks }) => <li key={year} data-peak={marks.length === Math.max(...stampsPerYear.map((y) => y.marks.length)) ? '' : undefined}>
+          <strong>{marks.length}</strong>
+          <span className="hp-per-year-units">
+            {marks.map(({ slug, stamp }) => <button key={slug} type="button" onClick={() => onRead(slug)}
+              aria-label={`${tx(stamp.city, lang) || tx(stamp.place, lang)} · ${year}`} />)}
+          </span>
+          <code>{year}</code>
+        </li>)}
+      </ol>
+    </section>}
 
     {shows(boxes.index) && <section className="hp-index" style={place(boxes.index, crop)}>
       <h2>{tx(posterText.index, lang)} <code>{countries}</code></h2>

@@ -12,7 +12,8 @@ const RIGHT_W = POSTER.w - MARGIN - RIGHT_X;
 
 export const boxes = {
   title: { x: MARGIN, y: 26, w: LEFT_W, h: 140 },
-  europe: { x: MARGIN, y: 200, w: LEFT_W, h: POSTER.h - 26 - 200 },
+  europe: { x: MARGIN, y: 200, w: LEFT_W, h: 492 },
+  perYear: { x: MARGIN, y: 716, w: LEFT_W, h: POSTER.h - 26 - 716 },
   stats: { x: RIGHT_X, y: 26, w: RIGHT_W, h: 140 },
   world: { x: RIGHT_X, y: 200, w: RIGHT_W, h: 222 },
   index: { x: RIGHT_X, y: 446, w: RIGHT_W, h: POSTER.h - 26 - 446 },
