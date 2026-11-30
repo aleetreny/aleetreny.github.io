@@ -2,7 +2,7 @@
 //   1. Café Wall illusion (Gregory & Heard, 1979): strictly parallel horizontal
 //      mortar lines (slope = 0.000°) appear tilted when staggered dark/light
 //      tiles are separated by mid-luminance mortar.
-//   2. Simultaneous luminance contrast (retinal lateral inhibition): two
+//   2. Simultaneous luminance contrast: two
 //      photometrically identical patches (ΔL = 0.0) appear markedly lighter
 //      against a navy surround than against a white surround.
 
@@ -45,7 +45,7 @@ export function relativeLuminance(hex: string): number {
   const n = Number.parseInt(hex.slice(1), 16);
   const chan = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
     const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2];
 }

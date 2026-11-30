@@ -11,8 +11,8 @@ export const meta: ObjectMeta = {
   caption: bi('Líneas paralelas y luminancia idéntica verificables.', 'Strictly parallel lines and equal luminance you can verify.'),
   info: {
     what: {
-      es: 'Dos efectos reales de la corteza visual: en el muro del café líneas perfectamente paralelas parecen inclinadas; en contraste simultáneo dos tonos idénticos parecen distintos.',
-      en: 'Two real visual-cortex effects: in the Café Wall illusion strictly parallel lines look wedged; in simultaneous contrast two identical shades look different.',
+      es: 'Dos efectos de percepción visual: en el muro del café líneas perfectamente paralelas parecen inclinadas; en contraste simultáneo dos tonos idénticos parecen distintos.',
+      en: 'Two visual perception effects: in the Café Wall illusion strictly parallel lines look wedged; in simultaneous contrast two identical shades look different.',
     },
     how: {
       es: 'Alterna entre Café Wall y Contraste, mueve el desfase y pulsa Verificar o Puente para romper la ilusión.',
