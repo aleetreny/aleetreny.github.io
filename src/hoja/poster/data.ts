@@ -1,7 +1,7 @@
 import { snapshotSettings } from '../content/snapshot';
 import imageManifest from '../../content/board-images.json';
 import { bi, type Bi } from '../i18n';
-import type { LonLat } from './geography';
+export type LonLat = [longitude: number, latitude: number];
 
 type Stamp = {
   id: string;

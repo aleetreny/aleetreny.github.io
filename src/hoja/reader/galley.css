@@ -47,10 +47,13 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  outline: none;
   padding: 40px 52px 72px 34px;
 }
 .hg-strip::-webkit-scrollbar { display: none; }
+/* Focus is put on the strip so the keys scroll it; that is not a visit. */
+.hg-strip:focus { outline: none; }
+.hg-strip:focus-visible { outline: none; }
+.hg-paper:has(.hg-strip:focus-visible) .hg-rule { border-right: 2px solid var(--ink-blue); }
 
 /* A millimetre rule down the left edge. Minor ticks every 8 px, major every
    40 px; the ultramarine run grows with what has been read. */

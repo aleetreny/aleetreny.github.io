@@ -8,6 +8,8 @@ import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
 import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHref, type TextLink } from '../../lib/rich-text';
 import { describeEntry, entryBySlug, faceForEntry, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
+import { photoSource } from '../poster/data';
+import { photoFrames, posterText, stampMarks } from '../poster/landscape';
 import './galley.css';
 
 type Read = (slug: string | null) => void;
@@ -131,7 +133,8 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
     strip.current?.scrollTo({ top: 0 });
     strip.current?.focus({ preventScroll: true });
   }, [slug]);
-  if (!entry) return null;
+  const poster = !entry && /^(stamp|photo):/.test(slug);
+  if (!entry && !poster) return null;
   return <aside className="hg-galley" data-phone={phone ? '' : undefined} aria-labelledby={titleId}
     onKeyDown={(event) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -142,7 +145,9 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
     <div className="hg-paper" key={slug}>
       <Rule strip={strip} />
       <div className="hg-strip" ref={strip} tabIndex={-1} data-native-scroll>
-        <Proof entry={entry} siblings={siblings} face={face} lang={lang} onRead={onRead} titleId={titleId} />
+        {entry
+          ? <Proof entry={entry} siblings={siblings} face={face} lang={lang} onRead={onRead} titleId={titleId} />
+          : <PosterProof slug={slug} siblings={siblings} lang={lang} onRead={onRead} titleId={titleId} />}
       </div>
       <button type="button" className="hg-close" onClick={() => onRead(null)}
         aria-label={tx(bi('Cerrar la lectura', 'Close reading'), lang)}>
@@ -182,6 +187,51 @@ function Proof({ entry, siblings, face, lang, onRead, titleId }: {
       </button> : <button type="button" className="hg-next" onClick={() => onRead(null)}>
         <span>{tx(bi('Fin del dossier', 'End of dossier'), lang)}</span><strong>{tx(bi('Volver a la hoja', 'Back to the sheet'), lang)}</strong>
       </button>}
+    </footer>
+  </article>;
+}
+
+/** A stamp or a contact-sheet frame from the poster, printed large. */
+function PosterProof({ slug, siblings, lang, onRead, titleId }: {
+  slug: string; siblings: string[]; lang: Lang; onRead: Read; titleId: string;
+}) {
+  const mark = stampMarks.find((item) => item.slug === slug);
+  const frame = photoFrames.find((item) => item.slug === slug);
+  const index = siblings.indexOf(slug);
+  const step = (by: number) => siblings[(index + by + siblings.length) % siblings.length];
+  const nameOf = (other: string) => {
+    const stamp = stampMarks.find((item) => item.slug === other)?.stamp;
+    if (stamp) return tx(stamp.city, lang) || tx(stamp.place, lang);
+    const photo = photoFrames.find((item) => item.slug === other);
+    return photo ? `${tx(posterText.sheet, lang)} ${String(photo.n).padStart(2, '0')}` : '';
+  };
+  const stamp = mark?.stamp;
+  const title = stamp ? tx(stamp.city, lang) || tx(stamp.place, lang) : nameOf(slug);
+  const url = stamp?.assetUrl ?? frame?.photo.assetUrl;
+  const note = stamp ? tx(stamp.note, lang) : tx(frame?.photo.caption, lang);
+  return <article className="hg-proof" lang={lang}>
+    <header className="hg-head">
+      <p className="hg-kicker">
+        <code>{stamp ? `${stamp.code} · ${stamp.year}` : `${String(frame?.n ?? 0).padStart(2, '0')}/${String(photoFrames.length).padStart(2, '0')}`}</code>
+        <span>{stamp ? tx(bi('Sello de pasaporte', 'Passport stamp'), lang) : tx(posterText.sheet, lang)}</span>
+      </p>
+      <h2 id={titleId}>{title}</h2>
+      {stamp && <p className="hg-meta"><span>{tx(stamp.place, lang)}</span><span>{stamp.year}</span></p>}
+    </header>
+    <div className="hg-body">
+      {url && <figure className="hg-figure">
+        <img src={photoSource(url, true)} alt={title} decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
+        <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
+      </figure>}
+      {note && <p className="hg-lede">{note}</p>}
+    </div>
+    <footer className="hg-foot">
+      <button type="button" onClick={() => onRead(step(-1))}>
+        <span>{tx(bi('← Anterior', '← Previous'), lang)}</span><strong>{nameOf(step(-1))}</strong>
+      </button>
+      <button type="button" className="hg-next" onClick={() => onRead(step(1))}>
+        <span>{tx(bi('Siguiente →', 'Next →'), lang)}</span><strong>{nameOf(step(1))}</strong>
+      </button>
     </footer>
   </article>;
 }

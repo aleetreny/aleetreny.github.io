@@ -1,64 +1,59 @@
-import { geoGraticule, geoPath } from 'd3-geo';
+import { geoGraticule, geoPath, type GeoProjection } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import atlasUrl from 'world-atlas/countries-50m.json?url';
-import { INK, SHEET } from '../tokens';
-import { boxAt, clearOfCrease } from './geometry';
-import { maps, regions } from './geography';
-import { frame, nearestEdge, stampTiles } from './layout';
+import { INK } from '../tokens';
+import { boxes, europeProjection, POSTER, worldProjection, type Box } from './landscape';
 
-const n = (value: number) => value.toFixed(3);
-const rect = ({ x, y, w, h }: typeof frame) => `x="${x}" y="${y}" width="${w}" height="${h}"`;
+// One vector plate for the whole poster: coastlines, borders, graticules and
+// frames. Every verso face shows its crop of the same decoded image, so the
+// geography is drawn once. Text, marks and photographs stay live in the DOM.
+// It is prepared after the first paint and only ever blocks the poster.
 
-const drawMaps = (land: object, borders: object) => regions.map((region) => {
-  const { projection, frame, step } = maps[region];
-  const path = geoPath(projection);
-  const graticule = geoGraticule().stepMajor([step, step]).stepMinor([step, step]);
+const rect = ({ x, y, w, h }: Box) => `x="${x}" y="${y}" width="${w}" height="${h}"`;
+const LAND = '#e3e9f8';
+const SEA = '#ffffff';
+
+function map(projection: GeoProjection, box: Box, land: object, borders: object, step: number, detail: number) {
+  const path = geoPath(projection.precision(detail));
+  const graticule = geoGraticule().step([step, step]).extentMinor([[-180, -80], [180, 85]]);
   return `
-    <path d="${path(land)}" fill="url(#dots)" />
-    <path d="${path(borders)}" fill="none" stroke="${INK.blue}" stroke-width=".23" opacity=".48" />
-    <path d="${path(graticule())}" fill="none" stroke="${INK.navy}" stroke-width=".21" opacity=".30" />
-    <rect ${rect(frame)} fill="none" stroke="${INK.navy}" stroke-width=".25" />
-  `;
-}).join('');
+    <rect ${rect(box)} fill="${SEA}" />
+    <path d="${path(graticule())}" fill="none" stroke="${INK.blue}" stroke-width=".35" opacity=".22" />
+    <path d="${path(land)}" fill="${LAND}" stroke="${INK.navy}" stroke-width=".45" stroke-linejoin="round" />
+    <path d="${path(borders)}" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" />
+    <path d="${path(borders)}" fill="none" stroke="${INK.navy}" stroke-width=".3" opacity=".35" />
+    <rect ${rect(box)} fill="none" stroke="${INK.navy}" stroke-width=".6" />`;
+}
 
-const leaders = stampTiles.map(({ origin, point, label }) => {
-  const end = nearestEdge(label, point);
-  const originVisible = clearOfCrease(boxAt(origin, 1.8));
-  const offset = Math.hypot(origin[0] - point[0], origin[1] - point[1]) > 0.1;
-  const mapTie = `M${origin.map(n).join(',')}L${point.map(n).join(',')}`;
-  const labelTie = `M${point.map(n).join(',')}L${end.map(n).join(',')}`;
-  return `
-    <path d="${mapTie}${labelTie}" fill="none" stroke="white" stroke-width="1" opacity=".85" />
-    ${offset ? `<path d="${mapTie}" fill="none" stroke="${INK.navy}" stroke-width=".28" stroke-dasharray="1.5 1.1" />` : ''}
-    <path d="${labelTie}" fill="none" stroke="${INK.navy}" stroke-width=".26" />
-    ${originVisible && offset ? `<circle cx="${n(origin[0])}" cy="${n(origin[1])}" r=".7" fill="${INK.navy}" />` : ''}
-  `;
-}).join('');
+function europeOnWorld() {
+  const path = geoPath(worldProjection);
+  const ring: [number, number][] = [];
+  for (let lon = -28; lon <= 47; lon += 1) ring.push([lon, 34]);
+  for (let lat = 34; lat <= 71; lat += 1) ring.push([47, lat]);
+  for (let lon = 47; lon >= -28; lon -= 1) ring.push([lon, 71]);
+  for (let lat = 71; lat >= 34; lat -= 1) ring.push([-28, lat]);
+  return `<path d="${path({ type: 'Polygon', coordinates: [ring.reverse()] })}" fill="${INK.blue}" fill-opacity=".06" stroke="${INK.blue}" stroke-width=".8" stroke-dasharray="3 2" />`;
+}
 
-// One vector plate, shared by the 16 background crops. There is no duplicate
-// geographic SVG in the DOM. All text, controls, and photos remain live.
-const artwork = (geography: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">
-  <defs>
-    <pattern id="dots" width="1.4" height="1.4" patternUnits="userSpaceOnUse">
-      <circle cx=".7" cy=".7" r=".36" fill="${INK.blue}" opacity=".78" />
-    </pattern>
-  </defs>
-  ${geography}
-  <rect ${rect(frame)} fill="none" stroke="${INK.navy}" stroke-width=".3" />
-  ${leaders}
-</svg>`;
+let prepared: Promise<void> | undefined;
 
-export async function preparePosterPlate() {
-  const response = await fetch(atlasUrl);
-  if (!response.ok) throw new Error('Poster atlas unavailable');
-  const atlas = await response.json() as { objects: { land: object; countries: object } };
-  const land = feature(atlas, atlas.objects.land);
-  const borders = mesh(atlas, atlas.objects.countries, (a, b) => a !== b);
-  const svg = artwork(drawMaps(land, borders));
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  // Decode before showing the first face. Every crop then shares one image.
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  document.documentElement.style.setProperty('--hoja-poster-plate', `url("${url}")`);
+export function preparePosterPlate() {
+  prepared ??= (async () => {
+    const response = await fetch(atlasUrl);
+    if (!response.ok) throw new Error('Poster atlas unavailable');
+    const atlas = await response.json() as { objects: { land: object; countries: object } };
+    const land = feature(atlas as never, atlas.objects.land as never);
+    const borders = mesh(atlas as never, atlas.objects.countries as never, (a, b) => a !== b);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${POSTER.w} ${POSTER.h}" width="${POSTER.w * 4}" height="${POSTER.h * 4}">
+      ${map(europeProjection, boxes.europe, land, borders, 10, 0.4)}
+      ${map(worldProjection, boxes.world, land, borders, 30, 0.8)}
+      ${europeOnWorld()}
+    </svg>`;
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    document.documentElement.style.setProperty('--hoja-poster-plate', `url("${url}")`);
+  })();
+  return prepared;
 }

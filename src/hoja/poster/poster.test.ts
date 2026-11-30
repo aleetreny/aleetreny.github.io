@@ -1,86 +1,83 @@
 import { describe, expect, it } from 'vitest';
-import { anchors, notes, photos, scraps, stamps } from './data';
-import { VERSO_FACE_DEFS } from './faces';
-import { groundDistance, maps, regions, scaleLength } from './geography';
-import { boxAt, clearOfCrease, contains, faceAt, overlaps, posterCell } from './geometry';
-import { markSize, photoTiles, printedNotes, showDegrees, stampTiles } from './layout';
-import { isPictogram } from './pictograms';
-import { VERSO_FACES, backOf, cellOf } from '../sheet/ids';
+import { LANDSCAPE, open, Sheet } from '../engine';
+import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET } from '../tokens';
+import { anchors, stamps } from './data';
+import { VERSO_FACE_DEFS } from './faces';
+import {
+  boxes, countryIndex, cropOf, europeProjection, MARK, overlaps, photoFrames, POSTER, POSTER_SLUGS, stampMarks,
+  worldProjection, type Box,
+} from './landscape';
 
-describe('A0 verso', () => {
-  it('uses the recto panel row and reverses the recto column', () => {
-    expect(backOf('A1')).toBe('H1');
-    expect(backOf('D4')).toBe('E4');
-    for (const [index, id] of VERSO_FACES.entries()) {
-      const { col, row } = cellOf(id);
-      const box = posterCell(id);
-      expect(box).toEqual({
-        x: (3 - col) * SHEET.faceW, y: row * SHEET.faceH, w: SHEET.faceW, h: SHEET.faceH,
-      });
-      expect(box.x).toBe((index % 4) * SHEET.faceW);
-      expect(box.y).toBe(Math.floor(index / 4) * SHEET.faceH);
-      expect(faceAt([box.x + box.w / 2, box.y + box.h / 2])).toBe(id);
-    }
-  });
+const inside = (inner: Box, outer: Box) => inner.x >= outer.x - 1e-9 && inner.y >= outer.y - 1e-9
+  && inner.x + inner.w <= outer.x + outer.w + 1e-9 && inner.y + inner.h <= outer.y + outer.h + 1e-9;
+const dot = (at: { x: number; y: number }, size: number) => ({ x: at.x - size / 2, y: at.y - size / 2, w: size, h: size });
 
-  it('projects all 60 stamps from reviewed positions inside the appropriate map', () => {
-    expect(stamps).toHaveLength(60);
-    expect(Object.keys(anchors).sort()).toEqual(stamps.map(({ id }) => id).sort());
-    expect(anchors['stamp-py']?.point).toEqual([9.12, 40.32]); // The fixture id still says PY, place is Sardinia.
-    expect(anchors['stamp-uk']?.point).toEqual([-77.94, 25.82]); // Little Stirrup Cay.
-    for (const { origin, anchor, stamp } of stampTiles) {
-      const { point, region } = anchor;
-      const [lon, lat] = point;
-      expect(lon).toBeGreaterThanOrEqual(-180);
-      expect(lon).toBeLessThanOrEqual(180);
-      expect(lat).toBeGreaterThanOrEqual(-90);
-      expect(lat).toBeLessThanOrEqual(90);
-      expect(contains(maps[region].frame, boxAt(origin, 0)), stamp.id).toBe(true);
-      const result = maps[region].projection.invert(origin);
-      expect(result[0]).toBeCloseTo(lon, 7);
-      expect(result[1]).toBeCloseTo(lat, 7);
-    }
-  });
-
-  it('keeps all labels and marks apart, with at least 4 mm to every crease', () => {
-    const boxes = stampTiles.flatMap(({ point, label, slug, face }) => {
-      const glyph = boxAt(point, markSize);
-      expect(contains(posterCell(face), label, 4), slug).toBe(true);
-      return [{ box: glyph, slug }, { box: label, slug }];
+describe('the landscape verso', () => {
+  it('tiles the poster with the sixteen verso crops exactly once', () => {
+    const crops = VERSO_FACES.map(cropOf);
+    expect(crops.reduce((sum, { w, h }) => sum + w * h, 0)).toBeCloseTo(POSTER.w * POSTER.h, 6);
+    crops.forEach((a, i) => {
+      expect(inside(a, { x: 0, y: 0, ...POSTER })).toBe(true);
+      crops.slice(i + 1).forEach((b) => expect(overlaps(a, b)).toBe(false));
     });
-    for (const [i, a] of boxes.entries()) {
-      expect(clearOfCrease(a.box), a.slug).toBe(true);
-      for (const b of boxes.slice(i + 1)) {
-        expect(overlaps(a.box, b.box), `${a.slug} vs ${b.slug}`).toBe(false);
+  });
+
+  it('matches each crop to where its face lies once the sheet is turned and laid landscape', () => {
+    const sheet = new Sheet(undefined, open('verso'));
+    sheet.finish();
+    for (const id of VERSO_FACES) {
+      const { quad } = sheet.frame.surfaces.find((surface) => surface.id === id)!;
+      const xs = quad.map(({ x }) => x);
+      const ys = quad.map(({ y }) => y);
+      const crop = cropOf(id as VersoFaceId);
+      // Within a tenth of a millimetre: the open sheet keeps a little of the
+      // bend its middle crease remembers.
+      expect(Math.min(...xs) - LANDSCAPE.x).toBeCloseTo(crop.x, 1);
+      expect(Math.min(...ys) - LANDSCAPE.y).toBeCloseTo(crop.y, 1);
+      // The face's own x axis points up the poster and its y axis along it:
+      // that is the quarter turn the crop is given inside the face.
+      expect(quad[1].y - quad[0].y).toBeCloseTo(-SHEET.faceW, 1);
+      expect(quad[3].x - quad[0].x).toBeCloseTo(SHEET.faceH, 1);
+    }
+  });
+
+  it('keeps the blocks apart and inside the paper', () => {
+    const list = Object.values(boxes);
+    list.forEach((a, i) => {
+      expect(inside(a, { x: 20, y: 20, w: POSTER.w - 40, h: POSTER.h - 40 })).toBe(true);
+      list.slice(i + 1).forEach((b) => expect(overlaps(a, b)).toBe(false));
+    });
+  });
+
+  it('marks all 60 stamps on the world map and the European ones on Europe, at their true positions', () => {
+    expect(stamps).toHaveLength(60);
+    expect(stampMarks).toHaveLength(60);
+    for (const mark of stampMarks) {
+      const { point, region } = anchors[mark.stamp.id]!;
+      expect(inside(dot(mark.world, MARK.world), boxes.world), mark.slug).toBe(true);
+      const back = worldProjection.invert([mark.world.x, mark.world.y]);
+      expect(back[0]).toBeCloseTo(point[0], 6);
+      expect(back[1]).toBeCloseTo(point[1], 6);
+      expect(Boolean(mark.europe)).toBe(region === 'europe');
+      if (mark.europe) {
+        expect(inside(dot(mark.europe, MARK.europe), boxes.europe), mark.slug).toBe(true);
+        const there = europeProjection.invert([mark.europe.x, mark.europe.y]);
+        expect(there[0]).toBeCloseTo(point[0], 6);
+        expect(there[1]).toBeCloseTo(point[1], 6);
       }
     }
-    for (const { box } of [...photoTiles, ...printedNotes, ...showDegrees]) {
-      expect(clearOfCrease(box)).toBe(true);
-    }
-    expect(showDegrees.some(({ axis }) => axis === 'lat')).toBe(true);
-    expect(showDegrees.some(({ axis }) => axis === 'lon')).toBe(true);
   });
 
-  it('preserves the photographs, marginalia and pictograms and publishes every reprint route once', () => {
-    expect(photoTiles.map(({ photo }) => photo.id)).toEqual(photos.map(({ id }) => id));
-    expect(photoTiles).toHaveLength(14);
-    expect(printedNotes.map(({ note }) => note.id)).toEqual(notes.map(({ id }) => id));
-    expect(printedNotes).toHaveLength(6);
-    expect(scraps).toHaveLength(11);
-    expect(scraps.every(({ kind }) => isPictogram(kind))).toBe(true);
-    const routes = [...stampTiles, ...photoTiles];
-    for (const id of VERSO_FACES) {
-      expect(VERSO_FACE_DEFS[id].entries).toEqual(routes.filter(({ face }) => face === id).map(({ slug }) => slug));
+  it('lists every stamp once in the country index and every photograph on the contact sheet', () => {
+    for (const lang of ['es', 'en'] as const) {
+      expect(countryIndex(lang).reduce((sum, { count }) => sum + count, 0)).toBe(60);
     }
-    expect(new Set(routes.map(({ slug }) => slug)).size).toBe(74);
-  });
-
-  it('calibrates each millimetre scale bar against ground distance at its reference point', () => {
-    for (const region of regions) {
-      const length = scaleLength(region);
-      expect(length).toBeGreaterThan(0);
-      expect(groundDistance(region, length)).toBeCloseTo(maps[region].km, 4);
-    }
+    photoFrames.forEach(({ box }, i) => {
+      expect(inside(box, boxes.sheet)).toBe(true);
+      photoFrames.slice(i + 1).forEach((other) => expect(overlaps(box, other.box)).toBe(false));
+    });
+    expect(new Set(POSTER_SLUGS).size).toBe(POSTER_SLUGS.length);
+    expect(VERSO_FACE_DEFS.E1.entries).toEqual(POSTER_SLUGS);
   });
 });

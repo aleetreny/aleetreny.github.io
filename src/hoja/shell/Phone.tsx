@@ -4,11 +4,13 @@ import { clamp } from '../engine/spring';
 import { vec } from '../engine/geometry';
 import type { Lang } from '../i18n';
 import type { RegisteredObject } from '../objects/registry';
-import { RECTO_FACES, VERSO_FACES, type FaceId } from '../sheet/ids';
+import { RECTO_FACES, type FaceId } from '../sheet/ids';
 import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
 import { PhoneObject } from '../table/ObjectLayer';
 import { MM, SHEET } from '../tokens';
-import { artOn, BoundArtwork, FaceArtwork, type ArtProps } from './Paper';
+import { PosterSheet } from '../poster/faces';
+import { POSTER } from '../poster/landscape';
+import { artOn, BoundArtwork, type ArtProps } from './Paper';
 import { faceLabel, pathOf, type Route } from './routes';
 import type { Scene } from './scene';
 
@@ -33,17 +35,10 @@ function Poster({
     let distance = 0;
     let previousCentre: { x: number; y: number } | undefined;
     const resize = () => {
-      const width = view.clientWidth / ((whole ? SHEET.w : SHEET.faceW * 2) * MM);
-      fit = whole ? Math.min(width, view.clientHeight / (SHEET.h * MM)) : width;
+      const width = view.clientWidth / ((whole ? POSTER.w : POSTER.w / 2.5) * MM);
+      fit = whole ? Math.min(width, view.clientHeight / (POSTER.h * MM)) : width;
       zoom = fit;
       poster.style.zoom = String(zoom);
-      const tile = focus && poster.querySelector(`[data-poster-face="${focus}"]`);
-      if (tile) {
-        const box = tile.getBoundingClientRect();
-        const port = view.getBoundingClientRect();
-        view.scrollTop += box.y + box.height / 2 - port.y - port.height / 2;
-        view.scrollLeft += box.x + box.width / 2 - port.x - port.width / 2;
-      }
     };
     const observer = new ResizeObserver(resize);
     observer.observe(view);
@@ -54,7 +49,7 @@ function Poster({
       const locY = y - rect.y;
       const u = (view.scrollLeft + locX) / zoom;
       const v = (view.scrollTop + locY) / zoom;
-      zoom = clamp(zoom * factor, view.clientWidth / (SHEET.w * MM), fit * 5);
+      zoom = clamp(zoom * factor, view.clientWidth / (POSTER.w * MM), fit * 5);
       poster.style.zoom = String(zoom);
       view.scrollLeft = u * zoom - locX;
       view.scrollTop = v * zoom - locY;
@@ -112,7 +107,7 @@ function Poster({
       </header>
       <div ref={port} className="phone-poster-port" tabIndex={0} aria-label={es ? 'Desplazar el póster' : 'Pan the poster'}>
         <div ref={sheet} className="phone-poster-grid" data-fitted={whole ? '' : undefined}>
-          {VERSO_FACES.map((id) => <div key={id} data-poster-face={id}><FaceArtwork id={id} {...art} /></div>)}
+          <PosterSheet lang={art.lang} onRead={(slug) => art.onRead('E1', slug)} />
         </div>
       </div>
     </section>

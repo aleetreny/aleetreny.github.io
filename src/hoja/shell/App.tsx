@@ -332,8 +332,8 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     ? { kicker: es ? 'Mesa' : 'Table', title: exhibit ? '' : (es ? `${objects.length} objetos · pulsa uno para acercarlo` : `${objects.length} objects · press one to bring it close`) }
     : stop >= 0 ? { kicker: es ? 'Recorrido' : 'Tour', title: tx(TOUR[stop].label, lang) }
       : route.kind === 'packet' ? { kicker: es ? 'Una hoja A0 plegada en A4' : 'One A0 sheet folded to A4', title: es ? 'Pulsa → para desplegarla' : 'Press → to unfold it' }
-        : route.kind === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Viajes, fotos y notas al margen' : 'Travels, photographs and margin notes' }
-          : { kicker: es ? 'Anverso' : 'Recto', title: selected ? titleOf(selected, lang) : '' };
+          : side === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Sellos de pasaporte y fotografías' : 'Passport stamps and photographs' }
+            : { kicker: es ? 'Anverso' : 'Recto', title: selected ? titleOf(selected, lang) : '' };
 
   const sideTabs = (
     <div className="hoja-side-tabs" role="group" aria-label={es ? 'Cara de la hoja' : 'Side of the sheet'}>

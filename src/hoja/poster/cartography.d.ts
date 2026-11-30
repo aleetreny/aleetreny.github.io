@@ -12,15 +12,20 @@ declare module 'd3-geo' {
     translate(point: Pair): this;
     clipExtent(bounds: [Pair, Pair]): this;
     precision(value: number): this;
+    fitExtent(extent: [Pair, Pair], object: object): this;
   }
+  export type GeoProjection = Projection;
 
   export function geoConicConformal(): Projection;
+  export function geoNaturalEarth1(): Projection;
   export function geoAzimuthalEqualArea(): Projection;
   export function geoDistance(a: Pair, b: Pair): number;
   export function geoPath(projection: Projection): (geometry: object) => string | null;
   export function geoGraticule(): {
     stepMajor(step: Pair): ReturnType<typeof geoGraticule>;
     stepMinor(step: Pair): ReturnType<typeof geoGraticule>;
+    step(step: Pair): ReturnType<typeof geoGraticule>;
+    extentMinor(extent: [Pair, Pair]): ReturnType<typeof geoGraticule>;
     (): object;
   };
 }
