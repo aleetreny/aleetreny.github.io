@@ -5,6 +5,7 @@
 // Coordinates are the object's own millimetres; the SVG is laid over the
 // object at world scale (1 mm = MM px).
 
+import { memo } from 'react';
 import { FONT, INK, MM, PAPER, pt } from '../../tokens';
 import type { Dimension } from '../types';
 
@@ -89,7 +90,7 @@ function Radial({ d }: { d: Extract<Dimension, { kind: 'diameter' | 'radius' }> 
   );
 }
 
-export function Dimensions({ dims, w, h, visible }: { dims: Dimension[]; w: number; h: number; visible: boolean }) {
+export const Dimensions = memo(function Dimensions({ dims, w, h, visible }: { dims: Dimension[]; w: number; h: number; visible: boolean }) {
   const pad = 12;
   return (
     <svg
@@ -110,4 +111,4 @@ export function Dimensions({ dims, w, h, visible }: { dims: Dimension[]; w: numb
       {dims.map((d, i) => (d.kind === 'linear' ? <Linear key={i} d={d} /> : <Radial key={i} d={d} />))}
     </svg>
   );
-}
+});

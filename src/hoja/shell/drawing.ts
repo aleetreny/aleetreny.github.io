@@ -7,7 +7,7 @@ import type { SheetFrame } from '../engine/sheet';
 import { faceId, type FaceId } from '../sheet/ids';
 import type { Light } from '../table/types';
 import { INK, MM, SHEET } from '../tokens';
-import { CREASE_SIDES } from './Paper';
+import { CREASE_SIDES, paperPrints } from './Paper';
 import { placePopUps } from './PaperPopUps';
 
 const { faceW: W, faceH: H } = SHEET;
@@ -112,6 +112,7 @@ export function flatMatrix(origin: Vec3, right: Vec3, down: Vec3, base: number, 
 export class DesktopDrawing {
   private readonly faces = new Map<FaceId, FaceNode>();
   private readonly popUps: Map<string, HTMLElement>;
+  private readonly prints: ReturnType<typeof paperPrints.get>;
   private readonly desk: CanvasRenderingContext2D;
   private readonly debug: CanvasRenderingContext2D;
   private readonly canvasDpr = Math.min(1.35, window.devicePixelRatio || 1);
@@ -119,6 +120,7 @@ export class DesktopDrawing {
   rasterMiB = 0;
 
   constructor(root: HTMLElement) {
+    this.prints = paperPrints.get(root.querySelector<HTMLElement>('.hoja-paper-layer')!);
     this.desk = root.querySelector<HTMLCanvasElement>('[data-hoja-shadow]')!.getContext('2d')!;
     this.debug = root.querySelector<HTMLCanvasElement>('[data-hoja-debug]')!.getContext('2d')!;
     this.popUps = new Map([...root.querySelectorAll<HTMLElement>('[data-pop-up]')].map((node) => [node.dataset.popUp!, node]));
@@ -150,6 +152,7 @@ export class DesktopDrawing {
     // canvas. It does not need a full DOM surface raster behind the packet.
     const faces = visibleFaces(frame.surfaces, camera, { x: 0, y: 0, ...viewport }, 0.36);
     this.visible = faces;
+    this.prints?.reveal(faces);
     const drawn = new Set(faces.map(({ id }) => id));
     for (const [id, node] of this.faces) {
       const show = drawn.has(id);

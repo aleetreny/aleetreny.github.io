@@ -1,5 +1,7 @@
-import { memo, useSyncExternalStore } from 'react';
+import { memo, startTransition, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { HINGES, PANELS } from '../engine/folding';
+import { TABLE_VIEW } from '../engine/camera';
+import { visibleFaces, type ProjectedFace } from '../engine/projection';
 import type { Sheet } from '../engine/sheet';
 import { FACES } from '../faces/registry';
 import type { FaceProps } from '../faces/types';
@@ -63,21 +65,58 @@ export const BoundArtwork = memo(function BoundArtwork(props: ArtProps & { id: F
   );
 });
 
-function CreasePrint({ sheet, id }: { sheet: Sheet; id: FaceId }) {
+const CreasePrint = memo(function CreasePrint({ sheet, id }: { sheet: Sheet; id: FaceId }) {
   useSyncExternalStore(sheet.subscribeWear, sheet.getWearVersion);
   return <svg aria-hidden="true" className="hoja-crease-print" viewBox={`0 0 ${W * MM} ${H * MM}`}>
     {[...marksOnFace[id]].map(([edge, hinge]) => (
       <CreaseMark key={hinge} from={edges[edge][0]} to={edges[edge][1]} folds={sheet.foldsAt(hinge)} />
     ))}
   </svg>;
+});
+
+// The geometry and crease print stay attached to all 32 faces. Mount each
+// artwork on first reveal, and keep it mounted so interactive state survives.
+function createPrints(sheet: Sheet) {
+  let printed = new Set(visibleFaces(sheet.frame.surfaces, TABLE_VIEW, undefined, 0.36).map(({ id }) => id));
+  const listeners = new Set<() => void>();
+  return {
+    get: () => printed,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    reveal(faces: readonly ProjectedFace[]) {
+      if (faces.every(({ id }) => printed.has(id))) return;
+      printed = new Set([...printed, ...faces.map(({ id }) => id)]);
+      listeners.forEach((listener) => listener());
+    },
+  };
 }
 
+export const paperPrints = new WeakMap<HTMLElement, ReturnType<typeof createPrints>>();
+
 export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
+  const [prints] = useState(() => createPrints(sheet));
+  const printed = useSyncExternalStore(prints.subscribe, prints.get);
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    // Give the first visible print a paint before typesetting the rest of the sheet.
+    let next = requestAnimationFrame(() => {
+      next = requestAnimationFrame(() => startTransition(() => setWarm(true)));
+    });
+    return () => cancelAnimationFrame(next);
+  }, []);
+  const attach = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    paperPrints.set(node, prints);
+    return () => { paperPrints.delete(node); };
+  }, [prints]);
   return (
-    <div className="hoja-paper-layer">
+    <div className="hoja-paper-layer" ref={attach}>
       {ALL_FACES.map((id) => (
         <div key={id} className="hoja-paper-face" data-sheet-face={id} data-culled="" inert>
-          <BoundArtwork id={id} {...artOn(id, props)} />
+          {(printed.has(id) || warm)
+            && <BoundArtwork id={id} {...artOn(id, props)} />}
           <CreasePrint sheet={sheet} id={id} />
           {CREASE_SIDES.map((side) => <div key={side} aria-hidden="true" className={`hoja-crease hoja-crease-${side}`} />)}
           <div aria-hidden="true" className="hoja-lambert" />
