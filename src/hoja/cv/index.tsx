@@ -26,14 +26,16 @@ export const cvLabels = {
 export function CvPrint({ lang }: { lang: Lang }) {
   return createPortal(
     <div className="hf-cv-print" aria-hidden="true">
-      {CV.pages.map((src, i) => <img key={src} src={src} alt={`${tx(cvLabels.alt, lang)} ${i + 1}`} />)}
+      {CV.pages.map((src, i) => <img key={src} src={src} alt={`${tx(cvLabels.alt, lang)} ${i + 1}`} loading="lazy" decoding="async" />)}
     </div>,
     document.body,
   );
 }
 
 export async function printCv() {
-  await Promise.all([...document.querySelectorAll<HTMLImageElement>('.hf-cv-print img')]
-    .map((image) => image.decode().catch(() => undefined)));
+  await Promise.all([...document.querySelectorAll<HTMLImageElement>('.hf-cv-print img')].map((image) => {
+    image.loading = 'eager';
+    return image.decode().catch(() => undefined);
+  }));
   window.print();
 }
