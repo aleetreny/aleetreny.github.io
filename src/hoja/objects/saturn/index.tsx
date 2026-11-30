@@ -89,12 +89,12 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
           ctx.restore();
         }
 
-        // Cassini Division 2:1 resonance dashed hairline
+        // Cassini Division 2:1 resonance dashed hairline (only lime in UV when moonlet is intact)
         ctx.save();
         ctx.setLineDash([1.1, 1.0]);
         ctx.beginPath();
         ctx.ellipse(0, 0, CASSINI_RESONANCE_RS * RS_MM, CASSINI_RESONANCE_RS * RS_MM * sinTilt, 0, startA, endA);
-        ctx.strokeStyle = isUv ? INK.lime : INK.navy;
+        ctx.strokeStyle = isUv ? (disruption > 0.02 ? PAPER : INK.lime) : INK.navy;
         ctx.lineWidth = 0.24;
         ctx.stroke();
 

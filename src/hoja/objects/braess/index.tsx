@@ -158,7 +158,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
                   textAnchor={isBridge ? 'start' : 'middle'}
                   fill={flow > 0 ? INK.navy : TINT.muted}
                 >
-                  {isBridge ? `${cost} min` : `${e.formula} · ${sol.latency[e.id].toFixed(0)}m`}
+                  {isBridge ? `${cost} min` : e.id === 'sa' || e.id === 'bt' ? `${e.formula} · ${sol.latency[e.id].toFixed(0)}m` : e.formula}
                 </text>
               </g>
             );

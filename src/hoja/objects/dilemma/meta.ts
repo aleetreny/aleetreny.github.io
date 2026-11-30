@@ -11,8 +11,8 @@ export const meta: ObjectMeta = {
       en: 'The iterated prisoner’s dilemma. Defecting wins a single round, yet across repeated play reciprocal strategies like Tit-for-Tat outperform pure defection.',
     },
     how: {
-      es: 'Elige rival con Estrategia, tira de cooperar o traicionar varias rondas seguidas y compara puntos en la cinta.',
-      en: 'Pick a rival with Strategy, pull cooperate or betray over several rounds and compare scores on the tape.',
+      es: 'Cambia de rival en la placa superior, tira de cooperar o traicionar varias rondas seguidas y compara puntos en la cinta.',
+      en: 'Switch rival on the top nameplate, pull cooperate or betray over several rounds and compare scores on the tape.',
     },
   },
   size: { w: 92, h: 68 },

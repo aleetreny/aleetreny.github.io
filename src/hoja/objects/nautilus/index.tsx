@@ -212,12 +212,12 @@ export default function NautilusPlate({ lang, table }: ObjectProps) {
             )}
           </g>
 
-          {/* Printed 10 mm zoological scale bar (bottom-left) */}
+          {/* Printed 20 mm zoological scale bar (bottom-left) */}
           <g transform="translate(4.5, 113.5)">
-            <rect x={0} y={0} width={5} height={1.3} fill={isUv ? TINT.blueSoft : INK.navy} />
-            <rect x={5} y={0} width={5} height={1.3} fill={PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
+            <rect x={0} y={0} width={10} height={1.3} fill={isUv ? TINT.blueSoft : INK.navy} />
+            <rect x={10} y={0} width={10} height={1.3} fill={PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
             <text x={0} y={5.2} fontFamily={FONT.code} fontSize={pt(9.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>0</text>
-            <text x={15} y={5.2} fontFamily={FONT.code} fontSize={pt(9.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>10 mm</text>
+            <text x={20} y={5.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(9.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>20 mm</text>
           </g>
 
           {/* Formal Zoological Specimen Plate Label (bottom-right) */}

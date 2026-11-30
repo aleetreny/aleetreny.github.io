@@ -38,15 +38,17 @@ const pinPos = (row: number, col: number) => ({
   y: TOP_PIN_Y + row * STEP_Y,
 });
 
+const DEFAULT_BINS = initialBins(0.5, 140, 31415);
+
 export default function GaltonBoard({ lang, active: enabled, pxPerMm, reducedMotion }: ObjectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const active = useInstrumentActivity(canvasRef, enabled);
   const rngRef = useRef(mulberry32(81911));
   const beadsRef = useRef<FallingBead[]>([]);
-  const binsRef = useRef<number[]>(initialBins(0.5, 140, 31415));
+  const binsRef = useRef<number[]>([...DEFAULT_BINS]);
 
   const [bias, setBias] = useState(0.5);
-  const [stats, setStats] = useState(() => empiricalStats(binsRef.current));
+  const [stats, setStats] = useState(() => empiricalStats(DEFAULT_BINS));
   const [animating, setAnimating] = useState(false);
   const label = (es: string, en: string) => tx(bi(es, en), lang);
 
@@ -319,7 +321,7 @@ export default function GaltonBoard({ lang, active: enabled, pxPerMm, reducedMot
             className="science-tab"
             aria-label={label('Vaciar casillas', 'Clear bins')}
             onClick={reset}
-            style={{ minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}
+            style={{ minWidth: 5.5 * MM, minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}
           >
             ↺
           </button>

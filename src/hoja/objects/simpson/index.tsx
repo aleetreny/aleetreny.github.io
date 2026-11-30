@@ -131,7 +131,7 @@ export default function SimpsonParadox({ lang }: ObjectProps) {
           </g>
 
           {data.reversed && (
-            <g transform="translate(11.2, 4.5)">
+            <g transform="translate(11.2, 29.8)">
               <rect x={0} y={0} width={19.5} height={4.4} fill={INK.lime} stroke={INK.navy} strokeWidth={0.22} />
               <text x={9.75} y={3.0} textAnchor="middle" fill={INK.navy} fontWeight={600}>
                 {label('INVERTIDA', 'REVERSED')}

@@ -36,7 +36,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
 
   const [preset, setPreset] = useState<ShapePreset>('square');
   const [samples, setSamples] = useState<Point2[]>(() => presetCurve('square', 25, SAMPLE_N));
-  const [harmonicsCount, setHarmonicsCount] = useState(7);
+  const [harmonicsCount, setHarmonicsCount] = useState(5);
   const [running, setRunning] = useState(true);
   const [customDrawn, setCustomDrawn] = useState(false);
 
@@ -240,7 +240,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
           {tx(meta.name, lang)}
         </text>
         <text x={60} y={110.5} fill={TINT.muted} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.75)}>
-          {`K ${String(harmonicsCount).padStart(2, '0')} · ${(energy * 100).toFixed(1)}% · ${shapeName}`}
+          {`K ${String(harmonicsCount).padStart(2, '0')} · ${(harmonicsCount < harmonics.length ? Math.min(99.9, energy * 100) : 100).toFixed(1)}% · ${shapeName}`}
         </text>
       </svg>
 

@@ -6,7 +6,7 @@ import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
-import { PLANK_SPACING, dropNeedle, estimatePi, type Needle } from './model';
+import { PLANK_BANDS, PLANK_OFFSET, PLANK_SPACING, dropNeedle, estimatePi, type Needle } from './model';
 
 const { w, h } = cardLayout('A7', false).figure; // 66 × 80 mm
 const BOARD_W = w;
@@ -27,7 +27,7 @@ function seedExperiment(ratio: number, count: number, seed: number): Experiment 
   let crossings = 0;
   const trace: number[] = [];
   for (let i = 1; i <= count; i += 1) {
-    const n = dropNeedle(BOARD_W, BOARD_H, ratio, rng);
+    const n = dropNeedle(BOARD_W, ratio, rng);
     if (n.crosses) crossings += 1;
     needles.push(n);
     const est = estimatePi(i, crossings, ratio);
@@ -63,10 +63,11 @@ export default function BuffonNeedle({ lang, pxPerMm }: ObjectProps) {
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, BOARD_W, BOARD_H);
 
-    // Parallel floor planks spaced t = 10 mm
+    // Parallel floor planks spaced t = 8 mm (lines at y = 6, 14, 22, 30, 38 mm)
     ctx.strokeStyle = TINT.fieldLine;
     ctx.lineWidth = 0.28;
-    for (let y = PLANK_SPACING; y < BOARD_H; y += PLANK_SPACING) {
+    for (let i = 0; i <= PLANK_BANDS; i += 1) {
+      const y = PLANK_OFFSET + i * PLANK_SPACING;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(BOARD_W, y);
@@ -111,7 +112,7 @@ export default function BuffonNeedle({ lang, pxPerMm }: ObjectProps) {
       let crossings = prev.crossings;
       const nextTrace = [...prev.trace];
       for (let i = 0; i < nDrops; i += 1) {
-        const needle = dropNeedle(BOARD_W, BOARD_H, ratio, rngRef.current);
+        const needle = dropNeedle(BOARD_W, ratio, rngRef.current);
         total += 1;
         if (needle.crosses) crossings += 1;
         nextNeedles.push(needle);
@@ -192,10 +193,10 @@ export default function BuffonNeedle({ lang, pxPerMm }: ObjectProps) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.0 * MM }}>
-          <button type="button" className="science-tab" onClick={() => drop(1)} style={{ minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}>
+          <button type="button" className="science-tab" onClick={() => drop(1)} style={{ minWidth: 5.5 * MM, minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}>
             +1
           </button>
-          <button type="button" className="science-tab" onClick={() => drop(50)} style={{ minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}>
+          <button type="button" className="science-tab" onClick={() => drop(50)} style={{ minWidth: 5.5 * MM, minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}>
             +50
           </button>
           <input
@@ -207,14 +208,14 @@ export default function BuffonNeedle({ lang, pxPerMm }: ObjectProps) {
             step={0.05}
             value={ratio}
             onChange={(e) => changeRatio(Number(e.target.value))}
-            style={{ width: 22 * MM, margin: 0, minHeight: 5.5 * MM }}
+            style={{ width: 20 * MM, margin: 0, minHeight: 5.5 * MM }}
           />
           <button
             type="button"
             className="science-tab"
             aria-label={label('Reiniciar lanzamientos', 'Reset drops')}
             onClick={reset}
-            style={{ minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}
+            style={{ minWidth: 5.5 * MM, minHeight: 5.5 * MM, fontSize: pt(6.75) * MM, cursor: 'pointer' }}
           >
             ↺
           </button>

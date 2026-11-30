@@ -156,7 +156,7 @@ export default function BenfordLaw({ lang }: ObjectProps) {
                 className="science-tab"
                 aria-pressed={dataset === ds.id}
                 onClick={() => selectDataset(ds.id)}
-                style={{ minHeight: 4.4 * MM, cursor: 'pointer' }}
+                style={{ minWidth: 4.4 * MM, minHeight: 4.4 * MM, cursor: 'pointer' }}
               >
                 {lang === 'es' ? ds.es : ds.en}
               </button>
@@ -172,7 +172,7 @@ export default function BenfordLaw({ lang }: ObjectProps) {
                 type="button"
                 className="science-tab"
                 onClick={() => setExtra(Array<number>(9).fill(0))}
-                style={{ minHeight: 4.4 * MM, cursor: 'pointer' }}
+                style={{ minWidth: 4.4 * MM, minHeight: 4.4 * MM, cursor: 'pointer' }}
               >
                 ↺
               </button>

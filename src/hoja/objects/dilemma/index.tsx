@@ -94,8 +94,33 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
       if (stepLever(bet, dt)) moving = true;
 
       if (latchedRef.current === null) {
-        if (coop.well === 1 && coop.p > 0.92) commitRoundRef.current('cooperate');
-        else if (bet.well === 1 && bet.p > 0.92) commitRoundRef.current('betray');
+        const picked: DilemmaChoice | null =
+          coop.well === 1 && coop.p > 0.92 ? 'cooperate'
+            : bet.well === 1 && bet.p > 0.92 ? 'betray' : null;
+        if (picked) {
+          latchedRef.current = picked;
+          setLatched(picked);
+          const record = playRound(strategyRef.current, historyRef.current, picked);
+          const nextHistory = [...historyRef.current, record];
+          historyRef.current = nextHistory;
+          setHistory(nextHistory);
+          table.emit({
+            type: 'custom',
+            name: 'dilemma-choice',
+            detail: { choice: picked, opponent: record.opponent, strategy: strategyRef.current, round: nextHistory.length },
+          });
+          clearRearm();
+          rearmTimerRef.current = window.setTimeout(() => {
+            rearmTimerRef.current = null;
+            latchedRef.current = null;
+            setLatched(null);
+            leversRef.current.cooperate.well = 0;
+            leversRef.current.cooperate.v = -2.6;
+            leversRef.current.betray.well = 0;
+            leversRef.current.betray.v = -2.6;
+            if (rafRef.current === null) rafRef.current = requestAnimationFrame(tick);
+          }, REARM_DELAY_MS);
+        }
       }
 
       setPos({ cooperate: coop.p, betray: bet.p });
@@ -107,7 +132,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [active, stopLoop]);
+  }, [active, clearRearm, stopLoop, table]);
 
   const commitRound = useCallback(
     (side: DilemmaChoice) => {
@@ -129,26 +154,13 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
         rearmTimerRef.current = null;
         latchedRef.current = null;
         setLatched(null);
-        if (reducedMotion) {
-          leversRef.current.cooperate = createLeverBody();
-          leversRef.current.betray = createLeverBody();
-          setPos({ cooperate: 0, betray: 0 });
-          return;
-        }
-        leversRef.current.cooperate.well = 0;
-        leversRef.current.cooperate.v = -2.6;
-        leversRef.current.betray.well = 0;
-        leversRef.current.betray.v = -2.6;
-        ensureLoop();
-      }, reducedMotion ? 80 : REARM_DELAY_MS);
+        leversRef.current.cooperate = createLeverBody();
+        leversRef.current.betray = createLeverBody();
+        setPos({ cooperate: 0, betray: 0 });
+      }, 80);
     },
-    [clearRearm, ensureLoop, reducedMotion, table],
+    [clearRearm, table],
   );
-
-  const commitRoundRef = useRef(commitRound);
-  useEffect(() => {
-    commitRoundRef.current = commitRound;
-  }, [commitRound]);
 
   useEffect(() => {
     const leversMoving = Object.values(leversRef.current).some((lever) => Math.abs(lever.p - lever.well) > 0.002);

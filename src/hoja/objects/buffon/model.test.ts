@@ -14,7 +14,7 @@ describe('buffon needle geometric π estimator', () => {
     let crossings = 0;
     const n = 20000;
     for (let i = 0; i < n; i += 1) {
-      if (dropNeedle(66, 48, ratio, rng).crosses) crossings += 1;
+      if (dropNeedle(66, ratio, rng).crosses) crossings += 1;
     }
     const piHat = estimatePi(n, crossings, ratio);
     expect(piHat).not.toBeNull();
