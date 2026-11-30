@@ -22,13 +22,6 @@ export const cvLabels = {
   alt: bi('Currículum de Alejandro Treny Ortega, página', 'CV of Alejandro Treny Ortega, page'),
 };
 
-/** B1 carries the first page of the CV, edge to edge: an A4 face is an A4 page. */
-export function CvFace({ lang }: { lang: Lang }) {
-  return <div className="hf-cv-face" lang={lang}>
-    <img src={CV.pages[0]} alt={`${tx(cvLabels.alt, lang)} 1`} decoding="async" draggable={false} />
-  </div>;
-}
-
 /** A browser print shortcut prints the two pages of the CV from anywhere. */
 export function CvPrint({ lang }: { lang: Lang }) {
   return createPortal(

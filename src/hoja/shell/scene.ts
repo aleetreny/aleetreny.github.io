@@ -478,7 +478,9 @@ export class Scene {
     const motion = !plate.enabled && moving && this.timeScale > 0;
     const previous = desk.previous;
     if (pose !== previous?.frame || cameraKey !== previous.camera || light !== previous.light || motion !== previous.motion || this.debug !== previous.debug) {
-      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace());
+      const target = this.sheet.target;
+      const posterFlat = this.sheet.settled && target.kind === 'open' && target.side === 'verso';
+      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace(), posterFlat);
       desk.previous = { frame: pose, camera: cameraKey, light, motion, debug: this.debug };
     }
 

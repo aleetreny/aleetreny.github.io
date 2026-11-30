@@ -1,7 +1,10 @@
-import { cardById, cardsOnPlate, entryBySlug, imageSource, photoOf, type Card } from '../content/model';
+import { cardById, cardsOnPlate, entriesForGroup, entryBySlug, imageSource, photoOf, type Card } from '../content/model';
+import kareemaLogo from './assets/fundacion-kareema.svg';
+import telefonicaLogo from './assets/fundacion-telefonica.svg';
 import { plateOf, type Plate } from '../content/imposition';
-import { bi, tx, type Lang } from '../i18n';
-import { RECTO_FACES } from '../sheet/ids';
+import { bi, tx, type Bi, type Lang } from '../i18n';
+import type { CSSProperties } from 'react';
+import { RECTO_FACES, type RectoFaceId } from '../sheet/ids';
 import { Cover as CoverMark, Arrow, Podcast as PodcastMark } from '../pictograms';
 import { INK, SHEET } from '../tokens';
 import { ContactLinks, EntryPhoto, ReadTitle } from './Furniture';
@@ -37,6 +40,29 @@ export function CoverPlate({ lang, onGo }: PlateProps) {
 
 const amount = (card: Card) => Number(tx(card.barCaption, 'en').replace(/[^\d]/g, '')) || 0;
 
+// What each award is, from the funders' own terms (fguma.es/becas-talento,
+// fundaciontelefonica.com/becas), and the year it was won.
+const AWARDS: Record<string, { logo: string; year: string; programme: Bi; line: Bi }> = {
+  'kareema-scholarship': {
+    logo: kareemaLogo,
+    year: '2025',
+    programme: bi('Becas Talento · Fundación Kareema y Universidad de Málaga', 'Talent Scholarships · Fundación Kareema and University of Málaga'),
+    line: bi(
+      'Un máster a tiempo completo en cualquier universidad del mundo para graduados de la UMA menores de 25. Dan tres al año y una fue a parar aquí.',
+      'A full-time master’s at any university in the world for University of Málaga graduates under 25. They award three a year, and one landed here.',
+    ),
+  },
+  'telefonica-scholarship': {
+    logo: telefonicaLogo,
+    year: '2026',
+    programme: bi('Becas Fundación Telefónica · primera edición', 'Fundación Telefónica Scholarships · first edition'),
+    line: bi(
+      'Cincuenta becas en toda España para especializarse en tecnología con un máster en un centro de prestigio internacional. Una de ellas lleva mi nombre.',
+      'Fifty grants across Spain to specialise in technology through a master’s at a leading international institution. One of them has my name on it.',
+    ),
+  },
+};
+
 export function ScholarshipsPlate({ plate, lang, onRead }: PlateProps) {
   const letters = cardsOnPlate(plate);
   const total = letters.reduce((sum, card) => sum + amount(card), 0);
@@ -45,18 +71,21 @@ export function ScholarshipsPlate({ plate, lang, onRead }: PlateProps) {
   }).format(value);
   return <div className="hf-plate-body hf-scholarships">
     <p className="hf-scholarship-total" data-list-line>
-      <span>{tx(bi('Becas de posgrado', 'Postgraduate scholarships'), lang)}</span>
+      <span>{tx(bi(`${letters.length} becas de posgrado`, `${letters.length} postgraduate scholarships`), lang)}</span>
       <strong>{money(total)}</strong>
     </p>
     <div className="hf-letters">
-      {letters.map((card) => <article key={card.id} className="hf-letter" data-board-card={card.id} data-list-line>
-        <code>{tx(card.glyph, lang)}</code>
-        <h4><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h4>
-        <strong>{money(amount(card))}</strong>
-        <p>{tx(card.label, lang)}</p>
-        <p>{tx(card.blurb, lang)}</p>
-        {card.note && <p className="hf-entry-meta">{tx(card.note, lang)}</p>}
-      </article>)}
+      {letters.map((card) => {
+        const award = AWARDS[card.id];
+        return <article key={card.id} className="hf-letter" data-board-card={card.id} data-list-line>
+          {award && <img className="hf-letter-logo" src={award.logo} alt={tx(card.title, lang)} />}
+          <strong>{money(amount(card))}</strong>
+          <h4><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h4>
+          <p className="hf-letter-programme">{award ? tx(award.programme, lang) : tx(card.label, lang)}</p>
+          <p>{award ? tx(award.line, lang) : tx(card.blurb, lang)}</p>
+          <p className="hf-entry-meta">{award?.year ?? tx(card.note, lang)}</p>
+        </article>;
+      })}
     </div>
   </div>;
 }
@@ -80,7 +109,14 @@ export function SpotlightPlate({ plate, lang, onRead }: PlateProps) {
       {Array.isArray(card.footer) && <p className="hf-spotlight-meta" data-list-line>
         {card.footer.slice(0, -1).map((value) => tx(value, lang)).join(' · ')}
       </p>}
-      {photo && <div className="hf-spotlight-photo" data-list-line><EntryPhoto photo={photo} lang={lang} /></div>}
+      {photo && (spotify
+        ? <div className="hf-spotlight-photo" data-list-line><EntryPhoto photo={photo} lang={lang} /></div>
+        : <div className="hf-photo-row hf-market-band" style={{ '--n': 2 } as CSSProperties} data-list-line>
+          <figure><span className="hf-photo-frame hf-photo-frame--logo"><img src={photo.url} alt={photo.alt || tx(card.title, lang)} /></span>
+            <figcaption>{tx(card.title, lang)}</figcaption></figure>
+          <figure><span className="hf-photo-frame"><img src={`${import.meta.env.BASE_URL}hoja/img/frulogy-avocado-s.jpg`} alt="" loading="lazy" decoding="async" /></span>
+            <figcaption>{tx(bi('Aguacate hass', 'Hass avocado'), lang)}</figcaption></figure>
+        </div>)}
     </article>
     {track && <a className="hf-track" href={track} target="_blank" rel="noreferrer" data-nodrag
       data-board-card={spotify.id} data-list-line>
@@ -145,5 +181,32 @@ export function ContactPlate({ plate, lang, onRead }: PlateProps) {
       </dl>
       <InkStrip lang={lang} />
     </section>
+  </div>;
+}
+
+/** B1 · At a glance: the sheet's own contents, counted, each a way in. */
+export function GlancePlate({ lang, onGo }: PlateProps) {
+  const hero = cardById('hero')!;
+  const counts: { face: RectoFaceId; value: string; label: Bi }[] = [
+    { face: 'B2', value: String(entriesForGroup('work').length), label: bi('trabajos', 'jobs') },
+    { face: 'C1', value: String(entriesForGroup('edu').length), label: bi('titulaciones', 'degrees') },
+    { face: 'D1', value: String(entriesForGroup('research').length), label: bi('investigaciones', 'research works') },
+    { face: 'D2', value: String(entriesForGroup('repos').length), label: bi('proyectos de código', 'code projects') },
+    { face: 'C2', value: String(entriesForGroup('lab').length), label: bi('experimentos', 'experiments') },
+    { face: 'A3', value: String(entriesForGroup('hack').length), label: bi('competiciones', 'competitions') },
+    { face: 'A2', value: '125k', label: bi('euros en becas', 'euros in scholarships') },
+    { face: 'D3', value: String(entriesForGroup('experiencias-internacionales').length), label: bi('estancias fuera', 'stays abroad') },
+    { face: 'A4', value: '3', label: bi('idiomas', 'languages') },
+  ];
+  return <div className="hf-glance">
+    <div className="hf-cover-mast"><span>{tx(bi('De un vistazo', 'At a glance'), lang)}</span></div>
+    {hero.hint && <p className="hf-glance-lede">{tx(hero.hint, lang)}</p>}
+    <ol className="hf-glance-grid">
+      {counts.map(({ face, value, label }) => <li key={face}>
+        <button type="button" data-nodrag onClick={() => onGo(face)}>
+          <strong>{value}</strong><span>{tx(label, lang)}</span><code>{face}</code>
+        </button>
+      </li>)}
+    </ol>
   </div>;
 }

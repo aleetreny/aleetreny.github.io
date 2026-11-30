@@ -5,7 +5,7 @@
 // faces in this order:
 //
 //   A4  A1                      the cover
-//   A3  A1 B1                   + the one-page CV
+//   A3  A1 B1                   + the sheet at a glance
 //   A2  A1 B1 / A2 B2           + scholarships, work
 //   A1  rows 1–2                + studies, research, lab, projects
 //   A0  rows 1–4                + everything else
@@ -20,7 +20,7 @@
 import type { Bi } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 
-export type PlateKind = 'cover' | 'cv' | 'scholarships' | 'section' | 'spotlight' | 'languages' | 'podcast' | 'contact';
+export type PlateKind = 'cover' | 'glance' | 'scholarships' | 'section' | 'spotlight' | 'languages' | 'podcast' | 'contact';
 
 export type Plate = {
   face: RectoFaceId;
@@ -40,7 +40,7 @@ const SPOTIFY_CARD = 'c8b59d16-b101-4d16-b029-3a938ed771ef';
 
 export const RECTO_PLATES: Plate[] = [
   { face: 'A1', kind: 'cover', title: { es: 'Portada', en: 'Cover' }, cards: ['hero'], tour: ['stop-1'] },
-  { face: 'B1', kind: 'cv', title: { es: 'CV', en: 'CV' }, cards: [], tour: [] },
+  { face: 'B1', kind: 'glance', title: { es: 'De un vistazo', en: 'At a glance' }, cards: [], tour: [] },
   {
     face: 'A2', kind: 'scholarships', title: { es: 'Becas', en: 'Scholarships' },
     cards: ['kareema-scholarship', 'telefonica-scholarship'], tour: ['stop-scholarships'],

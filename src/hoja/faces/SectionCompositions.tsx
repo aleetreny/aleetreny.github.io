@@ -3,7 +3,7 @@ import { cardsOnPlate, describeEntry, entriesForGroup, imageSource, photoOf } fr
 import type { Plate } from '../content/imposition';
 import { bi, tx, type Lang } from '../i18n';
 import { ExperimentGlyph, CabinetGlyph } from '../pictograms/Specimens';
-import { EntryPhoto, ReadTitle } from './Furniture';
+import { ReadTitle } from './Furniture';
 import type { FaceProps } from './types';
 
 type Entry = ReturnType<typeof describeEntry>;
@@ -43,15 +43,27 @@ function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry
   </div>;
 }
 
-/** D1 keeps a single figure, shown whole: a plot, not a photograph. */
-function Figure({ entries, lang }: { entries: Entry[]; lang: Lang }) {
-  const entry = entries.find(({ blocks }) => blocks.some(({ type }) => type === 'image'))?.source;
-  const image = entry?.blocks.find(({ type }) => type === 'image');
-  if (!entry || !image) return null;
-  const photo = photoOf(image, lang);
-  return <div className="hf-section-photo">
-    <EntryPhoto photo={{ ...photo, url: imageSource(photo.url, 'small'), alt: photo.alt || tx(entry.title, lang) }} lang={lang} />
-  </div>;
+/** One drawn mark per research work, in the lab's line style. */
+const RESEARCH_MARKS: Record<string, string> = {
+  // An optimiser's path that cuts the corner of the loss landscape.
+  'investigacion-atajos': 'M3 21V3h18 M3 21 21 3 M7 21q2-9 14-14',
+  // A spiral galaxy and the arrow of a rotation.
+  'investigacion-galaxias': 'M12 12m-2 0a2 2 0 1 0 4 0a4 4 0 1 0-8 0a6 6 0 1 0 12 0a8 8 0 1 0-16 0 M19 3l2 3-3.5.5',
+  // Two point clouds of the same papers, from two embedding models.
+  'investigacion-articulo': 'M4 6h.1M7 4h.1M6 9h.1M9 7h.1M15 15h.1M18 13h.1M17 18h.1M20 16h.1 M10 10l4 4m0-3v3h-3',
+  // A map of science: fields as nodes, citations as edges.
+  'mapping-science': 'M5 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M18 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M12 13m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M19 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M7 7l3.5 4.5M16.5 6.5 13.5 11.5M10.5 14.5 7.5 17.5M13.5 14.5l4 3',
+  // Wages under a poverty line.
+  'investigacion-ade': 'M4 21V13M9 21V9M14 21V15M19 21V7 M2 12h20',
+  // A public building and a processor.
+  'investigacion-economia': 'M3 9 12 3l9 6 M5 9v10M9.5 9v10M14.5 9v10M19 9v10 M3 21h18',
+};
+
+function ResearchGlyph({ slug }: { slug: string }) {
+  const path = RESEARCH_MARKS[slug] ?? 'M4 4h16v16H4z';
+  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d={path} />
+  </svg>;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -136,12 +148,11 @@ function Studies({ entries, photo, onRead }: CompositionProps) {
   </>;
 }
 
-function Research({ entries, photo, onRead }: CompositionProps) {
+function Research({ entries, onRead }: CompositionProps) {
   return <>
-    {photo}
     <ol className="hf-bibliography">
       {entries.map((entry, index) => <li data-list-line key={entry.slug}>
-        <code>[{index + 1}]</code>
+        <div className="hf-specimen-glyph"><ResearchGlyph slug={entry.slug} /><code>[{index + 1}]</code></div>
         <Caption entry={entry} onRead={onRead} />
         <p className="hf-entry-meta">{entry.when}<br />{entry.where}</p>
       </li>)}
@@ -162,6 +173,8 @@ function Lab({ entries, onRead }: CompositionProps) {
   </ol>;
 }
 
+const sentenceCase = (text: string) => text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+
 function Projects({ entries, onRead, lang }: CompositionProps) {
   return <table className="hf-parts">
     <thead>
@@ -171,7 +184,7 @@ function Projects({ entries, onRead, lang }: CompositionProps) {
     <tbody>{entries.map((entry, index) => <tr data-list-line key={entry.slug}>
       <td><code>{String(index + 1).padStart(2, '0')}</code></td>
       <th scope="row"><Caption entry={entry} onRead={onRead} /></th>
-      <td>{entry.where}<br />{entry.when}</td>
+      <td>{sentenceCase(entry.where)}<br />{entry.when}</td>
     </tr>)}</tbody>
   </table>;
 }
@@ -201,7 +214,6 @@ function Competitions({ entries, photo, onRead, lang }: CompositionProps) {
               <ReadTitle slug={entry.slug} onRead={onRead}>{entry.title}</ReadTitle>
               {results[entry.slug] && <span className="hf-place">{tx(results[entry.slug], lang)}</span>}
             </h3>
-            {entry.summary && <p>{entry.summary}</p>}
           </div>
         </th>
         <td>{entry.where}</td>
@@ -216,6 +228,9 @@ const volunteeringSpans: Record<string, ReturnType<typeof bi>> = {
   alda: bi('3 meses', '3 months'),
   eye2025: bi('1 semana', '1 week'),
   'small-vol': bi('2 semanas', '2 weeks'),
+  'jornadas-de-economia-industrial': bi('3 días', '3 days'),
+  'startup-summit': bi('3 días', '3 days'),
+  tedx: bi('3 días', '3 days'),
 };
 
 function Volunteering({ entries, photo, onRead, lang }: CompositionProps) {
@@ -281,9 +296,7 @@ export function SectionPlate({ plate, lang, onRead }: SectionProps) {
   const [card] = cardsOnPlate(plate);
   const entries = entriesForGroup(plate.group!).map((entry) => describeEntry(entry, lang));
   const Composition = compositions[plate.face as keyof typeof compositions];
-  const photo = plate.face === 'D1'
-    ? <Figure entries={entries} lang={lang} />
-    : <PhotoRow face={plate.face} entries={entries} lang={lang} />;
+  const photo = <PhotoRow face={plate.face} entries={entries} lang={lang} />;
   return <>
     <div className="hf-plate-body hf-section">
       <Composition entries={entries} photo={photo} lang={lang} onRead={onRead} />

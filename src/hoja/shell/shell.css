@@ -116,6 +116,18 @@
 }
 
 .hoja-bound-print { position: relative; }
+.hoja-poster-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: calc(1189 * var(--mm));
+  height: calc(841 * var(--mm));
+  transform-origin: 0 0;
+  pointer-events: auto;
+}
+.hoja-poster-overlay[hidden] { display: none; }
+.hoja-paper-layer[data-poster-flat] .hp-crop { visibility: hidden; }
 /* The lamp: on a face route the rest of the paper falls back into the table. */
 .hoja-paper-face::after {
   content: "";
@@ -420,7 +432,7 @@
 }
 .hoja-scale-mark span { font-size: 9px; }
 
-[data-reading] .hoja-index, [data-reading] .hoja-hud { opacity: 0; pointer-events: none; }
+[data-reading] .hoja-index, [data-reading] .hoja-hud, [data-reading] .hoja-corner-tr { opacity: 0; pointer-events: none; }
 [data-route="cv"] :is(.hoja-dock, .hoja-index, .hoja-hud) { visibility: hidden; }
 [data-exhibit] .hoja-hud { opacity: 0; }
 

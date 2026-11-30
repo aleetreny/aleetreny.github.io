@@ -11,6 +11,7 @@ import { InkMarks } from '../table/InkMarks';
 import type { PlacedSplat } from '../table/services';
 import { MM, SHEET } from '../tokens';
 import { PopUpLayer } from './PaperPopUps';
+import { PosterSheet } from '../poster/faces';
 
 export const CREASE_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 const { faceW: W, faceH: H } = SHEET;
@@ -123,6 +124,11 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
         </div>
       ))}
       <PopUpLayer />
+      {/* Laid flat, the poster is one print over the whole back: labels and
+          rows are never cut at a crease. Moving, the faces carry its crops. */}
+      <div className="hoja-poster-overlay" data-poster-overlay hidden>
+        {warm && <PosterSheet lang={props.lang} onRead={(slug) => props.onRead('E1', slug)} />}
+      </div>
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { cellOf, type VersoFaceId } from '../sheet/ids';
 import { SHEET } from '../tokens';
 import { bi, tx, type Bi, type Lang } from '../i18n';
 import { anchors, photos, stamps, type LonLat } from './data';
+import { PLACES } from './places';
 
 import { boxes, europeProjection, worldProjection, type Box } from './plateGeometry';
 
@@ -55,7 +56,42 @@ export const stampMarks: StampMark[] = byDate.flatMap((stamp, i) => {
   return [{ stamp, slug: `stamp:${stamp.id}`, n: i + 1, europe, world }];
 });
 
-export const MARK = { europe: 7.2, world: 4.6 };
+export const MARK = { europe: 6.4, world: 4.2 };
+
+/** One disc per place named on a stamp; a place visited on several trips is
+ *  one disc that lists every year. */
+export type PlaceMark = {
+  key: string;
+  name: Bi;
+  stamps: Stamp[];
+  slug: string;
+  europe?: { x: number; y: number };
+  world: { x: number; y: number };
+};
+const inside = (at: { x: number; y: number } | undefined, box: Box) =>
+  at && at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h ? at : undefined;
+export const placeMarks: PlaceMark[] = (() => {
+  const marks = new Map<string, PlaceMark>();
+  for (const { stamp, slug } of stampMarks) {
+    const places = PLACES[stamp.id] ?? [];
+    for (const [es, en, lon, lat] of places) {
+      const key = `${lon.toFixed(2)},${lat.toFixed(2)}`;
+      const known = marks.get(key);
+      if (known) {
+        known.stamps.push(stamp);
+        known.slug = slug;
+        continue;
+      }
+      const world = project(worldProjection, [lon, lat]);
+      if (!world) continue;
+      marks.set(key, {
+        key, name: { es, en }, stamps: [stamp], slug, world: inside(world, boxes.world) ?? world,
+        europe: inside(project(europeProjection, [lon, lat]), boxes.europe),
+      });
+    }
+  }
+  return [...marks.values()];
+})();
 
 export type CountryLine = { name: string; code: string; count: number; years: string; slugs: string[] };
 export function countryIndex(lang: Lang): CountryLine[] {

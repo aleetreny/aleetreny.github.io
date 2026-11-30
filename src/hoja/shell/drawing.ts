@@ -117,6 +117,8 @@ export class DesktopDrawing {
   private readonly debug: CanvasRenderingContext2D;
   private readonly canvasDpr = Math.min(1.35, window.devicePixelRatio || 1);
   visible: ProjectedFace[] = [];
+  private readonly poster: HTMLElement | null;
+  private readonly paper: HTMLElement | null;
   rasterMiB = 0;
 
   constructor(root: HTMLElement) {
@@ -124,6 +126,8 @@ export class DesktopDrawing {
     this.desk = root.querySelector<HTMLCanvasElement>('[data-hoja-shadow]')!.getContext('2d')!;
     this.debug = root.querySelector<HTMLCanvasElement>('[data-hoja-debug]')!.getContext('2d')!;
     this.popUps = new Map([...root.querySelectorAll<HTMLElement>('[data-pop-up]')].map((node) => [node.dataset.popUp!, node]));
+    this.poster = root.querySelector<HTMLElement>('[data-poster-overlay]');
+    this.paper = root.querySelector<HTMLElement>('.hoja-paper-layer');
     for (const element of root.querySelectorAll<HTMLElement>('[data-sheet-face]')) {
       this.faces.set(element.dataset.sheetFace as FaceId, {
         element,
@@ -145,7 +149,7 @@ export class DesktopDrawing {
     }
   }
 
-  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId) {
+  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId, posterFlat = false) {
     this.desk.clearRect(0, 0, viewport.w, viewport.h);
     paintDesk(this.desk, frame, camera, light);
     // An exposed fraction of a CSS pixel is caliper, painted on the desk
@@ -194,9 +198,23 @@ export class DesktopDrawing {
       return sum + w * h * window.devicePixelRatio ** 2 * 4 / 2 ** 20;
     }, 0);
     placePopUps(this.popUps, frame, camera, faces, reduced);
+    this.placePoster(faces, posterFlat && !moving);
     if (debug || this.debug.canvas.dataset.on !== undefined) this.debug.clearRect(0, 0, viewport.w, viewport.h);
     this.debug.canvas.toggleAttribute('data-on', debug);
     if (debug) this.drawDebug(frame, camera, light);
+  }
+
+  /** H1 holds the poster's top-left crop: its quad gives the whole plate's
+   *  pose. Poster (0, 0) is H1's corner 1, (H, 0) corner 2, (0, W) corner 0. */
+  private placePoster(faces: readonly ProjectedFace[], flat: boolean) {
+    const overlay = this.poster;
+    if (!overlay) return;
+    const corner = flat ? faces.find(({ id }) => id === 'H1') : undefined;
+    overlay.hidden = !corner;
+    this.paper?.toggleAttribute('data-poster-flat', Boolean(corner));
+    if (!corner) return;
+    const [q0, q1, q2] = corner.screen;
+    set(overlay, 'transform', flatMatrix(q1, q2, q0, H * MM, W * MM));
   }
 
   private unlayer(node: FaceNode) {

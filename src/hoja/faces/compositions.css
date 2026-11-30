@@ -51,6 +51,8 @@
   font: 700 var(--hf-pt-180) / calc(1.5 * var(--hf-b)) var(--font-display);
 }
 .hf-caption p, .hf-entry-meta, .hf-drawer-note { font-size: var(--hf-pt-90); line-height: var(--hf-b); }
+/* A title and its description are two lines of thought: a breath between. */
+.hf-caption h3 + p { margin-top: calc(var(--hf-b) / 3); }
 .hf-entry-meta { color: var(--tint-muted); }
 .hf-drawer-note { margin-top: var(--hf-b) !important; }
 .hf-section-photo figcaption { margin-top: calc(var(--hf-b) / 4); }
@@ -183,24 +185,27 @@
   background: var(--tint-paper-soft);
   border-top: calc(3 * var(--hf-hair)) solid var(--ink-blue);
 }
-.hf-letter code {
-  position: absolute; right: calc(2 * var(--hf-gutter)); top: calc(2 * var(--hf-b));
-  display: grid; place-items: center;
-  width: calc(4 * var(--hf-b)); height: calc(4 * var(--hf-b));
-  border: calc(2 * var(--hf-hair)) solid var(--ink-blue); border-radius: 50%;
-  font: 700 var(--hf-pt-140) / 1 var(--font-display); color: var(--ink-blue);
+.hf-letter-logo {
+  order: -2;
+  display: block;
+  height: calc(4 * var(--hf-b));
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
 }
+.hf-letter .hf-letter-programme { font-weight: 700; }
 .hf-letter strong {
   order: -1;
   display: block;
-  margin-top: calc(5 * var(--hf-b));
+  margin-top: calc(3 * var(--hf-b));
   color: var(--ink-blue);
   font: 700 var(--hf-pt-800) / calc(6 * var(--hf-b)) var(--font-display);
   letter-spacing: -.035em;
 }
 .hf-letter h4 { margin-top: auto; font: 700 var(--hf-pt-240) / calc(2 * var(--hf-b)) var(--font-display); }
 .hf-letter p { margin-top: calc(var(--hf-b) / 2); font-size: var(--hf-pt-110); line-height: var(--hf-b); }
-.hf-letter p:first-of-type { font-weight: 700; }
+
 .hf-letter .hf-entry-meta { margin-top: auto; padding-top: var(--hf-b); border-top: var(--hf-hair) solid var(--tint-field-line); }
 
 /* B2 · A time ruler: bars as long as the jobs, side by side when parallel */
@@ -347,7 +352,7 @@
 /* B3 · Frulogy market report */
 [data-recto="B3"] .hf-head h2 { font-size: var(--hf-pt-360); margin-top: calc(3 * var(--hf-b)); }
 .hf-market article {
-  height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--hf-b);
+  height: 100%; display: flex; flex-direction: column; gap: var(--hf-b);
 }
 .hf-market h3 { font: 700 var(--hf-pt-800) / calc(6 * var(--hf-b)) var(--font-display); }
 .hf-market .hf-spotlight-blurb {
@@ -495,3 +500,55 @@
   row-gap: calc(var(--hf-b) / 2); margin-top: var(--hf-b); font-size: var(--hf-pt-90);
 }
 .hf-colophon dt { font-weight: 700; }
+
+/* B1 · At a glance */
+.hf-glance { position: absolute; top: calc(var(--mm) * 12); left: var(--hf-left); right: var(--hf-right); bottom: calc(7 * var(--hf-b)); display: flex; flex-direction: column; }
+.hf-glance .hf-cover-mast { flex: none; }
+.hf-glance-lede { margin-top: calc(2 * var(--hf-b)); max-width: calc(10 * var(--hf-col)); font: 500 var(--hf-pt-140) / calc(1.5 * var(--hf-b)) var(--font-text); }
+.hf-glance-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  margin-top: calc(2 * var(--hf-b)) !important;
+  list-style: none;
+  border-top: calc(2 * var(--hf-hair)) solid var(--ink-navy);
+}
+.hf-glance-grid li { border-bottom: var(--hf-hair) solid var(--ink-blue); }
+.hf-glance-grid li:not(:nth-child(3n)) { border-right: var(--hf-hair) solid var(--tint-field-line); }
+.hf-glance-grid button {
+  width: 100%; height: 100%;
+  display: grid; grid-template-rows: 1fr auto auto; align-content: end;
+  padding: var(--hf-b) var(--hf-gutter);
+  color: var(--ink-navy);
+}
+.hf-glance-grid strong { align-self: end; font: 700 var(--hf-pt-800) / calc(5.5 * var(--hf-b)) var(--font-display); letter-spacing: -.03em; color: var(--ink-blue); }
+.hf-glance-grid span { font: 600 var(--hf-pt-110) / var(--hf-b) var(--font-text); }
+.hf-glance-grid code { font-size: var(--hf-pt-75); color: var(--tint-muted); }
+
+/* B3 · Logo and produce, one band */
+.hf-market-band { margin-top: auto; padding-top: 0; }
+.hf-market-band .hf-photo-frame { aspect-ratio: 16 / 9; }
+.hf-market .hf-metrics dd { font-size: var(--hf-pt-540); line-height: calc(4.5 * var(--hf-b)); }
+.hf-photo-frame--logo { display: grid; place-items: center; background: var(--paper); border: var(--hf-hair) solid var(--tint-field-line); }
+.hf-photo-frame--logo img { width: 70%; height: 70%; object-fit: contain; object-position: center; }
+
+/* D1 · A drawn mark beside each reference */
+.hf-bibliography li { grid-template-columns: calc(1.6 * var(--hf-col)) minmax(0, 1fr) calc(3 * var(--hf-col) - var(--hf-gutter)); align-items: center; }
+.hf-bibliography .hf-specimen-glyph { grid-row: auto; flex-direction: row; align-items: center; gap: calc(var(--hf-gutter) / 2); }
+.hf-bibliography .hf-specimen-glyph svg { width: calc(3 * var(--hf-b)); height: calc(3 * var(--hf-b)); flex: none; }
+
+/* D2 · Every row the same height */
+.hf-parts tbody tr { height: calc(3.1 * var(--hf-b)); }
+.hf-parts .hf-caption p { -webkit-line-clamp: 1; }
+.hf-parts td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* D3 · Four equal columns: place, origin, programme, what it was */
+.hf-route-labels { flex: 0 0 auto; }
+.hf-route-labels li { display: grid; grid-template-rows: auto auto auto; align-content: start; padding-bottom: calc(2 * var(--hf-b)); }
+.hf-route-labels .hf-caption { display: grid; grid-template-rows: calc(3 * var(--hf-b)) auto; margin-top: var(--hf-b); padding-top: calc(var(--hf-b) / 2); border-top: var(--hf-hair) solid var(--tint-field-line); }
+.hf-route-labels .hf-caption h3 { margin-top: 0; align-self: start; }
+.hf-route-labels .hf-caption p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: 0; }
+
+/* C2 · Titles breathe above their descriptions */
+.hf-specimen-grid .hf-caption h3 { line-height: calc(var(--hf-b) * .95); }

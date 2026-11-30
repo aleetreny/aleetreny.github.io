@@ -2,7 +2,7 @@
 .hg-galley {
   position: absolute;
   z-index: 7;
-  top: var(--galley-top, 76px);
+  top: var(--galley-top, 24px);
   right: var(--galley-right, 24px);
   bottom: 0;
   width: var(--galley-width, min(600px, 44vw));
@@ -149,13 +149,7 @@
 }
 .hg-body > * { margin: 0 0 1em; }
 .hg-body p, .hg-body li { white-space: pre-line; overflow-wrap: break-word; }
-.hg-body .hg-lede {
-  margin-bottom: 1.6em;
-  padding-left: 16px;
-  border-left: 3px solid var(--ink-blue);
-  font: 600 20px/1.45 var(--font-text);
-  font-variant-numeric: lining-nums;
-}
+
 .hg-body ul { padding-left: 1.2em; }
 .hg-body li + li { margin-top: .45em; }
 .hg-body li::marker { color: var(--ink-blue); }

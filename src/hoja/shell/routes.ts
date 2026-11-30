@@ -17,7 +17,7 @@ const language = snapshotSettings['site.i18n'] as { primary: Lang; languages: { 
 // order the faces are numbered in. Each stop keeps the board tour's own
 // phrasing where the board has one.
 const phrasing: Partial<Record<FaceId, Bi>> = {
-  B1: { es: 'El CV, en una página', en: 'The CV, on one page' },
+  B1: { es: 'De un vistazo', en: 'At a glance' },
   A2: { es: 'Dos becas de posgrado', en: 'Two postgraduate scholarships' },
 };
 const strip = (label: Bi): Bi => ({ es: label.es.replace(/^\d+\s*·\s*/, ''), en: label.en.replace(/^\d+\s*·\s*/, '') });

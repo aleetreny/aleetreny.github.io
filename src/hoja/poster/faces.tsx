@@ -5,8 +5,8 @@ import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET, mm } from '../tokens';
 import { imageSource } from '../content/model';
 import {
-  boxes, countryIndex, cropOf, MARK, overlaps, photoFrames, POSTER, POSTER_SLUGS, posterText, stampMarks, years,
-  type Box, type StampMark,
+  boxes, countryIndex, cropOf, MARK, overlaps, photoFrames, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks, years,
+  type Box, type PlaceMark,
 } from './landscape';
 import { preparePosterPlate } from './plate';
 import './poster.css';
@@ -19,18 +19,20 @@ const place = ({ x, y, w, h }: Box, crop: Box): CSSProperties =>
 const markBox = (at: { x: number; y: number }, size: number): Box =>
   ({ x: at.x - size / 2, y: at.y - size / 2, w: size, h: size });
 
-function markLabel(mark: StampMark, lang: Lang) {
-  const city = tx(mark.stamp.city, lang);
-  const country = tx(mark.stamp.place, lang);
-  return [city && city !== country ? `${city}, ${country}` : country, mark.stamp.year].join(' · ');
+function markLabel(mark: PlaceMark, lang: Lang) {
+  const name = tx(mark.name, lang);
+  const country = tx(mark.stamps[0].place, lang);
+  const years = [...new Set(mark.stamps.map(({ year }) => year))].sort().join(', ');
+  return [name === country ? name : `${name}, ${country}`, years].join(' · ');
 }
 
 function Mark({ mark, at, size, crop, lang, onRead, kind }: {
-  mark: StampMark; at: { x: number; y: number }; size: number; crop: Box; lang: Lang; onRead: Read; kind: 'europe' | 'world';
+  mark: PlaceMark; at: { x: number; y: number }; size: number; crop: Box; lang: Lang; onRead: Read; kind: 'europe' | 'world';
 }) {
   const label = markLabel(mark, lang);
-  return <button type="button" className="hp-mark" data-kind={kind} data-country={mark.stamp.code}
-    data-recent={mark.stamp.year >= '2026' ? '' : undefined}
+  const recent = mark.stamps.some(({ year }) => year >= '2026');
+  return <button type="button" className="hp-mark" data-kind={kind} data-country={mark.stamps[0].code}
+    data-recent={recent ? '' : undefined}
     style={place(markBox(at, size), crop)} aria-label={label} onClick={() => onRead(mark.slug)}>
     <span className="hp-mark-label" aria-hidden="true">{label}</span>
   </button>;
@@ -57,13 +59,13 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
     </dl>}
 
     {shows(boxes.europe) && <h2 className="hp-map-title" style={place({ ...boxes.europe, h: 24 }, crop)}>
-      <span>{tx(posterText.europe, lang)}</span><code>{stampMarks.filter(({ europe }) => europe).length}</code>
+      <span>{tx(posterText.europe, lang)}</span><code>{placeMarks.filter(({ europe }) => europe).length}</code>
     </h2>}
     {shows(boxes.world) && <h2 className="hp-map-title" style={place({ ...boxes.world, h: 24 }, crop)}>
-      <span>{tx(posterText.world, lang)}</span><code>{stampMarks.length}</code>
+      <span>{tx(posterText.world, lang)}</span><code>{placeMarks.length}</code>
     </h2>}
 
-    {stampMarks.map((mark) => <span key={mark.slug} className="hp-mark-group">
+    {placeMarks.map((mark) => <span key={mark.key} className="hp-mark-group">
       {mark.europe && shows(markBox(mark.europe, 40)) &&
         <Mark mark={mark} at={mark.europe} size={MARK.europe} crop={crop} lang={lang} onRead={onRead} kind="europe" />}
       {shows(markBox(mark.world, 40)) &&
