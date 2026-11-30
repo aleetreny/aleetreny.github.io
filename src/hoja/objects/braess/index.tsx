@@ -70,8 +70,8 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
       title={meta.name}
       lang={lang}
       legend={label(
-        `N = 4000 viajeros · Equilibrio de Wardrop frente a óptimo social · PoA ${sol.priceOfAnarchy.toFixed(2)}`,
-        `N = 4000 commuters · Wardrop equilibrium versus social optimum · PoA ${sol.priceOfAnarchy.toFixed(2)}`,
+        `N = 4000 viajeros · Equilibrio de Wardrop frente a óptimo social${regime === 'selfish' ? ` · PoA ${sol.priceOfAnarchy.toFixed(3)}` : ''}`,
+        `N = 4000 commuters · Wardrop equilibrium versus social optimum${regime === 'selfish' ? ` · PoA ${sol.priceOfAnarchy.toFixed(3)}` : ''}`,
       )}
     >
       <div
@@ -179,7 +179,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
 
           {/* Travel time comparison meter on the right (x = 118..137 mm) */}
           <g transform="translate(119, 6)">
-            <text x={9} y={3} textAnchor="middle" fill={TINT.muted}>{label('TIEMPO', 'TRIP')}</text>
+            <text x={9} y={3} textAnchor="middle" fill={TINT.muted}>min</text>
             <rect x={2.5} y={6} width={13} height={46} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
             {/* 65 min baseline reference tick */}
             {(() => {
@@ -202,7 +202,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
           <text x={4} y={62.5} fill={INK.navy}>
             {sol.paradox
               ? label(`PARADOJA: +${sol.deltaMin.toFixed(0)} min respecto a 65 min sin atajo`, `PARADOX: +${sol.deltaMin.toFixed(0)} min slower than 65 min without bridge`)
-              : label(`Sin congestión extra · ${sol.avgTime.toFixed(0)} min por viajero`, `No extra congestion · ${sol.avgTime.toFixed(0)} min per commuter`)}
+              : label(`Media: ${sol.avgTime.toFixed(2)} min · ${sol.shortcut} viajan por A→B`, `Mean: ${sol.avgTime.toFixed(2)} min · ${sol.shortcut} take A→B`)}
           </text>
         </svg>
 

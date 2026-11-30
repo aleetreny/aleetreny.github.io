@@ -32,14 +32,17 @@ export type BraessSolution = {
   avgTime: number;
   /** Penalty compared to closed-bridge 65 min baseline (positive = Braess paradox!). */
   deltaMin: number;
-  /** Price of Anarchy: avgTime / socialOptimumTime. */
+  /** Selected regime's ratio to the open/closed network's optimum. */
   priceOfAnarchy: number;
   paradox: boolean;
 };
 
 export function solveBraess(bridgeOpen: boolean, bridgeCost: number, regime: RoutingRegime): BraessSolution {
   const c = Math.max(0, Math.min(30, bridgeCost));
-  let shortcut = 0;
+  // For shortcut flow x, symmetry gives outer flows (N-x)/2.
+  // Total latency is (N+x)²/200 + 45(N-x) + c*x, a convex quadratic.
+  const optimalShortcut = bridgeOpen ? Math.max(0, 100 * (FIXED_TIME - c) - TOTAL_FLOW) : 0;
+  let shortcut = optimalShortcut;
 
   if (bridgeOpen && regime === 'selfish') {
     if (c <= 5) {
@@ -50,9 +53,6 @@ export function solveBraess(bridgeOpen: boolean, bridgeCost: number, regime: Rou
       shortcut = 0;
     }
   }
-  // Under social optimum (minimizing total travel time), using A->B strictly
-  // increases aggregate latency for every c >= 0, so optimal shortcut flow is 0.
-
   const upper = (TOTAL_FLOW - shortcut) / 2;
   const lower = upper;
   const sa = upper + shortcut;
@@ -70,6 +70,7 @@ export function solveBraess(bridgeOpen: boolean, bridgeCost: number, regime: Rou
   const totalCost = sa * lSa + bt * lBt + sb * lSb + at * lAt + ab * lAb;
   const avgTime = totalCost / TOTAL_FLOW;
   const deltaMin = avgTime - BASELINE_TIME;
+  const optimalTime = BASELINE_TIME - optimalShortcut ** 2 / (200 * TOTAL_FLOW);
   return {
     upper,
     lower,
@@ -78,7 +79,7 @@ export function solveBraess(bridgeOpen: boolean, bridgeCost: number, regime: Rou
     latency: { sa: lSa, bt: lBt, sb: lSb, at: lAt, ab: lAb },
     avgTime,
     deltaMin,
-    priceOfAnarchy: avgTime / BASELINE_TIME,
-    paradox: deltaMin > 0.05,
+    priceOfAnarchy: avgTime / optimalTime,
+    paradox: deltaMin > 0,
   };
 }
