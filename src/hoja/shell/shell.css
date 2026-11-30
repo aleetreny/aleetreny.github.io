@@ -541,7 +541,7 @@
 .hcv-page figcaption code { font: 500 11px/1 var(--font-code); color: var(--tint-muted); }
 @keyframes hcv-page { from { transform: translateY(40px) rotate(calc(-1.2deg + var(--i) * 2.2deg)); opacity: 0; } }
 @media (max-aspect-ratio: 5 / 4) {
-  .hcv-pages { flex-direction: column; align-items: center; }
+  .hcv-pages { flex-direction: column; justify-content: flex-start; align-items: center; }
   .hcv-page img { height: auto; width: min(100%, 760px); }
 }
 
@@ -584,8 +584,6 @@
 .phone-poster-port { max-height: min(63dvh, 600px); overflow: auto; overscroll-behavior: auto; touch-action: pan-x pan-y; }
 .phone-poster-grid {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, var(--hoja-face-w));
   width: max-content;
   margin-inline: auto;
   background: var(--paper);

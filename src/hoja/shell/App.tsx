@@ -268,7 +268,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   };
   const next = () => {
     if (exhibit) objectStep(1);
-    else if (tablePath) pick(objects[0].meta.kind);
+    else if (tablePath) { if (!phone) pick(objects[0].meta.kind); }
     else if (lastStop) go('/mesa', true);
     else if (stop >= 0) chooseFace(TOUR[stop + 1].face);
     else if (route.kind === 'verso') go('/mesa', true);
@@ -347,7 +347,12 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     </div>
   );
   const caption = tablePath
-    ? { kicker: es ? 'Mesa' : 'Table', title: exhibit ? '' : (es ? `${objects.length} objetos · pulsa uno para acercarlo` : `${objects.length} objects · press one to bring it close`) }
+    ? {
+      kicker: es ? 'Mesa' : 'Table',
+      title: exhibit ? ''
+        : phone ? (es ? `${objects.length} objetos · desliza para usarlos` : `${objects.length} objects · swipe to use them`)
+          : (es ? `${objects.length} objetos · pulsa uno para acercarlo` : `${objects.length} objects · press one to bring it close`),
+    }
     : stop >= 0 ? { kicker: es ? 'Recorrido' : 'Tour', title: tx(TOUR[stop].label, lang) }
       : route.kind === 'packet' ? { kicker: es ? 'Una hoja A0 plegada en A4' : 'One A0 sheet folded to A4', title: es ? 'Pulsa → para desplegarla' : 'Press → to unfold it' }
           : side === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Sellos de pasaporte y fotografías' : 'Passport stamps and photographs' }
@@ -378,7 +383,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           <button type="button" className="hoja-control" aria-label={tx(TOUR_LABELS.backLabel, lang)}
             disabled={route.kind === 'packet'} onClick={previous}><Arrow back /></button>
           <p><span>{caption.kicker}</span><strong>{caption.title}</strong></p>
-          <button type="button" className="hoja-control hoja-primary" onClick={next} aria-label={es ? 'Siguiente' : 'Next'}><Arrow /></button>
+          <button type="button" className="hoja-control hoja-primary" disabled={tablePath} onClick={next} aria-label={es ? 'Siguiente' : 'Next'}><Arrow /></button>
         </footer>
         {reading && selected && <Galley phone slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={readFrom} />}
         {route.kind === 'cv' && <CvView lang={lang} close={closeCv} />}
