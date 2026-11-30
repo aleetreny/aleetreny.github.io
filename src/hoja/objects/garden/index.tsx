@@ -5,7 +5,7 @@
 // (137.508°). Clicking a cell waters it, driving water-limited logistic growth
 // in time. Pauses completely when `active` is false.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';

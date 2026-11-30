@@ -4,7 +4,7 @@
 // (36°43'N, 04°25'W) computed from Hipparcos J2000 positions, GMST/LMST and an
 // mean equator-of-date to horizontal conversion.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { tx } from '../../i18n';

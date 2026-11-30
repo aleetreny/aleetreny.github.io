@@ -4,7 +4,7 @@
 // sliding interlock bar. Pulling either lever past its detent locks the choice
 // and slides open a typeset outcome aperture.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { tx, type Bi } from '../../i18n';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';

@@ -4,7 +4,7 @@
 // lime backlight, four-cell solar panel, tactile spring-travel keycaps, full
 // keyboard support, and a subtle base-13 discovery for 6 × 9.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from '../kit/shadow';

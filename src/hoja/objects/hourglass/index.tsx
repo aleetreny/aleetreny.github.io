@@ -2,7 +2,7 @@
 // 60.0 s, 34° angle-of-repose lower heap, draining upper crater, and fine
 // navy/ultramarine stippled sand inside borosilicate glass and machined metal.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { mulberry32 } from '../../../lib/world/rng';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';

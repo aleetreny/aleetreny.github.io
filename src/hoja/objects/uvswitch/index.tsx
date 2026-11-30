@@ -4,7 +4,7 @@
 // entire table between daylight and 365 nm UV. Under UV, the rocker face and
 // hidden calibration markings fluoresce lime.
 
-import '../passport/object-style.css';
+import '../kit/object-style.css';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt } from '../../tokens';
