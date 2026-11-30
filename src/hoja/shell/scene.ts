@@ -121,6 +121,9 @@ export class Scene {
   private remeasure: (() => void) | undefined;
   /** Companions set beside the page in hand; the rest are off the table. */
   private readonly pins = new Map<string, Rect>();
+  /** What the exhibited object actually paints, in its own millimetres
+   *  (drawings may run past the nominal footprint). Measured once in view. */
+  private exhibitPaint: { kind: string; box: Rect } | undefined;
   private pinned = false;
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
@@ -171,6 +174,7 @@ export class Scene {
 
   configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string) {
     this.exhibit = object && this.objects.some(({ meta }) => meta.kind === object) ? object : undefined;
+    if (this.exhibitPaint?.kind !== this.exhibit) this.exhibitPaint = undefined;
     this.objectFramePending = true;
     this.remeasure?.();
     const changed = pathOf(this.route) !== pathOf(route);
@@ -220,6 +224,34 @@ export class Scene {
   /** On a page, only its companions are on the table. */
   hiddenObject(kind: string) {
     return this.pinned && !this.pins.has(kind);
+  }
+
+  private measureExhibit(kind: string): Rect | undefined {
+    if (this.exhibitPaint?.kind === kind) return this.exhibitPaint.box;
+    const node = this.desk?.nodes.get(kind);
+    const figure = node?.querySelector<HTMLElement>('figure[data-object]');
+    if (!node || !figure || node.hasAttribute('data-offscreen')) return undefined;
+    const origin = figure.getBoundingClientRect();
+    if (!origin.width) return undefined;
+    // Screen px per world px along the figure, from its known footprint.
+    const meta = this.objects.find((object) => object.meta.kind === kind)!.meta;
+    const scale = origin.width / (meta.size.w * MM);
+    let x0 = origin.left;
+    let y0 = origin.top;
+    let x1 = origin.right;
+    let y1 = origin.bottom;
+    for (const child of figure.querySelectorAll<HTMLElement>(':scope > div *')) {
+      const box = child.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      x0 = Math.min(x0, box.left);
+      y0 = Math.min(y0, box.top);
+      x1 = Math.max(x1, box.right);
+      y1 = Math.max(y1, box.bottom);
+    }
+    const toMm = (px: number) => px / scale / MM;
+    const box = { x: toMm(x0 - origin.left), y: toMm(y0 - origin.top), w: toMm(x1 - x0), h: toMm(y1 - y0) };
+    this.exhibitPaint = { kind, box };
+    return box;
   }
 
   private pinCompanions(route: Route) {
@@ -332,9 +364,10 @@ export class Scene {
     const shown = this.exhibit && this.objectRect(this.exhibit);
     if (shown && (!this.ending || this.ending === 'pull')) {
       const detail = this.inspection && this.inspection.kind === this.exhibit ? this.inspection.box : undefined;
-      const body = { x: shown.x, y: shown.y, w: shown.w, h: shown.h };
+      const paint = this.measureExhibit(this.exhibit!);
+      const body = paint ? { ...paint, x: shown.x + paint.x, y: shown.y + paint.y } : { x: shown.x, y: shown.y, w: shown.w, h: shown.h };
       const subject = detail ? union(body, { ...detail, x: shown.x + detail.x, y: shown.y + detail.y }) : body;
-      this.frameAround(subject, { margin: 18, zoom: EXHIBIT.maxPxPerMm * 1.35 }, this.exhibitInset);
+      this.frameAround(subject, { margin: 26, zoom: EXHIBIT.maxPxPerMm * 1.35 }, this.exhibitInset);
       return;
     }
     if (this.inspection) {

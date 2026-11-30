@@ -18,7 +18,7 @@ export default function ChladniPlate({ lang, active: enabled, pxPerMm, reducedMo
   const [mode, setMode] = useState(2);
   const [run, setRun] = useState(0);
   const resonance = MODES[mode];
-  const resolution = Math.max(1, Math.round(WIDTH * Math.min(14, pxPerMm * (window.devicePixelRatio || 1))));
+  const resolution = Math.max(1, Math.round(WIDTH * Math.min(26, pxPerMm * (window.devicePixelRatio || 1))));
 
   const draw = useCallback((advance = 0) => {
     const start = performance.now();

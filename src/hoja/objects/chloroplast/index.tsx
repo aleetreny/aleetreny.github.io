@@ -21,7 +21,7 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
     const el = canvas.current;
     const ctx = el?.getContext('2d');
     if (!el || !ctx || !open) return;
-    el.width = el.height = Math.min(920, Math.max(90, Math.round(DIAMETER * pxPerMm * window.devicePixelRatio)));
+    el.width = el.height = Math.min(1400, Math.max(90, Math.round(DIAMETER * pxPerMm * window.devicePixelRatio)));
     const scale = el.width / FIELD;
     const wallLayer = document.createElement('canvas');
     wallLayer.width = wallLayer.height = el.width;

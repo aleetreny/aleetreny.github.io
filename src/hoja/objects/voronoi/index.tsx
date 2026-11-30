@@ -37,7 +37,7 @@ export default function VoronoiCard({ lang, pxPerMm, active }: ObjectProps) {
   const [selected, select] = useState(0);
   const [dual, setDual] = useState(true);
   const [steps, setSteps] = useState(0);
-  const ratio = Math.min(16, pxPerMm * (window.devicePixelRatio || 1));
+  const ratio = Math.min(28, pxPerMm * (window.devicePixelRatio || 1));
   const plotLabel = tx({
     es: 'Semillas de Voronoi. Flechas para mover, Intro para añadir, Supr para borrar y corchetes para seleccionar.',
     en: 'Voronoi seeds. Arrow keys move, Enter adds, Delete removes, and brackets select.',

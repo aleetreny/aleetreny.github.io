@@ -34,7 +34,7 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
       advance(model.current, REGIMES[INITIAL_REGIME], 620);
     }
     const field = model.current;
-    el.width = el.height = Math.min(1024, Math.max(N, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
+    el.width = el.height = Math.min(1400, Math.max(N, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
     const source = document.createElement('canvas');
     source.width = source.height = N;
     const ink = source.getContext('2d')!;

@@ -19,7 +19,7 @@ export default function BlackHoleCard({ lang, active, pxPerMm, reducedMotion, ta
   const subscribe = useCallback((change: () => void) => table.on('light', change), [table]);
   const uv = useSyncExternalStore(subscribe, () => table.light) === 'uv';
   const dpr = pxPerMm * (window.devicePixelRatio || 1);
-  const pixelSize = Math.max(1, Math.round(WIDTH * Math.min(15, dpr)));
+  const pixelSize = Math.max(1, Math.round(WIDTH * Math.min(24, dpr)));
   const fallbackSize = Math.max(1, Math.round(WIDTH * Math.min(2.35, dpr)));
 
   useEffect(() => {

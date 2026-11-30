@@ -337,7 +337,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(pxPerMm * dpr, 1600 / Math.max(FIG_W, FIG_H));
+    const scale = Math.min(pxPerMm * dpr, 2400 / Math.max(FIG_W, FIG_H));
     const pxW = Math.max(1, Math.round(FIG_W * scale));
     const pxH = Math.max(1, Math.round(FIG_H * scale));
     if (canvas.width !== pxW || canvas.height !== pxH) {

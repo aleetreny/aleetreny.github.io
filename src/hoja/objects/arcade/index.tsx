@@ -285,7 +285,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(pxPerMm * dpr, 1200 / Math.max(LCD_W, LCD_H));
+    const scale = Math.min(pxPerMm * dpr, 2000 / Math.max(LCD_W, LCD_H));
     const pxW = Math.max(1, Math.round(LCD_W * scale));
     const pxH = Math.max(1, Math.round(LCD_H * scale));
     if (canvas.width !== pxW || canvas.height !== pxH) {

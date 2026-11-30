@@ -35,7 +35,7 @@ export default function Dunes({ lang, active, pxPerMm, reducedMotion }: ObjectPr
       restingHeights(bedRef.current.heights);
     }
     const bed = bedRef.current;
-    const density = Math.min(12, Math.max(2, pxPerMm * window.devicePixelRatio));
+    const density = Math.min(24, Math.max(2, pxPerMm * window.devicePixelRatio));
     el.width = Math.round(FIELD_W * density);
     el.height = Math.round(FIELD_H * density);
     const small = document.createElement('canvas');

@@ -126,7 +126,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
       const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
       // Scale canvas pixels to pxPerMm × dpr, capped to keep 60 fps fast
-      const scale = Math.min(20, Math.max(4, pxPerMm * dpr));
+      const scale = Math.min(28, Math.max(4, pxPerMm * dpr));
       const targetW = Math.round(HG_W * scale);
       const targetH = Math.round(HG_H * scale);
       if (canvas.width !== targetW || canvas.height !== targetH) {

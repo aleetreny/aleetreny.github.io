@@ -32,7 +32,7 @@ const OCULAR_WIDTH = 'min(368px, calc(100vw - 56px), calc(100dvh - 170px))';
 
 type ViewMode = 'zenith' | 'slew';
 
-export default function Telescope({ lang, active, reducedMotion, table }: ObjectProps) {
+export default function Telescope({ lang, active, reducedMotion, table, pxPerMm }: ObjectProps) {
   const subscribeLight = useCallback(
     (onChange: () => void) => table.on('light', onChange),
     [table],
@@ -200,7 +200,8 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
-    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    // Ink is drawn at the density it is seen at, so a close-up stays sharp.
+    const dpr = Math.min(6, (window.devicePixelRatio || 1) * Math.max(1, pxPerMm / MM));
     const px = Math.round(OCULAR_PX * dpr);
     if (canvas.width !== px || canvas.height !== px) {
       canvas.width = px;
@@ -466,7 +467,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
       for (const c of cardinals) ctx.fillText(c.label, c.x, c.y);
     }
-  }, [centerAlt, centerAz, fovDeg, isOpen, isUv, jd, lang, lst, mode, selectedStar, skyData]);
+  }, [centerAlt, centerAz, fovDeg, isOpen, isUv, jd, lang, lst, mode, selectedStar, skyData, pxPerMm]);
 
   const handleCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {

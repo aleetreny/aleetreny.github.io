@@ -27,7 +27,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
       for (let i = 0; i < 110; i += 1) advance(model.current);
     }
     const culture = model.current;
-    el.width = el.height = Math.min(900, Math.max(GRID, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
+    el.width = el.height = Math.min(1400, Math.max(GRID, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
     const source = document.createElement('canvas');
     source.width = source.height = GRID;
     const sourceCtx = source.getContext('2d')!;
