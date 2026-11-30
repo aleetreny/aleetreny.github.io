@@ -84,7 +84,7 @@ export default function FacesLab() {
 
   return <main className="hf-lab" lang={lang} data-lab-light={uv ? 'uv' : 'day'}>
     <header className="hf-lab-controls">
-      <h1>{tx(bi('Una hoja · Recto', 'One sheet · Recto'), lang)}</h1>
+      <h1>{tx(bi('Recto', 'Recto'), lang)}</h1>
       <label>{tx(bi('Vista', 'View'), lang)}
         <select name="view" value={view} onChange={(event) => { setView(event.target.value as View); setReading(null); }}>
           {(Object.keys(views) as View[]).map((key) => <option key={key} value={key}>{tx(views[key], lang)}</option>)}

@@ -21,7 +21,7 @@ export function ReadTitle({ slug, children, onRead }: {
 export function RunningFoot({ plate, lang }: { plate: Plate; lang: Lang }) {
   return <footer className="hf-foot">
     <span><code>{plate.face}</code> {tx(plate.title, lang)}</span>
-    <span>{tx(bi('Una hoja · Alejandro Treny Ortega', 'One sheet · Alejandro Treny Ortega'), lang)}</span>
+    <span>Alejandro Treny Ortega</span>
   </footer>;
 }
 

@@ -3,7 +3,7 @@ import type { Plate, PlateKind } from '../content/imposition';
 import { tx } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 import { CreaseGraphics, PlateHead, PlateNumber, RunningFoot } from './Furniture';
-import { ContactPlate, CoverPlate, GlancePlate, LanguagesPlate, ScholarshipsPlate, SpotlightPlate } from './Plates';
+import { ContactPlate, CoverPlate, GuidePlate, LanguagesPlate, ScholarshipsPlate, SpotlightPlate } from './Plates';
 import type { FaceProps } from './types';
 import { SectionPlate } from './SectionCompositions';
 import { faceGrid } from './grid';
@@ -11,7 +11,7 @@ import './faces.css';
 import './compositions.css';
 
 const plates: Record<PlateKind, React.ComponentType<FaceProps & { plate: Plate }>> = {
-  cover: CoverPlate, glance: GlancePlate, scholarships: ScholarshipsPlate, section: SectionPlate,
+  cover: CoverPlate, guide: GuidePlate, scholarships: ScholarshipsPlate, section: SectionPlate,
   spotlight: SpotlightPlate, languages: LanguagesPlate, podcast: SpotlightPlate, contact: ContactPlate,
 };
 
@@ -30,7 +30,7 @@ export function RectoFace({ plate, entries, order, ...props }: FaceProps & {
     <div className="hf-list-layer">
       <CreaseGraphics face={plate.face} />
       <PlateNumber order={order} />
-      {plate.kind !== 'cover' && plate.kind !== 'glance' && <PlateHead plate={plate} lang={lang} />}
+      {plate.kind !== 'cover' && <PlateHead plate={plate} lang={lang} />}
       <Content {...props} plate={plate} />
       <RunningFoot plate={plate} lang={lang} />
       {note && <p data-uv-ink>{tx(note.text, lang)}</p>}

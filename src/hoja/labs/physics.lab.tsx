@@ -92,7 +92,7 @@ export default function PhysicsLab() {
     <main className="f3-lab" lang={lang}>
       <header className="f3-header">
         <div>
-          <a href="#/lab" className="f3-back">{t('Una hoja / Laboratorios', 'Una hoja / Labs')}</a>
+          <a href="#/lab" className="f3-back">{t('Alejandro Treny Ortega / Laboratorios', 'Alejandro Treny Ortega / Labs')}</a>
           <h1>{t('Física del papel', 'Paper physics')}</h1>
         </div>
         <button className="f3-lang" type="button" onClick={() => setLang(lang === 'es' ? 'en' : 'es')}

@@ -1,12 +1,12 @@
-import { cardById, cardsOnPlate, entriesForGroup, entryBySlug, imageSource, photoOf, type Card } from '../content/model';
+import { cardById, cardsOnPlate, entryBySlug, imageSource, photoOf, type Card } from '../content/model';
 import kareemaLogo from './assets/fundacion-kareema.svg';
 import telefonicaLogo from './assets/fundacion-telefonica.svg';
 import { plateOf, type Plate } from '../content/imposition';
 import { bi, tx, type Bi, type Lang } from '../i18n';
-import type { CSSProperties } from 'react';
-import { RECTO_FACES, type RectoFaceId } from '../sheet/ids';
-import { Cover as CoverMark, Arrow, Podcast as PodcastMark } from '../pictograms';
-import { INK, SHEET } from '../tokens';
+import type { CSSProperties, ReactNode } from 'react';
+import { RECTO_FACES } from '../sheet/ids';
+import { Arrow, Podcast as PodcastMark } from '../pictograms';
+import { INK, SHEET, TINT } from '../tokens';
 import { ContactLinks, EntryPhoto, ReadTitle } from './Furniture';
 import type { FaceProps } from './types';
 
@@ -19,7 +19,7 @@ export function ownerIdentity(card: Card, lang: Lang) {
 export function CoverPlate({ lang, onGo }: PlateProps) {
   const hero = cardById('hero')!;
   return <div className="hf-cover" data-board-card={hero.id}>
-    <div className="hf-cover-mast"><span>{tx(bi('Una hoja', 'One sheet'), lang)}</span><CoverMark size={12} /><code>A0 → A4</code></div>
+    <div className="hf-cover-mast"><span>{tx(bi('Hola', 'Hello'), lang)}</span><p className="hf-cover-folio" aria-hidden="true"><strong>01</strong><small>/16</small></p></div>
     <h1>{tx(hero.name, lang)}</h1>
     <p className="hf-identity">{ownerIdentity(hero, lang)}</p>
     {hero.intro && <p className="hf-cover-intro">{tx(hero.intro, lang)}</p>}
@@ -184,28 +184,55 @@ export function ContactPlate({ plate, lang, onRead }: PlateProps) {
   </div>;
 }
 
-/** B1 · At a glance: the sheet's own contents, counted, each a way in. */
-export function GlancePlate({ lang, onGo }: PlateProps) {
-  const hero = cardById('hero')!;
-  const counts: { face: RectoFaceId; value: string; label: Bi }[] = [
-    { face: 'B2', value: String(entriesForGroup('work').length), label: bi('trabajos', 'jobs') },
-    { face: 'C1', value: String(entriesForGroup('edu').length), label: bi('titulaciones', 'degrees') },
-    { face: 'D1', value: String(entriesForGroup('research').length), label: bi('investigaciones', 'research works') },
-    { face: 'D2', value: String(entriesForGroup('repos').length), label: bi('proyectos de código', 'code projects') },
-    { face: 'C2', value: String(entriesForGroup('lab').length), label: bi('experimentos', 'experiments') },
-    { face: 'A3', value: String(entriesForGroup('hack').length), label: bi('competiciones', 'competitions') },
-    { face: 'A2', value: '125k', label: bi('euros en becas', 'euros in scholarships') },
-    { face: 'D3', value: String(entriesForGroup('experiencias-internacionales').length), label: bi('estancias fuera', 'stays abroad') },
-    { face: 'A4', value: '3', label: bi('idiomas', 'languages') },
-  ];
-  return <div className="hf-glance">
-    <div className="hf-cover-mast"><span>{tx(bi('De un vistazo', 'At a glance'), lang)}</span></div>
-    {hero.hint && <p className="hf-glance-lede">{tx(hero.hint, lang)}</p>}
-    <ol className="hf-glance-grid">
-      {counts.map(({ face, value, label }) => <li key={face}>
-        <button type="button" data-nodrag onClick={() => onGo(face)}>
-          <strong>{value}</strong><span>{tx(label, lang)}</span><code>{face}</code>
-        </button>
+/** B1 · How to read this sheet: the owner's note on the board, then the
+ *  six-step manual, drawn like the leaflet in a seat pocket. */
+const { navy, lime } = INK;
+const GUIDE: { mark: ReactNode; title: Bi; text: Bi }[] = [
+  {
+    mark: <><rect x="12" y="8" width="28" height="40" /><path d="M40 8h28v40H40" strokeDasharray="3 2" /><path d="M78 28h22m-6-5 6 5-6 5" stroke={navy} /></>,
+    title: bi('Una hoja A0, doblada en A4', 'One A0 sheet, folded to A4'),
+    text: bi('Cada → la despliega un poco más o te lleva a la página siguiente.', 'Each → unfolds it a little more or takes you to the next page.'),
+  },
+  {
+    mark: <><rect x="30" y="6" width="34" height="48" /><path d="M36 16h22M36 22h16M36 30h22M36 36h12" /><rect x="34" y="27" width="26" height="7" fill={lime} stroke={navy} /><path d="M70 30h20m-6-5 6 5-6 5" stroke={navy} /><rect x="94" y="6" width="18" height="48" stroke={navy} /></>,
+    title: bi('Los títulos se abren', 'Titles open'),
+    text: bi('Pulsa cualquier título para leer su historia completa en una tira de papel.', 'Press any title to read its full story on a strip of paper.'),
+  },
+  {
+    mark: <><rect x="44" y="6" width="32" height="48" /><rect x="12" y="20" width="22" height="20" stroke={navy} /><circle cx="98" cy="30" r="11" stroke={navy} /><path d="M18 46l6-6m0 0v4m0-4h-4" /></>,
+    title: bi('Dos objetos por página', 'Two objects per page'),
+    text: bi('Ciencia de bolsillo: púlsalos para acercarlos y jugar.', 'Pocket science: press them to bring them close and play.'),
+  },
+  {
+    mark: <><rect x="14" y="14" width="40" height="30" /><path d="M60 29c10-14 26-14 34 0m0 0-6-1m6 1 1-6" stroke={navy} /><rect x="76" y="34" width="34" height="22" fill={TINT.paperSoft} /></>,
+    title: bi('Dale la vuelta', 'Turn it over'),
+    text: bi('El reverso es un póster horizontal: viajes, sellos y fotos.', 'The back is a landscape poster: travels, stamps and photographs.'),
+  },
+  {
+    mark: <><rect x="40" y="10" width="40" height="40" fill={navy} /><path d="M48 24h24M48 30h18" stroke={lime} strokeWidth="2" /><path d="M60 2v4M86 30h6M34 30h-6M78 12l4-4M42 12l-4-4" stroke={lime} /></>,
+    title: bi('Enciende la luz UV', 'Switch on the UV light'),
+    text: bi('Hay notas escritas con tinta invisible. Solo se ven con UV.', 'Some notes are written in invisible ink. Only UV shows them.'),
+  },
+  {
+    mark: <><rect x="22" y="8" width="30" height="42" /><rect x="58" y="8" width="30" height="42" /><path d="M28 18h18M28 24h12M64 18h18M64 24h12" /><path d="M96 20v18m-6-6 6 6 6-6" stroke={navy} /></>,
+    title: bi('El CV, siempre a mano', 'The CV, always at hand'),
+    text: bi('Arriba a la derecha: dos páginas y el PDF para descargar.', 'Top right: two pages and the PDF to download.'),
+  },
+];
+
+export function GuidePlate({ lang }: PlateProps) {
+  return <div className="hf-plate-body hf-guide">
+    <div className="hf-guide-intro" data-list-line>
+      <p className="hf-guide-lede">{tx(bi(
+        'Este tablón es un recorrido por mi vida, tanto profesional como personal. Es un enfoque diferente a los textos de LinkedIn ultradepurados: aquí prima la transparencia :)',
+        'This board is a journey through my life, both professional and personal. It takes a different approach to the ultra-polished LinkedIn posts: here, transparency comes first :)',
+      ), lang)}</p>
+    </div>
+    <ol className="hf-guide-steps">
+      {GUIDE.map((step, i) => <li key={step.title.es} data-list-line>
+        <svg viewBox="0 0 120 60" aria-hidden="true" fill="none" stroke={INK.blue} strokeWidth="1.3">{step.mark}</svg>
+        <h3><code>{String(i + 1).padStart(2, '0')}</code>{tx(step.title, lang)}</h3>
+        <p>{tx(step.text, lang)}</p>
       </li>)}
     </ol>
   </div>;

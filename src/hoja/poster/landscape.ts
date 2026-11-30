@@ -134,7 +134,7 @@ export const photoFrames: PhotoFrame[] = photos.map((photo, i) => ({
 export const POSTER_SLUGS = [...stampMarks.map(({ slug }) => slug), ...photoFrames.map(({ slug }) => slug)];
 
 export const posterText = {
-  kicker: bi('Una hoja · Cara B · Reverso', 'One sheet · Side B · Verso'),
+  kicker: bi('Cara B · Reverso', 'Side B · Verso'),
   title: bi('Lo demás', 'The rest'),
   subtitle: bi('Sellos de pasaporte y fotografías', 'Passport stamps and photographs'),
   europe: bi('Europa', 'Europe'),

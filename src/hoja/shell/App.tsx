@@ -210,7 +210,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = lang === 'es' ? 'Alejandro Treny Ortega · Una hoja' : 'Alejandro Treny Ortega · One sheet';
+    document.title = 'Alejandro Treny Ortega';
     scene.setLang(lang);
     try { localStorage.setItem('una-hoja-lang', lang); } catch { /* Optional storage. */ }
   }, [lang, scene]);
@@ -359,7 +359,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           : (es ? `${objects.length} objetos · pulsa uno para acercarlo` : `${objects.length} objects · press one to bring it close`),
     }
     : stop >= 0 ? { kicker: es ? 'Recorrido' : 'Tour', title: tx(TOUR[stop].label, lang) }
-      : route.kind === 'packet' ? { kicker: es ? 'Una hoja A0 plegada en A4' : 'One A0 sheet folded to A4', title: es ? 'Pulsa → para desplegarla' : 'Press → to unfold it' }
+      : route.kind === 'packet' ? { kicker: es ? 'Hola' : 'Hello', title: es ? 'Pulsa → para desplegar' : 'Press → to unfold' }
           : side === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Sellos de pasaporte y fotografías' : 'Passport stamps and photographs' }
             : { kicker: es ? 'Anverso' : 'Recto', title: selected ? titleOf(selected, lang) : '' };
 
@@ -379,7 +379,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           onActive={onMobileFace} close={close} foldCv={() => go('/cv')} />
         <header className="hoja-phone-head" inert={!!reading}>
           <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}>
-            <FolioIcon /><span><strong>Alejandro Treny Ortega</strong><small>{es ? 'Una hoja' : 'One sheet'}</small></span>
+            <FolioIcon /><span><strong>Alejandro Treny Ortega</strong></span>
           </a>
           <button type="button" className="hoja-control hoja-cv" onClick={() => go('/cv')}>CV</button>
           {languages}
@@ -407,7 +407,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}
           title={es ? 'Plegar y volver al principio' : 'Fold up and start again'}>
           <FolioIcon />
-          <span><strong>Alejandro Treny Ortega</strong><small>{es ? 'Una hoja · A0 plegado en A4' : 'One sheet · A0 folded to A4'}</small></span>
+          <span><strong>Alejandro Treny Ortega</strong></span>
         </a>
       </header>
 
