@@ -234,9 +234,10 @@
   padding-left: var(--hf-gutter);
   border-top: var(--hf-hair) dashed var(--ink-blue);
 }
-.hf-ruler-label .hf-entry-meta { padding-top: calc(var(--hf-b) / 4); }
+.hf-ruler-label .hf-entry-meta { padding-top: calc(var(--hf-b) * .12); line-height: calc(var(--hf-b) * .85); }
 .hf-ruler-label .hf-entry-meta strong { color: var(--ink-navy); }
-.hf-ruler-label .hf-caption h3 { margin-top: calc(var(--hf-b) / 4); }
+.hf-ruler-label .hf-caption h3 { margin-top: calc(var(--hf-b) * .12); }
+.hf-ruler-label .hf-caption p { line-height: calc(var(--hf-b) * .88); }
 
 /* C1 · Dimensioned time scale */
 [data-recto="C1"] { --hf-body-top: calc(20 * var(--hf-b)); --hf-intro-y: calc(12.5 * var(--hf-b)); }
