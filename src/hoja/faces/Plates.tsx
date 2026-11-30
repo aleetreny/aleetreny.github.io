@@ -1,4 +1,4 @@
-import { cardById, cardsOnPlate, entryBySlug, photoOf, type Card } from '../content/model';
+import { cardById, cardsOnPlate, entryBySlug, imageSource, photoOf, type Card } from '../content/model';
 import { plateOf, type Plate } from '../content/imposition';
 import { bi, tx, type Lang } from '../i18n';
 import { RECTO_FACES } from '../sheet/ids';
@@ -65,7 +65,8 @@ export function SpotlightPlate({ plate, lang, onRead }: PlateProps) {
   const [card, spotify] = cardsOnPlate(plate);
   const entry = card.open && entryBySlug(card.open);
   const image = entry && entry.blocks.find(({ type }) => type === 'image');
-  const photo = image && photoOf(image, lang);
+  const original = image && photoOf(image, lang);
+  const photo = original && { ...original, url: imageSource(original.url, 'small') };
   const track = spotify?.spotifyUrl?.replace(/^spotify:track:(\w+)$/, 'https://open.spotify.com/track/$1');
   return <div className={spotify ? "hf-plate-body hf-spotlight hf-sleeve" : "hf-plate-body hf-spotlight hf-market"}>
     <article data-board-card={card.id}>

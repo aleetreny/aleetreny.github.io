@@ -1,4 +1,5 @@
 import { snapshotEntries, snapshotSettings } from './snapshot';
+import imageManifest from './snapshot/images.json';
 import type { BoardCard, BoardGroup, Marginal, Polaroid } from '../../lib/board';
 import type { Localised } from '../../lib/i18n';
 import type { TourConfig, TourStop } from '../../lib/tour';
@@ -97,3 +98,13 @@ const readingFaces = new Map(
 );
 /** Group impositions follow shortcut cards, so Work and Studies remain canonical. */
 export const faceForEntry = (slug: string) => readingFaces.get(slug);
+
+type ImageVariants = { w: number; h: number; small?: string; large?: string };
+const images = imageManifest as Record<string, ImageVariants>;
+/** A local, resized copy of a stored image (scripts/hoja/images.mjs), or the
+ *  original when none has been made yet. */
+export function imageSource(url: string, size: 'small' | 'large' = 'small') {
+  const variants = images[url];
+  const path = variants?.[size] ?? variants?.large ?? variants?.small;
+  return path ? `${import.meta.env.BASE_URL}${path}` : url;
+}

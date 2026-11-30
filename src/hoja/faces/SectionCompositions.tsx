@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { cardsOnPlate, describeEntry, entriesForGroup, entryBySlug, photoOf } from '../content/model';
+import { cardsOnPlate, describeEntry, entriesForGroup, imageSource, photoOf } from '../content/model';
 import type { Plate } from '../content/imposition';
 import { bi, tx, type Lang } from '../i18n';
 import { ExperimentGlyph, CabinetGlyph } from '../pictograms/Specimens';
@@ -17,18 +17,40 @@ function Caption({ entry, onRead }: { entry: Entry; onRead: FaceProps['onRead'] 
   </div>;
 }
 
-const photoSlugs: Partial<Record<Plate['face'], string>> = { B2: 'accenture', A3: 'hack-malaga' };
+/** How many photographs fill the bottom row of each face. The row always
+ *  spans the full measure in equal 4:3 frames, so it reads as one band. */
+const PHOTO_ROW: Partial<Record<Plate['face'], number>> = { B2: 3, C1: 2, A3: 4, C3: 3, D3: 3, B4: 3 };
+const isPhotograph = (url: string) => /\.(jpe?g|webp|heic)(\?|$)/i.test(url);
 
-function Figure({ face, entries, lang }: { face: Plate['face']; entries: Entry[]; lang: Lang }) {
-  const featured = photoSlugs[face];
-  const entry = featured ? entryBySlug(featured) : entries.find(
-    ({ blocks }) => blocks.some(({ type }) => type === 'image'),
-  )?.source;
+function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry[]; lang: Lang }) {
+  const wanted = PHOTO_ROW[face];
+  if (!wanted) return null;
+  const pictures = entries.flatMap((entry) => entry.blocks
+    .filter((block) => block.type === 'image')
+    .map((block) => ({ ...photoOf(block, lang), slug: entry.slug, title: entry.title }))
+    .filter(({ url }) => isPhotograph(url))
+    .slice(0, 1));
+  const shown = pictures.slice(0, wanted);
+  if (shown.length === 0) return null;
+  return <div className="hf-photo-row" style={{ '--n': shown.length } as CSSProperties}>
+    {shown.map((picture) => <figure key={picture.url}>
+      <span className="hf-photo-frame">
+        <img src={imageSource(picture.url, 'small')} alt={picture.alt || picture.caption || picture.title}
+          loading="lazy" decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
+      </span>
+      <figcaption>{picture.caption || picture.title}</figcaption>
+    </figure>)}
+  </div>;
+}
+
+/** D1 keeps a single figure, shown whole: a plot, not a photograph. */
+function Figure({ entries, lang }: { entries: Entry[]; lang: Lang }) {
+  const entry = entries.find(({ blocks }) => blocks.some(({ type }) => type === 'image'))?.source;
   const image = entry?.blocks.find(({ type }) => type === 'image');
   if (!entry || !image) return null;
   const photo = photoOf(image, lang);
   return <div className="hf-section-photo">
-    <EntryPhoto photo={{ ...photo, alt: photo.alt || tx(entry.title, lang) }} lang={lang} />
+    <EntryPhoto photo={{ ...photo, url: imageSource(photo.url, 'small'), alt: photo.alt || tx(entry.title, lang) }} lang={lang} />
   </div>;
 }
 
@@ -259,7 +281,9 @@ export function SectionPlate({ plate, lang, onRead }: SectionProps) {
   const [card] = cardsOnPlate(plate);
   const entries = entriesForGroup(plate.group!).map((entry) => describeEntry(entry, lang));
   const Composition = compositions[plate.face as keyof typeof compositions];
-  const photo = <Figure face={plate.face} entries={entries} lang={lang} />;
+  const photo = plate.face === 'D1'
+    ? <Figure entries={entries} lang={lang} />
+    : <PhotoRow face={plate.face} entries={entries} lang={lang} />;
   return <>
     <div className="hf-plate-body hf-section">
       <Composition entries={entries} photo={photo} lang={lang} onRead={onRead} />

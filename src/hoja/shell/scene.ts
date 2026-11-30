@@ -10,6 +10,7 @@ import { cellOf, type FaceId } from '../sheet/ids';
 import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
 import { EXHIBIT } from '../table/exhibit';
 import { ObjectPositions } from '../table/layout';
+import { COMPANION_GAP, COMPANIONS } from './companions';
 import { ObjectActivity } from '../table/ObjectLayer';
 import { createTable, type SplatSurface } from '../table/services';
 import type { Light, Rect, Vec2 } from '../table/types';
@@ -118,6 +119,9 @@ export class Scene {
   private exhibit: string | undefined;
   private exhibitInset = 0;
   private remeasure: (() => void) | undefined;
+  /** Companions set beside the page in hand; the rest are off the table. */
+  private readonly pins = new Map<string, Rect>();
+  private pinned = false;
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
@@ -130,7 +134,7 @@ export class Scene {
       resolve: (at) => this.resolve(at),
       snapshot: () => ({
         faces: this.sheet.faceQuads().map((face) => ({ ...face, title: titleOf(face.id, this.lang) })),
-        objects: this.objects.map(({ meta }) => ({ kind: meta.kind, rect: this.positions.rect(meta.kind)!, label: meta.name[this.lang] })),
+        objects: this.objects.map(({ meta }) => ({ kind: meta.kind, rect: this.objectRect(meta.kind)!, label: meta.name[this.lang] })),
         view: this.phoneView ?? this.camera.view(),
       }),
     }, lab ? 'engine' : 'site');
@@ -140,7 +144,8 @@ export class Scene {
     const pick = this.sheet.pickTable(at);
     if (pick) return { kind: 'face', id: pick.faceId, at: { x: pick.u, y: pick.v } };
     for (const { meta } of [...this.objects].reverse()) {
-      const { x, y, w, h } = this.positions.rect(meta.kind)!;
+      const { x, y, w, h } = this.objectRect(meta.kind)!;
+      if (this.hiddenObject(meta.kind)) continue;
       if (at.x >= x && at.x <= x + w && at.y >= y && at.y <= y + h) {
         return { kind: 'object', id: meta.kind, at: { x: at.x - x, y: at.y - y } };
       }
@@ -164,8 +169,8 @@ export class Scene {
     for (const fn of this.watchers) fn();
   }
 
-  configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean) {
-    this.exhibit = route.kind === 'table' ? route.object : undefined;
+  configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string) {
+    this.exhibit = object && this.objects.some(({ meta }) => meta.kind === object) ? object : undefined;
     this.objectFramePending = true;
     this.remeasure?.();
     const changed = pathOf(this.route) !== pathOf(route);
@@ -174,6 +179,7 @@ export class Scene {
     this.reduced = reduced;
     if (reduced) this.lift.set(0);
     this.route = route;
+    this.pinCompanions(route);
     if (changed || showEnding) {
       this.inspection = undefined;
       this.ending = showEnding && !phone && !reduced ? 'open' : undefined;
@@ -204,6 +210,32 @@ export class Scene {
     const have = opennessOf(current);
     if (have < 0) return open('recto');
     return have >= need ? current : LEVELS[need];
+  }
+
+  /** Where an object lies now: beside the page if it keeps it company. */
+  objectRect(kind: string): Rect | undefined {
+    return this.pins.get(kind) ?? this.positions.rect(kind);
+  }
+
+  /** On a page, only its companions are on the table. */
+  hiddenObject(kind: string) {
+    return this.pinned && !this.pins.has(kind);
+  }
+
+  private pinCompanions(route: Route) {
+    this.pins.clear();
+    const face = route.kind === 'face' ? route.face : route.kind === 'packet' ? 'A1' : undefined;
+    this.pinned = Boolean(face) && cellOf(face!).side === 'recto';
+    const pair = this.pinned ? COMPANIONS[face as keyof typeof COMPANIONS] : undefined;
+    if (!pair) return;
+    const page = faceRect(face!);
+    pair.forEach((kind, i) => {
+      const meta = this.objects.find((object) => object.meta.kind === kind)?.meta;
+      if (!meta) return;
+      const { w, h } = meta.size;
+      const x = i === 0 ? page.x - COMPANION_GAP - w : page.x + page.w + COMPANION_GAP;
+      this.pins.set(kind, { x, y: page.y + (page.h - h) / 2, w, h });
+    });
   }
 
   /** The exhibit card holds the right of the viewport; frame beside it. */
@@ -295,17 +327,17 @@ export class Scene {
     const { height, bounds: current } = this.sheet.frame;
     const arc = this.sheet.movement;
     if (this.dragging) return;
-    const shown = this.exhibit && this.positions.rect(this.exhibit);
+    const shown = this.exhibit && this.objectRect(this.exhibit);
     if (shown && (!this.ending || this.ending === 'pull')) {
       const detail = this.inspection && this.inspection.kind === this.exhibit ? this.inspection.box : undefined;
       const body = { x: shown.x, y: shown.y, w: shown.w, h: shown.h };
       const subject = detail ? union(body, { ...detail, x: shown.x + detail.x, y: shown.y + detail.y }) : body;
-      this.frameAround(subject, { margin: 36, zoom: EXHIBIT.maxPxPerMm }, this.exhibitInset);
+      this.frameAround(subject, { margin: 18, zoom: EXHIBIT.maxPxPerMm * 1.35 }, this.exhibitInset);
       return;
     }
     if (this.inspection) {
       const { kind, box } = this.inspection;
-      const { x, y } = this.positions.rect(kind)!;
+      const { x, y } = this.objectRect(kind)!;
       this.frameAround({ ...box, x: x + box.x, y: y + box.y }, {
         margin: 32, zoom: kind === 'camera' ? 2 : 3.6,
       });
@@ -488,8 +520,16 @@ export class Scene {
       if (only && !only.has(meta.kind)) continue;
       const el = desk.nodes.get(meta.kind)!;
       const activity = this.activities.get(meta.kind)!;
-      const rect = this.positions.rect(meta.kind)!;
-      const raised = this.inspection?.kind === meta.kind || this.dragging === meta.kind || this.exhibit === meta.kind;
+      const rect = this.objectRect(meta.kind)!;
+      const companion = this.pins.has(meta.kind);
+      const raised = companion || this.inspection?.kind === meta.kind || this.dragging === meta.kind || this.exhibit === meta.kind;
+      if (this.hiddenObject(meta.kind)) {
+        el.toggleAttribute('data-offscreen', true);
+        el.toggleAttribute('data-companion', false);
+        if (activity.get().visible) activity.set({ ...activity.get(), visible: false, active: false });
+        continue;
+      }
+      el.toggleAttribute('data-companion', companion);
       const phase = i * 2.39996 + this.drift * 1.25;
       const h = flying * (9 + 4 * Math.sin(phase));
       const turn = flying * 0.052 * Math.cos(phase * 1.17);
@@ -502,7 +542,7 @@ export class Scene {
       const caption = bounds(rectQuad({ x, y, w: Math.max(40, rect.w), h: rect.h + 17 })
         .map((p) => projection.project(vec(p.x, p.y, h))));
       const painted = union(screen, caption);
-      const cropped = !raised && !settle && (
+      const cropped = (!raised || (companion && !this.exhibit)) && !settle && (
         painted.y < desk.stage.y + 4 || painted.y + painted.h > desk.stage.y + desk.stage.h - 4
         || painted.x < 4 || painted.x + painted.w > desk.stage.w - 4
         || desk.corners.some((corner) => overlaps(painted, corner, 5))

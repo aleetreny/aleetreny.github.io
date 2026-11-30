@@ -11,7 +11,7 @@ export function readChrome(root: HTMLElement) {
   const app = root.parentElement!;
   const pick = (selector: string) => app.querySelector<HTMLElement>(selector);
   const corners = ['.hoja-corner-tl', '.hoja-corner-tr', '.hoja-index', '.hoja-hud'];
-  const edges = ['.hoja-step-prev', '.hoja-step-next', '.hoja-caption'];
+  const edges = ['.hoja-dock'];
   return {
     get elements() {
       return [...corners, ...edges].map(pick).filter((node): node is HTMLElement => Boolean(node));
@@ -25,14 +25,13 @@ export function readChrome(root: HTMLElement) {
         const { x, y, width, height } = node.getBoundingClientRect();
         return width && height ? { x, y, w: width, h: height } : undefined;
       };
-      const prev = box('.hoja-step-prev');
-      const next = box('.hoja-step-next');
-      const caption = box('.hoja-caption');
+      const dock = box('.hoja-dock');
+      // Symmetric sides: the page sits on the centre line of the window.
       const insets: Insets = {
         top: GAP * 2,
-        left: prev ? Math.ceil(prev.x + prev.w) + GAP : GAP * 2,
-        right: next ? Math.ceil(w - next.x) + GAP : GAP * 2,
-        bottom: caption ? Math.ceil(h - caption.y) + GAP : GAP * 2,
+        left: GAP * 2,
+        right: GAP * 2,
+        bottom: dock ? Math.ceil(h - dock.y) + GAP : GAP * 2,
       };
       const stage = { x: 0, y: 0, w, h };
       const obstacles = corners.map(box).filter((rect): rect is Rect => Boolean(rect));

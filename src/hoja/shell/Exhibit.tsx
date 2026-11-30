@@ -29,13 +29,21 @@ export function Exhibit({ objects, kind, lang, go, close }: {
     </dl>
     <p className="hoja-exhibit-size"><code>{meta.size.w} × {meta.size.h} mm</code>
       <span>{meta.scale === 'real' ? (es ? 'tamaño real' : 'true size') : (es ? 'impreso en tarjeta ISO' : 'printed on an ISO card')}</span></p>
-    <nav aria-label={es ? 'Otros objetos' : 'Other objects'}>
-      <button type="button" className="hoja-control" onClick={() => step(-1)}>
-        ← <span>{tx(objects[(index - 1 + count) % count].meta.name, lang)}</span>
-      </button>
-      <button type="button" className="hoja-control hoja-primary" onClick={() => step(1)}>
-        <span>{tx(objects[(index + 1) % count].meta.name, lang)}</span> →
-      </button>
-    </nav>
+    {count === 2 ? (
+      <nav aria-label={es ? 'El otro objeto de esta página' : 'The other object on this page'}>
+        <button type="button" className="hoja-control hoja-primary hoja-exhibit-pair" onClick={() => step(1)}>
+          <span>{es ? 'Al otro lado' : 'On the other side'} · {tx(objects[(index + 1) % count].meta.name, lang)}</span> ⇄
+        </button>
+      </nav>
+    ) : count > 2 && (
+      <nav aria-label={es ? 'Otros objetos' : 'Other objects'}>
+        <button type="button" className="hoja-control" onClick={() => step(-1)}>
+          ← <span>{tx(objects[(index - 1 + count) % count].meta.name, lang)}</span>
+        </button>
+        <button type="button" className="hoja-control hoja-primary" onClick={() => step(1)}>
+          <span>{tx(objects[(index + 1) % count].meta.name, lang)}</span> →
+        </button>
+      </nav>
+    )}
   </aside>;
 }

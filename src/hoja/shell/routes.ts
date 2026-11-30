@@ -3,7 +3,7 @@ import { faceOfTourStop, plateOf } from '../content/imposition';
 import { FACES } from '../faces/registry';
 import { focus, open, packet, spread, type Configuration, type SpreadSize } from '../engine';
 import type { Bi, Lang } from '../i18n';
-import { cellOf, isFaceId, type FaceId } from '../sheet/ids';
+import { cellOf, isFaceId, RECTO_FACES, type FaceId } from '../sheet/ids';
 
 type TourFixture = {
   stops: { id: string; label: Bi }[];
@@ -13,9 +13,18 @@ type TourFixture = {
 const tour = snapshotSettings['board.tour'] as TourFixture;
 const language = snapshotSettings['site.i18n'] as { primary: Lang; languages: { code: string; label: string }[] };
 
-export const TOUR = tour.stops.flatMap((stop) => {
-  const face = faceOfTourStop(stop.id);
-  return face ? [{ ...stop, face }] : [];
+// The tour reads the recto in folio order, 01 to 16, row by row: the same
+// order the faces are numbered in. Each stop keeps the board tour's own
+// phrasing where the board has one.
+const phrasing: Partial<Record<FaceId, Bi>> = {
+  B1: { es: 'El CV, en una página', en: 'The CV, on one page' },
+  A2: { es: 'Dos becas de posgrado', en: 'Two postgraduate scholarships' },
+};
+const strip = (label: Bi): Bi => ({ es: label.es.replace(/^\d+\s*·\s*/, ''), en: label.en.replace(/^\d+\s*·\s*/, '') });
+export const TOUR = RECTO_FACES.map((face) => {
+  const stop = tour.stops.find(({ id }) => faceOfTourStop(id) === face);
+  const label = phrasing[face] ?? (stop ? strip(stop.label) : plateOf(face)!.title);
+  return { id: stop?.id ?? `face-${face}`, face, label };
 });
 export const TOUR_LABELS = tour.bar;
 export const LANG_NAMES = Object.fromEntries(language.languages.map(({ code, label }) => [code, label]));
@@ -30,8 +39,7 @@ export function initialLanguage(): Lang {
 }
 
 export type Route =
-  | { kind: 'packet' | 'recto' | 'verso' | 'cv' }
-  | { kind: 'table'; object?: string }
+  | { kind: 'packet' | 'recto' | 'verso' | 'cv' | 'table' }
   | { kind: 'face'; face: FaceId; slug: string | null }
   | { kind: 'spread'; size: SpreadSize };
 
@@ -44,7 +52,7 @@ export function readRoute(raw: string): Route {
   if (isFaceId(path.toUpperCase())) return { kind: 'face', face: path.toUpperCase() as FaceId, slug };
   if (path === 'abierta') return { kind: 'recto' };
   if (path === 'reverso') return { kind: 'verso' };
-  if (path === 'mesa') return slug && /^[\w-]+$/.test(slug) ? { kind: 'table', object: slug } : { kind: 'table' };
+  if (path === 'mesa') return { kind: 'table' };
   if (path === 'cv') return { kind: 'cv' };
   if (path === 'pliego' && /^(A3|A2|A1|A0)$/.test(slug ?? '')) return { kind: 'spread', size: slug as SpreadSize };
   return { kind: 'packet' };
@@ -53,8 +61,21 @@ export function readRoute(raw: string): Route {
 export function pathOf(route: Route): string {
   if (route.kind === 'face') return `/${route.face}${route.slug ? `/${encodeURIComponent(route.slug)}` : ''}`;
   if (route.kind === 'spread') return `/pliego/${route.size}`;
-  if (route.kind === 'table') return route.object ? `/mesa/${route.object}` : '/mesa';
-  return { packet: '/', recto: '/abierta', verso: '/reverso', cv: '/cv' }[route.kind];
+  return { packet: '/', recto: '/abierta', verso: '/reverso', cv: '/cv', table: '/mesa' }[route.kind];
+}
+
+/** An object brought close where you are: `?o=<kind>` on any route. The old
+ *  `/mesa/<kind>` form still reads as the table with that object. */
+export function readObject(raw: string): string | undefined {
+  const [path, query = ''] = raw.replace(/^#?\/?/, '').split('?');
+  const kind = new URLSearchParams(query).get('o') ?? (/^mesa\/([\w-]+)$/.exec(path)?.[1]);
+  return kind && /^[\w-]+$/.test(kind) ? kind : undefined;
+}
+
+/** The canonical path, with the object close-up if there is one. */
+export function locationOf(raw: string): string {
+  const object = readObject(raw);
+  return pathOf(readRoute(raw)) + (object ? `?o=${object}` : '');
 }
 
 export function configuration(route: Route): Configuration {

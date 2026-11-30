@@ -3,7 +3,7 @@ import type { FaceDef, FaceProps } from '../faces/types';
 import { tx, type Lang } from '../i18n';
 import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET, mm } from '../tokens';
-import { photoSource } from './data';
+import { imageSource } from '../content/model';
 import {
   boxes, countryIndex, cropOf, MARK, overlaps, photoFrames, POSTER, POSTER_SLUGS, posterText, stampMarks, years,
   type Box, type StampMark,
@@ -90,7 +90,7 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
       className="hp-frame" style={place({ ...box, h: box.h + 11 }, crop)} onClick={() => onRead(slug)}
       aria-label={`${tx(posterText.sheet, lang)} ${n}`}>
       <span className="hp-frame-window" style={{ height: mm(box.h) }}>
-        <img alt="" src={photoSource(photo.assetUrl, false)} loading="lazy" decoding="async" />
+        <img alt="" src={imageSource(photo.assetUrl, 'small')} loading="lazy" decoding="async" />
       </span>
       <code>{String(n).padStart(2, '0')}</code>
     </button>)}
