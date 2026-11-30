@@ -8,6 +8,16 @@ export const meta: ObjectMeta = {
     es: 'Elige una de las tres tintas, apunta y dispara sobre la mesa',
     en: 'Pick one of the three inks, aim, and spray onto the table',
   },
+  info: {
+    what: {
+      es: 'Un aerógrafo con las tres tintas de la mesa y varias boquillas que cambian el tamaño de la mancha.',
+      en: 'An airbrush with the table’s three inks and several nozzles that change the size of the mark.',
+    },
+    how: {
+      es: 'Elige tinta y boquilla, pulsa el gatillo y haz clic en la mesa para pintar. Pulsa Esc para soltar el aerógrafo.',
+      en: 'Choose an ink and nozzle, press the trigger and click the table to spray. Press Esc to put the airbrush down.',
+    },
+  },
   size: { w: 146, h: 48 },
   scale: 'real',
   uv: true,

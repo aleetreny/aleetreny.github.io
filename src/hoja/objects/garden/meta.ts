@@ -11,6 +11,16 @@ export const meta: ObjectMeta = {
     es: 'Riega cada celda: sistemas-L y filotaxis en ángulo áureo',
     en: 'Click to water: L-systems and golden-angle phyllotaxis',
   },
+  info: {
+    what: {
+      es: 'Un semillero con seis plantas simuladas. Se ramifican con sistemas L y algunas colocan hojas o semillas siguiendo el ángulo áureo.',
+      en: 'A tray of six simulated plants. They branch using L-systems, and some arrange leaves or seeds at the golden angle.',
+    },
+    how: {
+      es: 'Pulsa una celda para regarla, o usa las flechas e Intro. Pulsa W para regarlas todas y R para volver a sembrar.',
+      en: 'Click a cell to water it, or use the arrows and Enter. Press W to water all cells and R to resow.',
+    },
+  },
   size: { w, h },
   scale: 'card',
   heavy: true,

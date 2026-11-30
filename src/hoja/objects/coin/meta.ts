@@ -13,6 +13,16 @@ export const meta: ObjectMeta = {
   cluster: 'S3',
   name: bi('Moneda de ensayo', 'Trial coin'),
   caption: bi('Lanza la moneda y observa cómo cambia la estimación.', 'Flip the coin and see how the estimate changes.'),
+  info: {
+    what: {
+      es: 'Una moneda con sesgo y un registro bayesiano. A partir de ocho lanzamientos puedes ver qué probabilidad de sacar A sugieren los datos.',
+      en: 'A biased coin and a Bayesian record. After eight tosses you can see what probability of landing on A the data suggest.',
+    },
+    how: {
+      es: 'Lanza la moneda al menos ocho veces y mira cómo cambian la estimación y su intervalo con cada tirada.',
+      en: 'Toss the coin at least eight times and watch the estimate and its interval change with each toss.',
+    },
+  },
   size,
   scale: 'real',
   heavy: true,

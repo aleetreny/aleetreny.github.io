@@ -5,6 +5,16 @@ export const meta: ObjectMeta = {
   cluster: 'T2',
   name: { es: 'Reloj de arena', en: 'Hourglass' },
   caption: { es: 'Voltéalo; flujo de Beverloo en 60 s', en: 'Turn it over; 60 s Beverloo granular flow' },
+  info: {
+    what: {
+      es: 'Un reloj de arena de un minuto. La ley de Beverloo relaciona el flujo de granos con el tamaño de la abertura.',
+      en: 'A one-minute hourglass. Beverloo’s law relates the flow of grains to the size of the opening.',
+    },
+    how: {
+      es: 'Pulsa el reloj o Espacio para darle la vuelta y mira el tiempo que queda en la escala.',
+      en: 'Click the hourglass or press Space to turn it over, then check the scale for the time remaining.',
+    },
+  },
   size: { w: 60, h: 120 },
   scale: 'real',
   heavy: true,
