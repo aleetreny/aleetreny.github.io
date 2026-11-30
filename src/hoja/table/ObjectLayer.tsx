@@ -52,9 +52,23 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
     event.stopPropagation();
     if (event.type === 'click') onPick(meta.kind);
   };
+  // From the keyboard a closed object is one stop: Enter or Space brings it
+  // close; its own controls are reachable only once it is (scene.ts keeps
+  // them inert until then). A direct object keeps its own focus.
+  const closed = Boolean(onPick) && !meta.direct;
+  const name = tx(meta.name, lang);
   return (
     <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} data-offscreen="" inert={!state.visible}
-      data-direct={meta.direct ? '' : undefined}
+      data-direct={meta.direct ? '' : undefined} data-pickable={closed ? '' : undefined}
+      tabIndex={closed ? 0 : undefined} role={closed ? 'button' : undefined}
+      aria-label={closed ? `${lang === 'es' ? 'Acercar' : 'Bring close'}: ${name}` : undefined}
+      onKeyDown={(event) => {
+        if (!closed || event.currentTarget.hasAttribute('data-exhibited') || event.target !== event.currentTarget) return;
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        event.stopPropagation();
+        onPick!(meta.kind);
+      }}
       onPointerDownCapture={intercept} onClickCapture={intercept}>
       <Tile {...tile} {...state} />
       <span className="hoja-object-name" aria-hidden="true">{tx(meta.name, lang)}</span>

@@ -780,3 +780,5 @@
 @media (width < 720px) { .engine-controls { left: 16px; top: calc(69px + env(safe-area-inset-top)); } }
 .engine-diagnostic p { margin: 0 0 6px; }
 .engine-diagnostic ul { padding: 0; margin: 0; list-style: none; columns: 2; }
+
+.hoja-object[data-pickable]:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 6px; border-radius: 4px; }

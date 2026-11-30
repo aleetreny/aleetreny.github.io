@@ -365,7 +365,9 @@ export class Scene {
     if (shown && (!this.ending || this.ending === 'pull')) {
       const detail = this.inspection && this.inspection.kind === this.exhibit ? this.inspection.box : undefined;
       const paint = this.measureExhibit(this.exhibit!);
-      const body = paint ? { ...paint, x: shown.x + paint.x, y: shown.y + paint.y } : { x: shown.x, y: shown.y, w: shown.w, h: shown.h };
+      const painted = paint ? { ...paint, x: shown.x + paint.x, y: shown.y + paint.y } : { x: shown.x, y: shown.y, w: shown.w, h: shown.h };
+      // Room for the technical dimensions drawn outside the object on hover.
+      const body = { x: painted.x - 9, y: painted.y - 9, w: painted.w + 18, h: painted.h + 18 };
       const subject = detail ? union(body, { ...detail, x: shown.x + detail.x, y: shown.y + detail.y }) : body;
       this.frameAround(subject, { margin: 26, zoom: EXHIBIT.maxPxPerMm * 1.35 }, this.exhibitInset);
       return;
@@ -588,6 +590,12 @@ export class Scene {
       el.toggleAttribute('data-offscreen', !inView);
       el.toggleAttribute('data-raised', raised || this.exhibit === meta.kind);
       el.toggleAttribute('data-exhibited', this.exhibit === meta.kind);
+      // A closed object's own controls stay out of the tab order until it is
+      // brought close; the tile itself is the keyboard's way in.
+      const inner = el.firstElementChild as HTMLElement | null;
+      if (inner && el.hasAttribute('data-pickable')) inner.inert = this.exhibit !== meta.kind;
+      if (this.exhibit === meta.kind && el.tabIndex === 0) el.tabIndex = -1;
+      else if (this.exhibit !== meta.kind && el.hasAttribute('data-pickable')) el.tabIndex = 0;
       el.toggleAttribute('data-receded', Boolean(this.exhibit) && this.exhibit !== meta.kind);
       if (!inView) {
         if (activity.get().visible) activity.set({ ...activity.get(), visible: false, active: false });
