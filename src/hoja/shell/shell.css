@@ -479,8 +479,9 @@
 .hoja-object[data-receded] { opacity: .1; transition: opacity 320ms; }
 .hoja-object[data-receded]:hover { opacity: .4; }
 /* Printed labels are read close up; from afar an object is named on hover. */
-.hoja-desk .hoja-object:not([data-exhibited]) figure[data-object] > figcaption { opacity: 0; }
-[data-exhibit] .hoja-paper-face::after { opacity: .7; }
+.hoja-desk .hoja-object figure[data-object] > figcaption { opacity: 0; }
+/* Close up, the paper behind an object falls almost into the table. */
+.hoja-app[data-exhibit] .hoja-paper-face::after { opacity: .92; }
 [data-exhibit] .hoja-object[data-receded] { cursor: pointer; }
 
 .hoja-exhibit {

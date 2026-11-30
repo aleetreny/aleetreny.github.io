@@ -226,6 +226,8 @@ export class Scene {
     this.pins.clear();
     const face = route.kind === 'face' ? route.face : route.kind === 'packet' ? 'A1' : undefined;
     this.pinned = Boolean(face) && cellOf(face!).side === 'recto';
+    // While a dossier is out on the galley the page is read alone.
+    if (route.kind === 'face' && route.slug) return;
     const pair = this.pinned ? COMPANIONS[face as keyof typeof COMPANIONS] : undefined;
     if (!pair) return;
     const page = faceRect(face!);

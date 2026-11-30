@@ -178,7 +178,10 @@ export class Sheet {
     if (!this.motion) {
       if (!next || (next.kind === 'fold' && this.memory.moving)) return;
       if (next.kind === 'fold' && !next.close) this.closed.pop();
-      this.motion = { action: next, drive: new Spring(next.close ? 0 : 1, SPRING.crease, true) };
+      // A crease that is one of several in a row is made faster: the sheet is
+      // only travelling through it.
+      const spec = this.actionsLeft() > 1 ? SPRING.rush : SPRING.crease;
+      this.motion = { action: next, drive: new Spring(next.close ? 0 : 1, spec, true) };
     }
     const { action, drive } = this.motion;
     // The open end of a moving fold is the current common prefix. At the
@@ -189,6 +192,15 @@ export class Sheet {
       action.close = this.goal.mode === action.mode;
     }
     drive.target = action.close ? 1.07 : -0.07;
+  }
+
+  /** How many folds and turns remain between the sheet and its goal. */
+  private actionsLeft() {
+    const turn = this.mode !== this.goal.mode;
+    if (turn) return this.closed.length + 1 + this.goal.steps.length;
+    let shared = 0;
+    while (shared < this.closed.length && this.closed[shared].id === this.goal.steps[shared]?.id) shared++;
+    return this.closed.length - shared + this.goal.steps.length - shared;
   }
 
   private markFold(step: FoldStep) {
