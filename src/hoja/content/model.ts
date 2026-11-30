@@ -1,4 +1,4 @@
-import { demoEntries, demoSettings } from '../../content/demo';
+import { snapshotEntries, snapshotSettings } from './snapshot';
 import type { BoardCard, BoardGroup, Marginal, Polaroid } from '../../lib/board';
 import type { Localised } from '../../lib/i18n';
 import type { TourConfig, TourStop } from '../../lib/tour';
@@ -32,9 +32,9 @@ type Tour = Omit<TourConfig, 'stops' | 'bar'> & {
   bar: { [K in keyof TourConfig['bar']]: Localised };
 };
 
-const board = demoSettings.board as Board;
+const board = snapshotSettings.board as Board;
 export const { groups, cards, marginalia, polaroids } = board;
-export const tour = demoSettings['board.tour'] as Tour;
+export const tour = snapshotSettings['board.tour'] as Tour;
 export const tourStops = (lang: Lang) => tour.stops.map((stop) => ({ ...stop, label: tx(stop.label, lang) }));
 export const boardGroups = (lang: Lang) => groups.map((group) => ({ ...group, label: tx(group.label, lang) }));
 export const boardNotes = (lang: Lang) => marginalia.map((note) => ({ ...note, text: tx(note.text, lang) }));
@@ -42,7 +42,7 @@ export const boardPhotos = (lang: Lang) => polaroids.map((photo) => ({
   ...photo, caption: tx(photo.caption, lang), hint: tx(photo.hint, lang), placeholder: tx(photo.placeholder, lang),
 }));
 
-export const publishedEntries = demoEntries.filter(({ status }) => status === 'published');
+export const publishedEntries = snapshotEntries.filter(({ status }) => status === 'published');
 const entriesBySlug = new Map(publishedEntries.map((entry) => [entry.slug, entry]));
 const cardsById = new Map(cards.map((card) => [card.id, card]));
 export const entryBySlug = (slug: string) => entriesBySlug.get(slug);
@@ -88,7 +88,7 @@ export function cardsOnPlate(plate: Plate) {
 export function entriesOnPlate(plate: Plate) {
   const groupEntries = plate.group ? entriesForGroup(plate.group).map((entry) => entry.slug) : [];
   const targets = cardsOnPlate(plate).flatMap(({ open, current, next }) =>
-    [open, current, next].filter((slug): slug is string => Boolean(slug)));
+    [open, current, next].filter((slug): slug is string => Boolean(slug && entriesBySlug.has(slug))));
   return [...new Set([...groupEntries, ...targets])];
 }
 

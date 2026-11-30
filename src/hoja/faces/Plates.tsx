@@ -15,14 +15,11 @@ export function ownerIdentity(card: Card, lang: Lang) {
 
 export function CoverPlate({ lang, onGo }: PlateProps) {
   const hero = cardById('hero')!;
-  const now = cardById('now')!;
   return <div className="hf-cover" data-board-card={hero.id}>
     <div className="hf-cover-mast"><span>{tx(bi('Una hoja', 'One sheet'), lang)}</span><CoverMark size={12} /><code>A0 → A4</code></div>
     <h1>{tx(hero.name, lang)}</h1>
     <p className="hf-identity">{ownerIdentity(hero, lang)}</p>
-    <button className="hf-cover-now" type="button" data-nodrag onClick={() => onGo('A2')}>
-      <span>{tx(now.label, lang)}</span> {tx(now.currentTitle, lang).replace(/\n/g, ' ')} <Arrow size={4.5} ink={INK.navy} />
-    </button>
+    {hero.intro && <p className="hf-cover-intro">{tx(hero.intro, lang)}</p>}
     <nav className="hf-cover-index" aria-label={tx(bi('Índice de pliegues', 'Fold index'), lang)}>
       <div className="hf-fold-width"><code>{SHEET.w} mm</code></div>
       <div className="hf-fold-height"><code>{SHEET.h} mm</code></div>
@@ -33,33 +30,32 @@ export function CoverPlate({ lang, onGo }: PlateProps) {
           </button>
         </li>)}
       </ol>
-      <p>{tx(bi('Elige un panel para abrirlo. Pulsa un título para leer su dossier.', 'Choose a panel to unfold to it. Select a title to open its dossier.'), lang)}</p>
+      <p>{tx(bi('Elige un panel para ir a él. Pulsa un título para leer su dossier.', 'Choose a panel to go to it. Select a title to read its dossier.'), lang)}</p>
     </nav>
   </div>;
 }
 
-export function NowPlate({ plate, lang, onRead }: PlateProps) {
-  const [now, ...letters] = cardsOnPlate(plate);
-  return <div className="hf-plate-body">
-    <div className="hf-dispatches" data-board-card={now.id}>
-      {([
-        [now.label, now.current, now.currentTitle, now.currentSub],
-        [now.nextLabel, now.next, now.nextTitle, now.nextSub],
-      ] as const).map(([label, slug, title, sub], index) => <div className="hf-dispatch" key={index} data-list-line>
-        <p className="hf-dispatch-label">{tx(label, lang)} <span aria-hidden="true">→</span></p>
-        <h3><ReadTitle slug={slug} onRead={onRead}>{tx(title, lang).replace(/\n/g, ' ')}</ReadTitle></h3>
-        <p>{tx(sub, lang)}</p>
-      </div>)}
-    </div>
-    <h3 className="hf-body-label">{tx(bi('Becas de posgrado', 'Postgraduate scholarships'), lang)}</h3>
+const amount = (card: Card) => Number(tx(card.barCaption, 'en').replace(/[^\d]/g, '')) || 0;
+
+export function ScholarshipsPlate({ plate, lang, onRead }: PlateProps) {
+  const letters = cardsOnPlate(plate);
+  const total = letters.reduce((sum, card) => sum + amount(card), 0);
+  const money = (value: number) => new Intl.NumberFormat(lang === 'es' ? 'es-ES' : 'en-GB', {
+    style: 'currency', currency: 'EUR', maximumFractionDigits: 0,
+  }).format(value);
+  return <div className="hf-plate-body hf-scholarships">
+    <p className="hf-scholarship-total" data-list-line>
+      <span>{tx(bi('Becas de posgrado', 'Postgraduate scholarships'), lang)}</span>
+      <strong>{money(total)}</strong>
+    </p>
     <div className="hf-letters">
       {letters.map((card) => <article key={card.id} className="hf-letter" data-board-card={card.id} data-list-line>
         <code>{tx(card.glyph, lang)}</code>
         <h4><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h4>
-        <strong>{tx(card.barCaption, lang).replace(',', lang === 'es' ? '.' : ',')}</strong>
+        <strong>{money(amount(card))}</strong>
         <p>{tx(card.label, lang)}</p>
         <p>{tx(card.blurb, lang)}</p>
-        {card.note && <p>{tx(card.note, lang)}</p>}
+        {card.note && <p className="hf-entry-meta">{tx(card.note, lang)}</p>}
       </article>)}
     </div>
   </div>;
@@ -128,11 +124,11 @@ function InkStrip({ lang }: { lang: Lang }) {
   </div>;
 }
 
-export function ContactPlate({ plate, lang }: PlateProps) {
+export function ContactPlate({ plate, lang, onRead }: PlateProps) {
   const [card] = cardsOnPlate(plate);
   return <div className="hf-plate-body hf-contact">
     <div data-board-card={card.id}>
-      <h3>{tx(card.title, lang)}</h3>
+      <h3><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h3>
       <ContactLinks card={card} lang={lang} />
       <p>{tx(card.note, lang)}</p>
     </div>

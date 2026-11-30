@@ -1,4 +1,4 @@
-import settings from '../../../fixtures/site-settings.json';
+import { snapshotSettings } from '../content/snapshot';
 import imageManifest from '../../content/board-images.json';
 import { bi, type Bi } from '../i18n';
 import type { LonLat } from './geography';
@@ -26,7 +26,7 @@ type Photograph = {
 type MarginalNote = { id: string; text: Bi };
 type Scrap = { id: string; kind: string };
 
-const fixture = Object.fromEntries(settings.map(({ key, value }) => [key, value]));
+const fixture = snapshotSettings;
 const board = fixture.board as { polaroids: Photograph[]; marginalia: MarginalNote[]; cards: (Scrap & { type: string })[] };
 export const stamps = fixture['board.passport'] as Stamp[];
 export const photos = board.polaroids;

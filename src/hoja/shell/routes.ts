@@ -1,4 +1,4 @@
-import settings from '../../../fixtures/site-settings.json';
+import { snapshotSettings } from '../content/snapshot';
 import { faceOfTourStop, plateOf } from '../content/imposition';
 import { FACES } from '../faces/registry';
 import { focus, open, packet, spread, type Configuration, type SpreadSize } from '../engine';
@@ -10,8 +10,8 @@ type TourFixture = {
   bar: { backLabel: Bi; nextLabel: Bi; finishLabel: Bi; skipLabel: Bi };
 };
 
-const tour = settings.find((row) => row.key === 'board.tour')!.value as TourFixture;
-const language = settings.find((row) => row.key === 'site.i18n')!.value as { primary: Lang; languages: { code: string; label: string }[] };
+const tour = snapshotSettings['board.tour'] as TourFixture;
+const language = snapshotSettings['site.i18n'] as { primary: Lang; languages: { code: string; label: string }[] };
 
 export const TOUR = tour.stops.flatMap((stop) => {
   const face = faceOfTourStop(stop.id);

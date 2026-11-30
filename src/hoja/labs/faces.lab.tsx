@@ -108,7 +108,7 @@ export default function FacesLab() {
         <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
       </fieldset>
       <button type="button" aria-pressed={uv} onClick={() => setUv(!uv)}>UV</button>
-      {single && face === 'B1' && <button type="button" onClick={() => { void printCv(lang); }}>
+      {single && face === 'B1' && <button type="button" onClick={() => { void printCv(); }}>
         {tx(bi('Imprimir CV', 'Print CV'), lang)}
       </button>}
     </header>

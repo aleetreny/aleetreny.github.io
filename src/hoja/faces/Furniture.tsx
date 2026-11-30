@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { tx, type Lang, bi } from '../i18n';
+import { entryBySlug } from '../content/model';
 import { cellOf, type RectoFaceId } from '../sheet/ids';
 import { FACE_GRID, INK, SHEET } from '../tokens';
 import { SECTION_MARKS } from '../pictograms';
@@ -10,7 +11,7 @@ import type { FaceProps } from './types';
 export function ReadTitle({ slug, children, onRead }: {
   slug: string | undefined; children: ReactNode; onRead: FaceProps['onRead'];
 }) {
-  return slug
+  return slug && entryBySlug(slug)
     ? <button className="hf-read-title" type="button" data-nodrag onClick={() => onRead(slug)}>
         <span data-read-title={slug}>{children}</span>
       </button>

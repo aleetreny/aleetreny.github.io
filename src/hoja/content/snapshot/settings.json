@@ -1,0 +1,3081 @@
+[
+ {
+  "key": "board",
+  "value": {
+   "size": {
+    "width": 4120,
+    "height": 2760
+   },
+   "cards": [
+    {
+     "w": 630,
+     "x": 130,
+     "y": 137,
+     "id": "hero",
+     "rot": 0.9,
+     "hint": {
+      "en": "This board is a journey through my life, both professional and personal. It takes a different approach to the ultra-polished LinkedIn posts; here, transparency comes first. Click on any entry to see the details. The objects are interactive :)",
+      "es": "Este tablón es un recorrido por mi vida, tanto profesional como personal. Es un enfoque diferente a los textos de linkedIn ultradepurados, aquí prima la transparencia. Haz click en cualquier entrada para ver detalles. Los objetos son interactivos :)"
+     },
+     "jump": "me",
+     "name": {
+      "en": "Alejandro\nTreny Ortega",
+      "es": "Alejandro\nTreny Ortega"
+     },
+     "tags": [
+      {
+       "en": "statistics",
+       "es": "estadística"
+      },
+      {
+       "en": "data",
+       "es": "datos"
+      },
+      {
+       "en": "economics",
+       "es": "economía"
+      }
+     ],
+     "type": "hero",
+     "intro": {
+      "en": "Hi! I'm Alejandro, from Málaga, and I love data.",
+      "es": "Hola! Soy Alejandro, de Málaga, y me encantan los datos."
+     },
+     "kicker": {
+      "en": "CV",
+      "es": "CV"
+     }
+    },
+    {
+     "w": 620,
+     "x": 929,
+     "y": 136,
+     "id": "work",
+     "rot": -2.2,
+     "jump": "work",
+     "tech": [],
+     "tone": "paper",
+     "type": "drawer",
+     "group": "work",
+     "stats": [],
+     "title": {
+      "en": "My work journey",
+      "es": "Mi recorrido laboral"
+     },
+     "kicker": {
+      "en": "01 — Professional experience",
+      "es": "01 — Experiencia profesional"
+     },
+     "layout": "list",
+     "maxItems": 4,
+     "subtitle": {
+      "en": "I have built up around a year and a half of work experience. I have been in several sectors and in both big and small companies. ",
+      "es": "Acumulo alrededor de 1 año y medio de experiencia laboral. He estado en varios sectores y tanto en empresa grande como pequeña. "
+     }
+    },
+    {
+     "w": 620,
+     "x": 1760,
+     "y": 276,
+     "id": "edu",
+     "rot": 1.7,
+     "jump": "edu",
+     "tone": "dark",
+     "type": "drawer",
+     "group": "edu",
+     "title": {
+      "en": "My academic path",
+      "es": "Mi recorrido académico"
+     },
+     "kicker": {
+      "en": "02 — Studies",
+      "es": "02 — Estudios"
+     },
+     "layout": "list",
+     "maxItems": 4,
+     "subtitle": {
+      "en": "A bit convoluted, but my aim is to specialise in Machine Learning applied to Economics or Business. I want the mathematical and algorithmic foundations to tackle questions of society, markets, or finance.",
+      "es": "Aunque un poco rocambolesco, mi objetivo es especializarme en Machine Learning aplicado a la Economía o Empresa. Quiero tener los fundamentos matemáticos y algorítmicos para abordar cuestiones de sociedad, mercado, o finanzas."
+     }
+    },
+    {
+     "w": 620,
+     "x": 2539,
+     "y": 110,
+     "id": "lab",
+     "rot": -1.4,
+     "jump": "lab",
+     "tech": [],
+     "tone": "slate",
+     "type": "drawer",
+     "group": "lab",
+     "sweep": true,
+     "title": {
+      "en": "Some mini experiments with data ",
+      "es": "Algunos mini experimentos con datos "
+     },
+     "kicker": {
+      "en": "03 — Lab bench",
+      "es": "03 — Laboratorio"
+     },
+     "layout": "grid",
+     "maxItems": 10,
+     "subtitle": {
+      "en": "There is not much here, these are a few examples of using maths to explore some questions from both physics and biology.",
+      "es": "Aquí no hay gran cosa, estos son algunos ejemplos de uso de las matemáticas para explorar algunas preguntas tanto de física como de biología."
+     }
+    },
+    {
+     "w": 430,
+     "x": 3478,
+     "y": 93,
+     "id": "repos",
+     "rot": 2.1,
+     "jump": "repos",
+     "tone": "paper",
+     "type": "drawer",
+     "group": "repos",
+     "intro": {
+      "en": "It is all on github, fully reproducible",
+      "es": "Todo está en github totalmente reproducible"
+     },
+     "title": {
+      "en": "Code projects",
+      "es": "Proyectos de código"
+     },
+     "kicker": {
+      "en": "04 — Projects",
+      "es": "04 — Proyectos"
+     },
+     "layout": "notes",
+     "maxItems": 4,
+     "subtitle": {
+      "en": "I have explored several pretty different themes, they all have some data science component, but above all they have been for learning and having fun.",
+      "es": "He explorado varias temáticas bastante diferentes, todos tienen algún componente de ciencia de datos, pero sobre todo me han servido para aprender y divertirme."
+     },
+     "footerLink": [
+      "github.com/aleetreny →",
+      "https://github.com/aleetreny"
+     ]
+    },
+    {
+     "w": 430,
+     "x": 3478,
+     "y": 1031,
+     "id": "hack",
+     "rot": -2.8,
+     "jump": "hack",
+     "tone": "amber",
+     "type": "drawer",
+     "group": "hack",
+     "stats": [],
+     "title": {
+      "en": "Hackathons and Competitions",
+      "es": "Hackathones y Concursos"
+     },
+     "kicker": {
+      "en": "05 — Competitions",
+      "es": "05 — Competiciones"
+     },
+     "layout": "atlas",
+     "maxItems": 8,
+     "subtitle": {
+      "en": "Because you have to sign up for everything, how else are we going to make progress. ",
+      "es": "Porque hay que apuntarse a todo, cómo vamos a progresar si no. "
+     }
+    },
+    {
+     "w": 430,
+     "x": 2621,
+     "y": 961,
+     "id": "diary",
+     "rot": 2.6,
+     "bars": true,
+     "grid": [
+      [
+       "> 300 ",
+       {
+        "en": "Orders",
+        "es": "Pedidos"
+       }
+      ],
+      [
+       "4.5 / 5",
+       "Trustpilot"
+      ],
+      [
+       "+ 150%",
+       {
+        "en": "Growers' margin",
+        "es": "Margen de productores"
+       }
+      ],
+      [
+       "900",
+       {
+        "en": "Instagram followers",
+        "es": "Seguidores en Instagram"
+       }
+      ]
+     ],
+     "jump": "diary",
+     "open": "diary",
+     "tone": "paperCream",
+     "type": "spotlight",
+     "blurb": {
+      "en": "I come from a family of farmers and the margins for the grower are minuscule. I built a platform to sell directly to the European consumer with dynamic prices.",
+      "es": "Vengo de una familia de agricultores y los márgenes para el productor son minúsculos. Creé una plataforma para vender directamente al consumidor europeo con precios dinámicos."
+     },
+     "ruled": true,
+     "title": {
+      "en": "Frulogy",
+      "es": "Frulogy"
+     },
+     "kicker": {
+      "en": "06 — Entrepreneurship",
+      "es": "06 — Emprendimiento"
+     },
+     "barCaption": {
+      "en": "read more →",
+      "es": "leer más →"
+     }
+    },
+    {
+     "w": 450,
+     "x": 1757,
+     "y": 1040,
+     "id": "vol",
+     "rot": 2.3,
+     "jump": "vol",
+     "tech": [],
+     "tone": "paper",
+     "type": "drawer",
+     "group": "vol",
+     "title": {
+      "en": "Volunteering",
+      "es": "Voluntariados"
+     },
+     "kicker": {
+      "en": "07 — Volunteering",
+      "es": "07 — Voluntariado"
+     },
+     "layout": "compact",
+     "maxItems": 4,
+     "subtitle": {
+      "en": "When we can, we help.",
+      "es": "Cuando se puede, ayudamos."
+     }
+    },
+    {
+     "w": 450,
+     "x": 937,
+     "y": 948,
+     "id": "9ab9f373-b73a-4d50-824d-06a90005c5fc",
+     "rot": -2.7,
+     "tone": "paper",
+     "type": "drawer",
+     "group": "experiencias-internacionales",
+     "title": {
+      "en": "International experiences",
+      "es": "Experiencias internacionales"
+     },
+     "kicker": {
+      "en": "08 — International experiences",
+      "es": "08 — Experiencias internacionales"
+     },
+     "layout": "compact",
+     "subtitle": {
+      "en": "Off to see the world",
+      "es": "A coger mundo"
+     }
+    },
+    {
+     "w": 320,
+     "x": 192,
+     "y": 1108,
+     "id": "langs",
+     "rot": 4.6,
+     "note": {
+      "en": "My mother's family is Spanish, and my father's family is French.",
+      "es": "Mi familia materna es española, y mi familia paterna es francesa."
+     },
+     "open": "languages",
+     "tone": "paperCream",
+     "type": "sticker",
+     "langs": [
+      [
+       "ES",
+       {
+        "en": "Native Spanish",
+        "es": "Nativo en español"
+       },
+       5
+      ],
+      [
+       "FR",
+       {
+        "en": "Native French",
+        "es": "Nativo en francés"
+       },
+       5
+      ],
+      [
+       "EN",
+       {
+        "en": "C2 Cambridge · 215",
+        "es": "C2 Cambridge · 215"
+       },
+       5
+      ]
+     ],
+     "title": {
+      "en": "I speak 3 languages",
+      "es": "Hablo 3 idiomas"
+     },
+     "kicker": {
+      "en": "09 — Languages",
+      "es": "09 — Idiomas"
+     }
+    },
+    {
+     "w": 450,
+     "x": 242,
+     "y": 1850,
+     "id": "random",
+     "rot": -2.1,
+     "jump": "random",
+     "tone": "slate",
+     "type": "drawer",
+     "group": "random",
+     "title": {
+      "en": "Hobbies and interests",
+      "es": "Hobbies e intereses"
+     },
+     "footer": {
+      "en": "Also: sci-fi and fantasy (Douglas Adams is non-negotiable), board games, Asian food, and a cricket I ate at a TEDx. I do not eat avocado.",
+      "es": "También: ciencia ficción y fantasía (Douglas Adams es innegociable), juegos de mesa, comida asiática, y un grillo que me comí en un TEDx. No como aguacate."
+     },
+     "kicker": {
+      "en": "10 — Hobbies",
+      "es": "10 — Hobbies"
+     },
+     "layout": "notes",
+     "maxItems": 7,
+     "subtitle": {
+      "en": "Life is much more than work, this is what I usually enjoy:",
+      "es": "La vida es mucho más que trabajar, yo suelo disfrutar con esto:"
+     }
+    },
+    {
+     "w": 430,
+     "x": 1885,
+     "y": 1922,
+     "id": "pod",
+     "rot": 2.4,
+     "jump": "pod",
+     "open": "podcast",
+     "tone": "paperWarm",
+     "type": "spotlight",
+     "blurb": {
+      "en": "One summer I made a podcast about Philosophy and Technology. Most of it was nonsense but I had a great time.",
+      "es": "Durante un verano hice un podcast de Filosofía y Tecnología. La mayoría eran tonterías pero me divertí mucho."
+     },
+     "title": {
+      "en": "Un Poco\nAbsurdo",
+      "es": "Un Poco\nAbsurdo"
+     },
+     "footer": [
+      "100+ / ep",
+      "★★★★★",
+      {
+       "en": "read more →",
+       "es": "leer más →"
+      }
+     ],
+     "kicker": {
+      "en": "12 — Podcast",
+      "es": "12 — Podcast"
+     },
+     "waveform": true
+    },
+    {
+     "w": 430,
+     "x": 2484,
+     "y": 1664,
+     "id": "c8b59d16-b101-4d16-b029-3a938ed771ef",
+     "rot": -1.6,
+     "type": "spotify",
+     "spotifyUrl": "https://open.spotify.com/track/5jysHNTiZcXz83qaIXl3vf?si=491ad285481a43f2"
+    },
+    {
+     "w": 450,
+     "x": 3453,
+     "y": 1951,
+     "id": "contact",
+     "rot": 2.8,
+     "jump": "contact",
+     "note": {
+      "en": "In case you fancy a coffee or want to keep track of me.",
+      "es": "Por si quieres tomar un café o seguirme la pista."
+     },
+     "open": "contact",
+     "tone": "dark",
+     "type": "contact",
+     "links": [
+      [
+       "alejandrotreny100@gmail.com",
+       "mailto:alejandrotreny100@gmail.com"
+      ],
+      [
+       "github.com/aleetreny",
+       "https://github.com/aleetreny"
+      ],
+      [
+       "linkedin.com/in/aleetreny",
+       "https://linkedin.com/in/aleetreny"
+      ]
+     ],
+     "title": {
+      "en": "Find me here",
+      "es": "Encuéntrame por aquí"
+     },
+     "kicker": {
+      "en": "13 — Contact",
+      "es": "13 — Contacto"
+     }
+    },
+    {
+     "w": 130,
+     "x": 1644,
+     "y": 764,
+     "id": "scrap-arrow",
+     "rot": -8,
+     "kind": "arrow",
+     "type": "scrap"
+    },
+    {
+     "w": 110,
+     "x": 1644,
+     "y": 1724,
+     "id": "scrap-coffee",
+     "rot": 6,
+     "kind": "coffee",
+     "type": "scrap"
+    },
+    {
+     "w": 110,
+     "x": 3144,
+     "y": 1884,
+     "id": "scrap-spiral",
+     "rot": -5,
+     "kind": "spiral",
+     "type": "scrap"
+    },
+    {
+     "w": 110,
+     "x": 1584,
+     "y": 364,
+     "id": "scrap-bulb",
+     "rot": 7,
+     "kind": "bulb",
+     "type": "scrap"
+    },
+    {
+     "w": 120,
+     "x": 424,
+     "y": 1624,
+     "id": "scrap-star",
+     "rot": -9,
+     "kind": "star",
+     "type": "scrap"
+    },
+    {
+     "w": 120,
+     "x": 3484,
+     "y": 804,
+     "id": "scrap-wave",
+     "rot": 4,
+     "kind": "wave",
+     "type": "scrap"
+    },
+    {
+     "w": 95,
+     "x": 3964,
+     "y": 904,
+     "id": "scrap-leaf",
+     "rot": -7,
+     "kind": "leaf",
+     "type": "scrap"
+    },
+    {
+     "w": 90,
+     "x": 784,
+     "y": 1384,
+     "id": "scrap-bracket",
+     "rot": 5,
+     "kind": "bracket",
+     "type": "scrap"
+    },
+    {
+     "w": 100,
+     "x": 2324,
+     "y": 1424,
+     "id": "scrap-circle",
+     "rot": -6,
+     "kind": "circle",
+     "type": "scrap"
+    },
+    {
+     "w": 110,
+     "x": 1504,
+     "y": 1304,
+     "id": "scrap-cross",
+     "rot": 8,
+     "kind": "cross",
+     "type": "scrap"
+    },
+    {
+     "w": 100,
+     "x": 784,
+     "y": 344,
+     "id": "scrap-die",
+     "rot": -5,
+     "kind": "die",
+     "type": "scrap"
+    },
+    {
+     "w": 220,
+     "x": 2780,
+     "y": 1964,
+     "id": "telefonica-scholarship",
+     "rot": 2,
+     "tone": "paperCream",
+     "type": "spotlight",
+     "blurb": {
+      "en": "A scholarship awarded for my postgraduate studies.",
+      "es": "Beca concedida para mis estudios de posgrado."
+     },
+     "glyph": "FT",
+     "label": {
+      "en": "Postgraduate scholarship",
+      "es": "Beca de posgrado"
+     },
+     "title": {
+      "en": "Fundación Telefónica",
+      "es": "Fundación Telefónica"
+     },
+     "barCaption": "€80,000",
+     "presentation": "letter"
+    },
+    {
+     "w": 220,
+     "x": 2524,
+     "y": 1964,
+     "id": "kareema-scholarship",
+     "rot": -2.5,
+     "note": {
+      "en": "University College London · 2026",
+      "es": "2026"
+     },
+     "tone": "paperCream",
+     "type": "spotlight",
+     "blurb": {
+      "en": "MSc Data Science & Machine Learning.",
+      "es": "Muy agradecido por este apoyo."
+     },
+     "glyph": "K",
+     "label": {
+      "en": "Excellence Scholarship",
+      "es": "Beca a la Excelencia"
+     },
+     "title": {
+      "en": "Fundación Kareema",
+      "es": "Fundación Kareema"
+     },
+     "barCaption": "€45,000",
+     "presentation": "letter"
+    },
+    {
+     "w": 470,
+     "x": 1080,
+     "y": 2190,
+     "id": "research",
+     "rot": -1.2,
+     "tone": "paperCream",
+     "type": "drawer",
+     "group": "research",
+     "title": {
+      "en": "Research work",
+      "es": "Trabajos de investigación"
+     },
+     "kicker": "11",
+     "layout": "list",
+     "maxItems": 6,
+     "subtitle": {
+      "en": "Two undergraduate theses, a master’s thesis and three papers.",
+      "es": "Dos TFG, un TFM y tres papers."
+     },
+     "presentation": "research"
+    }
+   ],
+   "groups": [
+    {
+     "id": "work",
+     "label": {
+      "en": "Work",
+      "es": "Trabajo"
+     }
+    },
+    {
+     "id": "edu",
+     "label": {
+      "en": "Studies",
+      "es": "Estudios"
+     }
+    },
+    {
+     "id": "lab",
+     "label": {
+      "en": "Lab bench",
+      "es": "Laboratorio"
+     }
+    },
+    {
+     "id": "vol",
+     "label": {
+      "en": "Volunteering",
+      "es": "Voluntariado"
+     }
+    },
+    {
+     "id": "hack",
+     "label": {
+      "en": "Competitions",
+      "es": "Competiciones"
+     }
+    },
+    {
+     "id": "repos",
+     "label": {
+      "en": "Projects",
+      "es": "Proyectos"
+     }
+    },
+    {
+     "id": "travel",
+     "label": {
+      "en": "Travel",
+      "es": "Viajes"
+     }
+    },
+    {
+     "id": "random",
+     "label": {
+      "en": "Hobbies",
+      "es": "Hobbies"
+     }
+    },
+    {
+     "id": "experiencias-internacionales",
+     "label": {
+      "en": "Mobility",
+      "es": "Movilidad"
+     }
+    },
+    {
+     "id": "research",
+     "label": {
+      "en": "Research",
+      "es": "Investigación"
+     }
+    }
+   ],
+   "dismissed": [
+    "now"
+   ],
+   "polaroids": [
+    {
+     "h": 220,
+     "w": 280,
+     "x": 3004,
+     "y": 1584,
+     "id": "cd8ee42e-7bd9-4bdf-a560-35576db3ce66",
+     "rot": -3.9,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/19cd99d7-c463-4793-949a-0579559daecd-img_1780813107302.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 644,
+     "y": 1504,
+     "id": "0b7edf74-f03b-465c-afbf-eac0714a3b67",
+     "rot": 2.9,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/30e14d64-1d4d-4571-9b78-26ea6d656a65-9b9e9bf2-6a2c-4d56-8809-f6a7820b5cfa.jpg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 1864,
+     "y": 724,
+     "id": "76ef90fd-0892-4f81-895d-d3c499c4c591",
+     "rot": 3.8,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/db06c0fc-193b-48ff-8c6c-8dfec02f2126-img_1777654623515.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 1564,
+     "y": 2184,
+     "id": "fb625376-c68f-4aa8-bd2c-dbf31846b5fd",
+     "rot": -3.6,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/558d2857-e733-40d0-8a55-bdbdc40bd4d0-img_1737295742881.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 784,
+     "y": 484,
+     "id": "dc7efc3d-fe79-43fa-b0e9-7d8336637934",
+     "rot": 3.4,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/503d564b-5ef0-4f78-8914-a5abdb2a8de1-img_1712962953334.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 3164,
+     "y": 744,
+     "id": "058364fb-99aa-4218-8eb4-7dc54f2eb270",
+     "rot": -2.6,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/567db077-108d-4cd0-a713-9a3feefeec1c-img_1711713351787.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 2144,
+     "y": 1544,
+     "id": "a6c656f2-3aa7-4585-97b0-a19753bf86f1",
+     "rot": -4.4,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/e31c981e-d417-4ccc-942b-70f76168fac8-img_1706807444401.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 1404,
+     "y": 1424,
+     "id": "0c77969f-c720-4b16-ae42-0d5877e05c86",
+     "rot": -3.3,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/e0801136-a924-40fb-b732-9c871b7b41f9-img_2846.png",
+     "placeholder": "",
+     "assetMediaType": "image/png"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 3784,
+     "y": 1604,
+     "id": "cc5400c7-f3d0-4138-92d3-f70a5ae443f6",
+     "rot": -2.8,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/3b1a1c6a-9085-4357-ae94-0f59682e8dc2-img_1780374393843.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 44,
+     "y": 704,
+     "id": "e3515a8c-9766-44c0-a0a0-3d17ff9f3a8a",
+     "rot": 4.1,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/fffa13f1-885b-4733-813f-7f2181f1d0fe-img_1697905718708.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 784,
+     "y": 2184,
+     "id": "8e9687a7-3bc6-4fb4-9efe-b967165110a8",
+     "rot": 3.1,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/391ddd29-7c8f-4bdd-a9ad-e5b000bf3fdd-img_8634.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 2364,
+     "y": 2184,
+     "id": "abd756d1-fef8-4243-938b-4a1e59a11705",
+     "rot": -2.4,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/cd75a151-2149-40bc-a546-a93d5882aec3-img_1693418099620.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 1324,
+     "y": 624,
+     "id": "da4981ab-6ee3-41e9-a7a3-691faa9b3b25",
+     "rot": 3.7,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/55c06e49-5303-443f-80a0-2e1b36eb567f-img_1689759814814.jpeg",
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    },
+    {
+     "h": 220,
+     "w": 280,
+     "x": 44,
+     "y": 1544,
+     "id": "6248ec11-6759-498b-92cb-9e3199de7fad",
+     "rot": -4.2,
+     "caption": "",
+     "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/ffc6c807-b46f-478d-acc3-692c1908b067-img_1717701097365.jpeg",
+     "imageFrame": {
+      "x": 50,
+      "y": 60,
+      "scale": 1
+     },
+     "placeholder": "",
+     "assetMediaType": "image/jpeg"
+    }
+   ],
+   "marginalia": [
+    {
+     "w": 250,
+     "x": 1824,
+     "y": 164,
+     "id": "note-1",
+     "rot": 5,
+     "text": {
+      "en": "As a spice, cardamom",
+      "es": "Como especia el cardamomo"
+     },
+     "style": "amber"
+    },
+    {
+     "w": 270,
+     "x": 1024,
+     "y": 1524,
+     "id": "note-2",
+     "rot": -4.6,
+     "text": {
+      "en": "Rick and Morty is my favourite series, a documentary from the 2000s",
+      "es": "Rick y Morty es mi serie preferida, un documental de los 2000"
+     },
+     "style": "amber"
+    },
+    {
+     "w": 270,
+     "x": 3024,
+     "y": 2044,
+     "id": "note-3",
+     "rot": 3.2,
+     "text": {
+      "en": "I am very bad at football",
+      "es": "Se me da muy mal el fútbol"
+     },
+     "style": "paper-dashed"
+    },
+    {
+     "w": 220,
+     "x": 3224,
+     "y": 464,
+     "id": "a9a3a0f2-2c01-4281-92e6-793a43a7c6ef",
+     "rot": 4.4,
+     "text": {
+      "en": "1. Mango\n2. Lychee\n3. Melon",
+      "es": "1. Mango\n2. Lichi\n3. Melón"
+     },
+     "style": "amber"
+    },
+    {
+     "w": 250,
+     "x": 44,
+     "y": 44,
+     "id": "c39bd248-9410-4a4e-906c-44e1af0e39bc",
+     "rot": -4,
+     "text": {
+      "en": "Juvenocratic",
+      "es": "Juvenocrático"
+     },
+     "style": "paper-dashed"
+    },
+    {
+     "w": 250,
+     "x": 2024,
+     "y": 1844,
+     "id": "79c733ce-7c0f-436b-a2b3-d90012b3ba85",
+     "rot": -3.8,
+     "text": {
+      "en": "Don't Panic",
+      "es": "Don't Panic"
+     },
+     "style": "amber"
+    }
+   ]
+  }
+ },
+ {
+  "key": "board.layout",
+  "value": {
+   "hack": {
+    "w": 430,
+    "x": 3478,
+    "y": 1031,
+    "rot": 7.5
+   },
+   "hero": {
+    "w": 630,
+    "x": 129.99968,
+    "y": 137.040701,
+    "rot": 0.9
+   },
+   "work": {
+    "w": 620,
+    "x": 956.198003,
+    "y": 133.684997,
+    "rot": -2.2
+   },
+   "diary": {
+    "w": 430,
+    "x": 2721.45395,
+    "y": 955.901557,
+    "rot": 2.6
+   },
+   "note-1": {
+    "w": 250,
+    "x": 1917.646029,
+    "y": 122.977622,
+    "rot": 5
+   },
+   "research": {
+    "w": 470,
+    "x": 1072.208128,
+    "y": 1793.540883,
+    "rot": -1.2
+   },
+   "058364fb-99aa-4218-8eb4-7dc54f2eb270": {
+    "w": 280,
+    "x": 3184.869744,
+    "y": 740.718507,
+    "rot": -2.6
+   },
+   "9ab9f373-b73a-4d50-824d-06a90005c5fc": {
+    "w": 450,
+    "x": 972.535237,
+    "y": 959.725032,
+    "rot": -2.7
+   }
+  }
+ },
+ {
+  "key": "board.objects",
+  "value": [
+   {
+    "x": 3924,
+    "y": 2304,
+    "id": "petri",
+    "rot": -3,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 3464,
+    "y": 1604,
+    "id": "physarum",
+    "rot": 2,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 644,
+    "y": 1164,
+    "id": "regression",
+    "rot": -1.5,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 364,
+    "y": 704,
+    "id": "lorenz",
+    "rot": 4,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 3944,
+    "y": 44,
+    "id": "calculator",
+    "rot": -4,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 2944,
+    "y": 744,
+    "id": "book",
+    "rot": 3,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 2524,
+    "y": 1964,
+    "id": "scholarship",
+    "rot": -2.5,
+    "scale": 1,
+    "visible": false
+   },
+   {
+    "x": 44,
+    "y": 1304,
+    "id": "hourglass",
+    "rot": 1.5,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 3964,
+    "y": 1324,
+    "id": "die",
+    "rot": -8,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 3344,
+    "y": 1064,
+    "id": "coin",
+    "rot": 6,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 784,
+    "y": 44,
+    "id": "flower",
+    "rot": 0,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 2044,
+    "y": 2284,
+    "id": "notepad",
+    "rot": -3.5,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 44,
+    "y": 2244,
+    "id": "curiosity",
+    "rot": 1,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 1104,
+    "y": 524,
+    "id": "dilemma",
+    "rot": -2,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 3284,
+    "y": 284,
+    "id": "paintgun",
+    "rot": -14,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 1244,
+    "y": 1644,
+    "id": "donotpress",
+    "rot": 3,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 1584,
+    "y": 44,
+    "id": "randomwalk",
+    "rot": 2,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 724,
+    "y": 1904,
+    "id": "arcade",
+    "rot": -2,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 1504,
+    "y": 1044,
+    "id": "galton",
+    "rot": 1,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 1824,
+    "y": 1704,
+    "id": "telescope",
+    "rot": -3,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 2680,
+    "y": 2250,
+    "id": "passport",
+    "rot": 4,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 2904,
+    "y": 1404,
+    "id": "camera",
+    "rot": -5,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 3684,
+    "y": 744,
+    "id": "garden",
+    "rot": 0,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 2344,
+    "y": 64,
+    "id": "life",
+    "rot": 2.5,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 3244,
+    "y": 2284,
+    "id": "pcalamp",
+    "rot": -2,
+    "scale": 1,
+    "visible": true
+   },
+   {
+    "x": 2324,
+    "y": 1090,
+    "id": "blackhole",
+    "rot": 0,
+    "scale": 1.4,
+    "visible": true
+   }
+  ]
+ },
+ {
+  "key": "board.passport",
+  "value": [
+   {
+    "x": 12,
+    "y": 10,
+    "id": "stamp-py",
+    "ink": "violet",
+    "rot": -23,
+    "city": {
+     "en": "Sardinia",
+     "es": "Cerdeña"
+    },
+    "code": "IT",
+    "note": {
+     "en": "Did you see that, bro?",
+     "es": "Has visto eso bro?"
+    },
+    "page": 1,
+    "year": "2021",
+    "place": {
+     "en": "Italy",
+     "es": "Italia"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/ee1088f0-0826-421b-b71e-2a5822710f1f-fb69896b-1a3d-49bb-8dee-52e72879c068.jpg"
+   },
+   {
+    "x": 11.55,
+    "y": 17.9,
+    "id": "stamp-sk",
+    "ink": "teal",
+    "rot": -13.3,
+    "city": {
+     "en": "Miami",
+     "es": "Miami"
+    },
+    "code": "US",
+    "note": {
+     "en": "Beach time and happiness",
+     "es": "Playita y felicidad"
+    },
+    "page": 2,
+    "year": "2022",
+    "place": {
+     "en": "United States",
+     "es": "Estados Unidos"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/5e90bdcf-6e46-4196-a595-e03a1c4aa0e4-84534de2-538a-4e48-8be2-3801c76ae98d.jpg"
+   },
+   {
+    "x": 8.5,
+    "y": 61.05,
+    "id": "stamp-no",
+    "ink": "rust",
+    "rot": -3.5,
+    "city": {
+     "en": "Liechtenstein",
+     "es": "Liechtenstein"
+    },
+    "code": "LI",
+    "note": {
+     "en": "The first people in history to cross the border listening to Bad Bunny while doing a handstand.",
+     "es": "Primeros en la historia en cruzar la frontera escuchando Bad Bunny y haciendo el pino."
+    },
+    "page": 1,
+    "year": "2022",
+    "place": {
+     "en": "Liechtenstein",
+     "es": "Liechtenstein"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/5529b55e-7b27-41fb-9272-e6c468c9feaa-img_8232.jpeg"
+   },
+   {
+    "x": 61.4,
+    "y": 63,
+    "id": "stamp-se",
+    "ink": "ink",
+    "rot": 6.2,
+    "city": {
+     "en": "Munich",
+     "es": "Munich"
+    },
+    "code": "DE",
+    "note": {
+     "en": "Disney castle",
+     "es": "Castillo de Disney"
+    },
+    "page": 1,
+    "year": "2022",
+    "place": {
+     "en": "Germany",
+     "es": "Alemania"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/03f74312-d0ef-4e23-89d5-62a944eeeaeb-img_8710.jpeg"
+   },
+   {
+    "x": 67.69,
+    "y": 14.34,
+    "id": "stamp-uk",
+    "ink": "green",
+    "rot": 16,
+    "city": {
+     "en": "CocoCay",
+     "es": "CocoCay"
+    },
+    "code": "BS",
+    "note": {
+     "en": "A whole water-park island, KHE",
+     "es": "Una isla parque acuático KHE"
+    },
+    "page": 2,
+    "year": "2022",
+    "place": {
+     "en": "The Bahamas",
+     "es": "Bahamas"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/54c837b9-ff1f-4352-a3b2-350bfa8a5bd7-img_9718.jpeg"
+   },
+   {
+    "x": 57.78,
+    "y": 24.14,
+    "id": "stamp-us",
+    "ink": "teal",
+    "rot": -20.5,
+    "city": {
+     "en": "Geneva, Bern and Zurich",
+     "es": "Ginebra, Berna, Zurich"
+    },
+    "code": "CH",
+    "note": {
+     "en": "Backpackers at the ranch, woohoo.",
+     "es": "Mochileros en rancho, yuju."
+    },
+    "page": 1,
+    "year": "2022",
+    "place": {
+     "en": "Switzerland",
+     "es": "Suiza"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/c53998a9-aeca-482c-8c02-2f5035f51a66-img_6996.jpeg"
+   },
+   {
+    "x": 24.39,
+    "y": 72.19,
+    "id": "stamp-at",
+    "ink": "ink",
+    "rot": -10.7,
+    "city": {
+     "en": "Oranjestad",
+     "es": "Oranjestad"
+    },
+    "code": "AW",
+    "note": {
+     "en": "🤬",
+     "es": "🤬"
+    },
+    "page": 2,
+    "year": "2022",
+    "place": {
+     "en": "Aruba",
+     "es": "Aruba"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/21bcd179-8307-4db9-b43b-0191abb55543-img_9985.jpeg"
+   },
+   {
+    "x": 47.94,
+    "y": 48.03,
+    "id": "stamp-cz",
+    "ink": "ochre",
+    "rot": -1,
+    "city": {
+     "en": "Willemstad",
+     "es": "Willemstad"
+    },
+    "code": "CW",
+    "note": {
+     "en": "Act silly for the photo!",
+     "es": "Haced el tonto pa la foto!"
+    },
+    "page": 2,
+    "year": "2022",
+    "place": {
+     "en": "Curaçao",
+     "es": "Curazao"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/907797b9-af86-410f-877b-c8dcb5e7931a-ba8b3899-b34d-4114-bddf-077bbf456405.jpg"
+   },
+   {
+    "x": 16.62,
+    "y": 11.05,
+    "id": "stamp-hu",
+    "ink": "ink",
+    "rot": 8.9,
+    "city": {
+     "en": "London",
+     "es": "Londres"
+    },
+    "code": "GB",
+    "note": {
+     "en": "Relax, the plane is in good hands.",
+     "es": "Tranqui el avión está en buenas manos."
+    },
+    "page": 3,
+    "year": "2022",
+    "place": {
+     "en": "United Kingdom",
+     "es": "Reino Unido"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/f0d422fe-20d7-4d0f-9c2c-15ce4da07810-img_2428.jpeg"
+   },
+   {
+    "x": 59.91,
+    "y": 26,
+    "id": "stamp-lt",
+    "ink": "green",
+    "rot": 18.7,
+    "city": {
+     "en": "Basel",
+     "es": "Basilea"
+    },
+    "code": "CH",
+    "note": {
+     "en": "Time to move along the river",
+     "es": "A moverse por el río"
+    },
+    "page": 3,
+    "year": "2023",
+    "place": {
+     "en": "Switzerland",
+     "es": "Suiza"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/18eb9880-85a3-4482-959f-5c4fbcab5200-img_8707.jpeg"
+   },
+   {
+    "x": 16.67,
+    "y": 64.87,
+    "id": "stamp-bg",
+    "ink": "violet",
+    "rot": -17.8,
+    "city": {
+     "en": "Freiburg",
+     "es": "Friburgo"
+    },
+    "code": "DE",
+    "note": {
+     "en": "🏂",
+     "es": "🏂"
+    },
+    "page": 3,
+    "year": "2023",
+    "place": {
+     "en": "Germany",
+     "es": "Alemania"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/445150da-fc3f-4481-9bd4-3ecf99413c62-img_9083.jpeg"
+   },
+   {
+    "x": 58.71,
+    "y": 72.85,
+    "id": "stamp-fr",
+    "ink": "teal",
+    "rot": -8,
+    "city": {
+     "en": "Strasbourg and Colmar",
+     "es": "Estrasburgo y Colmar"
+    },
+    "code": "FR",
+    "note": {
+     "en": "The most beautiful city in the world",
+     "es": "La ciudad más bonita del mundo"
+    },
+    "page": 3,
+    "year": "2023",
+    "place": {
+     "en": "France",
+     "es": "Francia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/4989c790-5c4c-49f0-b4f2-9da53dcb5309-img_9177.jpeg"
+   },
+   {
+    "x": 17.08,
+    "y": 17.77,
+    "id": "stamp-be",
+    "ink": "forest",
+    "rot": 1.7,
+    "city": {
+     "en": "Azores",
+     "es": "Azores"
+    },
+    "code": "PT",
+    "note": {
+     "en": "Green, green, green.",
+     "es": "Verde, verde, verde."
+    },
+    "page": 4,
+    "year": "2023",
+    "place": {
+     "en": "Portugal",
+     "es": "Portugal"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/4c4c922c-dd45-499a-81e4-9e8e9ecab2a6-img_0651.jpeg"
+   },
+   {
+    "x": 55.9,
+    "y": 26.4,
+    "id": "stamp-it",
+    "ink": "ink",
+    "rot": 11.5,
+    "city": {
+     "en": "Riga",
+     "es": "Riga"
+    },
+    "code": "LV",
+    "note": {
+     "en": "A little sad",
+     "es": "Un poco triste"
+    },
+    "page": 4,
+    "year": "2023",
+    "place": {
+     "en": "Latvia",
+     "es": "Letonia"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/9f5fd060-5ea0-4244-bd22-73a7aaa2f163-img_3009.jpeg"
+   },
+   {
+    "x": 15.24,
+    "y": 68.88,
+    "id": "stamp-hr",
+    "ink": "green",
+    "rot": 21.2,
+    "city": {
+     "en": "Vilnius and Kaunas",
+     "es": "Vilna y Kaunas"
+    },
+    "code": "LT",
+    "note": {
+     "en": "🏰",
+     "es": "🏰"
+    },
+    "page": 4,
+    "year": "2023",
+    "place": {
+     "en": "Lithuania",
+     "es": "Lituania"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/059b49c2-d7f9-4198-8a2e-6efa8dc201a3-img_2573.jpeg"
+   },
+   {
+    "x": 54.8,
+    "y": 55,
+    "id": "stamp-gr",
+    "ink": "violet",
+    "rot": -15.2,
+    "city": {
+     "en": "Istanbul, Cappadocia",
+     "es": "Estambul, Capadocia"
+    },
+    "code": "TR",
+    "note": {
+     "en": "!!!!",
+     "es": "!!!!"
+    },
+    "page": 4,
+    "year": "2023",
+    "place": {
+     "en": "Turkey",
+     "es": "Turquía"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/bb12ed34-0efc-4a8c-9f0b-5e90cfa0b867-img_3545.jpeg"
+   },
+   {
+    "x": 15.88,
+    "y": 9.42,
+    "id": "stamp-pt",
+    "ink": "teal",
+    "rot": -5.3,
+    "city": {
+     "en": "Varna and Sofia",
+     "es": "Varna y Sofia"
+    },
+    "code": "BG",
+    "note": {
+     "en": "Golden Coast with a Spanish accent.",
+     "es": "Golden coast con acento español. "
+    },
+    "page": 5,
+    "year": "2023",
+    "place": {
+     "en": "Bulgaria",
+     "es": "Bulgaria"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/5bba2bb6-f9f8-4850-bc2f-d9861b59e158-bf28948d-a277-4500-8e1f-ed6a56768573.jpg"
+   },
+   {
+    "x": 58.45,
+    "y": 8.02,
+    "id": "stamp-ma",
+    "ink": "rust",
+    "rot": 4.4,
+    "city": {
+     "en": "Bucharest and Transylvania",
+     "es": "Bucarest y Transilvania"
+    },
+    "code": "RO",
+    "note": {
+     "en": "🧛‍♂️",
+     "es": "🧛‍♂️"
+    },
+    "page": 5,
+    "year": "2023",
+    "place": {
+     "en": "Romania",
+     "es": "Rumania"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/54b68c6c-80fd-4623-89b7-e67eae5eb45c-img_1685435071067.jpeg"
+   },
+   {
+    "x": 15.47,
+    "y": 68.17,
+    "id": "stamp-ic",
+    "ink": "ink",
+    "rot": 14.2,
+    "city": {
+     "en": "Tokyo, Kyoto, Osaka, Nara and Hiroshima",
+     "es": "Tokio, Kyoto, Osaka, Nara e Hiroshima"
+    },
+    "code": "JP",
+    "note": {
+     "en": "Ramen and more ramen.",
+     "es": "Ramen y más ramen. "
+    },
+    "page": 5,
+    "year": "2023",
+    "place": {
+     "en": "Japan",
+     "es": "Japón"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/c4a31055-1f6b-41d0-8c24-8e98f2b2b3dd-img_1689496133650.jpeg"
+   },
+   {
+    "x": 52.7,
+    "y": 52.4,
+    "id": "stamp-es",
+    "ink": "green",
+    "rot": -22.3,
+    "city": {
+     "en": "Zagreb",
+     "es": "Zagreb"
+    },
+    "code": "HR",
+    "note": {
+     "en": "Little ants",
+     "es": "Hormiguitas"
+    },
+    "page": 5,
+    "year": "2023",
+    "place": {
+     "en": "Croatia",
+     "es": "Croacia"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/9b310d7a-8912-46f4-b48b-d316e69d7eb9-img_1694793668053.jpeg"
+   },
+   {
+    "x": 9.53,
+    "y": 11.95,
+    "id": "stamp-mt9wbhbx",
+    "ink": "violet",
+    "rot": -12.796201583941254,
+    "city": {
+     "en": "Vienna",
+     "es": "Viena"
+    },
+    "code": "AT",
+    "note": {
+     "en": "",
+     "es": ""
+    },
+    "page": 6,
+    "year": "2023",
+    "place": {
+     "en": "Austria",
+     "es": "Austria"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/5ba6e9fe-4995-4e38-ad8e-9158d70d0e57-img_1694941244489.jpeg"
+   },
+   {
+    "x": 53.27,
+    "y": 11.62,
+    "id": "stamp-mta178om",
+    "ink": "rust",
+    "rot": 13.332463546503854,
+    "city": {
+     "en": "Brno",
+     "es": "Brno"
+    },
+    "code": "CZ",
+    "note": {
+     "en": "Long live food",
+     "es": "Que viva la comida"
+    },
+    "page": 6,
+    "year": "2023",
+    "place": {
+     "en": "Czech Republic",
+     "es": "República Checa"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/786249d5-ffc1-4c27-bdc5-88374619c8f5-img_9143.jpeg"
+   },
+   {
+    "x": 8.41,
+    "y": 54.11,
+    "id": "stamp-mta17dxj",
+    "ink": "violet",
+    "rot": -2.6563194986568917,
+    "city": {
+     "en": "Budapest",
+     "es": "Budapest"
+    },
+    "code": "HU",
+    "note": {
+     "en": "Spidermen",
+     "es": "Spidermen"
+    },
+    "page": 6,
+    "year": "2023",
+    "place": {
+     "en": "Hungary",
+     "es": "Hungría"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/aee8923d-6a26-4e5d-b9f3-5f798fec22f7-img_9606.jpeg"
+   },
+   {
+    "x": 55.09964198559921,
+    "y": 61.90350461822541,
+    "id": "stamp-mta17etd",
+    "ink": "ochre",
+    "rot": 7.360641474288401,
+    "city": {
+     "en": "Ljubljana and Bled",
+     "es": "Liubliana y Bled"
+    },
+    "code": "SI",
+    "note": {
+     "en": "The night of the year",
+     "es": "Velada del año"
+    },
+    "page": 6,
+    "year": "2023",
+    "place": {
+     "en": "Slovenia",
+     "es": "Eslovenia"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/63200cf9-12e2-42d5-81be-1877a17a2e84-img_1697984209191.jpeg"
+   },
+   {
+    "x": 9.07,
+    "y": 8.21,
+    "id": "stamp-mta1h7t1",
+    "ink": "violet",
+    "rot": 6.203678717753625,
+    "city": {
+     "en": "Brussels and Bruges",
+     "es": "Bruselas y Brujas"
+    },
+    "code": "BE",
+    "note": {
+     "en": "Raaain",
+     "es": "Lloeve"
+    },
+    "page": 7,
+    "year": "2023",
+    "place": {
+     "en": "Belgium",
+     "es": "Bélgica"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/a1c9fb01-533e-47e3-8205-dc195c1cc228-img_1698933806866.jpeg"
+   },
+   {
+    "x": 47.15,
+    "y": 22.4,
+    "id": "stamp-mta1heid",
+    "ink": "indigo",
+    "rot": 3.275424654013208,
+    "city": {
+     "en": "Bratislava",
+     "es": "Bratislava"
+    },
+    "code": "SK",
+    "note": {
+     "en": "🏒 How can you skate, hold a stick and carry a puck at the same time?",
+     "es": "🏒 Cómo puedes patinar, sostener un palo, y llevar un disco al mismo tiempo."
+    },
+    "page": 7,
+    "year": "2023",
+    "place": {
+     "en": "Slovakia",
+     "es": "Eslovaquia"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/99a1c98f-49a9-4151-8c28-a52027817cfb-img_0909.jpeg"
+   },
+   {
+    "x": 14.49,
+    "y": 62.2,
+    "id": "stamp-mta1hesl",
+    "ink": "coral",
+    "rot": -11.81376841617415,
+    "city": {
+     "en": "Amsterdam",
+     "es": "Amsterdam"
+    },
+    "code": "NL",
+    "note": {
+     "en": "Red Lion",
+     "es": "Red Lion"
+    },
+    "page": 7,
+    "year": "2023",
+    "place": {
+     "en": "Netherlands",
+     "es": "Países Bajos"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/1fd7f8f5-12e8-45d4-ac72-f5d0dde21ce0-img_1699026472210.jpeg"
+   },
+   {
+    "x": 60.39,
+    "y": 53.73,
+    "id": "stamp-mta1hf2m",
+    "ink": "cyan",
+    "rot": -11.644422130338423,
+    "city": {
+     "en": "Billund and Copenhagen",
+     "es": "Billund y Copenhague"
+    },
+    "code": "DK",
+    "note": {
+     "en": "LEGO",
+     "es": "LEGO"
+    },
+    "page": 7,
+    "year": "2023",
+    "place": {
+     "en": "Denmark",
+     "es": "Dinamarca"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/f3e431f7-f5b7-487e-a1fc-d85259fc2d0a-img_1699621992829.jpeg"
+   },
+   {
+    "x": 52.75,
+    "y": 74.23,
+    "id": "stamp-mta1hqc8",
+    "ink": "ochre",
+    "rot": 18.793014869579157,
+    "city": {
+     "en": "Prague",
+     "es": "Praga"
+    },
+    "code": "CZ",
+    "note": {
+     "en": "8h fast",
+     "es": "8h fast"
+    },
+    "page": 8,
+    "year": "2023",
+    "place": {
+     "en": "Czech Republic",
+     "es": "República Checa"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/40c6ded3-19ea-479b-8a3c-3c4d1f62b11c-img_1702209718182.jpeg"
+   },
+   {
+    "x": 24.46,
+    "y": 10.7,
+    "id": "stamp-mta1hqo4",
+    "ink": "violet",
+    "rot": -16.259936722834908,
+    "city": {
+     "en": "Venice, Bologna, Milan and Bergamo",
+     "es": "Venecia, Bolonia, Milán y Bérgamo"
+    },
+    "code": "IT",
+    "note": {
+     "en": "🍝",
+     "es": "🍝"
+    },
+    "page": 8,
+    "year": "2023",
+    "place": {
+     "en": "Italy",
+     "es": "Italia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/f28dfa2f-2f43-4cc4-999c-f913542b21e8-img_6018.jpeg"
+   },
+   {
+    "x": 22.65,
+    "y": 61.46,
+    "id": "stamp-mta1hqvi",
+    "ink": "green",
+    "rot": -0.35239353926010963,
+    "city": {
+     "en": "Innsbruck",
+     "es": "Innsbruck"
+    },
+    "code": "AT",
+    "note": {
+     "en": "Snow snow 🏂",
+     "es": "Snow snow 🏂 "
+    },
+    "page": 8,
+    "year": "2023",
+    "place": {
+     "en": "Austria",
+     "es": "Austria"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/acddcab7-91ce-403b-b978-9e1d08bd5e7c-img_1700996919945.jpeg"
+   },
+   {
+    "x": 61.26,
+    "y": 41.31,
+    "id": "stamp-mta1hr7d",
+    "ink": "ink",
+    "rot": -14.729197063664849,
+    "city": {
+     "en": "Regensburg, Munich and Landshut",
+     "es": "Ratisbona, Munich y Landshut"
+    },
+    "code": "DE",
+    "note": {
+     "en": "Colours",
+     "es": "Colores"
+    },
+    "page": 8,
+    "year": "2023",
+    "place": {
+     "en": "Germany",
+     "es": "Alemania"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/56cdf7b2-cddb-4a12-8eef-3f152fbaef10-img_1700911834702.jpeg"
+   },
+   {
+    "x": 12.58,
+    "y": 12.24,
+    "id": "stamp-mta1yuq6",
+    "ink": "orange",
+    "rot": -17.104457102801728,
+    "city": {
+     "en": "Stockholm",
+     "es": "Estocolmo"
+    },
+    "code": "SE",
+    "note": {
+     "en": "Vikings",
+     "es": "Vikings"
+    },
+    "page": 9,
+    "year": "2023",
+    "place": {
+     "en": "Sweden",
+     "es": "Suecia"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/ad960e82-d3a8-4780-98f7-61ba7bebf446-img_2951.jpeg"
+   },
+   {
+    "x": 56.21,
+    "y": 64.02,
+    "id": "stamp-mta1zv02",
+    "ink": "violet",
+    "rot": 17.271753736789766,
+    "city": {
+     "en": "",
+     "es": ""
+    },
+    "code": "IS",
+    "note": {
+     "en": "Unbelievable",
+     "es": "Qué barbaridad"
+    },
+    "page": 9,
+    "year": "2024",
+    "place": {
+     "en": "Iceland",
+     "es": "Islandia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/4f6fc4b6-af46-4be5-9912-9380a1c9a3e4-img_1706454527924.jpeg"
+   },
+   {
+    "x": 36.94377465447955,
+    "y": 32.72124223698873,
+    "id": "stamp-mta1zvad",
+    "ink": "rose",
+    "rot": 18.808852325484814,
+    "city": {
+     "en": "Gdańsk and Warsaw",
+     "es": "Gdansk y Varsovia"
+    },
+    "code": "PL",
+    "note": {
+     "en": "🎄",
+     "es": "🎄"
+    },
+    "page": 9,
+    "year": "2023",
+    "place": {
+     "en": "Poland",
+     "es": "Polonia"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/2a28a327-5b2d-4cd2-97af-2f6ec4a1ff11-img_3080.jpeg"
+   },
+   {
+    "x": 8.77,
+    "y": 69.57,
+    "id": "stamp-mta1zvot",
+    "ink": "magenta",
+    "rot": 11.824130406961366,
+    "city": {
+     "en": "",
+     "es": ""
+    },
+    "code": "CY",
+    "note": {
+     "en": "So good",
+     "es": "Qué rico"
+    },
+    "page": 9,
+    "year": "2024",
+    "place": {
+     "en": "Cyprus",
+     "es": "Chipre"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/9c047974-7cd3-48fb-ae24-3e3b1f0f4439-img_1705832533057.jpeg"
+   },
+   {
+    "x": 58.42,
+    "y": 68.26,
+    "id": "stamp-mta21aza",
+    "ink": "teal",
+    "rot": -4.6911028711239755,
+    "city": {
+     "en": "Helsinki and Rovaniemi",
+     "es": "Helsinki y Rovaniemi"
+    },
+    "code": "FI",
+    "note": {
+     "en": "ho ho ho",
+     "es": "hou hou hou"
+    },
+    "page": 10,
+    "year": "2024",
+    "place": {
+     "en": "Finland",
+     "es": "Finlandia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/bb5bbe3f-64f5-4d85-a199-003f75d71001-img_1708083234344.jpeg"
+   },
+   {
+    "x": 13.54,
+    "y": 10.46,
+    "id": "stamp-mta21ba2",
+    "ink": "forest",
+    "rot": 6.9368180312786665,
+    "city": {
+     "en": "Tatra Mountains",
+     "es": "Tatra"
+    },
+    "code": "SK",
+    "note": {
+     "en": "More snow",
+     "es": "Más Snow"
+    },
+    "page": 11,
+    "year": "2024",
+    "place": {
+     "en": "Slovakia",
+     "es": "Eslovaquia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/2f6d606f-6bd7-439a-bbec-3676ec70a9e3-img_1708861488701.jpeg"
+   },
+   {
+    "x": 16.2,
+    "y": 56.28,
+    "id": "stamp-mta21bix",
+    "ink": "ink",
+    "rot": -13.403069001339425,
+    "city": {
+     "en": "",
+     "es": ""
+    },
+    "code": "AM",
+    "note": {
+     "en": "",
+     "es": ""
+    },
+    "page": 10,
+    "year": "2024",
+    "place": {
+     "en": "Armenia",
+     "es": "Armenia"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/0b733625-8f73-4d34-ad4a-4f1db09ccdf1-57494b67-455d-44ea-9e2a-8c81cba816a0.jpg"
+   },
+   {
+    "x": 58.9295146767836,
+    "y": 29.383731923774118,
+    "id": "stamp-mta21ces",
+    "ink": "indigo",
+    "rot": -5.7188405703261935,
+    "city": {
+     "en": "Batumi, Kutaisi and Tbilisi",
+     "es": "Batumi, Kutaisi y Tiflis"
+    },
+    "code": "GE",
+    "note": {
+     "en": "Fanta",
+     "es": "Fanta"
+    },
+    "page": 10,
+    "year": "2024",
+    "place": {
+     "en": "Georgia",
+     "es": "Georgia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/20f3c3d2-0c15-4152-bbcf-fddfc746adf8-img_0906.jpg"
+   },
+   {
+    "x": 22.5,
+    "y": 10.06,
+    "id": "stamp-mta21ivd",
+    "ink": "cyan",
+    "rot": -2.8630892593385004,
+    "city": {
+     "en": "London",
+     "es": "Londres"
+    },
+    "code": "GB",
+    "note": {
+     "en": "Bread and chips, no money",
+     "es": "Bread and chips, no money"
+    },
+    "page": 10,
+    "year": "2024",
+    "place": {
+     "en": "United Kingdom",
+     "es": "Reino Unido"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/3fcc24b6-f4b3-472c-a5c4-ca2f64194cb9-img_1706999624426.jpeg"
+   },
+   {
+    "x": 59.65,
+    "y": 68.76,
+    "id": "stamp-mta2lbv8",
+    "ink": "cyan",
+    "rot": -0.41689328587458885,
+    "city": {
+     "en": "Zadar and Dubrovnik",
+     "es": "Zadar y Dubrovnik"
+    },
+    "code": "HR",
+    "note": {
+     "en": "Bye",
+     "es": "Chao"
+    },
+    "page": 12,
+    "year": "2024",
+    "place": {
+     "en": "Croatia",
+     "es": "Croacia"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/acc4a5c4-9792-4c05-9e88-a3012d3f734c-img_1717902175534.jpeg"
+   },
+   {
+    "x": 6.88,
+    "y": 7.54,
+    "id": "stamp-mta2lc1x",
+    "ink": "green",
+    "rot": 5.280423411214676,
+    "city": {
+     "en": "Corfu",
+     "es": "Corfu"
+    },
+    "code": "GR",
+    "note": {
+     "en": "lol",
+     "es": "lol"
+    },
+    "page": 13,
+    "year": "2024",
+    "place": {
+     "en": "Greece",
+     "es": "Grecia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/ed1ddbfa-8346-4926-8559-d3705b5b82a9-fullsizerender.jpeg"
+   },
+   {
+    "x": 56.89,
+    "y": 19.48,
+    "id": "stamp-mta2lcd1",
+    "ink": "ochre",
+    "rot": 16.457020680549668,
+    "city": {
+     "en": "Seoul, Busan and Gyeongju",
+     "es": "Seúl, Busan y Gyeongju"
+    },
+    "code": "KR",
+    "note": {
+     "en": "Comsannida",
+     "es": "Comsannida "
+    },
+    "page": 11,
+    "year": "2024",
+    "place": {
+     "en": "South Korea",
+     "es": "Corea del Sur"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/c5c5751a-b518-47ea-b89c-abb201c16512-img_5564.jpeg"
+   },
+   {
+    "x": 33.14,
+    "y": 44.89,
+    "id": "stamp-mta2lclk",
+    "ink": "orange",
+    "rot": -7.51514988982664,
+    "city": {
+     "en": "",
+     "es": ""
+    },
+    "code": "CH",
+    "note": {
+     "en": "I never get tired of it",
+     "es": "No me canso"
+    },
+    "page": 11,
+    "year": "2024",
+    "place": {
+     "en": "Switzerland",
+     "es": "Suiza"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/52d3f333-9dbe-4782-a32e-123cb06e1b38-img_1711712440605.jpeg"
+   },
+   {
+    "x": 67.43,
+    "y": 37.33,
+    "id": "stamp-mta2lcr4",
+    "ink": "ink",
+    "rot": 12.714600769976311,
+    "city": {
+     "en": "Kraków",
+     "es": "Cracovia"
+    },
+    "code": "PL",
+    "note": {
+     "en": "crawl",
+     "es": "crawl"
+    },
+    "page": 12,
+    "year": "2024",
+    "place": {
+     "en": "Poland",
+     "es": "Polonia"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/3cafd4e0-4eda-42fb-92e0-245223bf376c-img_1714853665725.jpeg"
+   },
+   {
+    "x": 10.33,
+    "y": 69.67,
+    "id": "stamp-mta2lcwo",
+    "ink": "green",
+    "rot": -15.981470464707431,
+    "city": {
+     "en": "Niagara, Toronto and Montreal",
+     "es": "Niagara, Toronto y Montreal"
+    },
+    "code": "CA",
+    "note": {
+     "en": "This is crazy.",
+     "es": "Esto es una locura. "
+    },
+    "page": 12,
+    "year": "2024",
+    "place": {
+     "en": "Canada",
+     "es": "Canadá"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/04a9cead-562f-491b-b576-c44360e28b31-img_6498.jpg"
+   },
+   {
+    "x": 11.18,
+    "y": 12.39,
+    "id": "stamp-mta2ld6b",
+    "ink": "violet",
+    "rot": -11.191757681233142,
+    "city": {
+     "en": "NY, Boston, Philadelphia, DC",
+     "es": "NY, Boston, Filadelfia, DC"
+    },
+    "code": "US",
+    "note": {
+     "en": "Road trip",
+     "es": "Road Trip"
+    },
+    "page": 12,
+    "year": "2024",
+    "place": {
+     "en": "United States",
+     "es": "Estados Unidos"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/dcf9a740-b578-43d0-87be-6bfe2209f02e-img_1713109676195.jpeg"
+   },
+   {
+    "x": 33.99,
+    "y": 72.8,
+    "id": "stamp-mta2lryo",
+    "ink": "rust",
+    "rot": -1.9629816699874114,
+    "city": {
+     "en": "Annecy",
+     "es": "Annecy"
+    },
+    "code": "FR",
+    "note": {
+     "en": "Toilets all the way to the Moon",
+     "es": "Baños hasta en la Luna"
+    },
+    "page": 11,
+    "year": "2024",
+    "place": {
+     "en": "France",
+     "es": "Francia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/6ea29d49-b1b4-4993-8c7d-82e30b050a4c-img_1711823220769.jpeg"
+   },
+   {
+    "x": 18.27,
+    "y": 49.91,
+    "id": "stamp-mta353gv",
+    "ink": "coral",
+    "rot": 17.4641004449569,
+    "city": {
+     "en": "Colchester and Cambridge",
+     "es": "Colchester y Cambridge"
+    },
+    "code": "GB",
+    "note": {
+     "en": "my love",
+     "es": "my love"
+    },
+    "page": 13,
+    "year": "2025",
+    "place": {
+     "en": "United Kingdom",
+     "es": "Reino Unido"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/9fa88d88-37f0-462e-af06-a06179cf7a8b-img_1749210841784.jpeg"
+   },
+   {
+    "x": 54.56,
+    "y": 16.6,
+    "id": "stamp-mta353nk",
+    "ink": "indigo",
+    "rot": -11.248649173057078,
+    "city": {
+     "en": "",
+     "es": ""
+    },
+    "code": "MT",
+    "note": {
+     "en": "",
+     "es": ""
+    },
+    "page": 13,
+    "year": "2025",
+    "place": {
+     "en": "Malta",
+     "es": "Malta"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/fb4f2661-4b75-41cd-9d3a-b88aed984186-img_3917.jpeg"
+   },
+   {
+    "x": 52.91,
+    "y": 73.01,
+    "id": "stamp-mta3540j",
+    "ink": "violet",
+    "rot": -14.008719312619942,
+    "city": {
+     "en": "Strasbourg",
+     "es": "Estrasburgo"
+    },
+    "code": "FR",
+    "note": {
+     "en": "UEUEUE",
+     "es": "UEUEUE"
+    },
+    "page": 13,
+    "year": "2025",
+    "place": {
+     "en": "France",
+     "es": "Francia"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/b467a776-5c40-46e4-a9b4-bd252a4350e4-img_3548.jpeg"
+   },
+   {
+    "x": 36.71789233511298,
+    "y": 57.33929406499905,
+    "id": "stamp-mta9tzjo",
+    "ink": "olive",
+    "rot": 4.183495069029424,
+    "city": {
+     "en": "Asunción, Iguazú and Chaco",
+     "es": "Asunción, Iguazú y Chacho"
+    },
+    "code": "PY",
+    "note": {
+     "en": "Oops",
+     "es": "Ups"
+    },
+    "page": 14,
+    "year": "2025",
+    "place": {
+     "en": "Paraguay",
+     "es": "Paraguay"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/40bdc362-6ddc-4eae-8e6c-be0b3c12847c-img_1753539868714.jpeg"
+   },
+   {
+    "x": 35.86688621906548,
+    "y": 30.915636378674233,
+    "id": "stamp-mta9tzv6",
+    "ink": "sapphire",
+    "rot": -7.491086769410034,
+    "city": {
+     "en": "Jujuy, Mendoza, Buenos Aires and Ushuaia",
+     "es": "Jujuy, Mendoza, Buenos Aires y Ushuaia"
+    },
+    "code": "AR",
+    "note": {
+     "en": "Off to climb mountains",
+     "es": "A escalar montañas"
+    },
+    "page": 14,
+    "year": "2025",
+    "place": {
+     "en": "Argentina",
+     "es": "Argentina"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/0eb7da89-c40a-4e84-8b98-b5cdfd47d7e7-img_1757776800072.jpeg"
+   },
+   {
+    "x": 67.08,
+    "y": 8,
+    "id": "stamp-mta9u1is",
+    "ink": "magenta",
+    "rot": -0.9651575536229595,
+    "city": {
+     "en": "Rio de Janeiro",
+     "es": "Rio de Janeiro"
+    },
+    "code": "BR",
+    "note": {
+     "en": "Don't let it fall",
+     "es": "Quenocaiga"
+    },
+    "page": 14,
+    "year": "2025",
+    "place": {
+     "en": "Brazil",
+     "es": "Brasil"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/caf778cf-2639-4f96-afa6-ec19ca995b6f-img_1758397090564.jpeg"
+   },
+   {
+    "x": 5.56,
+    "y": 75.75,
+    "id": "stamp-mta9u1yc",
+    "ink": "teal",
+    "rot": 14.580017150087802,
+    "city": {
+     "en": "São Paulo",
+     "es": "Sao Paulo"
+    },
+    "code": "BR",
+    "note": {
+     "en": "🥦",
+     "es": "🥦"
+    },
+    "page": 14,
+    "year": "2025",
+    "place": {
+     "en": "Brazil",
+     "es": "Brasil"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/ad54cb49-1ef6-4564-91fa-105597c90e2d-img_4266.jpeg"
+   },
+   {
+    "x": 28.49,
+    "y": 50,
+    "id": "stamp-mta9u2ay",
+    "ink": "blue",
+    "rot": -9.567099484752353,
+    "city": {
+     "en": "Bangkok, Chiang Mai, Ko Tao, Ko Pha Ngan and Krabi",
+     "es": "Bangkok, Chiang mai, Ko Tao, Ko Phangan y Krabi"
+    },
+    "code": "TH",
+    "note": {
+     "en": "New bestie",
+     "es": "Nuevo bestie"
+    },
+    "page": 15,
+    "year": "2026",
+    "place": {
+     "en": "Thailand",
+     "es": "Tailandia"
+    },
+    "shape": "round",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/ece62c0a-48a8-4986-89e4-96b316cd2ab1-img_1780630309120.jpeg"
+   },
+   {
+    "x": 40.06,
+    "y": 7.96,
+    "id": "stamp-mtaa6ngn",
+    "ink": "green",
+    "rot": -14.499140706529934,
+    "city": {
+     "en": "Helsinki, Rovaniemi and Levi",
+     "es": "Helsinki, Rovaniemi y Levi"
+    },
+    "code": "FI",
+    "note": {
+     "en": "Those green lights",
+     "es": "Las luces verdes esas"
+    },
+    "page": 15,
+    "year": "2026",
+    "place": {
+     "en": "Finland",
+     "es": "Finlandia"
+    },
+    "shape": "oval",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/f0c42039-fafa-4d6d-9a4e-a54fe34a1609-img_7799.jpeg"
+   },
+   {
+    "x": 2,
+    "y": 27.9,
+    "id": "stamp-mtaa6tpb",
+    "ink": "violet",
+    "rot": -5.735098590013452,
+    "city": {
+     "en": "Bergen and the fjords",
+     "es": "Bergen y fiordos"
+    },
+    "code": "NO",
+    "note": {
+     "en": "Cold, but really, really cold",
+     "es": "Fría pero fría fría"
+    },
+    "page": 15,
+    "year": "2026",
+    "place": {
+     "en": "Norway",
+     "es": "Noruega"
+    },
+    "shape": "shield",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/88afc707-7355-4d75-9706-42d551eb35a1-img_1777624156831.jpeg"
+   },
+   {
+    "x": 58.42,
+    "y": 69.92,
+    "id": "stamp-mtaa6vck",
+    "ink": "ochre",
+    "rot": 0.84652428010493,
+    "city": {
+     "en": "Abu Dhabi",
+     "es": "Abu Dabi"
+    },
+    "code": "AE",
+    "note": {
+     "en": "Express stop — so hot.",
+     "es": "Express, qué calor."
+    },
+    "page": 15,
+    "year": "2026",
+    "place": {
+     "en": "United Arab Emirates",
+     "es": "Emiratos Árabes"
+    },
+    "shape": "rect",
+    "assetUrl": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/0492881e-5c6a-419b-ab1f-c56721c9476c-img_1835.jpg"
+   }
+  ]
+ },
+ {
+  "key": "board.tour",
+  "value": {
+   "bar": {
+    "hint": {
+     "en": "space / → next · drag & zoom anytime",
+     "es": "espacio / → siguiente · arrastra y haz zoom cuando quieras"
+    },
+    "backLabel": {
+     "en": "← back",
+     "es": "← atrás"
+    },
+    "nextLabel": {
+     "en": "next →",
+     "es": "siguiente →"
+    },
+    "skipLabel": {
+     "en": "skip",
+     "es": "saltar"
+    },
+    "finishLabel": {
+     "en": "open the board →",
+     "es": "abrir el tablero →"
+    }
+   },
+   "route": "custom",
+   "stops": [
+    {
+     "id": "stop-1",
+     "items": [
+      "hero"
+     ],
+     "label": {
+      "en": "Who I am",
+      "es": "Quién soy"
+     },
+     "motif": "ink",
+     "extras": [
+      "6248ec11-6759-498b-92cb-9e3199de7fad",
+      "now"
+     ],
+     "motion": "glide",
+     "reveal": {
+      "style": "rise"
+     }
+    },
+    {
+     "id": "stop-2",
+     "items": [
+      "work"
+     ],
+     "label": {
+      "en": "01 · Where I have worked",
+      "es": "01 · Dónde he trabajado"
+     },
+     "motif": "pixel",
+     "extras": [
+      "dc7efc3d-fe79-43fa-b0e9-7d8336637934",
+      "scrap-arrow"
+     ],
+     "motion": "push",
+     "reveal": {
+      "style": "slam"
+     }
+    },
+    {
+     "id": "stop-3",
+     "items": [
+      "edu"
+     ],
+     "label": {
+      "en": "02 · Where I have studied",
+      "es": "02 · Dónde he estudiado"
+     },
+     "motif": "ink",
+     "extras": [
+      "cc5400c7-f3d0-4138-92d3-f70a5ae443f6",
+      "scrap-spiral"
+     ],
+     "motion": "glide",
+     "reveal": {
+      "style": "drop"
+     }
+    },
+    {
+     "id": "stop-4",
+     "items": [
+      "lab"
+     ],
+     "label": {
+      "en": "03 · The lab bench",
+      "es": "03 · El laboratorio"
+     },
+     "motif": "spark",
+     "extras": [
+      "fb625376-c68f-4aa8-bd2c-dbf31846b5fd",
+      "scrap-bulb",
+      "ticket-ucl"
+     ],
+     "motion": "swoop",
+     "reveal": {
+      "style": "zoom"
+     }
+    },
+    {
+     "id": "stop-5",
+     "items": [
+      "repos"
+     ],
+     "label": {
+      "en": "04 · What I build",
+      "es": "04 · Lo que construyo"
+     },
+     "motif": "pixel",
+     "extras": [
+      "058364fb-99aa-4218-8eb4-7dc54f2eb270",
+      "term-repos",
+      "scrap-coffee",
+      "76ef90fd-0892-4f81-895d-d3c499c4c591"
+     ],
+     "motion": "glide",
+     "reveal": {
+      "style": "stick"
+     }
+    },
+    {
+     "id": "stop-6",
+     "items": [
+      "hack"
+     ],
+     "label": {
+      "en": "05 · Competitions",
+      "es": "05 · Competiciones"
+     },
+     "motif": "confetti",
+     "extras": [
+      "a6c656f2-3aa7-4585-97b0-a19753bf86f1",
+      "scrap-star"
+     ],
+     "motion": "spring",
+     "reveal": {
+      "style": "slam"
+     }
+    },
+    {
+     "id": "stop-7",
+     "items": [
+      "diary"
+     ],
+     "label": {
+      "en": "06 · The business I built",
+      "es": "06 · El negocio que monté"
+     },
+     "motif": "leaf",
+     "extras": [
+      "0b7edf74-f03b-465c-afbf-eac0714a3b67",
+      "scrap-wave"
+     ],
+     "motion": "drift",
+     "reveal": {
+      "style": "rise"
+     }
+    },
+    {
+     "id": "stop-8",
+     "items": [
+      "vol"
+     ],
+     "label": {
+      "en": "07 · When we can, we help",
+      "es": "07 · Cuando se puede, ayudamos"
+     },
+     "motif": "leaf",
+     "extras": [
+      "plot-years",
+      "scrap-leaf",
+      "0c77969f-c720-4b16-ae42-0d5877e05c86"
+     ],
+     "motion": "drift",
+     "reveal": {
+      "style": "fade"
+     }
+    },
+    {
+     "id": "stop-9",
+     "items": [
+      "9ab9f373-b73a-4d50-824d-06a90005c5fc"
+     ],
+     "label": {
+      "en": "08 · Off to see the world",
+      "es": "08 · A coger mundo"
+     },
+     "motif": "postmark",
+     "extras": [
+      "e3515a8c-9766-44c0-a0a0-3d17ff9f3a8a",
+      "scrap-bracket"
+     ],
+     "motion": "arc",
+     "reveal": {
+      "style": "flip"
+     }
+    },
+    {
+     "id": "stop-10",
+     "items": [
+      "langs"
+     ],
+     "label": {
+      "en": "09 · Three languages",
+      "es": "09 · Tres idiomas"
+     },
+     "motif": "ink",
+     "extras": [
+      "scrap-circle",
+      "stamp-py",
+      "stamp-sk",
+      "8e9687a7-3bc6-4fb4-9efe-b967165110a8"
+     ],
+     "motion": "glide",
+     "reveal": {
+      "style": "flip"
+     }
+    },
+    {
+     "id": "stop-11",
+     "items": [
+      "random"
+     ],
+     "label": {
+      "en": "10 · Off the CV",
+      "es": "10 · Fuera del CV"
+     },
+     "motif": "star",
+     "extras": [
+      "da4981ab-6ee3-41e9-a7a3-691faa9b3b25",
+      "scrap-die",
+      "cd8ee42e-7bd9-4bdf-a560-35576db3ce66"
+     ],
+     "motion": "drift",
+     "reveal": {
+      "style": "swing"
+     }
+    },
+    {
+     "id": "stop-research",
+     "items": [
+      "research"
+     ],
+     "label": {
+      "en": "11 · From undergraduate theses to papers",
+      "es": "11 · De los TFG a los papers"
+     },
+     "motif": "ink",
+     "motion": "glide",
+     "reveal": {
+      "style": "rise"
+     }
+    },
+    {
+     "id": "stop-12",
+     "items": [
+      "pod"
+     ],
+     "label": {
+      "en": "12 · On the air",
+      "es": "12 · En el aire"
+     },
+     "motif": "beat",
+     "extras": [
+      "c8b59d16-b101-4d16-b029-3a938ed771ef",
+      "scrap-cross",
+      "abd756d1-fef8-4243-938b-4a1e59a11705"
+     ],
+     "motion": "arc",
+     "reveal": {
+      "style": "rise"
+     }
+    },
+    {
+     "id": "stop-scholarships",
+     "items": [
+      "kareema-scholarship",
+      "telefonica-scholarship"
+     ],
+     "label": {
+      "en": "Kareema and Fundación Telefónica",
+      "es": "Kareema y Fundación Telefónica"
+     },
+     "motif": "ink",
+     "motion": "glide",
+     "reveal": {
+      "style": "flip"
+     },
+     "keepTogether": true
+    },
+    {
+     "id": "stop-13",
+     "items": [
+      "contact"
+     ],
+     "label": {
+      "en": "13 · Where to find me",
+      "es": "13 · Dónde encontrarme"
+     },
+     "motif": "spark",
+     "motion": "push",
+     "reveal": {
+      "style": "stick"
+     }
+    }
+   ],
+   "camera": {
+    "padTop": 50,
+    "inflate": 22,
+    "padBottom": 112
+   },
+   "holdNotes": true
+  }
+ },
+ {
+  "key": "board.world",
+  "value": {
+   "paint": "session"
+  }
+ },
+ {
+  "key": "site.i18n",
+  "value": {
+   "auto": true,
+   "enabled": true,
+   "primary": "es",
+   "provider": "mymemory",
+   "remember": true,
+   "languages": [
+    {
+     "code": "en",
+     "label": "English"
+    },
+    {
+     "code": "es",
+     "label": "Español"
+    }
+   ],
+   "followBrowser": false,
+   "defaultLanguage": "en"
+  }
+ },
+ {
+  "key": "theme",
+  "value": {
+   "cards": {
+    "edge": "hairline",
+    "lift": "none",
+    "grain": 0,
+    "shadow": 1,
+    "padding": 22,
+    "rowRule": 3,
+    "fastener": "none",
+    "rowContrast": 0.5
+   },
+   "chaos": 1,
+   "fonts": {
+    "mono": "'IBM Plex Mono', ui-monospace, monospace",
+    "scale": 1,
+    "display": "'Bricolage Grotesque', system-ui, sans-serif",
+    "tracking": 0,
+    "displayWeight": 700
+   },
+   "colors": {
+    "ink": "#17150f",
+    "lab": "oklch(0.75 0.1 220)",
+    "dark": "#171510",
+    "paper": "#fbf7ef",
+    "slate": "#1d2733",
+    "accent": "oklch(0.5 0.13 45)",
+    "signal": "oklch(0.78 0.14 66)",
+    "accent2": "oklch(0.62 0.16 250)",
+    "darkInk": "#f3ecdd",
+    "slateInk": "#e6eef6",
+    "paperWarm": "#faf3e6",
+    "paperCream": "#efe7d4",
+    "signalSoft": "oklch(0.82 0.11 74)"
+   },
+   "dossier": {
+    "lede": "italic",
+    "enter": "plate",
+    "scrim": 0.78,
+    "width": 860,
+    "centred": false,
+    "dropCap": false,
+    "measure": 60,
+    "blockGap": 18,
+    "bodyFace": "display",
+    "bodySize": 16.5,
+    "numbered": false,
+    "scrimBlur": 5,
+    "titleCase": "none",
+    "titleSize": 46,
+    "bodyLeading": 1.66,
+    "titleWeight": 800,
+    "titleTracking": -0.03
+   },
+   "backdrop": {
+    "grid": "plate",
+    "wall": "plaster",
+    "frame": 10,
+    "grain": 0.5,
+    "plate": true,
+    "studs": true,
+    "studSize": 22,
+    "vignette": 0.55,
+    "gridScale": 1,
+    "studInset": 34,
+    "wallColor": "#232629",
+    "wallColor2": "#0a0b0d",
+    "plateMargin": 58,
+    "plateShadow": 1
+   },
+   "boardStyle": "slate",
+   "cardRadius": 0,
+   "showMarginalia": true
+  }
+ }
+]

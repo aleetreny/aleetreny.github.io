@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { entryBySlug, marginalia } from '../content/model';
 import type { Plate, PlateKind } from '../content/imposition';
-import { Cv } from '../cv';
+import { CvFace } from '../cv';
 import { tx } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 import { Dossier } from '../reader/Dossier';
 import { prepareReprint, type Reprint } from '../reader/reprint';
 import { CreaseGraphics, PlateHead, PlateNumber, RunningFoot } from './Furniture';
-import { ContactPlate, CoverPlate, LanguagesPlate, NowPlate, SpotlightPlate } from './Plates';
+import { ContactPlate, CoverPlate, LanguagesPlate, ScholarshipsPlate, SpotlightPlate } from './Plates';
 import type { FaceProps } from './types';
 import { SectionPlate } from './SectionCompositions';
 import { faceGrid } from './grid';
@@ -15,7 +15,7 @@ import './faces.css';
 import './compositions.css';
 
 const plates: Record<PlateKind, React.ComponentType<FaceProps & { plate: Plate }>> = {
-  cover: CoverPlate, cv: Cv, now: NowPlate, section: SectionPlate,
+  cover: CoverPlate, cv: CvFace, scholarships: ScholarshipsPlate, section: SectionPlate,
   spotlight: SpotlightPlate, languages: LanguagesPlate, podcast: SpotlightPlate, contact: ContactPlate,
 };
 

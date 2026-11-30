@@ -6,7 +6,7 @@
 //
 //   A4  A1                      the cover
 //   A3  A1 B1                   + the one-page CV
-//   A2  A1 B1 / A2 B2           + now, work
+//   A2  A1 B1 / A2 B2           + scholarships, work
 //   A1  rows 1–2                + studies, research, lab, projects
 //   A0  rows 1–4                + everything else
 //
@@ -14,13 +14,13 @@
 // order of importance, and the fold is the zoom. The verso (E1–H4) is a single
 // A0 poster, owned by src/hoja/poster.
 //
-// Card ids and group ids are those of fixtures/site-settings.json (board.cards,
+// Card ids and group ids are those of the production snapshot (content/snapshot) (board.cards,
 // board.groups) and the tour stops those of board.tour; nothing is copied.
 
 import type { Bi } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 
-export type PlateKind = 'cover' | 'cv' | 'now' | 'section' | 'spotlight' | 'languages' | 'podcast' | 'contact';
+export type PlateKind = 'cover' | 'cv' | 'scholarships' | 'section' | 'spotlight' | 'languages' | 'podcast' | 'contact';
 
 export type Plate = {
   face: RectoFaceId;
@@ -42,8 +42,8 @@ export const RECTO_PLATES: Plate[] = [
   { face: 'A1', kind: 'cover', title: { es: 'Portada', en: 'Cover' }, cards: ['hero'], tour: ['stop-1'] },
   { face: 'B1', kind: 'cv', title: { es: 'CV', en: 'CV' }, cards: [], tour: [] },
   {
-    face: 'A2', kind: 'now', title: { es: 'Ahora', en: 'Now' },
-    cards: ['now', 'kareema-scholarship', 'telefonica-scholarship'], tour: ['stop-scholarships'],
+    face: 'A2', kind: 'scholarships', title: { es: 'Becas', en: 'Scholarships' },
+    cards: ['kareema-scholarship', 'telefonica-scholarship'], tour: ['stop-scholarships'],
   },
   { face: 'B2', kind: 'section', title: { es: 'Trabajo', en: 'Work' }, group: 'work', cards: ['work'], tour: ['stop-2'] },
   { face: 'C1', kind: 'section', title: { es: 'Estudios', en: 'Studies' }, group: 'edu', cards: ['edu'], tour: ['stop-3'] },
@@ -63,7 +63,7 @@ export const RECTO_PLATES: Plate[] = [
   { face: 'A4', kind: 'languages', title: { es: 'Idiomas', en: 'Languages' }, cards: ['langs'], tour: ['stop-10'] },
   { face: 'B4', kind: 'section', title: { es: 'Fuera del CV', en: 'Off the CV' }, group: 'random', cards: ['random'], tour: ['stop-11'] },
   { face: 'C4', kind: 'podcast', title: { es: 'Podcast', en: 'Podcast' }, cards: ['pod', SPOTIFY_CARD], tour: ['stop-12'] },
-  { face: 'D4', kind: 'contact', title: { es: 'Contacto', en: 'Contact' }, cards: ['contact'], tour: ['stop-13'] },
+  { face: 'D4', kind: 'contact', title: { es: 'Contacto', en: 'Contact' }, group: 'contact', cards: ['contact'], tour: ['stop-13'] },
 ];
 
 export function plateOf(face: RectoFaceId): Plate | undefined {

@@ -321,7 +321,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       <button type="button" className="hoja-control" onClick={turn}>{es ? 'Dar la vuelta' : 'Turn over'}</button>
       {route.kind === 'cv' ? (
         <button type="button" className="hoja-control hoja-cv"
-          onClick={() => { void printCv(lang); }}>{es ? 'Imprimir' : 'Print'}</button>
+          onClick={() => { void printCv(); }}>{es ? 'Imprimir' : 'Print'}</button>
       ) : (
         <button type="button" className="hoja-control hoja-cv" onClick={() => go('/cv')}>{es ? 'Plegar en CV' : 'Fold to CV'}</button>
       )}
