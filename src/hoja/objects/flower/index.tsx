@@ -114,7 +114,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          toggle();
+          if (!e.repeat) toggle();
         }
       }}
       style={{ cursor: 'pointer', userSelect: 'none', borderRadius: 0.6 * MM }}
