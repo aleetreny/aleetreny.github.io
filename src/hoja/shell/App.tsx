@@ -5,7 +5,7 @@ import {
 import { CvPrint } from '../cv';
 import { FACES } from '../faces/registry';
 import { tx, type Lang } from '../i18n';
-import { OBJECTS, type RegisteredObject } from '../objects/registry';
+import { OBJECTS, preloadObject, type RegisteredObject } from '../objects/registry';
 import { Galley } from '../reader/Galley';
 import { cellOf, type FaceId } from '../sheet/ids';
 import { ObjectLayer } from '../table/ObjectLayer';
@@ -218,6 +218,11 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   useLayoutEffect(() => {
     scene.configure(readRoute(path), ending, phone, reduced, readObject(path));
   }, [scene, path, ending, phone, reduced]);
+
+  useEffect(() => {
+    if (phone || !companions) return;
+    for (const kind of companions) preloadObject(kind);
+  }, [phone, companions]);
 
   useLayoutEffect(() => {
     scene.setReadingInset(reading && !phone ? galleyWidth + 24 : 0);
@@ -470,7 +475,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           {answer && <span title={es ? 'La respuesta de la calculadora' : 'The calculator’s answer'}>→ 42</span>}
         </output>
         <div className="hoja-format">
-          <strong>{formatOf(route)}</strong>
+          <strong data-hoja-format-label>{formatOf(route)}</strong>
           <span data-hoja-face-code="">{side === 'verso' ? (es ? 'Reverso' : 'Verso') : (es ? 'Anverso' : 'Recto')}</span>
         </div>
         <div className="hoja-hud-scale">

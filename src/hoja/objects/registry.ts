@@ -26,3 +26,8 @@ export const OBJECTS: RegisteredObject[] = Object.entries(metas)
 export function objectByKind(kind: string): RegisteredObject | undefined {
   return OBJECTS.find((object) => object.meta.kind === kind);
 }
+
+/** Kick off the lazy chunk import before an object scrolls into view. */
+export function preloadObject(kind: string) {
+  void modules[`./${kind}/index.tsx`]?.();
+}

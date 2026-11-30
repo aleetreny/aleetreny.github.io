@@ -29,11 +29,14 @@ type PointerGesture = {
 };
 
 type DesktopMount = {
+  app: HTMLElement | null;
   ink: HTMLElement;
   plate: HTMLElement;
   nodes: Map<string, HTMLElement>;
   stage: Rect;
   corners: Rect[];
+  dock?: Rect;
+  formatLabel: HTMLElement | null;
   scale: HTMLElement | null;
   faceCode: HTMLElement | null;
   coordinates: HTMLElement | null;
@@ -524,6 +527,10 @@ export class Scene {
   }
 
   private paintHud(desk: DesktopMount, live: Projection, plate: { x: number; y: number; scale: number }) {
+    const target = this.sheet.target;
+    const format = target.kind === 'spread' ? target.size : target.kind === 'packet' || target.kind === 'focus' ? 'A4' : 'A0';
+    if (desk.formatLabel) writeText(desk.formatLabel, format);
+    if (desk.app && desk.app.dataset.hojaFormat !== format) desk.app.dataset.hojaFormat = format;
     if (desk.scale) writeText(desk.scale, `1 : ${this.camera.scaleRatio.toFixed(2)}`);
     if (desk.coordinates) {
       const point = this.pointer && live.table(this.pointer);
@@ -585,6 +592,7 @@ export class Scene {
         painted.y < desk.stage.y + 4 || painted.y + painted.h > desk.stage.y + desk.stage.h - 4
         || painted.x < 4 || painted.x + painted.w > desk.stage.w - 4
         || desk.corners.some((corner) => overlaps(painted, corner, 5))
+        || (desk.dock ? overlaps(painted, desk.dock, 5) : false)
       );
       const inView = !cropped && overlaps(desk.stage, painted);
       el.toggleAttribute('data-offscreen', !inView);
@@ -630,12 +638,14 @@ export class Scene {
     if (reduced) this.sheet.finish();
     const chrome = readChrome(root);
     const desk: DesktopMount = this.desk = {
+      app: root.parentElement,
       paper: new DesktopDrawing(root),
       plate: root.querySelector<HTMLElement>('.hoja-scene-plate')!,
       ink: root.querySelector<HTMLElement>('.hoja-table-ink')!,
       nodes: new Map([...root.querySelectorAll<HTMLElement>('[data-table-object]')].map((node) => [node.dataset.tableObject!, node])),
       stage: { x: 0, y: 0, w: 0, h: 0 },
       corners: [] as Rect[],
+      formatLabel: root.parentElement?.querySelector('[data-hoja-format-label]') as HTMLElement | null,
       scale: root.parentElement?.querySelector('[data-hoja-scale]') as HTMLElement | null,
       faceCode: root.parentElement?.querySelector('[data-hoja-face-code]') as HTMLElement | null,
       coordinates: root.parentElement?.querySelector('[data-hoja-coordinates]') as HTMLElement | null,
@@ -645,10 +655,11 @@ export class Scene {
     this.phoneView = undefined;
     this.objectFramePending = true;
     const resize = () => {
-      const { w, h, insets, stage, corners } = chrome.measure();
+      const { w, h, insets, stage, corners, dock } = chrome.measure();
       if (!w || !h) return;
       desk.stage = stage;
       desk.corners = corners;
+      desk.dock = dock;
       const first = !initialized;
       if (first || w !== this.camera.viewport.w || h !== this.camera.viewport.h) desk.paper.resize({ w, h });
       this.baseInsets = insets;
