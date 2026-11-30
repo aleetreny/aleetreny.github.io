@@ -1,19 +1,22 @@
 import {
   useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType,
+  type CSSProperties,
 } from 'react';
-import { CvPrint, printCv } from '../cv';
+import { CvPrint } from '../cv';
 import { FACES } from '../faces/registry';
 import { tx, type Lang } from '../i18n';
 import { OBJECTS, type RegisteredObject } from '../objects/registry';
-import { listBookmarks, type Bookmark } from '../physics';
-import { cellOf, type FaceId, type Side } from '../sheet/ids';
+import { Galley } from '../reader/Galley';
+import { cellOf, type FaceId } from '../sheet/ids';
 import { ObjectLayer } from '../table/ObjectLayer';
-import { Locator, relevantSide } from './Locator';
+import { CvView } from './CvView';
+import { Exhibit } from './Exhibit';
+import { Locator } from './Locator';
 import { Paper, type ArtProps } from './Paper';
 import { Phone } from './Phone';
 import { Scene } from './scene';
 import {
-  faceLabel, facePath, initialLanguage, LANG_NAMES, pathOf, readRoute, routeFace, titleOf, TOUR, TOUR_LABELS, type Route,
+  facePath, initialLanguage, LANG_NAMES, pathOf, readRoute, routeFace, titleOf, TOUR, TOUR_LABELS, type Route,
 } from './routes';
 import './shell.css';
 
@@ -25,18 +28,6 @@ function faceForSlug(slug: string, preferred?: FaceId) {
   return Object.values(FACES).find((face) => face.entries.includes(slug))?.id ?? preferred;
 }
 
-function changeView(update: () => void) {
-  if (!matchMedia(REDUCED).matches || matchMedia(PHONE).matches || !document.startViewTransition) {
-    update();
-    return;
-  }
-  const transition = document.startViewTransition(async () => {
-    update();
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-  });
-  void transition.ready.catch(() => { /* A newer navigation can supersede the snapshot. */ });
-}
-
 function useMedia(query: string) {
   const subscribe = useCallback((listener: () => void) => {
     const matching = matchMedia(query);
@@ -45,6 +36,12 @@ function useMedia(query: string) {
   }, [query]);
   return useSyncExternalStore(subscribe, () => matchMedia(query).matches);
 }
+
+function subscribeResize(listener: () => void) {
+  window.addEventListener('resize', listener);
+  return () => window.removeEventListener('resize', listener);
+}
+const viewportWidth = () => window.innerWidth;
 
 type Workbench = boolean | 'f5';
 
@@ -57,22 +54,25 @@ function toHash(path: string, lab: Workbench) {
 }
 
 function Desk({
-  scene, art, reduced, onSelect, path,
-}: { scene: Scene; art: ArtProps; reduced: boolean; onSelect: (face: FaceId) => void; path: string }) {
+  scene, art, reduced, onSelect, onStep, onPick,
+}: {
+  scene: Scene; art: ArtProps; reduced: boolean; onSelect: (face: FaceId) => void;
+  onStep: (direction: 1 | -1) => void; onPick: (kind: string) => void;
+}) {
   const view = useRef<HTMLDivElement>(null);
   const select = useEffectEvent((face: FaceId) => onSelect(face));
+  const step = useEffectEvent((direction: 1 | -1) => onStep(direction));
   const reducedMotion = useEffectEvent(() => reduced);
-  useLayoutEffect(() => scene.connect(view.current!, (face) => select(face), reducedMotion()), [scene]);
+  useLayoutEffect(() => scene.connect(view.current!, (face) => select(face), (direction) => step(direction), reducedMotion()), [scene]);
   return (
     <div ref={view} className="hoja-desk" aria-label={art.lang === 'es' ? 'Hoja y objetos sobre la mesa' : 'Sheet and objects on the table'}>
       <div className="hoja-scene-plate">
         <canvas data-hoja-shadow aria-hidden="true" />
         <ObjectLayer objects={scene.objects} activities={scene.activities} table={scene.table}
-          lang={art.lang} marks={art.marks} reduced={reduced} />
+          lang={art.lang} marks={art.marks} reduced={reduced} onPick={onPick} />
         <Paper {...art} sheet={scene.sheet} />
         <canvas data-hoja-debug aria-hidden="true" />
       </div>
-      {reduced && !document.startViewTransition && <div key={path} className="hoja-dissolve" aria-hidden="true" />}
     </div>
   );
 }
@@ -86,18 +86,10 @@ function FolioIcon() {
   );
 }
 
-function Caliper({ lang }: { lang: Lang }) {
-  return (
-    <div className="hoja-caliper" aria-label={lang === 'es' ? 'Canto del paquete, dieciséis capas, 1,6 mm' : 'Packet edge, sixteen plies, 1.6 mm'}>
-      <svg width="108" height="26" viewBox="0 0 108 26" aria-hidden="true">
-        <path d="M4 4h89v16H4z" fill="var(--paper)" />
-        {Array.from({ length: 16 }, (_, i) =>
-          <path key={i} d={`M4 ${i + 4.5}h89`} stroke="currentColor" strokeOpacity={i % 2 ? 0.21 : 0.38} strokeWidth=".5" />)}
-        <path d="M4 4h89v16H4z m93 0h7m-7 16h7m-3-16v16" fill="none" stroke="currentColor" strokeWidth=".65" />
-      </svg>
-      <span>{lang === 'es' ? '16 capas' : '16 plies'} · 1.6 mm</span>
-    </div>
-  );
+function Arrow({ back = false }: { back?: boolean }) {
+  return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none">
+    <path d={back ? 'M19 12H5m6-6-6 6 6 6' : 'M5 12h14m-6-6 6 6-6 6'} stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
+  </svg>;
 }
 
 type LabControls = ComponentType<{ scene: Scene; lang: Lang; go: (route: string) => void }>;
@@ -119,26 +111,27 @@ declare global {
 
 function formatOf(route: Route) {
   if (route.kind === 'spread') return route.size;
-  if (route.kind === 'recto' || route.kind === 'verso' || route.kind === 'table') return 'A0';
-  return 'A4';
+  if (route.kind === 'packet') return 'A4';
+  return 'A0';
 }
 
 function tourIndex(route: Route) {
   return route.kind === 'face' ? TOUR.findIndex(({ face }) => face === route.face) : -1;
 }
 
+const GALLEY_MAX = 600;
+
 export default function App({ lab = false, objects = OBJECTS, Controls }: Options = {}) {
   const [navigation, setNavigation] = useState(() => ({ path: fromLocation(lab), ending: false }));
   const [scene] = useState(() => new Scene(objects, readRoute(navigation.path), Boolean(lab)));
   const [lang, setLang] = useState(initialLanguage);
-  const [sideChoice, setSideChoice] = useState<{ path: string; side: Side }>();
   const [visited, setVisited] = useState(() => new Set<FaceId>(['A1', routeFace(readRoute(navigation.path)) ?? 'A1']));
   const [mobileFace, setMobileFace] = useState<FaceId>();
-  const [bookmarks, setBookmarks] = useState(() => new Map(listBookmarks().map((mark) => [mark.faceId, mark])));
   const [weightless, setWeightless] = useState(false);
   const [answer, setAnswer] = useState(false);
   const phone = useMedia(PHONE);
   const reduced = useMedia(REDUCED);
+  const width = useSyncExternalStore(subscribeResize, viewportWidth);
   const light = useSyncExternalStore(scene.table.subscribe, () => scene.table.light);
   const marks = useSyncExternalStore(scene.table.subscribe, () => scene.table.splats);
   const ready = useSyncExternalStore(scene.subscribeReady, scene.getReady);
@@ -146,26 +139,18 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const route = readRoute(path);
   const selected = routeFace(route);
   const reading = route.kind === 'face' ? route.slug : null;
+  const exhibit = route.kind === 'table' ? route.object : undefined;
   const active = reading ? selected : phone ? mobileFace ?? selected : selected;
-  const back = route.kind === 'table' || route.kind === 'verso' ? 'verso' : 'recto';
-  const side = sideChoice?.path === path ? sideChoice.side : relevantSide(active, back);
+  const side = route.kind === 'table' || route.kind === 'verso' || (selected && cellOf(selected).side === 'verso') ? 'verso' : 'recto';
   const stop = tourIndex(route);
   const lastStop = stop === TOUR.length - 1;
   const es = lang === 'es';
-  const displayed = phone || ready === path;
+  const displayed = phone || ready === path || route.kind === 'cv';
   const tablePath = route.kind === 'table';
-  const mobileDetail = useRef<HTMLDetailsElement>(null);
-  const mobileIndex = useRef<HTMLDetailsElement>(null);
   const urlPath = useRef(path);
+  const returnPath = useRef('/');
+  const galleyWidth = Math.min(GALLEY_MAX, Math.round(width * 0.44));
 
-  const onBookmark = useCallback((face: FaceId, mark: Bookmark | null) => {
-    setBookmarks((previous) => {
-      const next = new Map(previous);
-      if (mark) next.set(face, mark);
-      else next.delete(face);
-      return next;
-    });
-  }, []);
   const visit = useCallback((face: FaceId | undefined) => {
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
   }, []);
@@ -175,20 +160,17 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   }, [visit]);
 
   const go = useCallback((value: string, showEnding = false) => {
-    const route = readRoute(value);
-    const next = pathOf(route);
-    if (next === fromLocation(lab) && !showEnding) {
+    const next = pathOf(readRoute(value));
+    const current = fromLocation(lab);
+    if (next === current && !showEnding) {
       scene.reframe();
       return;
     }
+    if (readRoute(next).kind === 'cv' && readRoute(current).kind !== 'cv') returnPath.current = current;
     urlPath.current = next;
     history.pushState({ hojaEnding: showEnding }, '', toHash(next, lab));
-    changeView(() => {
-      setNavigation({ path: next, ending: showEnding });
-      visit(routeFace(route));
-    });
-    if (mobileDetail.current) mobileDetail.current.open = false;
-    if (mobileIndex.current) mobileIndex.current.open = false;
+    setNavigation({ path: next, ending: showEnding });
+    visit(routeFace(readRoute(next)));
   }, [lab, scene, visit]);
 
   useEffect(() => {
@@ -196,11 +178,9 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       const next = fromLocation(lab);
       if (next === urlPath.current) return;
       urlPath.current = next;
-      const ending = Boolean(history.state?.hojaEnding);
-      changeView(() => {
-        setNavigation((current) => current.path === next ? current : { path: next, ending });
-        visit(routeFace(readRoute(next)));
-      });
+      const showEnding = Boolean(history.state?.hojaEnding);
+      setNavigation((current) => current.path === next ? current : { path: next, ending: showEnding });
+      visit(routeFace(readRoute(next)));
     };
     window.addEventListener('hashchange', update);
     window.addEventListener('popstate', update);
@@ -220,6 +200,11 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   useLayoutEffect(() => {
     scene.configure(readRoute(path), ending, phone, reduced);
   }, [scene, path, ending, phone, reduced]);
+
+  useLayoutEffect(() => {
+    scene.setReadingInset(reading && !phone ? galleyWidth + 24 : 0);
+    scene.setExhibitInset(exhibit && !phone ? Math.min(380, Math.round(width * 0.3)) + 24 : 0);
+  }, [scene, reading, exhibit, phone, galleyWidth, width]);
 
   useEffect(() => {
     scene.setGravity(weightless);
@@ -245,40 +230,48 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     return () => { if (window.__hoja === bridge) delete window.__hoja; };
   }, [go, scene]);
 
-  const turn = () => go(back === 'verso' || (selected && cellOf(selected).side === 'verso') ? '/abierta' : '/reverso');
-  const unfold = () => {
-    if (route.kind === 'packet') go('/pliego/A3');
-    else if (route.kind === 'spread' && route.size !== 'A0') {
-      const next = { A3: 'A2', A2: 'A1', A1: 'A0' }[route.size];
-      go(next === 'A0' ? '/abierta' : `/pliego/${next}`);
-    } else go('/abierta');
-  };
+  const turn = () => go(side === 'verso' ? '/abierta' : '/reverso');
+  const chooseFace = (id: FaceId) => go(facePath(id));
+  const closeCv = () => go(returnPath.current === '/cv' ? '/' : returnPath.current);
   const close = () => {
-    if (route.kind === 'face' && route.slug) go(facePath(route.face));
+    if (route.kind === 'cv') closeCv();
+    else if (route.kind === 'face' && route.slug) go(cellOf(route.face).side === 'verso' ? '/reverso' : facePath(route.face));
+    else if (route.kind === 'table' && route.object) go('/mesa');
     else if (route.kind === 'table') go('/reverso');
     else if (route.kind === 'face' && cellOf(route.face).side === 'verso') go('/reverso');
-    else if (route.kind === 'face' || route.kind === 'cv') go('/abierta');
-    else if (route.kind === 'spread') {
-      if (route.size === 'A3') go('/');
-      else go(`/pliego/${{ A2: 'A3', A1: 'A2', A0: 'A1' }[route.size]}`);
-    } else if (route.kind !== 'packet') go('/');
+    else if (route.kind !== 'packet') go('/');
     else scene.reframe();
   };
-  const chooseFace = (id: FaceId) => go(facePath(id));
+  const pick = (kind: string) => go(`/mesa/${kind}`);
+  const objectStep = (by: number) => {
+    const index = objects.findIndex(({ meta }) => meta.kind === exhibit);
+    const count = objects.length;
+    pick(objects[(Math.max(0, index) + by + count) % count].meta.kind);
+  };
   const next = () => {
-    if (tablePath) {
-      go('/');
-    } else if (lastStop) {
-      go('/mesa', true);
-    } else {
-      chooseFace(TOUR[stop + 1].face);
-    }
+    if (exhibit) objectStep(1);
+    else if (tablePath) pick(objects[0].meta.kind);
+    else if (lastStop) go('/mesa', true);
+    else if (stop >= 0) chooseFace(TOUR[stop + 1].face);
+    else if (route.kind === 'verso') go('/mesa', true);
+    else chooseFace(TOUR[0].face);
   };
   const previous = () => {
-    if (tablePath) chooseFace(TOUR[TOUR.length - 1].face);
+    if (exhibit) objectStep(-1);
+    else if (tablePath) chooseFace(TOUR[TOUR.length - 1].face);
     else if (stop > 0) chooseFace(TOUR[stop - 1].face);
     else if (route.kind !== 'packet') go('/');
   };
+  const nextLabel = (() => {
+    if (exhibit) {
+      const index = objects.findIndex(({ meta }) => meta.kind === exhibit);
+      return tx(objects[(index + 1) % objects.length].meta.name, lang);
+    }
+    if (tablePath) return es ? 'Acercar un objeto' : 'Bring one closer';
+    if (lastStop || route.kind === 'verso') return es ? 'La mesa' : 'The table';
+    const target = TOUR[stop >= 0 ? stop + 1 : 0];
+    return target ? tx(target.label, lang).replace(/^\d+\s*·\s*/, '') : '';
+  })();
 
   const keyboard = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
@@ -289,13 +282,15 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       return;
     }
     if (target?.closest('input, textarea, select, [contenteditable], [data-object], [data-object-grab], .engine-controls')) return;
+    const scrolling = target?.closest('[data-native-scroll]');
     if (key === 'escape') close();
+    else if (route.kind === 'cv') return;
     else if (key === 'f') turn();
     else if (key === 'c') go('/cv');
     else if (key === '0') go('/mesa');
-    else if (key === 'arrowleft' && !target?.closest('[data-native-scroll]')) previous();
-    else if (key === 'arrowright' && !target?.closest('[data-native-scroll]')) next();
-    else if (key === ' ' && !target?.closest('button, a, summary, [data-native-scroll]')) next();
+    else if (key === 'arrowleft' && !scrolling) previous();
+    else if (key === 'arrowright' && !scrolling) next();
+    else if (key === ' ' && !scrolling && !target?.closest('button, a, summary')) next();
     else return;
     event.preventDefault();
   });
@@ -308,114 +303,161 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const onRead = useCallback((id: FaceId, slug: string | null) =>
     go(facePath(slug ? faceForSlug(slug, id) ?? id : id, slug)), [go]);
   const onGo = useCallback((id: FaceId) => go(facePath(id)), [go]);
+  const onStep = (direction: 1 | -1) => {
+    if (route.kind === 'cv' || reading) return;
+    if (tablePath && !exhibit) return;
+    if (direction > 0) next();
+    else previous();
+  };
+  const readFrom = (slug: string | null) => {
+    if (!selected) return;
+    if (slug) onRead(selected, slug);
+    else close();
+  };
   const art: ArtProps = {
     lang, light, marks, selected: displayed ? active : undefined,
     state: !displayed || !active ? 'rest' : reading ? 'reading' : 'focus',
     reading: displayed ? reading : null,
-    onRead, onGo, onBookmark,
+    onRead, onGo,
   };
-  const actions = (
-    <>
-      {reading && <button type="button" className="hoja-control hoja-close" onClick={close}>{es ? '← Cerrar lectura' : '← Close reading'}</button>}
-      <button type="button" className="hoja-control" onClick={unfold}>{es ? 'Abrir' : 'Open'}</button>
-      <button type="button" className="hoja-control" onClick={turn}>{es ? 'Dar la vuelta' : 'Turn over'}</button>
-      {route.kind === 'cv' ? (
-        <button type="button" className="hoja-control hoja-cv"
-          onClick={() => { void printCv(); }}>{es ? 'Imprimir' : 'Print'}</button>
-      ) : (
-        <button type="button" className="hoja-control hoja-cv" onClick={() => go('/cv')}>{es ? 'Plegar en CV' : 'Fold to CV'}</button>
-      )}
-      <button type="button" className="hoja-control" aria-current={tablePath ? 'page' : undefined} onClick={() => go('/mesa')}>
-        {es ? 'Mesa' : 'Table'}
-      </button>
-      {(scene.objects.length > 0 || tablePath) && (
-        <button type="button" className="hoja-control" onClick={scene.tidy}>{es ? 'Ordenar' : 'Tidy'}</button>
-      )}
-      <button type="button" className="hoja-control hoja-uv" aria-pressed={light === 'uv'}
-        aria-label={es ? 'Luz ultravioleta' : 'Ultraviolet light'}
-        onClick={() => scene.table.setLight(light === 'day' ? 'uv' : 'day')}>UV</button>
-    </>
+  const languages = (
+    <div className="hoja-language" role="group" aria-label={es ? 'Idioma' : 'Language'}>
+      {(['es', 'en'] as const).map((code) => (
+        <button key={code} type="button" title={LANG_NAMES[code]} aria-label={LANG_NAMES[code]}
+          lang={code} aria-pressed={code === lang} onClick={() => setLang(code)}>{code.toUpperCase()}</button>
+      ))}
+    </div>
   );
-  const locator = (
-    <Locator lang={lang} current={active} side={side} setSide={(side) => setSideChoice({ path, side })}
-      visited={visited} bookmarks={bookmarks} go={chooseFace} />
+  const caption = tablePath
+    ? { kicker: es ? 'Mesa' : 'Table', title: exhibit ? '' : (es ? `${objects.length} objetos · pulsa uno para acercarlo` : `${objects.length} objects · press one to bring it close`) }
+    : stop >= 0 ? { kicker: es ? 'Recorrido' : 'Tour', title: tx(TOUR[stop].label, lang) }
+      : route.kind === 'packet' ? { kicker: es ? 'Una hoja A0 plegada en A4' : 'One A0 sheet folded to A4', title: es ? 'Pulsa → para desplegarla' : 'Press → to unfold it' }
+        : route.kind === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Viajes, fotos y notas al margen' : 'Travels, photographs and margin notes' }
+          : { kicker: es ? 'Anverso' : 'Recto', title: selected ? titleOf(selected, lang) : '' };
+
+  const sideTabs = (
+    <div className="hoja-side-tabs" role="group" aria-label={es ? 'Cara de la hoja' : 'Side of the sheet'}>
+      <button type="button" aria-pressed={side === 'recto'} onClick={() => side !== 'recto' && turn()}>{es ? 'Anverso' : 'Front'}</button>
+      <button type="button" aria-pressed={side === 'verso'} onClick={() => side !== 'verso' && turn()}>{es ? 'Reverso' : 'Back'}</button>
+    </div>
   );
+
+  if (phone) {
+    return (
+      <main className="hoja-app" data-light={light} data-route={route.kind} data-weightless={weightless ? '' : undefined}
+        data-reading={reading ? '' : undefined} data-phone="">
+        <CvPrint lang={lang} />
+        <Phone scene={scene} art={art} route={route} reduced={reduced} ending={ending} lang={lang}
+          onActive={onMobileFace} close={close} foldCv={() => go('/cv')} />
+        <header className="hoja-phone-head" inert={!!reading}>
+          <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}>
+            <FolioIcon /><span><strong>Alejandro Treny Ortega</strong><small>{es ? 'Una hoja' : 'One sheet'}</small></span>
+          </a>
+          <button type="button" className="hoja-control hoja-cv" onClick={() => go('/cv')}>CV</button>
+          {languages}
+        </header>
+        <footer className="hoja-phone-foot" inert={!!reading}>
+          <button type="button" className="hoja-control" aria-label={tx(TOUR_LABELS.backLabel, lang)}
+            disabled={route.kind === 'packet'} onClick={previous}><Arrow back /></button>
+          <p><span>{caption.kicker}</span><strong>{caption.title}</strong></p>
+          <button type="button" className="hoja-control hoja-primary" onClick={next} aria-label={es ? 'Siguiente' : 'Next'}><Arrow /></button>
+        </footer>
+        {reading && selected && <Galley phone slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={readFrom} />}
+        {route.kind === 'cv' && <CvView lang={lang} close={closeCv} />}
+      </main>
+    );
+  }
 
   return (
     <main className="hoja-app" data-light={light} data-route={route.kind} data-weightless={weightless ? '' : undefined}
-      data-reading={reading ? '' : undefined} data-hoja-format={formatOf(route)}>
+      data-reading={reading ? '' : undefined} data-exhibit={exhibit ? '' : undefined} data-hoja-format={formatOf(route)}>
       <CvPrint lang={lang} />
-      {phone
-        ? <Phone scene={scene} art={art} route={route} reduced={reduced} ending={ending} lang={lang}
-            onActive={onMobileFace} close={close} foldCv={() => go('/cv')} />
-        : <Desk scene={scene} art={art} reduced={reduced} path={path}
-            onSelect={(face) => route.kind === 'packet' ? unfold() : face !== selected && chooseFace(face)} />}
-      <header className="hoja-head" inert={phone && !!reading}>
-        <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}>
+      <Desk scene={scene} art={art} reduced={reduced} onStep={onStep} onPick={pick}
+        onSelect={(face) => route.kind === 'packet' ? next() : face !== selected && chooseFace(face)} />
+
+      <header className="hoja-corner hoja-corner-tl">
+        <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}
+          title={es ? 'Plegar y volver al principio' : 'Fold up and start again'}>
           <FolioIcon />
-          <span><strong>Una hoja</strong><small>Alejandro Treny Ortega</small></span>
+          <span><strong>Alejandro Treny Ortega</strong><small>{es ? 'Una hoja · A0 plegado en A4' : 'One sheet · A0 folded to A4'}</small></span>
         </a>
-        {!phone && <nav className="hoja-actions" aria-label={es ? 'Acciones de la hoja' : 'Sheet actions'}>{actions}</nav>}
-        <div className="hoja-language" role="group" aria-label={es ? 'Idioma' : 'Language'}>
-          {(['es', 'en'] as const).map((code) => (
-            <button key={code} type="button" title={LANG_NAMES[code]} aria-label={LANG_NAMES[code]}
-              lang={code} aria-pressed={code === lang} onClick={() => setLang(code)}>{code.toUpperCase()}</button>
-          ))}
-        </div>
-        {phone && (
-          <details className="hoja-phone-menu" ref={mobileDetail}>
-            <summary className="hoja-control" aria-label={es ? 'Acciones de la hoja' : 'Sheet actions'}>
-              <svg viewBox="0 0 18 18" width="18" height="18" fill="none" aria-hidden="true">
-                <path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" strokeWidth="1.25" />
-              </svg>
-            </summary>
-            <nav aria-label={es ? 'Acciones de la hoja' : 'Sheet actions'}>{actions}</nav>
-          </details>
-        )}
       </header>
 
-      <aside className="hoja-index" inert={phone && !!reading}>
-        {phone ? <details ref={mobileIndex}><summary>{es ? 'Índice' : 'Index'}</summary>{locator}</details> : locator}
-      </aside>
+      <nav className="hoja-corner hoja-corner-tr" aria-label={es ? 'Acciones' : 'Actions'}>
+        <button type="button" className="hoja-control hoja-cv" aria-current={route.kind === 'cv' ? 'page' : undefined}
+          onClick={() => go('/cv')}>
+          CV <small>PDF</small>
+        </button>
+        <button type="button" className="hoja-control" aria-current={tablePath ? 'page' : undefined} onClick={() => go('/mesa')}>
+          {es ? 'Mesa' : 'Table'}
+        </button>
+        {tablePath && <button type="button" className="hoja-control" onClick={scene.tidy}>{es ? 'Ordenar' : 'Tidy'}</button>}
+        <button type="button" className="hoja-control hoja-uv" aria-pressed={light === 'uv'}
+          title={es ? 'Luz ultravioleta: tinta invisible' : 'Ultraviolet light: invisible ink'}
+          aria-label={es ? 'Luz ultravioleta' : 'Ultraviolet light'}
+          onClick={() => scene.table.setLight(light === 'day' ? 'uv' : 'day')}>UV</button>
+        {languages}
+      </nav>
 
-      <footer className="hoja-footer" inert={phone && !!reading}>
-        <nav className="hoja-tour" aria-label={es ? 'Recorrido' : 'Tour'}>
-          <div className="hoja-tour-label" data-current-stop={stop >= 0 ? '' : undefined}>
-            <span>{tablePath ? (es ? 'Mesa' : 'Table') : (es ? 'Recorrido' : 'Tour')}</span>
-            {stop >= 0 && <strong aria-live="polite">{tx(TOUR[stop].label, lang)}</strong>}
-          </div>
-          <div className="hoja-tour-actions">
-            <button type="button" className="hoja-control" aria-label={tx(TOUR_LABELS.backLabel, lang)}
-              disabled={route.kind === 'packet'} onClick={previous}>←</button>
-            <button type="button" className="hoja-control hoja-primary" onClick={next}>
-              {tablePath ? (es ? 'Volver al inicio' : 'Back to start')
-                : route.kind === 'packet' ? (es ? 'Empezar →' : 'Start →')
-                : tx(lastStop ? TOUR_LABELS.finishLabel : TOUR_LABELS.nextLabel, lang)}
-            </button>
-            {!tablePath && <button type="button" className="hoja-control hoja-skip" onClick={() => go('/mesa')}>{tx(TOUR_LABELS.skipLabel, lang)}</button>}
-          </div>
-        </nav>
+      {!reading && (
+        <>
+          <button type="button" className="hoja-step hoja-step-prev" onClick={previous}
+            disabled={route.kind === 'packet'} aria-label={es ? 'Anterior' : 'Previous'}>
+            <Arrow back />
+          </button>
+          <button type="button" className="hoja-step hoja-step-next" onClick={next}
+            aria-label={`${es ? 'Siguiente' : 'Next'}: ${nextLabel}`}>
+            <span className="hoja-step-disc"><Arrow /></span>
+            <span className="hoja-step-label">
+              <small>{route.kind === 'packet' ? (es ? 'Desplegar' : 'Unfold') : (es ? 'Siguiente' : 'Next')}</small>
+              {nextLabel}
+            </span>
+          </button>
+        </>
+      )}
+
+      <footer className="hoja-caption" aria-live="polite">
+        <p><span>{caption.kicker}</span>{caption.title && <strong>{caption.title}</strong>}</p>
+        {!tablePath && (
+          <ol className="hoja-ticks" aria-label={es ? 'Paradas del recorrido' : 'Tour stops'}>
+            {TOUR.map((item, i) => (
+              <li key={item.id}>
+                <button type="button" aria-current={i === stop ? 'step' : undefined} data-done={visited.has(item.face) ? '' : undefined}
+                  title={tx(item.label, lang)} aria-label={tx(item.label, lang)} onClick={() => chooseFace(item.face)} />
+              </li>
+            ))}
+          </ol>
+        )}
       </footer>
+
+      {!exhibit && (
+        <aside className="hoja-index">
+          {sideTabs}
+          <Locator lang={lang} current={active} side={side} visited={visited} go={chooseFace} />
+        </aside>
+      )}
+
       <aside className="hoja-hud" aria-label={es ? 'Medidas y escala' : 'Measurements and scale'}>
         <output className="hoja-answer" aria-live="polite">
           {answer && <span title={es ? 'La respuesta de la calculadora' : 'The calculator’s answer'}>→ 42</span>}
         </output>
-        {!phone && route.kind === 'packet' && <Caliper lang={lang} />}
         <div className="hoja-format">
-          <strong>{phone && active ? active : formatOf(route)}</strong>
-          <span data-hoja-face-code={phone ? undefined : ''}>{active && !phone ? faceLabel(active, lang)
-            : phone && active ? titleOf(active, lang) : back === 'verso' ? (es ? 'Reverso' : 'Verso') : (es ? 'Anverso' : 'Recto')}</span>
+          <strong>{formatOf(route)}</strong>
+          <span data-hoja-face-code="">{side === 'verso' ? (es ? 'Reverso' : 'Verso') : (es ? 'Anverso' : 'Recto')}</span>
         </div>
-        {!phone && (
-          <>
-            <div className="hoja-hud-coordinates" data-hoja-coordinates>X —   Y — mm</div>
-            <div className="hoja-hud-scale">
-              <span data-hoja-scale>1 : —</span>
-              <span className="hoja-scale-mark"><i data-hoja-ruler /><span data-hoja-ruler-label /></span>
-            </div>
-          </>
-        )}
+        <div className="hoja-hud-scale">
+          <span data-hoja-scale>1 : —</span>
+          <span className="hoja-scale-mark"><i data-hoja-ruler /><span data-hoja-ruler-label /></span>
+        </div>
       </aside>
+
+      {reading && selected && (
+        <div className="hoja-galley-port" style={{ '--galley-width': `${galleyWidth}px` } as CSSProperties}>
+          <Galley slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={readFrom} />
+        </div>
+      )}
+      {exhibit && <Exhibit objects={objects} kind={exhibit} lang={lang} go={pick} close={() => go('/mesa')} />}
+      {route.kind === 'cv' && <CvView lang={lang} close={closeCv} />}
       {Controls && <Controls scene={scene} lang={lang} go={go} />}
     </main>
   );

@@ -30,7 +30,8 @@ export function initialLanguage(): Lang {
 }
 
 export type Route =
-  | { kind: 'packet' | 'recto' | 'verso' | 'table' | 'cv' }
+  | { kind: 'packet' | 'recto' | 'verso' | 'cv' }
+  | { kind: 'table'; object?: string }
   | { kind: 'face'; face: FaceId; slug: string | null }
   | { kind: 'spread'; size: SpreadSize };
 
@@ -43,7 +44,7 @@ export function readRoute(raw: string): Route {
   if (isFaceId(path.toUpperCase())) return { kind: 'face', face: path.toUpperCase() as FaceId, slug };
   if (path === 'abierta') return { kind: 'recto' };
   if (path === 'reverso') return { kind: 'verso' };
-  if (path === 'mesa') return { kind: 'table' };
+  if (path === 'mesa') return slug && /^[\w-]+$/.test(slug) ? { kind: 'table', object: slug } : { kind: 'table' };
   if (path === 'cv') return { kind: 'cv' };
   if (path === 'pliego' && /^(A3|A2|A1|A0)$/.test(slug ?? '')) return { kind: 'spread', size: slug as SpreadSize };
   return { kind: 'packet' };
@@ -52,7 +53,8 @@ export function readRoute(raw: string): Route {
 export function pathOf(route: Route): string {
   if (route.kind === 'face') return `/${route.face}${route.slug ? `/${encodeURIComponent(route.slug)}` : ''}`;
   if (route.kind === 'spread') return `/pliego/${route.size}`;
-  return { packet: '/', recto: '/abierta', verso: '/reverso', table: '/mesa', cv: '/cv' }[route.kind];
+  if (route.kind === 'table') return route.object ? `/mesa/${route.object}` : '/mesa';
+  return { packet: '/', recto: '/abierta', verso: '/reverso', cv: '/cv' }[route.kind];
 }
 
 export function configuration(route: Route): Configuration {

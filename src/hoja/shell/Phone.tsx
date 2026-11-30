@@ -4,13 +4,12 @@ import { clamp } from '../engine/spring';
 import { vec } from '../engine/geometry';
 import type { Lang } from '../i18n';
 import type { RegisteredObject } from '../objects/registry';
-import { NativeReading } from '../reader/Scroller';
 import { RECTO_FACES, VERSO_FACES, type FaceId } from '../sheet/ids';
 import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
 import { PhoneObject } from '../table/ObjectLayer';
 import { MM, SHEET } from '../tokens';
 import { artOn, BoundArtwork, FaceArtwork, type ArtProps } from './Paper';
-import { faceLabel, pathOf, titleOf, type Route } from './routes';
+import { faceLabel, pathOf, type Route } from './routes';
 import type { Scene } from './scene';
 
 const LEPORELLO = [0, 1, 2, 3].flatMap((row) => {
@@ -313,38 +312,17 @@ function PhoneStrip({
 }
 
 export function Phone({
-  scene, art, route, reduced, ending, lang, onActive, close, foldCv,
+  scene, art, route, reduced, ending, onActive,
 }: {
   scene: Scene; art: ArtProps; route: Route; reduced: boolean; ending: boolean; lang: Lang;
   onActive: (face: FaceId | undefined) => void; close: () => void; foldCv: () => void;
 }) {
+  // Reading is the galley, drawn by the shell over this strip.
   const reading = route.kind === 'face' && route.slug;
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const size = Math.min(456, window.innerWidth - 26);
-  useEffect(() => { if (reading) closeButton.current?.focus({ preventScroll: true }); }, [reading]);
   return (
-    <>
-      <div className="phone-surface" inert={!!reading}>
-        <PhoneStrip scene={scene} route={route} reduced={reduced} ending={ending} onActive={onActive}
-          art={reading ? { ...art, state: 'rest', reading: null } : art} />
-      </div>
-      {reading && (
-        <section className="hoja-phone-reader" role="dialog" aria-modal="true" aria-label={titleOf(route.face, lang)}>
-          <header className="phone-reader-header">
-            <button ref={closeButton} type="button" className="hoja-control" onClick={close}>{lang === 'es' ? '← Cerrar' : '← Close'}</button>
-            <span>{faceLabel(route.face, lang)}</span>
-            <button type="button" className="hoja-control hoja-cv" onClick={foldCv}
-              aria-label={lang === 'es' ? 'Plegar en CV' : 'Fold to CV'}>CV</button>
-          </header>
-          <div className="phone-reading-scroll" data-native-scroll>
-            <div className="phone-reading-page" style={{ '--reader-zoom': size / (SHEET.faceW * MM) } as CSSProperties}>
-              <NativeReading.Provider value>
-                <FaceArtwork {...art} id={route.face} selected={route.face} state="reading" reading={route.slug} />
-              </NativeReading.Provider>
-            </div>
-          </div>
-        </section>
-      )}
-    </>
+    <div className="phone-surface" inert={!!reading}>
+      <PhoneStrip scene={scene} route={route} reduced={reduced} ending={ending} onActive={onActive}
+        art={reading ? { ...art, state: 'rest', reading: null } : art} />
+    </div>
   );
 }

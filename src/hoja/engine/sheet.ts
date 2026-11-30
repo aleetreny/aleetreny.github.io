@@ -24,6 +24,12 @@ const { faceW: W, faceH: H, thickness: T } = SHEET;
 const SPREAD_DEPTH: Record<SpreadSize, number> = { A3: 3, A2: 2, A1: 1, A0: 0 };
 const FLAT: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 const PACKET: Rect = { x: 0, y: 0, w: W, h: H };
+/** A quarter turn about the sheet's centre. Negative: anticlockwise on screen. */
+export const SPIN = -Math.PI / 2;
+/** The open sheet after the quarter turn, in table millimetres. */
+export const LANDSCAPE: Rect = {
+  x: (SHEET.w - SHEET.h) / 2, y: (SHEET.h - SHEET.w) / 2, w: SHEET.h, h: SHEET.w,
+};
 const OPEN_CREASE = foldPlan(0, 'recto').steps[0];
 type TurnMode = 'recto' | 'verso' | 'cv';
 type Destination = { steps: readonly FoldStep[]; mode: TurnMode; root: number };
@@ -90,7 +96,10 @@ export class Sheet {
   private readonly slideY = new Spring(0, SPRING.settle, true);
   private readonly yaw = new Spring(0, SPRING.fold, true);
   private readonly memory = new Spring(0, SPRING.settle, true);
-  private readonly pose = [this.slideX, this.slideY, this.yaw];
+  /** Turned over, the sheet is also given a quarter turn on the table, so the
+   *  poster on its back lies landscape, like a screen. */
+  private readonly spin = new Spring(0, SPRING.spin, true);
+  private readonly pose = [this.slideX, this.slideY, this.yaw, this.spin];
 
   constructor(
     readonly camera = new Camera(), public target: Configuration = packet, private readonly wearModel: WearModel = paperWear,
@@ -105,6 +114,7 @@ export class Sheet {
       if (!original.some(({ id }) => id === step.id)) this.markFold(step);
     }
     if (target.kind === 'open') this.memory.set(this.openRest());
+    if (this.mode === 'verso' && this.lying) this.spin.set(SPIN);
   }
 
   get settled() { return this.motion === undefined && !this.memory.moving && this.pose.every((spring) => !spring.moving); }
@@ -168,7 +178,7 @@ export class Sheet {
     if (!this.motion) {
       if (!next || (next.kind === 'fold' && this.memory.moving)) return;
       if (next.kind === 'fold' && !next.close) this.closed.pop();
-      this.motion = { action: next, drive: new Spring(next.close ? 0 : 1, SPRING.fold, true) };
+      this.motion = { action: next, drive: new Spring(next.close ? 0 : 1, SPRING.crease, true) };
     }
     const { action, drive } = this.motion;
     // The open end of a moving fold is the current common prefix. At the
@@ -195,7 +205,20 @@ export class Sheet {
     return Math.abs(this.wearModel(mark?.count ?? 0, joint.sign).rest);
   }
 
+  /** The quarter turn follows the turnover: it starts with the turn to the
+   *  poster side and unwinds with the turn back. */
+  private spinTarget() {
+    if (!this.lying) return 0;
+    const action = this.motion?.action;
+    if (action?.kind === 'turn' && action.mode === 'verso') return action.close ? SPIN : 0;
+    return this.mode === 'verso' && this.goal.mode === 'verso' ? SPIN : 0;
+  }
+
+  /** Only the whole open poster is laid landscape; a folded verso face is not. */
+  private get lying() { return this.target.kind === 'open' && this.target.side === 'verso'; }
+
   step(dt: number) {
+    this.spin.target = this.spinTarget();
     if (this.settled || dt <= 0) return;
     this.cached = undefined;
     for (const spring of this.pose) spring.step(dt, spring === this.yaw ? 0.00005 : 0.003);
@@ -221,8 +244,12 @@ export class Sheet {
 
   /** For reduced-motion presentation and deterministic lab setup. */
   finish() {
+    this.spin.target = this.spinTarget();
     while (!this.settled) this.step(1 / 30);
   }
+
+  /** Is the poster side up, or turning up? */
+  get spun() { return this.spin.target !== 0; }
 
   get movement() {
     if (this.motion) {
@@ -239,7 +266,7 @@ export class Sheet {
   get sweptBounds(): Rect {
     const running = this.motion?.action;
     const region = running?.kind === 'fold' ? union(running.step.from, running.step.to)
-      : running?.kind === 'turn' ? (running.mode === 'cv' ? PACKET : FLAT) : this.frame.bounds;
+      : running?.kind === 'turn' ? (running.mode === 'cv' ? PACKET : union(FLAT, LANDSCAPE)) : this.frame.bounds;
     if (running?.kind === 'fold' && this.mode === 'verso') {
       return { ...region, x: SHEET.w - region.x - region.w };
     }
@@ -261,7 +288,10 @@ export class Sheet {
     const pivot = turnPivot(action?.kind === 'turn' ? action.mode : this.mode);
     const body = compose(
       translation(vec(this.slideX.value, this.slideY.value)),
-      compose(rotate('z', this.yaw.value, vec(W / 2, H / 2)), rotate('y', turn, pivot)),
+      compose(
+        rotate('z', this.spin.value, vec(SHEET.w / 2, SHEET.h / 2)),
+        compose(rotate('z', this.yaw.value, vec(W / 2, H / 2)), rotate('y', turn, pivot)),
+      ),
     );
     const oriented = matrices.map((matrix) => compose(body, matrix));
     const mid = oriented.map((m) => transformed(m, corners(0)));

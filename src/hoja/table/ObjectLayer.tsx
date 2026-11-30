@@ -40,12 +40,23 @@ function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm, visible
   );
 }
 
-function DesktopTile(props: TileProps & { activity: ObjectActivity }) {
+function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (kind: string) => void }) {
   const state = useSyncExternalStore(props.activity.subscribe, props.activity.get);
-  const { i, object: { meta }, lang } = props;
+  const { i, object: { meta }, lang, onPick } = props;
+  // On the open table an object is first brought close, then used: the first
+  // press is the shell's, every later one the object's.
+  const intercept = (event: React.SyntheticEvent<HTMLDivElement>) => {
+    if (!onPick || event.currentTarget.hasAttribute('data-exhibited')) return;
+    if ((event.target as Element).closest('[data-object-grab]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.type === 'click') onPick(meta.kind);
+  };
   return (
-    <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} data-offscreen="" inert={!state.visible}>
+    <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} data-offscreen="" inert={!state.visible}
+      onPointerDownCapture={intercept} onClickCapture={intercept}>
       <Tile {...props} {...state} />
+      <span className="hoja-object-name" aria-hidden="true">{tx(meta.name, lang)}</span>
       <button type="button" className="hoja-object-grab" data-object-grab={meta.kind}
         aria-label={`${lang === 'es' ? 'Mover' : 'Move'} ${tx(meta.name, lang)}`}
         title={lang === 'es' ? 'Arrastrar o usar las flechas' : 'Drag or use arrow keys'}>
@@ -59,7 +70,9 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity }) {
 
 export function ObjectLayer({
   objects, activities, ...props
-}: Omit<TileProps, 'i' | 'object'> & { objects: readonly RegisteredObject[]; activities: Map<string, ObjectActivity> }) {
+}: Omit<TileProps, 'i' | 'object'> & {
+  objects: readonly RegisteredObject[]; activities: Map<string, ObjectActivity>; onPick?: (kind: string) => void;
+}) {
   return (
     <div className="hoja-table-plane" data-table-plane>
       <div className="hoja-table-ink"><InkMarks marks={props.marks} kind="table" /></div>

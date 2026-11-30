@@ -3,8 +3,8 @@ import { HINGES, PANELS } from '../engine/folding';
 import type { Sheet } from '../engine/sheet';
 import { FACES } from '../faces/registry';
 import type { FaceProps } from '../faces/types';
-import { CreaseMark, DogEar, type Bookmark } from '../physics';
-import { ALL_FACES, backOf, cellOf, faceId, type FaceId } from '../sheet/ids';
+import { CreaseMark } from '../physics';
+import { ALL_FACES, cellOf, faceId, type FaceId } from '../sheet/ids';
 import { InkMarks } from '../table/InkMarks';
 import type { PlacedSplat } from '../table/services';
 import { MM, SHEET } from '../tokens';
@@ -36,7 +36,6 @@ export type ArtProps = Omit<FaceProps, 'id' | 'onRead'> & {
   selected?: FaceId;
   marks: readonly PlacedSplat[];
   onRead: (id: FaceId, slug: string | null) => void;
-  onBookmark?: (id: FaceId, bookmark: Bookmark | null) => void;
 };
 
 export function artOn(id: FaceId, art: ArtProps): ArtProps {
@@ -57,14 +56,9 @@ export function FaceArtwork({ id, lang, state, reading, selected, onRead, onGo, 
 }
 
 export const BoundArtwork = memo(function BoundArtwork(props: ArtProps & { id: FaceId }) {
-  const { id, selected, onBookmark, lang, state } = props;
-  const active = id === selected && state === 'focus';
   return (
     <div className="hoja-bound-print">
-      <DogEar w={W} h={H} faceId={id} lang={lang} active={active}
-        front={<FaceArtwork {...props} />}
-        back={<FaceArtwork {...props} id={backOf(id)} selected={undefined} />}
-        onBookmarkChange={(bookmark) => onBookmark?.(id, bookmark)} />
+      <FaceArtwork {...props} />
     </div>
   );
 });

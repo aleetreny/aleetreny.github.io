@@ -1,0 +1,217 @@
+/* The galley: a strip of proof paper fed out beside the face. */
+.hg-galley {
+  position: absolute;
+  z-index: 7;
+  top: var(--galley-top, 76px);
+  right: var(--galley-right, 24px);
+  bottom: 0;
+  width: var(--galley-width, min(600px, 44vw));
+  pointer-events: none;
+  color: var(--ink-navy);
+}
+
+.hg-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px #1729590d,
+    0 1px 2px #17295914,
+    0 12px 34px -12px #17295938,
+    0 40px 80px -40px #17295926;
+  animation: hg-feed 440ms cubic-bezier(.16, .84, .24, 1) both;
+}
+
+/* Trim marks at the head of the strip: the galley is cut, not framed. */
+.hg-paper::before, .hg-paper::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  width: 1px;
+  height: 9px;
+  background: var(--ink-navy);
+  opacity: .55;
+}
+.hg-paper::before { left: 0; }
+.hg-paper::after { right: 0; }
+
+@keyframes hg-feed {
+  from { transform: translateY(calc(100% + 24px)); }
+  to { transform: none; }
+}
+
+.hg-strip {
+  position: absolute;
+  inset: 0 0 0 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+  padding: 40px 52px 72px 34px;
+}
+.hg-strip::-webkit-scrollbar { display: none; }
+
+/* A millimetre rule down the left edge. Minor ticks every 8 px, major every
+   40 px; the ultramarine run grows with what has been read. */
+.hg-rule {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30px;
+  border-right: 1px solid var(--tint-field-line);
+  background:
+    linear-gradient(to right, transparent 0 calc(100% - 14px), var(--paper) calc(100% - 14px)) 0 0 / 100% 100%,
+    repeating-linear-gradient(to bottom, var(--ink-navy) 0 1px, transparent 1px 40px) right 0 top 20px / 14px 100% no-repeat,
+    repeating-linear-gradient(to bottom, #17295966 0 1px, transparent 1px 8px) right 0 top 20px / 7px 100% no-repeat;
+}
+.hg-rule::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 20px;
+  width: 3px;
+  height: calc((100% - 40px) * var(--read, 0));
+  background: var(--ink-blue);
+  transition: height 90ms linear;
+}
+.hg-rule i {
+  position: absolute;
+  left: 6px;
+  top: calc(20px + (100% - 40px) * var(--read, 0));
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  background: var(--ink-lime);
+  border: 1px solid var(--ink-navy);
+  border-radius: 50%;
+  transition: top 90ms linear;
+}
+
+.hg-close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--ink-navy);
+  background: var(--paper);
+  border: 1px solid var(--tint-field-line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.hg-close:hover, .hg-close:focus-visible { background: var(--ink-lime); border-color: var(--ink-navy); }
+
+.hg-proof { max-width: 62ch; }
+
+.hg-kicker {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 8px 0;
+  border-block: 1px solid var(--ink-blue);
+  color: var(--ink-blue);
+  font: 600 11px/1.3 var(--font-text);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.hg-kicker code { font: 500 11px/1.3 var(--font-code); letter-spacing: 0; }
+
+.hg-head h2 {
+  margin: 20px 0 12px;
+  font: 700 clamp(34px, 3.3vw, 50px) / 1.02 var(--font-display);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+
+.hg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 28px;
+  color: var(--tint-muted);
+  font: 500 13px/1.4 var(--font-text);
+}
+.hg-meta span + span { padding-left: 12px; border-left: 1px solid var(--ink-blue); }
+
+.hg-body {
+  font: 400 17px/1.62 var(--font-text);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  hyphens: auto;
+}
+.hg-body > * { margin: 0 0 1em; }
+.hg-body p, .hg-body li { white-space: pre-line; overflow-wrap: break-word; }
+.hg-body .hg-lede {
+  margin-bottom: 1.6em;
+  padding-left: 16px;
+  border-left: 3px solid var(--ink-blue);
+  font: 600 20px/1.45 var(--font-text);
+  font-variant-numeric: lining-nums;
+}
+.hg-body ul { padding-left: 1.2em; }
+.hg-body li + li { margin-top: .45em; }
+.hg-body li::marker { color: var(--ink-blue); }
+.hg-body hr { height: 0; border: 0; border-top: 1px solid var(--tint-field-line); margin: 1.8em 0; }
+.hg-body a { color: var(--ink-blue); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.hg-body a:hover, .hg-body a:focus-visible { background: var(--ink-lime); color: var(--ink-navy); }
+.hg-body .hg-links { list-style: none; padding: 10px 0 0; border-top: 1px solid var(--ink-blue); }
+.hg-body .hg-links a::before { content: "↗"; display: inline-block; width: 1.4em; text-decoration: none; }
+
+.hg-figure { margin: 1.8em 0; }
+.hg-figure img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  background: var(--tint-paper-soft);
+}
+.hg-figure img[hidden] { display: none; }
+.hg-figure-fallback { display: none; color: var(--tint-muted); font-size: 13px; }
+.hg-figure img[hidden] + .hg-figure-fallback { display: block; padding: 18px 0; }
+.hg-figure figcaption { margin-top: 8px; color: var(--tint-muted); font: 500 13px/1.4 var(--font-text); }
+
+.hg-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 44px;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink-navy);
+}
+.hg-foot button {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 8px 10px;
+  margin: -8px -10px;
+  text-align: left;
+  color: var(--ink-navy);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.hg-foot .hg-next { justify-self: end; text-align: right; }
+.hg-foot button:hover, .hg-foot button:focus-visible { background: var(--ink-lime); }
+.hg-foot span { color: var(--ink-blue); font: 500 11px/1.3 var(--font-code); }
+.hg-foot strong { font: 700 19px/1.15 var(--font-display); }
+
+.hg-galley[data-phone] {
+  position: fixed;
+  z-index: 20;
+  inset: env(safe-area-inset-top) 0 0 0;
+  width: auto;
+}
+.hg-galley[data-phone] .hg-strip { inset: 0 0 0 22px; padding: 56px 20px 48px 22px; }
+.hg-galley[data-phone] .hg-rule { width: 22px; }
+.hg-galley[data-phone] .hg-head h2 { font-size: 32px; }
+.hg-galley[data-phone] .hg-body { font-size: 16.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-paper { animation: none; }
+}

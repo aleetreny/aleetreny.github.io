@@ -14,12 +14,15 @@ const snap = (n: number) => Math.round(n / step) * step;
 export type Placement = { meta: ObjectMeta; rect: Rect };
 type Rail = { axis: 'x' | 'y'; length: number; far: boolean; span: number; mass: number; items: ObjectMeta[] };
 
-export function knoll(metas: readonly ObjectMeta[]): Placement[] {
+export const PORTRAIT: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
+
+/** Knoll the objects on four rails around the open sheet `paper`. */
+export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT): Placement[] {
   const rails: Rail[] = [
-    { axis: 'x', length: SHEET.w, far: false, span: 0, mass: 0, items: [] },
-    { axis: 'x', length: SHEET.w, far: true, span: 0, mass: 0, items: [] },
-    { axis: 'y', length: SHEET.h, far: false, span: 0, mass: 0, items: [] },
-    { axis: 'y', length: SHEET.h, far: true, span: 0, mass: 0, items: [] },
+    { axis: 'x', length: paper.w, far: false, span: 0, mass: 0, items: [] },
+    { axis: 'x', length: paper.w, far: true, span: 0, mass: 0, items: [] },
+    { axis: 'y', length: paper.h, far: false, span: 0, mass: 0, items: [] },
+    { axis: 'y', length: paper.h, far: true, span: 0, mass: 0, items: [] },
   ];
   const sizes = [...metas].sort((a, b) => b.size.w * b.size.h - a.size.w * a.size.h || a.kind.localeCompare(b.kind));
   for (const meta of sizes) {
@@ -32,42 +35,64 @@ export function knoll(metas: readonly ObjectMeta[]): Placement[] {
   }
 
   const [top, bottom, left, right] = rails;
-  const edgeBleed = Math.max(0, (Math.max(left.span, right.span) - SHEET.h) / 2);
+  const edgeBleed = Math.max(0, (Math.max(left.span, right.span) - paper.h) / 2);
   return [top, bottom, left, right].flatMap((rail) => {
-    let along = snap((rail.length - rail.span + gap) / 2);
+    let along = snap((rail.axis === 'x' ? paper.x : paper.y) + (rail.length - rail.span + gap) / 2);
     return rail.items.map((meta) => {
       const { w, h } = meta.size;
       if (rail.axis === 'x') {
         const x = along;
         along += ceil(Math.max(40, w) + gap);
-        const y = rail.far ? ceil(SHEET.h + clear + edgeBleed) : floor(-clear - edgeBleed - h - caption);
+        const y = rail.far ? ceil(paper.y + paper.h + clear + edgeBleed) : floor(paper.y - clear - edgeBleed - h - caption);
         return { meta, rect: { x, y, w, h } };
       }
       const y = along;
       along += ceil(h + caption + gap);
-      const x = rail.far ? ceil(SHEET.w + clear) : floor(-clear - Math.max(40, w));
+      const x = rail.far ? ceil(paper.x + paper.w + clear) : floor(paper.x - clear - Math.max(40, w));
       return { meta, rect: { x, y, w, h } };
     });
   });
 }
 
-export function tableBounds(layout: readonly Placement[]): Rect {
+export function tableBounds(layout: readonly Placement[], paper: Rect = PORTRAIT): Rect {
   const points = layout.flatMap(({ rect }) => rectQuad({ ...rect, w: Math.max(40, rect.w), h: rect.h + caption }));
-  if (points.length === 0) points.push({ x: -45, y: -45 }, { x: SHEET.w + 45, y: SHEET.h + 45 });
-  return bounds([...points, { x: 0, y: 0 }, { x: SHEET.w, y: SHEET.h }]);
+  if (points.length === 0) points.push({ x: paper.x - 45, y: paper.y - 45 }, { x: paper.x + paper.w + 45, y: paper.y + paper.h + 45 });
+  return bounds([...points, { x: paper.x, y: paper.y }, { x: paper.x + paper.w, y: paper.y + paper.h }]);
 }
 
 type Position = { placement: Placement; x: Spring; y: Spring };
 export class ObjectPositions {
   private readonly entries: Map<string, Position>;
-  readonly layout: Placement[];
+  private readonly layouts: Record<'portrait' | 'landscape', Placement[]>;
+  readonly frames: Record<'portrait' | 'landscape', Rect>;
+  layout: Placement[];
+  orientation: 'portrait' | 'landscape' = 'portrait';
 
-  constructor(metas: readonly ObjectMeta[]) {
-    this.layout = knoll(metas);
+  /** Two knolls: around the portrait recto and around the landscape poster. */
+  constructor(metas: readonly ObjectMeta[], landscape: Rect = PORTRAIT) {
+    this.layouts = { portrait: knoll(metas), landscape: knoll(metas, landscape) };
+    this.frames = {
+      portrait: tableBounds(this.layouts.portrait),
+      landscape: tableBounds(this.layouts.landscape, landscape),
+    };
+    this.layout = this.layouts.portrait;
     this.entries = new Map(this.layout.map((placement) => [
       placement.meta.kind,
       { placement, x: new Spring(placement.rect.x, SPRING.settle), y: new Spring(placement.rect.y, SPRING.settle) },
     ]));
+  }
+
+  /** Make room for the sheet: the objects slide to the knoll that frames it. */
+  orient(orientation: 'portrait' | 'landscape', immediate = false) {
+    if (orientation === this.orientation) return false;
+    this.orientation = orientation;
+    this.layout = this.layouts[orientation];
+    for (const placement of this.layout) {
+      const entry = this.entries.get(placement.meta.kind)!;
+      entry.placement = placement;
+    }
+    this.tidy(immediate);
+    return true;
   }
 
   rect(kind: string): Rect | undefined {

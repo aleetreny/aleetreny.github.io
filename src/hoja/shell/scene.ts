@@ -1,22 +1,22 @@
-import { Camera, open, Sheet, type Projection, type SheetFrame } from '../engine';
+import { Camera, LANDSCAPE, open, packet, Sheet, spread, type Configuration, type Projection, type SheetFrame } from '../engine';
 import { area, bounds, intersection, overlaps, rectQuad, union, vec, winding, type Quad, type Vec3 } from '../engine/geometry';
+import type { Insets } from '../engine/camera';
 import { hitFaces } from '../engine/projection';
 import { clamp, Spring } from '../engine/spring';
 import type { Lang } from '../i18n';
 import { shadowOffset } from '../objects/kit/shadow';
 import type { RegisteredObject } from '../objects/registry';
-import type { FaceId } from '../sheet/ids';
+import { cellOf, type FaceId } from '../sheet/ids';
 import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
-import { ObjectPositions, tableBounds } from '../table/layout';
+import { ObjectPositions } from '../table/layout';
 import { ObjectActivity } from '../table/ObjectLayer';
 import { createTable, type SplatSurface } from '../table/services';
 import type { Light, Rect, Vec2 } from '../table/types';
-import { MM, SPRING, TABLE_GRID } from '../tokens';
+import { MM, SHEET, SPRING, TABLE_GRID } from '../tokens';
 import { DesktopDrawing, flatMatrix } from './drawing';
 import { aheadOf, readChrome } from './framing';
 import { configuration, faceLabel, pathOf, routeFace, titleOf, type Route } from './routes';
 
-type ShellPointer = Vec2 & { id: number };
 type PointerGesture = {
   pointer: number;
   at: Vec2;
@@ -61,6 +61,25 @@ function platePose(base: Projection, live: Projection) {
   return { scale, x, y, transform: `translate3d(${x}px,${y}px,0) scale(${scale})` };
 }
 
+/** How far the recto must be unfolded before a face is in view: the order in
+ *  which unfolding reveals the faces (A4 → A3 → A2 → A1 → A0). */
+const LEVELS: Configuration[] = [packet, spread('A3'), spread('A2'), spread('A1'), open('recto')];
+function levelOf(face: FaceId) {
+  const { col, row } = cellOf(face);
+  return row >= 2 ? 4 : col >= 2 ? 3 : row === 1 ? 2 : col === 1 ? 1 : 0;
+}
+function opennessOf(target: Configuration) {
+  if (target.kind === 'packet') return 0;
+  if (target.kind === 'spread') return { A3: 1, A2: 2, A1: 3, A0: 4 }[target.size];
+  if (target.kind === 'open' && target.side === 'recto') return 4;
+  return -1;
+}
+/** Where a recto face lies on the open sheet, in table millimetres. */
+function faceRect(face: FaceId): Rect {
+  const { col, row } = cellOf(face);
+  return { x: col * SHEET.faceW, y: row * SHEET.faceH, w: SHEET.faceW, h: SHEET.faceH };
+}
+
 export class Scene {
   readonly camera = new Camera();
   private readonly pullBackCamera = new Camera();
@@ -75,12 +94,10 @@ export class Scene {
   private lang: Lang = 'es';
   private ready = '';
   private readonly watchers = new Set<() => void>();
-  private manual = false;
   private inspection: { kind: string; box: Rect } | undefined;
   private dragging: string | undefined;
   private readonly lift = new Spring(0, SPRING.settle, true);
   private drift = 0;
-  private readonly tableFrame: Rect;
   private reduced = false;
   private debug = false;
   private timeScale = 1;
@@ -93,13 +110,20 @@ export class Scene {
   private readonly workSamples: number[] = [];
   private peakRaster = 0;
   private phoneView: Rect | undefined;
+  /** Right-hand share of the viewport held by the galley while reading. */
+  private readingInset = 0;
+  private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  /** The object brought close on /mesa/<kind>, and the room its card takes. */
+  private exhibit: string | undefined;
+  private exhibitInset = 0;
+  private remeasure: (() => void) | undefined;
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
     this.sheet = new Sheet(this.camera, configuration(initial));
     if (initial.kind === 'packet') this.sheet.arrive();
-    this.positions = new ObjectPositions(objects.map(({ meta }) => meta));
-    this.tableFrame = tableBounds(this.positions.layout);
+    this.positions = new ObjectPositions(objects.map(({ meta }) => meta), LANDSCAPE);
+    if (this.sheet.spun) this.positions.orient('landscape', true);
     this.activities = new Map(objects.map(({ meta }) => [meta.kind, new ObjectActivity()]));
     this.table = createTable({
       resolve: (at) => this.resolve(at),
@@ -140,6 +164,9 @@ export class Scene {
   }
 
   configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean) {
+    this.exhibit = route.kind === 'table' ? route.object : undefined;
+    this.objectFramePending = true;
+    this.remeasure?.();
     const changed = pathOf(this.route) !== pathOf(route);
     const initial = this.ready === '' && !changed && !showEnding;
     const sameFace = routeFace(this.route) === routeFace(route) && this.route.kind === route.kind;
@@ -147,21 +174,48 @@ export class Scene {
     if (reduced) this.lift.set(0);
     this.route = route;
     if (changed || showEnding) {
-      if (!sameFace) this.manual = false;
       this.inspection = undefined;
       this.ending = showEnding && !phone && !reduced ? 'open' : undefined;
       this.dwell = 0;
-      this.sheet.setTarget(this.ending ? open('recto') : configuration(route));
+      this.sheet.setTarget(this.ending ? open('recto') : this.targetFor(route, phone));
     }
     if (phone || reduced) {
       this.sheet.finish();
       this.ending = undefined;
-      this.sheet.setTarget(configuration(route));
+      this.sheet.setTarget(this.targetFor(route, phone));
       this.sheet.finish();
       this.setReady(pathOf(route));
     } else if (!initial && !this.sheet.settled && !sameFace) {
       this.setReady('');
     }
+    this.wake();
+  }
+
+  /** The sheet never refolds to travel. A face is reached by unfolding only as
+   *  far as it needs, and then by moving the camera across the open paper. */
+  private targetFor(route: Route, phone: boolean): Configuration {
+    if (phone) return configuration(route);
+    const current = this.sheet.target;
+    if (route.kind === 'cv') return current;
+    if (route.kind !== 'face') return configuration(route);
+    if (cellOf(route.face).side === 'verso') return open('verso');
+    const need = levelOf(route.face);
+    const have = opennessOf(current);
+    if (have < 0) return open('recto');
+    return have >= need ? current : LEVELS[need];
+  }
+
+  /** The exhibit card holds the right of the viewport; frame beside it. */
+  setExhibitInset(px: number) {
+    if (this.exhibitInset === px) return;
+    this.exhibitInset = px;
+    this.wake();
+  }
+
+  /** The reading galley holds the right of the viewport; frame beside it. */
+  setReadingInset(px: number) {
+    if (this.readingInset === px) return;
+    this.readingInset = px;
     this.wake();
   }
 
@@ -178,13 +232,11 @@ export class Scene {
   tidy = () => {
     this.positions.tidy(this.reduced);
     this.objectFramePending = true;
-    this.manual = false;
     this.inspection = undefined;
     this.wake();
   };
 
   reframe = () => {
-    this.manual = false;
     this.inspection = undefined;
     this.wake();
   };
@@ -226,11 +278,11 @@ export class Scene {
     if (!this.ending || !this.sheet.settled) return;
     if (this.ending !== 'pull' && Math.abs(this.camera.logScale.target - this.camera.logScale.value) > 0.025) return;
     this.dwell += dt;
-    if (this.ending === 'open' && this.dwell > 0.42) {
+    if (this.ending === 'open' && this.dwell > 0.12) {
       this.ending = 'flip';
       this.dwell = 0;
       this.sheet.setTarget(open('verso'));
-    } else if (this.ending === 'flip' && this.dwell > 0.58) {
+    } else if (this.ending === 'flip' && this.dwell > 0.3) {
       this.ending = 'pull';
       this.dwell = 0;
     } else if (this.ending === 'pull' && !this.camera.moving) {
@@ -241,32 +293,71 @@ export class Scene {
   private frameCamera() {
     const { height, bounds: current } = this.sheet.frame;
     const arc = this.sheet.movement;
+    if (this.dragging) return;
+    const shown = this.exhibit && this.positions.rect(this.exhibit);
+    if (shown && (!this.ending || this.ending === 'pull')) {
+      const detail = this.inspection && this.inspection.kind === this.exhibit ? this.inspection.box : undefined;
+      const body = { x: shown.x, y: shown.y, w: shown.w, h: shown.h };
+      const subject = detail ? union(body, { ...detail, x: shown.x + detail.x, y: shown.y + detail.y }) : body;
+      this.frameAround(subject, { margin: 36, zoom: 9 }, this.exhibitInset);
+      return;
+    }
     if (this.inspection) {
-      if (this.dragging) return;
       const { kind, box } = this.inspection;
       const { x, y } = this.positions.rect(kind)!;
-      this.camera.frame({ ...box, x: x + box.x, y: y + box.y }, {
+      this.frameAround({ ...box, x: x + box.x, y: y + box.y }, {
         margin: 32, zoom: kind === 'camera' ? 2 : 3.6,
       });
       return;
     }
     const tabletop = this.route.kind === 'table' && (!this.ending || this.ending === 'pull');
     const above = arc ? Math.sin(arc.angle) : 0;
-    const lead = arc?.kind === 'turn' ? 1 : arc?.closing ? 0.4 * above : 0.85;
-    const frame = tabletop ? this.tableFrame : arc
-      ? aheadOf(current, union(this.sheet.sweptBounds, current), lead) : current;
-    this.camera.frame(frame, {
+    const face = this.route.kind === 'face' && cellOf(this.route.face).side === 'recto' && !this.ending
+      ? faceRect(this.route.face) : undefined;
+    const sweep = arc ? aheadOf(current, union(this.sheet.sweptBounds, current), arc.kind === 'turn' ? 1 : 0.85) : current;
+    // A face is the subject: while the paper is still unfolding towards it,
+    // keep the moving flap and the face in the same shot.
+    const frame = tabletop ? this.positions.frames.landscape : face ? (arc ? union(face, sweep) : face) : sweep;
+    this.frameAround(frame, {
       height: arc ? height * 0.58 : height / 2,
-      margin: tabletop ? 14 : this.route.kind === 'packet' && !arc ? 32 : 16 + 26 * above,
+      margin: tabletop ? 14 : face && !arc ? 18 : this.route.kind === 'packet' && !arc ? 32 : 16 + 26 * above,
       zoom: 3.6,
       pitch: arc ? 0.19 * above : 0,
       lean: arc ? (arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
-    });
+    }, this.readingInset);
+  }
+
+  /** Frame `subject`, then step clear of any corner cluster it would run
+   *  under. Corners only cost room when the subject actually reaches them. */
+  private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0) {
+    const insets = { ...this.baseInsets, right: right ? Math.max(this.baseInsets.right, right) : this.baseInsets.right };
+    this.camera.insets = insets;
+    this.camera.frame(subject, options);
+    const corners = this.desk?.corners ?? [];
+    const { h } = this.camera.viewport;
+    for (let pass = 0; pass < 3; pass++) {
+      const target = this.camera.projection(true);
+      const box = bounds(rectQuad(subject).map((p) => target.project(vec(p.x, p.y))));
+      let moved = false;
+      for (const corner of corners) {
+        if (!overlaps(box, corner, 8)) continue;
+        if (corner.y + corner.h / 2 < h / 2) {
+          const top = Math.ceil(corner.y + corner.h) + 12;
+          if (top > insets.top) { insets.top = top; moved = true; }
+        } else {
+          const bottom = Math.ceil(h - corner.y) + 12;
+          if (bottom > insets.bottom) { insets.bottom = bottom; moved = true; }
+        }
+      }
+      if (!moved) break;
+      this.camera.insets = insets;
+      this.camera.frame(subject, options);
+    }
   }
 
   private drawPullBack(desk: DesktopMount, live: Projection) {
     const settled = this.sheet.settled;
-    const enabled = !this.manual && !this.reduced && !this.inspection && settled
+    const enabled = !this.reduced && !this.inspection && settled
       && (this.ending === 'flip' || this.ending === 'pull');
     desk.plate.toggleAttribute('data-pull-back', enabled);
     if (!enabled) {
@@ -277,7 +368,7 @@ export class Scene {
     // single camera plane. Paint at the table's final scale during the
     // poster hold, then move that plate without repainting each item.
     this.pullBackCamera.resize(this.camera.viewport, this.camera.insets);
-    this.pullBackCamera.frame(this.tableFrame, { margin: 14, height: this.sheet.frame.height / 2 });
+    this.pullBackCamera.frame(this.positions.frames.landscape, { margin: 14, height: this.sheet.frame.height / 2 });
     const projection = this.pullBackCamera.projection(true);
     const { transform, ...pose } = platePose(projection, live);
     if (desk.plate.style.transform !== transform) desk.plate.style.transform = transform;
@@ -293,6 +384,7 @@ export class Scene {
     const dt = Math.min(elapsed / 1000, 0.048) * this.timeScale;
     const movingBefore = this.camera.moving || !this.sheet.settled || this.positions.moving || Boolean(this.ending);
     this.sheet.step(dt);
+    if (this.positions.orient(this.sheet.spun ? 'landscape' : 'portrait', this.reduced)) this.objectFramePending = true;
     const objectsMoving = this.positions.moving;
     const moved = objectsMoving ? this.positions.step(dt) : undefined;
     const floating = this.lift.target !== 0 || this.lift.moving;
@@ -301,11 +393,11 @@ export class Scene {
       this.drift += dt;
     }
     this.advanceEnding(dt);
-    if (!this.manual) this.frameCamera();
+    this.frameCamera();
     if (this.reduced) this.camera.finish();
     this.camera.step(this.ending === 'pull' ? elapsed / 1000 * this.timeScale : dt);
     const pose = this.sheet.frame;
-    if (!this.manual && !this.inspection && this.sheet.movement) {
+    if (!this.inspection && this.sheet.movement) {
       this.camera.keepInView(pose.panels.flatMap(({ top, bottom }) => [...top, ...bottom]), 5);
     }
     const moving = this.camera.moving || !this.sheet.settled;
@@ -318,7 +410,7 @@ export class Scene {
     const motion = !plate.enabled && moving && this.timeScale > 0;
     const previous = desk.previous;
     if (pose !== previous?.frame || cameraKey !== previous.camera || light !== previous.light || motion !== previous.motion || this.debug !== previous.debug) {
-      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced);
+      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace());
       desk.previous = { frame: pose, camera: cameraKey, light, motion, debug: this.debug };
     }
 
@@ -349,6 +441,15 @@ export class Scene {
       this.last = 0;
     }
   };
+
+  /** The lamp: on a face route the face in hand is lit and the rest of the
+   *  paper falls back into the table. */
+  private litFace(): FaceId | undefined {
+    if (this.route.kind !== 'face' || this.ending) return undefined;
+    const { side } = cellOf(this.route.face);
+    if (side === 'verso' || this.sheet.target.kind === 'packet') return undefined;
+    return this.route.face;
+  }
 
   private paintHud(desk: DesktopMount, live: Projection, plate: { x: number; y: number; scale: number }) {
     if (desk.scale) writeText(desk.scale, `1 : ${this.camera.scaleRatio.toFixed(2)}`);
@@ -387,7 +488,7 @@ export class Scene {
       const el = desk.nodes.get(meta.kind)!;
       const activity = this.activities.get(meta.kind)!;
       const rect = this.positions.rect(meta.kind)!;
-      const raised = this.inspection?.kind === meta.kind || this.dragging === meta.kind;
+      const raised = this.inspection?.kind === meta.kind || this.dragging === meta.kind || this.exhibit === meta.kind;
       const phase = i * 2.39996 + this.drift * 1.25;
       const h = flying * (9 + 4 * Math.sin(phase));
       const turn = flying * 0.052 * Math.cos(phase * 1.17);
@@ -400,14 +501,16 @@ export class Scene {
       const caption = bounds(rectQuad({ x, y, w: Math.max(40, rect.w), h: rect.h + 17 })
         .map((p) => projection.project(vec(p.x, p.y, h))));
       const painted = union(screen, caption);
-      const cropped = !raised && !this.manual && !settle && (
+      const cropped = !raised && !settle && (
         painted.y < desk.stage.y + 4 || painted.y + painted.h > desk.stage.y + desk.stage.h - 4
         || painted.x < 4 || painted.x + painted.w > desk.stage.w - 4
         || desk.corners.some((corner) => overlaps(painted, corner, 5))
       );
       const inView = !cropped && overlaps(desk.stage, painted);
       el.toggleAttribute('data-offscreen', !inView);
-      el.toggleAttribute('data-raised', raised);
+      el.toggleAttribute('data-raised', raised || this.exhibit === meta.kind);
+      el.toggleAttribute('data-exhibited', this.exhibit === meta.kind);
+      el.toggleAttribute('data-receded', Boolean(this.exhibit) && this.exhibit !== meta.kind);
       if (!inView) {
         if (activity.get().visible) activity.set({ ...activity.get(), visible: false, active: false });
         continue;
@@ -436,7 +539,7 @@ export class Scene {
     }
   }
 
-  connect(root: HTMLElement, select: (face: FaceId) => void, reduced: boolean) {
+  connect(root: HTMLElement, select: (face: FaceId) => void, step: (direction: 1 | -1) => void, reduced: boolean) {
     this.reduced = reduced;
     if (reduced) this.sheet.finish();
     const chrome = readChrome(root);
@@ -462,6 +565,7 @@ export class Scene {
       desk.corners = corners;
       const first = !initialized;
       if (first || w !== this.camera.viewport.w || h !== this.camera.viewport.h) desk.paper.resize({ w, h });
+      this.baseInsets = insets;
       this.camera.resize({ w, h }, insets);
       if (first) {
         this.frameCamera();
@@ -476,6 +580,7 @@ export class Scene {
       this.wake();
     };
     let initialized = false;
+    this.remeasure = resize;
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(root);
@@ -490,7 +595,6 @@ export class Scene {
         const box = objectDetail(tile);
         if (box) {
           this.inspection = { kind, box };
-          this.manual = false;
         } else if (this.inspection?.kind === kind) {
           this.inspection = undefined;
         }
@@ -499,7 +603,7 @@ export class Scene {
       this.wake();
     });
     details.observe(root, { attributes: true, subtree: true, attributeFilter: [DETAIL_ATTRIBUTE] });
-    const disconnect = this.bindInput(root, select);
+    const disconnect = this.bindInput(root, select, step);
     const visibility = () => {
       this.objectFramePending = true;
       this.wake();
@@ -516,14 +620,12 @@ export class Scene {
       this.raf = 0;
       this.last = 0;
       this.desk = undefined;
+      this.remeasure = undefined;
     };
   }
 
-  private bindInput(root: HTMLElement, select: (face: FaceId) => void) {
-    const pointers = new Map<number, ShellPointer>();
+  private bindInput(root: HTMLElement, select: (face: FaceId) => void, step: (direction: 1 | -1) => void) {
     let gesture: PointerGesture | undefined;
-    let pinching = false;
-    let pinchDistance = 0;
     const interactive = 'button, a, input, select, textarea, label, [contenteditable], [data-object], [data-native-scroll], [data-nodrag]';
     const at = (event: MouseEvent): Vec2 => ({ x: event.clientX, y: event.clientY });
     const nativeScroll = (target: Element | null) => {
@@ -533,20 +635,23 @@ export class Scene {
       }
       return false;
     };
-    const manual = () => {
-      this.manual = true;
-      this.wake();
-    };
-    const distance = () => {
-      const [a, b] = [...pointers.values()];
-      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
-    };
+    // The camera is directed: there is no free zoom or pan. One wheel or
+    // trackpad gesture turns one page. A gesture ends after a short silence,
+    // which also swallows the inertia tail of a trackpad flick.
+    let travel = 0;
+    let latched = false;
+    let quiet = 0;
     const wheel = (event: WheelEvent) => {
       if (nativeScroll(event.target as Element | null)) return;
       event.preventDefault();
-      manual();
-      const delta = event.deltaY * (event.deltaMode === 1 ? 17 : event.deltaMode === 2 ? 300 : 1);
-      this.camera.zoomAt(at(event), Math.exp(-Math.max(-300, Math.min(300, delta)) * (event.ctrlKey ? 0.006 : 0.0015)));
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(() => { travel = 0; latched = false; }, 220);
+      if (latched || event.ctrlKey) return;
+      const unit = event.deltaMode === 1 ? 17 : event.deltaMode === 2 ? 300 : 1;
+      travel += (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * unit;
+      if (Math.abs(travel) < 42) return;
+      latched = true;
+      step(travel > 0 ? 1 : -1);
     };
     const down = (event: PointerEvent) => {
       if (event.button !== 0) return;
@@ -554,62 +659,31 @@ export class Scene {
       const target = event.target as Element;
       const handle = target.closest<HTMLElement>('[data-object-grab]');
       if (!handle && target.closest(interactive)) return;
-      pointers.set(event.pointerId, { ...point, id: event.pointerId });
-      if (pointers.size === 2) {
-        if (gesture?.kind) this.positions.drop(gesture.kind);
-        this.dragging = undefined;
-        gesture = undefined;
-        pinching = true;
-        pinchDistance = distance();
-        for (const id of pointers.keys()) root.setPointerCapture(id);
-      } else {
-        const kind = handle?.dataset.objectGrab;
-        const origin = kind ? this.positions.rect(kind) : undefined;
-        gesture = { pointer: event.pointerId, at: point, start: point, dragging: false, kind, origin };
-      }
+      const kind = handle?.dataset.objectGrab;
+      const origin = kind ? this.positions.rect(kind) : undefined;
+      gesture = { pointer: event.pointerId, at: point, start: point, dragging: false, kind, origin };
     };
     const move = (event: PointerEvent) => {
       const point = at(event);
       this.pointer = point;
       this.wake();
-      if (pointers.has(event.pointerId)) pointers.set(event.pointerId, { ...point, id: event.pointerId });
-      if (pinching && pointers.size >= 2) {
-        const next = distance();
-        const [a, b] = [...pointers.values()];
-        if (next > 4 && pinchDistance > 4) {
-          manual();
-          this.camera.zoomAt({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, next / pinchDistance);
-        }
-        pinchDistance = next;
-        return;
-      }
       if (!gesture || event.pointerId !== gesture.pointer) return;
-      const { start, at: previous, kind, origin } = gesture;
+      const { start, kind, origin } = gesture;
       if (!gesture.dragging && Math.hypot(point.x - start.x, point.y - start.y) > 4) {
         gesture.dragging = true;
         this.dragging = kind;
         this.objectFramePending = true;
         root.setPointerCapture(event.pointerId);
-        root.toggleAttribute('data-dragging', true);
+        if (kind) root.toggleAttribute('data-dragging', true);
       }
-      if (!gesture.dragging) return;
-      if (kind && origin) {
-        const projection = this.camera.projection();
-        const from = projection.table(start);
-        const to = projection.table(point);
-        this.positions.move(kind, { x: origin.x + to.x - from.x, y: origin.y + to.y - from.y });
-      } else {
-        manual();
-        this.camera.pan(point.x - previous.x, point.y - previous.y);
-      }
+      if (!gesture.dragging || !kind || !origin) return;
+      const projection = this.camera.projection();
+      const from = projection.table(start);
+      const to = projection.table(point);
+      this.positions.move(kind, { x: origin.x + to.x - from.x, y: origin.y + to.y - from.y });
       gesture.at = point;
     };
     const up = (event: PointerEvent) => {
-      pointers.delete(event.pointerId);
-      if (pinching) {
-        if (!pointers.size) pinching = false;
-        return;
-      }
       if (!gesture || gesture.pointer !== event.pointerId) return;
       const { dragging, kind } = gesture;
       gesture = undefined;
@@ -638,6 +712,7 @@ export class Scene {
       this.wake();
     };
     root.addEventListener('wheel', wheel, { passive: false });
+    const stopWheel = () => window.clearTimeout(quiet);
     root.addEventListener('pointerdown', down);
     root.addEventListener('pointermove', move);
     root.addEventListener('pointerup', up);
@@ -646,6 +721,7 @@ export class Scene {
     root.addEventListener('keydown', objectKey);
     return () => {
       root.removeEventListener('wheel', wheel);
+      stopWheel();
       root.removeEventListener('pointerdown', down);
       root.removeEventListener('pointermove', move);
       root.removeEventListener('pointerup', up);

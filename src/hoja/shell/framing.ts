@@ -3,30 +3,42 @@ import type { Rect } from '../table/types';
 
 const GAP = 12;
 
+/** The chrome floats over the table. The stage is the whole window; the
+ *  edges reserve room for the page-turn buttons and the caption, and the four
+ *  corner clusters are obstacles the camera frames around only when the
+ *  subject actually reaches them. */
 export function readChrome(root: HTMLElement) {
   const app = root.parentElement!;
-  const header = app.querySelector<HTMLElement>('.hoja-head')!;
-  const footer = app.querySelector<HTMLElement>('.hoja-tour')!;
-  const locator = app.querySelector<HTMLElement>('.hoja-index')!;
-  const scale = app.querySelector<HTMLElement>('.hoja-hud')!;
+  const pick = (selector: string) => app.querySelector<HTMLElement>(selector);
+  const corners = ['.hoja-corner-tl', '.hoja-corner-tr', '.hoja-index', '.hoja-hud'];
+  const edges = ['.hoja-step-prev', '.hoja-step-next', '.hoja-caption'];
   return {
-    elements: [header, footer, locator, scale],
+    get elements() {
+      return [...corners, ...edges].map(pick).filter((node): node is HTMLElement => Boolean(node));
+    },
     measure() {
       const w = root.clientWidth;
       const h = root.clientHeight;
-      const index = locator.getBoundingClientRect();
-      const hud = scale.getBoundingClientRect();
-      const stageTop = Math.ceil(header.getBoundingClientRect().bottom);
-      const stageBottom = Math.ceil(h - footer.getBoundingClientRect().top);
-      const insets: Insets = {
-        top: stageTop + GAP, bottom: stageBottom + GAP,
-        left: Math.ceil(index.right) + GAP, right: Math.ceil(w - hud.left) + GAP,
+      const box = (selector: string) => {
+        const node = pick(selector);
+        if (!node || node.offsetParent === null) return undefined;
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return width && height ? { x, y, w: width, h: height } : undefined;
       };
-      const stage = { x: 0, y: stageTop, w, h: h - stageTop - stageBottom };
-      const corners = [index, hud].map(({ x, y, width, height }) => ({ x, y, w: width, h: height }));
-      root.style.setProperty('--stage-top', `${stageTop}px`);
-      root.style.setProperty('--stage-bottom', `${stageBottom}px`);
-      return { w, h, stage, corners, insets };
+      const prev = box('.hoja-step-prev');
+      const next = box('.hoja-step-next');
+      const caption = box('.hoja-caption');
+      const insets: Insets = {
+        top: GAP * 2,
+        left: prev ? Math.ceil(prev.x + prev.w) + GAP : GAP * 2,
+        right: next ? Math.ceil(w - next.x) + GAP : GAP * 2,
+        bottom: caption ? Math.ceil(h - caption.y) + GAP : GAP * 2,
+      };
+      const stage = { x: 0, y: 0, w, h };
+      const obstacles = corners.map(box).filter((rect): rect is Rect => Boolean(rect));
+      root.style.setProperty('--stage-top', '0px');
+      root.style.setProperty('--stage-bottom', '0px');
+      return { w, h, stage, corners: obstacles, insets };
     },
   };
 }

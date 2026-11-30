@@ -192,7 +192,10 @@ describe('the rigid sheet', () => {
     camera.frame({ x: 0, y: 0, w: SHEET.w, h: SHEET.h }, { pitch: 0.1, lean: -0.1 });
     camera.finish();
     const sheet = new Sheet(camera, open('verso'));
-    const a = camera.projection().project(vec(32, 70, SHEET.thickness));
+    // The open poster lies landscape: find E1's millimetre (32, 70) on it.
+    const [q0, q1, , q3] = sheet.frame.surfaces.find(({ id }) => id === 'E1')!.quad;
+    const at = (k: 'x' | 'y' | 'z') => q0[k] + (q1[k] - q0[k]) * 32 / SHEET.faceW + (q3[k] - q0[k]) * 70 / SHEET.faceH;
+    const a = camera.projection().project(vec(at('x'), at('y'), at('z')));
     const hit = sheet.pick(a.x, a.y);
     if (!('faceId' in hit)) throw new Error('Expected poster face');
     expect(hit.faceId).toBe('E1');

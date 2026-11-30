@@ -9,12 +9,12 @@ const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** Orthographic camera, expressed in CSS pixels per real millimetre. */
 export class Camera {
-  readonly x = new Spring(0, SPRING.camera);
-  readonly y = new Spring(0, SPRING.camera);
-  readonly z = new Spring(0, SPRING.camera);
-  readonly logScale = new Spring(0, SPRING.camera);
-  readonly pitch = new Spring(0, SPRING.camera);
-  readonly lean = new Spring(0, SPRING.camera);
+  readonly x = new Spring(0, SPRING.glide);
+  readonly y = new Spring(0, SPRING.glide);
+  readonly z = new Spring(0, SPRING.glide);
+  readonly logScale = new Spring(0, SPRING.glide);
+  readonly pitch = new Spring(0, SPRING.glide);
+  readonly lean = new Spring(0, SPRING.glide);
   private readonly springs = [this.x, this.y, this.z, this.logScale, this.pitch, this.lean];
   viewport: Viewport = { w: 1, h: 1 };
   insets: Insets = NO_INSETS;
@@ -72,7 +72,11 @@ export class Camera {
   }
 
   step(dt: number) {
-    for (const spring of this.springs) spring.step(dt, spring === this.logScale ? 0.00003 : 0.0003);
+    // Stop when the remainder is below a twentieth of a pixel: a long,
+    // invisible tail would keep every face on its moving layer.
+    for (const spring of this.springs) {
+      spring.step(dt, spring === this.logScale ? 0.0004 : spring === this.x || spring === this.y || spring === this.z ? 0.02 : 0.0005);
+    }
   }
 
   finish() {

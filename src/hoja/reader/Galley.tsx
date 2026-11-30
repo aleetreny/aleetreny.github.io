@@ -1,0 +1,187 @@
+// Reading is a galley proof: one long strip of paper, set in reading type,
+// fed out beside the face it belongs to. It scrolls natively (wheel, trackpad
+// inertia, keys, touch); the only ornament is a millimetre rule on its edge
+// that shows how much of the strip has been pulled through.
+
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
+import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHref, type TextLink } from '../../lib/rich-text';
+import { describeEntry, entryBySlug, faceForEntry, photoOf } from '../content/model';
+import { bi, tx, type Lang } from '../i18n';
+import './galley.css';
+
+type Read = (slug: string | null) => void;
+
+function DossierLink({ href, children, onRead }: { href: string; children: ReactNode; onRead: Read }) {
+  const slug = articleSlug(href);
+  if (slug) {
+    return entryBySlug(slug) ? <a href={`#/${faceForEntry(slug) ?? 'abierta'}/${slug}`} onClick={(event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      onRead(slug);
+    }}>{children}</a> : <>{children}</>;
+  }
+  const external = normaliseExternalHref(href);
+  return external ? <a href={external} target="_blank" rel="noreferrer">{children}</a> : <>{children}</>;
+}
+
+function InlineWords({ text, links, onRead }: { text: string; links: TextLink[]; onRead: Read }) {
+  const nodes = links.map(({ start, end, href }, index) => {
+    const before = text.slice(links[index - 1]?.end ?? 0, start);
+    return <span key={start}>{before}<DossierLink href={href} onRead={onRead}>{text.slice(start, end)}</DossierLink></span>;
+  });
+  return <>{nodes}{text.slice(links.at(-1)?.end ?? 0)}</>;
+}
+
+function localeOf(value: unknown, lang: Lang) {
+  if (typeof value === 'string') return 'es';
+  const fields = typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
+  return [lang, 'es', ...Object.keys(fields)].find((code) =>
+    typeof fields[code] === 'string' && (fields[code] as string).trim(),
+  ) ?? lang;
+}
+
+const unavailable = bi('Imagen no disponible', 'Image unavailable');
+
+function Block({ block, lang, onRead, lede = false }: { block: ContentBlock; lang: Lang; onRead: Read; lede?: boolean }) {
+  const { props } = block;
+  const items = Array.isArray(props.items) ? props.items : [];
+  switch (block.type) {
+    case 'divider':
+      return <hr />;
+    case 'image': {
+      const photo = photoOf(block, lang);
+      if (!photo.url) return null;
+      return <figure className="hg-figure">
+        <img src={photo.url} alt={photo.alt || photo.caption} loading="lazy" decoding="async"
+          onError={(event) => { event.currentTarget.hidden = true; }} />
+        <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
+        {photo.caption && <figcaption>{photo.caption}</figcaption>}
+      </figure>;
+    }
+    case 'list':
+      return <ul>{items.map((raw: unknown, i) => {
+        const text = tx(raw, lang);
+        const links = linksForLanguageAt(props.itemTextLinks, localeOf(raw, lang), i, text.length);
+        return <li key={i}><InlineWords text={text} links={links} onRead={onRead} /></li>;
+      })}</ul>;
+    case 'links':
+      return <ul className="hg-links">{items.map((item: unknown, i) => {
+        if (!Array.isArray(item) || typeof item[1] !== 'string') return null;
+        return <li key={i}><DossierLink href={item[1]} onRead={onRead}>{tx(item[0], lang)}</DossierLink></li>;
+      })}</ul>;
+    case 'text': {
+      const text = tx(props.text, lang);
+      if (!text.trim()) return null;
+      const links = linksForLanguage(props.textLinks, localeOf(props.text, lang), text.length);
+      return <p className={lede ? 'hg-lede' : undefined}><InlineWords text={text} links={links} onRead={onRead} /></p>;
+    }
+    default:
+      return null;
+  }
+}
+
+/** The millimetre rule on the strip's edge. Every tick is a real 5 mm of the
+ *  galley's length at its printed scale; the blue run is what has been read. */
+function Rule({ strip }: { strip: React.RefObject<HTMLDivElement | null> }) {
+  const [state, setState] = useState({ read: 0, length: 1 });
+  useLayoutEffect(() => {
+    const element = strip.current;
+    if (!element) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const length = Math.max(1, element.scrollHeight);
+      const read = Math.min(1, (element.scrollTop + element.clientHeight) / length);
+      setState((previous) => previous.read === read && previous.length === length ? previous : { read, length });
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    element.addEventListener('scroll', schedule, { passive: true });
+    const observer = new ResizeObserver(schedule);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => {
+      element.removeEventListener('scroll', schedule);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [strip]);
+  return <div className="hg-rule" aria-hidden="true" style={{ '--read': state.read } as React.CSSProperties}>
+    <i />
+  </div>;
+}
+
+export type GalleyProps = {
+  slug: string;
+  /** The other dossiers printed on the same face, in order, for ← →. */
+  siblings: string[];
+  /** Face code the dossier belongs to, as a running head (B2, F3…). */
+  face: string;
+  lang: Lang;
+  onRead: Read;
+  phone?: boolean;
+};
+
+export function Galley({ slug, siblings, face, lang, onRead, phone = false }: GalleyProps) {
+  const entry = entryBySlug(slug);
+  const strip = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    strip.current?.scrollTo({ top: 0 });
+    strip.current?.focus({ preventScroll: true });
+  }, [slug]);
+  if (!entry) return null;
+  return <aside className="hg-galley" data-phone={phone ? '' : undefined} aria-labelledby={titleId}
+    onKeyDown={(event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onRead(null);
+    }}>
+    <div className="hg-paper" key={slug}>
+      <Rule strip={strip} />
+      <div className="hg-strip" ref={strip} tabIndex={-1} data-native-scroll>
+        <Proof entry={entry} siblings={siblings} face={face} lang={lang} onRead={onRead} titleId={titleId} />
+      </div>
+      <button type="button" className="hg-close" onClick={() => onRead(null)}
+        aria-label={tx(bi('Cerrar la lectura', 'Close reading'), lang)}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.5" /></svg>
+      </button>
+    </div>
+  </aside>;
+}
+
+function Proof({ entry, siblings, face, lang, onRead, titleId }: {
+  entry: StoredPortfolioEntry; siblings: string[]; face: string; lang: Lang; onRead: Read; titleId: string;
+}) {
+  const { title, kicker, when, where, blocks } = describeEntry(entry, lang);
+  const index = siblings.indexOf(entry.slug);
+  const lede = blocks.find(({ type, props }) => type === 'text' && tx(props.text, lang).trim());
+  const before = index > 0 ? entryBySlug(siblings[index - 1]) : undefined;
+  const after = index >= 0 && index < siblings.length - 1 ? entryBySlug(siblings[index + 1]) : undefined;
+  return <article className="hg-proof" lang={lang}>
+    <header className="hg-head">
+      <p className="hg-kicker">
+        <code>{face}{index >= 0 ? ` · ${String(index + 1).padStart(2, '0')}/${String(siblings.length).padStart(2, '0')}` : ''}</code>
+        {kicker && <span>{kicker}</span>}
+      </p>
+      <h2 id={titleId}>{title}</h2>
+      {(when || where) && <p className="hg-meta">{when && <span>{when}</span>}{where && <span>{where}</span>}</p>}
+    </header>
+    <div className="hg-body">
+      {lede && <Block block={lede} lang={lang} onRead={onRead} lede />}
+      {blocks.filter((block) => block !== lede).map((block) => <Block key={block.id} block={block} lang={lang} onRead={onRead} />)}
+    </div>
+    <footer className="hg-foot">
+      {before ? <button type="button" onClick={() => onRead(before.slug)}>
+        <span>{tx(bi('← Anterior', '← Previous'), lang)}</span><strong>{tx(before.title, lang)}</strong>
+      </button> : <span />}
+      {after ? <button type="button" className="hg-next" onClick={() => onRead(after.slug)}>
+        <span>{tx(bi('Siguiente →', 'Next →'), lang)}</span><strong>{tx(after.title, lang)}</strong>
+      </button> : <button type="button" className="hg-next" onClick={() => onRead(null)}>
+        <span>{tx(bi('Fin del dossier', 'End of dossier'), lang)}</span><strong>{tx(bi('Volver a la hoja', 'Back to the sheet'), lang)}</strong>
+      </button>}
+    </footer>
+  </article>;
+}

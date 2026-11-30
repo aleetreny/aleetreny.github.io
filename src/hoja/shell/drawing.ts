@@ -94,7 +94,10 @@ type FaceNode = {
   shade: HTMLElement;
   creases: HTMLElement[];
   shown: boolean;
-  raster: number;
+  /** The face is its own compositor layer while it moves, so a glide never
+   *  repaints the print. `layerScale` is the scale that layer was made at. */
+  layered: boolean;
+  layerScale: number;
 };
 
 function set(element: HTMLElement, prop: keyof CSSStyleDeclaration, value: string) {
@@ -125,7 +128,8 @@ export class DesktopDrawing {
         shade: element.querySelector<HTMLElement>('.hoja-lambert')!,
         creases: [...element.querySelectorAll<HTMLElement>('.hoja-crease')],
         shown: false,
-        raster: 0,
+        layered: false,
+        layerScale: 0,
       });
     }
   }
@@ -139,17 +143,13 @@ export class DesktopDrawing {
     }
   }
 
-  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean) {
+  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId) {
     this.desk.clearRect(0, 0, viewport.w, viewport.h);
     paintDesk(this.desk, frame, camera, light);
     // An exposed fraction of a CSS pixel is caliper, painted on the desk
     // canvas. It does not need a full DOM surface raster behind the packet.
     const faces = visibleFaces(frame.surfaces, camera, { x: 0, y: 0, ...viewport }, 0.36);
     this.visible = faces;
-    const exact = camera.scale / MM;
-    // Layout zoom allocates ink at its displayed density. During a gesture we
-    // use a few raster sizes, then remove the scale from the resting matrix.
-    const raster = moving ? Math.max(0.125, Math.round(exact * 8) / 8) : exact;
     const drawn = new Set(faces.map(({ id }) => id));
     for (const [id, node] of this.faces) {
       const show = drawn.has(id);
@@ -158,28 +158,48 @@ export class DesktopDrawing {
         node.element.toggleAttribute('data-culled', !show);
         node.element.inert = !show;
       }
+      if (!show && node.layered) this.unlayer(node);
     }
 
     const creases = creaseOpacities(frame);
+    // Every face is typeset once, at 1 mm = MM px, and only ever moved as a
+    // rigid print. Its text can never reflow in the middle of a fold.
     faces.forEach(({ id, screen, shade }, i) => {
       const node = this.faces.get(id)!;
       const { element } = node;
-      if (node.raster !== raster) {
-        node.raster = raster;
-        element.style.setProperty('--raster', String(raster));
-        set(element, 'width', `${W * MM * raster}px`);
-        set(element, 'height', `${H * MM * raster}px`);
-      }
-      set(element, 'transform', flatMatrix(screen[0], screen[1], screen[3], W * MM * raster, H * MM * raster));
+      const scale = Math.hypot(screen[1].x - screen[0].x, screen[1].y - screen[0].y) / (W * MM);
+      if (moving && !reduced) {
+        // Re-raster a layer that has been enlarged a lot, once, so a glide
+        // towards a face does not arrive blurred.
+        if (node.layered && scale > node.layerScale * 1.6) this.unlayer(node);
+        else if (!node.layered) {
+          node.layered = true;
+          node.layerScale = scale;
+          element.style.willChange = 'transform';
+        }
+      } else if (node.layered) this.unlayer(node);
+      set(element, 'transform', flatMatrix(screen[0], screen[1], screen[3], W * MM, H * MM));
       set(element, 'zIndex', String(i + 1));
       set(node.shade, 'opacity', shade.toFixed(3));
+      element.toggleAttribute('data-lit', lit === id);
+      element.toggleAttribute('data-dimmed', Boolean(lit) && lit !== id);
       node.creases.forEach((crease, k) => set(crease, 'opacity', (creases.get(`${id}:${CREASE_SIDES[k]}`) ?? 0).toFixed(3)));
     });
-    this.rasterMiB = faces.length * W * H * (MM * raster * window.devicePixelRatio) ** 2 * 4 / 2 ** 20;
+    this.rasterMiB = faces.reduce((sum, { screen }) => {
+      const w = Math.hypot(screen[1].x - screen[0].x, screen[1].y - screen[0].y);
+      const h = Math.hypot(screen[3].x - screen[0].x, screen[3].y - screen[0].y);
+      return sum + w * h * window.devicePixelRatio ** 2 * 4 / 2 ** 20;
+    }, 0);
     placePopUps(this.popUps, frame, camera, faces, reduced);
     if (debug || this.debug.canvas.dataset.on !== undefined) this.debug.clearRect(0, 0, viewport.w, viewport.h);
     this.debug.canvas.toggleAttribute('data-on', debug);
     if (debug) this.drawDebug(frame, camera, light);
+  }
+
+  private unlayer(node: FaceNode) {
+    node.layered = false;
+    node.layerScale = 0;
+    node.element.style.willChange = '';
   }
 
   private drawDebug(frame: SheetFrame, camera: Projection, light: Light) {
