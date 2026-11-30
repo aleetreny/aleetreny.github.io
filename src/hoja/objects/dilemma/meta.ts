@@ -3,16 +3,16 @@ import type { ObjectMeta } from '../types';
 export const meta: ObjectMeta = {
   kind: 'dilemma',
   cluster: 'T2',
-  name: { es: 'Dos palancas', en: 'Two levers' },
-  caption: { es: 'Elige una; el trinquete fija la decisión', en: 'Pick one; the detent locks your decision' },
+  name: { es: 'Dilema iterado', en: 'Iterated dilemma' },
+  caption: { es: 'Dos palancas · juega rondas contra estrategias de Axelrod', en: 'Two levers · play rounds against Axelrod strategies' },
   info: {
     what: {
-      es: 'Dos palancas para el dilema del prisionero. Elige una y verás qué ganas en cada caso, según lo que haga la otra parte.',
-      en: 'Two levers for the prisoner’s dilemma. Pick one to see what you would gain in each case, depending on the other player’s choice.',
+      es: 'El dilema del prisionero repetido. Traicionar gana en una sola ronda, pero al repetir la partida estrategias recíprocas como ojo por ojo superan al egoísmo.',
+      en: 'The iterated prisoner’s dilemma. Defecting wins a single round, yet across repeated play reciprocal strategies like Tit-for-Tat outperform pure defection.',
     },
     how: {
-      es: 'Pulsa o tira de la palanca de cooperar o traicionar y pulsa Rearmar para elegir de nuevo.',
-      en: 'Click or pull the cooperate or betray lever, then press Re-arm to choose again.',
+      es: 'Elige rival con Estrategia, tira de cooperar o traicionar varias rondas seguidas y compara puntos en la cinta.',
+      en: 'Pick a rival with Strategy, pull cooperate or betray over several rounds and compare scores on the tape.',
     },
   },
   size: { w: 92, h: 68 },
