@@ -2,7 +2,8 @@ import { clamp, cross, dot, unit, type Basis, type Vector } from './geometry';
 
 export type PopUpSpec = {
   /** Angles from the base crease to the left and right glue lines, radians.
-   * Each angle is strictly between 0 and π/2. The classic two sum to π/2. */
+   * Each angle is strictly between 0 and π. Obtuse returns let the spine
+   * rise on the outside of an underfold while the glue stays on the panels. */
   glueAngles: readonly [left: number, right: number];
   lengthMm: number;
 };

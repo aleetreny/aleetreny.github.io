@@ -64,14 +64,14 @@ function DogEarFace({ w, h, front, back, faceId, onBookmarkChange, lang = 'es', 
   const cancelFrame = () => cancelAnimationFrame(frame.current);
 
   useLayoutEffect(() => {
-    if (!foil.current) return;
+    if (!active || !foil.current) return;
     const observer = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting; });
     observer.observe(foil.current);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame.current);
     };
-  }, []);
+  }, [active]);
   useLayoutEffect(() => {
     if (active) return;
     cancelAnimationFrame(frame.current);
@@ -216,7 +216,7 @@ function DogEarFace({ w, h, front, back, faceId, onBookmarkChange, lang = 'es', 
     settle(next);
   }
 
-  const geometry = pose && dogEarGeometry(w, h, pose.corner, pose.target);
+  const geometry = active && pose && dogEarGeometry(w, h, pose.corner, pose.target);
   const theta = pose?.theta ?? 0;
   const verso = theta >= Math.PI / 2;
   const basis = geometry && dogEarBasis(geometry.normal, theta);
@@ -276,7 +276,7 @@ function DogEarFace({ w, h, front, back, faceId, onBookmarkChange, lang = 'es', 
         </svg>
       </div>
       {flap}
-      {CORNERS.map((corner, i) => {
+      {active && CORNERS.map((corner, i) => {
         const { x, y } = cornerOf(w, h, corner);
         const kept = folds.bookmark?.corner === corner;
         const folded = pose?.corner === corner && !!geometry && theta > 0;
@@ -296,13 +296,13 @@ function DogEarFace({ w, h, front, back, faceId, onBookmarkChange, lang = 'es', 
         return (
           <span key={corner} className="hoja-fold-probe" style={{ left: x * MM, top: y * MM }}
             ref={(element) => { probes.current[i] = element; }}>
-            {active && <button type="button" className="hoja-fold-handle" data-corner={corner} aria-label={label}
+            <button type="button" className="hoja-fold-handle" data-corner={corner} aria-label={label}
               aria-pressed={kept} data-fold-lifted={folded && (!kept || theta < Math.PI - 0.001) ? '' : undefined}
               style={{ transform: marker }}
               onClick={(event) => { event.stopPropagation(); if (event.detail === 0) toggle(corner); }}
               onPointerDown={(event) => pointerDown(event, corner)} onPointerMove={pointerMove}
               onPointerUp={(event) => finish(event)} onPointerCancel={(event) => finish(event, true)}
-              onLostPointerCapture={(event) => finish(event, true)} />}
+              onLostPointerCapture={(event) => finish(event, true)} />
           </span>
         );
       })}

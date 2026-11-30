@@ -1,9 +1,11 @@
 import {
-  useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ComponentType,
+  useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType,
 } from 'react';
+import { CvPrint, printCv } from '../cv';
 import { FACES } from '../faces/registry';
 import { tx, type Lang } from '../i18n';
 import { OBJECTS, type RegisteredObject } from '../objects/registry';
+import { listBookmarks, type Bookmark } from '../physics';
 import { cellOf, type FaceId, type Side } from '../sheet/ids';
 import { ObjectLayer } from '../table/ObjectLayer';
 import { Locator, relevantSide } from './Locator';
@@ -17,10 +19,6 @@ import './shell.css';
 
 const PHONE = '(width < 720px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
-
-// The CV workstream owns the one-to-one print root. The engine branch also
-// runs against the original numbered face registry on its own.
-const printCv = import.meta.glob<(lang: Lang) => Promise<void>>('../cv/index.tsx', { eager: true, import: 'printCv' })['../cv/index.tsx'];
 
 function faceForSlug(slug: string, preferred?: FaceId) {
   if (preferred && FACES[preferred].entries.includes(slug)) return preferred;
@@ -48,12 +46,14 @@ function useMedia(query: string) {
   return useSyncExternalStore(subscribe, () => matchMedia(query).matches);
 }
 
-function fromLocation(lab: boolean) {
+type Workbench = boolean | 'f5';
+
+function fromLocation(lab: Workbench) {
   return pathOf(readRoute(lab ? new URLSearchParams(location.hash.split('?')[1]).get('at') ?? '/' : location.hash));
 }
 
-function toHash(path: string, lab: boolean) {
-  return lab ? `#/lab/engine?at=${encodeURIComponent(path)}` : `#${path}`;
+function toHash(path: string, lab: Workbench) {
+  return lab ? `#/lab/${lab === true ? 'engine' : lab}?at=${encodeURIComponent(path)}` : `#${path}`;
 }
 
 function Desk({
@@ -61,14 +61,17 @@ function Desk({
 }: { scene: Scene; art: ArtProps; reduced: boolean; onSelect: (face: FaceId) => void; path: string }) {
   const view = useRef<HTMLDivElement>(null);
   const select = useEffectEvent((face: FaceId) => onSelect(face));
-  useEffect(() => scene.connect(view.current!, (face) => select(face)), [scene]);
+  const reducedMotion = useEffectEvent(() => reduced);
+  useLayoutEffect(() => scene.connect(view.current!, (face) => select(face), reducedMotion()), [scene]);
   return (
     <div ref={view} className="hoja-desk" aria-label={art.lang === 'es' ? 'Hoja y objetos sobre la mesa' : 'Sheet and objects on the table'}>
-      <canvas data-hoja-shadow aria-hidden="true" />
-      <ObjectLayer objects={scene.objects} activities={scene.activities} table={scene.table}
-        lang={art.lang} marks={art.marks} reduced={reduced} />
-      <Paper {...art} />
-      <canvas data-hoja-debug aria-hidden="true" />
+      <div className="hoja-scene-plate">
+        <canvas data-hoja-shadow aria-hidden="true" />
+        <ObjectLayer objects={scene.objects} activities={scene.activities} table={scene.table}
+          lang={art.lang} marks={art.marks} reduced={reduced} />
+        <Paper {...art} sheet={scene.sheet} />
+        <canvas data-hoja-debug aria-hidden="true" />
+      </div>
       {reduced && !document.startViewTransition && <div key={path} className="hoja-dissolve" aria-hidden="true" />}
     </div>
   );
@@ -98,7 +101,7 @@ function Caliper({ lang }: { lang: Lang }) {
 }
 
 type LabControls = ComponentType<{ scene: Scene; lang: Lang; go: (route: string) => void }>;
-type Options = { lab?: boolean; objects?: readonly RegisteredObject[]; Controls?: LabControls };
+type Options = { lab?: Workbench; objects?: readonly RegisteredObject[]; Controls?: LabControls };
 
 type DebugBridge = {
   go(route: string): void;
@@ -106,6 +109,7 @@ type DebugBridge = {
   camera: Scene['camera'];
   table: Scene['table'];
   setTimeScale: Scene['setTimeScale'];
+  phase: Scene['getPhase'];
   metrics: Scene['metrics'];
   resetMetrics: Scene['resetMetrics'];
 };
@@ -125,11 +129,14 @@ function tourIndex(route: Route) {
 
 export default function App({ lab = false, objects = OBJECTS, Controls }: Options = {}) {
   const [navigation, setNavigation] = useState(() => ({ path: fromLocation(lab), ending: false }));
-  const [scene] = useState(() => new Scene(objects, readRoute(navigation.path), lab));
+  const [scene] = useState(() => new Scene(objects, readRoute(navigation.path), Boolean(lab)));
   const [lang, setLang] = useState(initialLanguage);
   const [sideChoice, setSideChoice] = useState<{ path: string; side: Side }>();
   const [visited, setVisited] = useState(() => new Set<FaceId>(['A1', routeFace(readRoute(navigation.path)) ?? 'A1']));
   const [mobileFace, setMobileFace] = useState<FaceId>();
+  const [bookmarks, setBookmarks] = useState(() => new Map(listBookmarks().map((mark) => [mark.faceId, mark])));
+  const [weightless, setWeightless] = useState(false);
+  const [answer, setAnswer] = useState(false);
   const phone = useMedia(PHONE);
   const reduced = useMedia(REDUCED);
   const light = useSyncExternalStore(scene.table.subscribe, () => scene.table.light);
@@ -151,6 +158,14 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const mobileIndex = useRef<HTMLDetailsElement>(null);
   const urlPath = useRef(path);
 
+  const onBookmark = useCallback((face: FaceId, mark: Bookmark | null) => {
+    setBookmarks((previous) => {
+      const next = new Map(previous);
+      if (mark) next.set(face, mark);
+      else next.delete(face);
+      return next;
+    });
+  }, []);
   const visit = useCallback((face: FaceId | undefined) => {
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
   }, []);
@@ -197,13 +212,23 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = lang === 'es' ? 'Alejandro Treny Ortega · Una hoja' : 'Alejandro Treny Ortega · One sheet';
     scene.setLang(lang);
     try { localStorage.setItem('una-hoja-lang', lang); } catch { /* Optional storage. */ }
   }, [lang, scene]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     scene.configure(readRoute(path), ending, phone, reduced);
   }, [scene, path, ending, phone, reduced]);
+
+  useEffect(() => {
+    scene.setGravity(weightless);
+  }, [scene, weightless, reduced]);
+
+  useEffect(() => scene.table.on('custom', ({ name }) => {
+    if (name === 'gravity-off' || name === 'gravity-on') setWeightless(name === 'gravity-off');
+    if (name === 'answer-42') setAnswer(true);
+  }), [scene]);
 
   useEffect(() => scene.table.on('suggest', ({ target }) => {
     const face = target.slug ? faceForSlug(target.slug, target.face) : target.face;
@@ -214,6 +239,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     const bridge: DebugBridge = {
       go, sheet: scene.sheet, camera: scene.camera, table: scene.table,
       setTimeScale: scene.setTimeScale, metrics: scene.metrics, resetMetrics: scene.resetMetrics,
+      phase: scene.getPhase,
     };
     window.__hoja = bridge;
     return () => { if (window.__hoja === bridge) delete window.__hoja; };
@@ -257,8 +283,12 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const keyboard = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('input, textarea, select, [contenteditable], [data-object], [data-object-grab], .engine-controls')) return;
     const key = event.key.toLowerCase();
+    if (key === 'escape' && scene.dismissInspection()) {
+      event.preventDefault();
+      return;
+    }
+    if (target?.closest('input, textarea, select, [contenteditable], [data-object], [data-object-grab], .engine-controls')) return;
     if (key === 'escape') close();
     else if (key === 'f') turn();
     else if (key === 'c') go('/cv');
@@ -275,12 +305,14 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     return () => window.removeEventListener('keydown', keydown);
   }, []);
 
+  const onRead = useCallback((id: FaceId, slug: string | null) =>
+    go(facePath(slug ? faceForSlug(slug, id) ?? id : id, slug)), [go]);
+  const onGo = useCallback((id: FaceId) => go(facePath(id)), [go]);
   const art: ArtProps = {
-    lang, light, marks, selected: displayed ? selected : undefined,
-    state: !displayed || !selected ? 'rest' : reading ? 'reading' : 'focus',
+    lang, light, marks, selected: displayed ? active : undefined,
+    state: !displayed || !active ? 'rest' : reading ? 'reading' : 'focus',
     reading: displayed ? reading : null,
-    onRead: (id, slug) => go(facePath(slug ? faceForSlug(slug, id) ?? id : id, slug)),
-    onGo: chooseFace,
+    onRead, onGo, onBookmark,
   };
   const actions = (
     <>
@@ -289,7 +321,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       <button type="button" className="hoja-control" onClick={turn}>{es ? 'Dar la vuelta' : 'Turn over'}</button>
       {route.kind === 'cv' ? (
         <button type="button" className="hoja-control hoja-cv"
-          onClick={() => { if (printCv) void printCv(lang); else window.print(); }}>{es ? 'Imprimir' : 'Print'}</button>
+          onClick={() => { void printCv(lang); }}>{es ? 'Imprimir' : 'Print'}</button>
       ) : (
         <button type="button" className="hoja-control hoja-cv" onClick={() => go('/cv')}>{es ? 'Plegar en CV' : 'Fold to CV'}</button>
       )}
@@ -300,19 +332,22 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         <button type="button" className="hoja-control" onClick={scene.tidy}>{es ? 'Ordenar' : 'Tidy'}</button>
       )}
       <button type="button" className="hoja-control hoja-uv" aria-pressed={light === 'uv'}
-        title={es ? 'Luz ultravioleta' : 'Ultraviolet light'} onClick={() => scene.table.setLight(light === 'day' ? 'uv' : 'day')}>UV</button>
+        aria-label={es ? 'Luz ultravioleta' : 'Ultraviolet light'}
+        onClick={() => scene.table.setLight(light === 'day' ? 'uv' : 'day')}>UV</button>
     </>
   );
   const locator = (
     <Locator lang={lang} current={active} side={side} setSide={(side) => setSideChoice({ path, side })}
-      visited={visited} go={chooseFace} />
+      visited={visited} bookmarks={bookmarks} go={chooseFace} />
   );
 
   return (
-    <main className="hoja-app" data-light={light} data-route={route.kind}
+    <main className="hoja-app" data-light={light} data-route={route.kind} data-weightless={weightless ? '' : undefined}
       data-reading={reading ? '' : undefined} data-hoja-format={formatOf(route)}>
+      <CvPrint lang={lang} />
       {phone
-        ? <Phone scene={scene} art={art} route={route} reduced={reduced} ending={ending} lang={lang} onActive={onMobileFace} close={close} />
+        ? <Phone scene={scene} art={art} route={route} reduced={reduced} ending={ending} lang={lang}
+            onActive={onMobileFace} close={close} foldCv={() => go('/cv')} />
         : <Desk scene={scene} art={art} reduced={reduced} path={path}
             onSelect={(face) => route.kind === 'packet' ? unfold() : face !== selected && chooseFace(face)} />}
       <header className="hoja-head" inert={phone && !!reading}>
@@ -334,7 +369,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
                 <path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" strokeWidth="1.25" />
               </svg>
             </summary>
-            <nav>{actions}</nav>
+            <nav aria-label={es ? 'Acciones de la hoja' : 'Sheet actions'}>{actions}</nav>
           </details>
         )}
       </header>
@@ -362,6 +397,9 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </nav>
       </footer>
       <aside className="hoja-hud" aria-label={es ? 'Medidas y escala' : 'Measurements and scale'}>
+        <output className="hoja-answer" aria-live="polite">
+          {answer && <span title={es ? 'La respuesta de la calculadora' : 'The calculator’s answer'}>→ 42</span>}
+        </output>
         {!phone && route.kind === 'packet' && <Caliper lang={lang} />}
         <div className="hoja-format">
           <strong>{phone && active ? active : formatOf(route)}</strong>

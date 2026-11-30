@@ -1,17 +1,15 @@
 import { geoGraticule, geoPath } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
-import atlas from 'world-atlas/countries-50m.json';
+import atlasUrl from 'world-atlas/countries-50m.json?url';
 import { INK, SHEET } from '../tokens';
 import { boxAt, clearOfCrease } from './geometry';
 import { maps, regions } from './geography';
 import { frame, nearestEdge, stampTiles } from './layout';
 
-const land = feature(atlas, atlas.objects.land);
-const borders = mesh(atlas, atlas.objects.countries, (a, b) => a !== b);
 const n = (value: number) => value.toFixed(3);
 const rect = ({ x, y, w, h }: typeof frame) => `x="${x}" y="${y}" width="${w}" height="${h}"`;
 
-const mapsSvg = regions.map((region) => {
+const drawMaps = (land: object, borders: object) => regions.map((region) => {
   const { projection, frame, step } = maps[region];
   const path = geoPath(projection);
   const graticule = geoGraticule().stepMajor([step, step]).stepMinor([step, step]);
@@ -39,15 +37,28 @@ const leaders = stampTiles.map(({ origin, point, label }) => {
 
 // One vector plate, shared by the 16 background crops. There is no duplicate
 // geographic SVG in the DOM. All text, controls, and photos remain live.
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">
+const artwork = (geography: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SHEET.w} ${SHEET.h}">
   <defs>
     <pattern id="dots" width="1.4" height="1.4" patternUnits="userSpaceOnUse">
       <circle cx=".7" cy=".7" r=".36" fill="${INK.blue}" opacity=".78" />
     </pattern>
   </defs>
-  ${mapsSvg}
+  ${geography}
   <rect ${rect(frame)} fill="none" stroke="${INK.navy}" stroke-width=".3" />
   ${leaders}
 </svg>`;
 
-export const plate = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+export async function preparePosterPlate() {
+  const response = await fetch(atlasUrl);
+  if (!response.ok) throw new Error('Poster atlas unavailable');
+  const atlas = await response.json() as { objects: { land: object; countries: object } };
+  const land = feature(atlas, atlas.objects.land);
+  const borders = mesh(atlas, atlas.objects.countries, (a, b) => a !== b);
+  const svg = artwork(drawMaps(land, borders));
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  // Decode before showing the first face. Every crop then shares one image.
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  document.documentElement.style.setProperty('--hoja-poster-plate', `url("${url}")`);
+}

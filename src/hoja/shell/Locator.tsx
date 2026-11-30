@@ -1,5 +1,6 @@
 import { foldPlan, HINGES, PANELS } from '../engine/folding';
 import { type Lang } from '../i18n';
+import type { Bookmark } from '../physics';
 import { cellOf, RECTO_FACES, VERSO_FACES, type FaceId, type Side } from '../sheet/ids';
 import { faceLabel, titleOf } from './routes';
 
@@ -16,13 +17,14 @@ const creases = foldPlan(0, 'recto').steps.flatMap(({ joints }) => HINGES.flatMa
 }));
 
 export function Locator({
-  lang, current, side, setSide, visited, go,
+  lang, current, side, setSide, visited, bookmarks, go,
 }: {
   lang: Lang;
   current?: FaceId;
   side: Side;
   setSide: (side: Side) => void;
   visited: ReadonlySet<FaceId>;
+  bookmarks: ReadonlyMap<FaceId, Bookmark>;
   go: (id: FaceId) => void;
 }) {
   const es = lang === 'es';
@@ -35,7 +37,8 @@ export function Locator({
       <div className="hoja-diagram">
         {(side === 'recto' ? RECTO_FACES : VERSO_FACES).map((id) => (
           <button key={id} type="button" aria-current={current === id ? 'location' : undefined}
-            aria-label={faceLabel(id, lang)}
+            aria-label={faceLabel(id, lang) + (bookmarks.has(id) ? es ? ', con marca' : ', bookmarked' : '')}
+            data-bookmark={bookmarks.get(id)?.corner}
             title={titleOf(id, lang)} data-visited={visited.has(id) ? '' : undefined}
             onClick={() => go(id)}>
             {id}

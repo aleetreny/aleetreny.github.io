@@ -80,10 +80,14 @@ export class ObjectPositions {
   }
 
   step(dt: number) {
-    for (const { x, y } of this.entries.values()) {
+    const moved = new Set<string>();
+    for (const [kind, { x, y }] of this.entries) {
+      if (!x.moving && !y.moving) continue;
       x.step(dt, 0.005);
       y.step(dt, 0.005);
+      moved.add(kind);
     }
+    return moved;
   }
 
   move(kind: string, at: Vec2) {

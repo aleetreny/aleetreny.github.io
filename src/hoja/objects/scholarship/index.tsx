@@ -335,6 +335,8 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
             : 'C6 envelope (162 × 114 mm) sealed with ultramarine wax. Press to open.'
       }
       data-scholarship-open={isOpen ? 'true' : 'false'}
+      data-table-detail={isOpen ? `0 -32 ${ENV_W} ${32 + envelopeKinematics(1).sheetCenterTopMm + 2 * PANEL_H}` : undefined}
+      data-table-lifted={showLetter ? '' : undefined}
       onKeyDown={handleKeyDown}
       style={{
         position: 'relative',

@@ -1,15 +1,19 @@
 import { Camera, open, Sheet, type Projection, type SheetFrame } from '../engine';
 import { area, bounds, intersection, overlaps, rectQuad, union, vec, winding, type Quad, type Vec3 } from '../engine/geometry';
 import { hitFaces } from '../engine/projection';
+import { clamp, Spring } from '../engine/spring';
 import type { Lang } from '../i18n';
+import { shadowOffset } from '../objects/kit/shadow';
 import type { RegisteredObject } from '../objects/registry';
 import type { FaceId } from '../sheet/ids';
+import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
 import { ObjectPositions, tableBounds } from '../table/layout';
 import { ObjectActivity } from '../table/ObjectLayer';
 import { createTable, type SplatSurface } from '../table/services';
 import type { Light, Rect, Vec2 } from '../table/types';
-import { MM, TABLE_GRID } from '../tokens';
+import { MM, SPRING, TABLE_GRID } from '../tokens';
 import { DesktopDrawing, flatMatrix } from './drawing';
+import { aheadOf, readChrome } from './framing';
 import { configuration, faceLabel, pathOf, routeFace, titleOf, type Route } from './routes';
 
 type ShellPointer = Vec2 & { id: number };
@@ -23,8 +27,11 @@ type PointerGesture = {
 };
 
 type DesktopMount = {
-  plane: HTMLElement;
+  ink: HTMLElement;
+  plate: HTMLElement;
   nodes: Map<string, HTMLElement>;
+  stage: Rect;
+  corners: Rect[];
   scale: HTMLElement | null;
   faceCode: HTMLElement | null;
   coordinates: HTMLElement | null;
@@ -41,8 +48,22 @@ function statistics(samples: number[]): FrameStats {
   return { median: sorted[Math.floor(sorted.length * 0.5)] ?? 0, p95: sorted[Math.floor(sorted.length * 0.95)] ?? 0, max: sorted.at(-1) ?? 0 };
 }
 
+function writeText(element: HTMLElement, text: string) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function platePose(base: Projection, live: Projection) {
+  const from = base.project(vec());
+  const to = live.project(vec());
+  const scale = live.scale / base.scale;
+  const x = to.x - from.x * scale;
+  const y = to.y - from.y * scale;
+  return { scale, x, y, transform: `translate3d(${x}px,${y}px,0) scale(${scale})` };
+}
+
 export class Scene {
   readonly camera = new Camera();
+  private readonly pullBackCamera = new Camera();
   readonly sheet: Sheet;
   readonly positions: ObjectPositions;
   readonly activities: Map<string, ObjectActivity>;
@@ -51,19 +72,22 @@ export class Scene {
   private route: Route;
   private ending: 'open' | 'flip' | 'pull' | undefined;
   private dwell = 0;
-  private mountCount = 0;
   private lang: Lang = 'es';
   private ready = '';
   private readonly watchers = new Set<() => void>();
   private manual = false;
+  private inspection: { kind: string; box: Rect } | undefined;
+  private dragging: string | undefined;
+  private readonly lift = new Spring(0, SPRING.settle, true);
+  private drift = 0;
+  private readonly tableFrame: Rect;
   private reduced = false;
   private debug = false;
   private timeScale = 1;
   private raf = 0;
   private last = 0;
+  private lastHud = 0;
   private pointer: Vec2 | undefined;
-  private lastScaleNotice = 0;
-  private lastObjectPaint = new Map<string, string>();
   private objectFramePending = false;
   private readonly deltaSamples: number[] = [];
   private readonly workSamples: number[] = [];
@@ -75,6 +99,7 @@ export class Scene {
     this.sheet = new Sheet(this.camera, configuration(initial));
     if (initial.kind === 'packet') this.sheet.arrive();
     this.positions = new ObjectPositions(objects.map(({ meta }) => meta));
+    this.tableFrame = tableBounds(this.positions.layout);
     this.activities = new Map(objects.map(({ meta }) => [meta.kind, new ObjectActivity()]));
     this.table = createTable({
       resolve: (at) => this.resolve(at),
@@ -102,6 +127,7 @@ export class Scene {
   setPhoneView(view?: Rect) { this.phoneView = view; }
 
   getReady = () => this.ready;
+  getPhase = () => this.ending ?? (this.sheet.settled ? 'rest' : 'fold');
   subscribeReady = (fn: () => void) => {
     this.watchers.add(fn);
     return () => { this.watchers.delete(fn); };
@@ -118,9 +144,11 @@ export class Scene {
     const initial = this.ready === '' && !changed && !showEnding;
     const sameFace = routeFace(this.route) === routeFace(route) && this.route.kind === route.kind;
     this.reduced = reduced;
+    if (reduced) this.lift.set(0);
     this.route = route;
     if (changed || showEnding) {
       if (!sameFace) this.manual = false;
+      this.inspection = undefined;
       this.ending = showEnding && !phone && !reduced ? 'open' : undefined;
       this.dwell = 0;
       this.sheet.setTarget(this.ending ? open('recto') : configuration(route));
@@ -151,13 +179,27 @@ export class Scene {
     this.positions.tidy(this.reduced);
     this.objectFramePending = true;
     this.manual = false;
+    this.inspection = undefined;
     this.wake();
   };
 
   reframe = () => {
     this.manual = false;
+    this.inspection = undefined;
     this.wake();
   };
+
+  dismissInspection() {
+    if (!this.inspection) return false;
+    this.reframe();
+    return true;
+  }
+
+  setGravity(weightless: boolean) {
+    this.lift.target = weightless && !this.reduced ? 1 : 0;
+    this.objectFramePending = true;
+    this.wake();
+  }
 
   resetMetrics = () => {
     this.deltaSamples.length = 0;
@@ -182,6 +224,7 @@ export class Scene {
 
   private advanceEnding(dt: number) {
     if (!this.ending || !this.sheet.settled) return;
+    if (this.ending !== 'pull' && Math.abs(this.camera.logScale.target - this.camera.logScale.value) > 0.025) return;
     this.dwell += dt;
     if (this.ending === 'open' && this.dwell > 0.42) {
       this.ending = 'flip';
@@ -196,20 +239,49 @@ export class Scene {
   }
 
   private frameCamera() {
-    const moving = !this.sheet.settled;
     const { height, bounds: current } = this.sheet.frame;
     const arc = this.sheet.movement;
-    const above = arc ? Math.sin(arc.angle) : 0.16;
+    if (this.inspection) {
+      if (this.dragging) return;
+      const { kind, box } = this.inspection;
+      const { x, y } = this.positions.rect(kind)!;
+      this.camera.frame({ ...box, x: x + box.x, y: y + box.y }, {
+        margin: 32, zoom: kind === 'camera' ? 2 : 3.6,
+      });
+      return;
+    }
     const tabletop = this.route.kind === 'table' && (!this.ending || this.ending === 'pull');
-    const frame = tabletop ? tableBounds(this.positions.layout)
-      : moving ? union(this.sheet.sweptBounds, current) : current;
+    const above = arc ? Math.sin(arc.angle) : 0;
+    const lead = arc?.kind === 'turn' ? 1 : arc?.closing ? 0.4 * above : 0.85;
+    const frame = tabletop ? this.tableFrame : arc
+      ? aheadOf(current, union(this.sheet.sweptBounds, current), lead) : current;
     this.camera.frame(frame, {
-      height: moving ? height * 0.64 : height / 2,
-      margin: tabletop ? 15 : 27,
+      height: arc ? height * 0.58 : height / 2,
+      margin: tabletop ? 14 : this.route.kind === 'packet' && !arc ? 32 : 16 + 26 * above,
       zoom: 3.6,
-      pitch: moving ? 0.06 + 0.11 * above : 0,
-      lean: moving ? (arc?.axis === 'y' ? -0.12 - 0.075 * above : -0.04) : 0,
+      pitch: arc ? 0.19 * above : 0,
+      lean: arc ? (arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
     });
+  }
+
+  private drawPullBack(desk: DesktopMount, live: Projection) {
+    const settled = this.sheet.settled;
+    const enabled = !this.manual && !this.reduced && !this.inspection && settled
+      && (this.ending === 'flip' || this.ending === 'pull');
+    desk.plate.toggleAttribute('data-pull-back', enabled);
+    if (!enabled) {
+      if (desk.plate.style.transform) desk.plate.style.transform = '';
+      return { projection: live, scale: 1, x: 0, y: 0, enabled };
+    }
+    // With the turnover finished, the paper, lamplight and rails share a
+    // single camera plane. Paint at the table's final scale during the
+    // poster hold, then move that plate without repainting each item.
+    this.pullBackCamera.resize(this.camera.viewport, this.camera.insets);
+    this.pullBackCamera.frame(this.tableFrame, { margin: 14, height: this.sheet.frame.height / 2 });
+    const projection = this.pullBackCamera.projection(true);
+    const { transform, ...pose } = platePose(projection, live);
+    if (desk.plate.style.transform !== transform) desk.plate.style.transform = transform;
+    return { projection, ...pose, enabled };
   }
 
   private tick = (now: number) => {
@@ -221,47 +293,45 @@ export class Scene {
     const dt = Math.min(elapsed / 1000, 0.048) * this.timeScale;
     const movingBefore = this.camera.moving || !this.sheet.settled || this.positions.moving || Boolean(this.ending);
     this.sheet.step(dt);
-    this.positions.step(dt);
+    const objectsMoving = this.positions.moving;
+    const moved = objectsMoving ? this.positions.step(dt) : undefined;
+    const floating = this.lift.target !== 0 || this.lift.moving;
+    if (floating) {
+      this.lift.step(dt, 0.002);
+      this.drift += dt;
+    }
     this.advanceEnding(dt);
     if (!this.manual) this.frameCamera();
     if (this.reduced) this.camera.finish();
-    this.camera.step(dt);
-    const moving = this.camera.moving || !this.sheet.settled;
-    const projection = this.camera.projection();
-    const { viewport } = this.camera;
+    this.camera.step(this.ending === 'pull' ? elapsed / 1000 * this.timeScale : dt);
     const pose = this.sheet.frame;
-    const cameraKey = `${viewport.w},${viewport.h},${this.camera.x.value},${this.camera.y.value},${this.camera.z.value},${this.camera.pxPerMm},${this.camera.pitch.value},${this.camera.lean.value}`;
+    if (!this.manual && !this.inspection && this.sheet.movement) {
+      this.camera.keepInView(pose.panels.flatMap(({ top, bottom }) => [...top, ...bottom]), 5);
+    }
+    const moving = this.camera.moving || !this.sheet.settled;
+    const live = this.camera.projection();
+    const plate = this.drawPullBack(desk, live);
+    const { projection } = plate;
+    const { viewport } = this.camera;
+    const cameraKey = `${viewport.w},${viewport.h},${projection.screen.x},${projection.screen.y},${projection.centre.x},${projection.centre.y},${projection.centre.z},${projection.scale},${projection.right.z},${projection.down.z},${plate.enabled}`;
     const light = this.table.light;
-    const motion = moving && this.timeScale > 0;
+    const motion = !plate.enabled && moving && this.timeScale > 0;
     const previous = desk.previous;
     if (pose !== previous?.frame || cameraKey !== previous.camera || light !== previous.light || motion !== previous.motion || this.debug !== previous.debug) {
-      desk.paper.draw(pose, projection, viewport, light, motion, this.debug);
+      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced);
       desk.previous = { frame: pose, camera: cameraKey, light, motion, debug: this.debug };
     }
 
-    const at = projection.project(vec());
-    const m = flatMatrix(at, projection.project(vec(1)), projection.project(vec(0, 1)), MM);
-    if (desk.plane.style.transform !== m) desk.plane.style.transform = m;
-    if (desk.previous !== previous || this.positions.moving || this.objectFramePending) {
-      this.placeObjects(projection, now, moving);
-      this.objectFramePending = this.positions.moving;
+    if (desk.previous !== previous || floating || this.objectFramePending) {
+      this.placeObjects(projection, moving || plate.enabled);
+      this.objectFramePending = false;
+    } else if (moved?.size) {
+      this.placeObjects(projection, moving || plate.enabled, moved);
     }
 
-    if (desk.scale) desk.scale.textContent = `1 : ${this.camera.scaleRatio.toFixed(2)}`;
-    if (desk.coordinates) {
-      const point = this.pointer && projection.table(this.pointer);
-      desk.coordinates.textContent = point ? `X ${point.x.toFixed(1)}   Y ${point.y.toFixed(1)} mm` : 'X —   Y — mm';
-    }
-    if (desk.faceCode) {
-      const face = (this.pointer && hitFaces(desk.paper.visible, this.pointer)?.faceId) ?? routeFace(this.route);
-      const verso = this.route.kind === 'table' || this.route.kind === 'verso';
-      desk.faceCode.textContent = face ? faceLabel(face, this.lang) :
-        verso ? (this.lang === 'es' ? 'Reverso' : 'Verso') : (this.lang === 'es' ? 'Anverso' : 'Recto');
-    }
-    if (desk.ruler && desk.rulerLabel) {
-      const length = this.camera.pxPerMm > 1.6 ? 30 : this.camera.pxPerMm > 0.8 ? 50 : 100;
-      desk.ruler.style.width = `${length * this.camera.pxPerMm}px`;
-      desk.rulerLabel.textContent = `${length} mm`;
+    if (!plate.enabled || now - this.lastHud >= 80) {
+      this.paintHud(desk, live, plate);
+      this.lastHud = now;
     }
     if (!this.ending && this.sheet.settled) this.setReady(pathOf(this.route));
 
@@ -272,7 +342,7 @@ export class Scene {
       if (this.workSamples.length > 1200) this.workSamples.shift();
       this.peakRaster = Math.max(this.peakRaster, desk.paper.rasterMiB);
     }
-    if ((moving || this.positions.moving || this.ending) && this.timeScale > 0) {
+    if ((moving || objectsMoving || floating || this.ending) && this.timeScale > 0 && !document.hidden) {
       this.last = now;
       this.wake();
     } else {
@@ -280,73 +350,155 @@ export class Scene {
     }
   };
 
-  private placeObjects(projection: Projection, now: number, moving: boolean) {
-    if (!this.desk || !this.objects.length) return;
-    const viewport = { x: 0, y: 0, ...this.camera.viewport };
-    const view = rectQuad(viewport);
-    const mayUpdateScale = !moving || now - this.lastScaleNotice >= 100;
-    if (mayUpdateScale) this.lastScaleNotice = now;
-    const zoom = moving ? Math.round(this.camera.pxPerMm * 16) / 16 : this.camera.pxPerMm;
-    for (const { meta } of this.objects) {
-      const rect = this.positions.rect(meta.kind)!;
-      const el = this.desk.nodes.get(meta.kind)!;
-      const transform = `translate(${(rect.x * MM).toFixed(3)}px,${(rect.y * MM).toFixed(3)}px)`;
-      if (this.lastObjectPaint.get(meta.kind) !== transform) {
-        el.style.transform = transform;
-        this.lastObjectPaint.set(meta.kind, transform);
-      }
-      const shape = winding(rectQuad(rect).map(({ x, y }) => projection.project(vec(x, y))) as Quad<Vec3>);
-      const screen = bounds(shape);
-      const inView = !document.hidden && overlaps(viewport, screen) && area(intersection(shape, view)) > 1e-6;
-      const uncovered = inView && !this.desk.paper.visible.some((face) =>
-        overlaps(screen, face.bounds) && area(intersection(shape, face.polygon)) > 1e-6);
-      el.toggleAttribute('data-offscreen', !inView);
-      if (!inView && this.activities.get(meta.kind)!.get().active === false) continue;
-      el.style.setProperty('--object-grab-scale', String(MM / this.camera.pxPerMm));
-      const activity = this.activities.get(meta.kind)!;
-      activity.set({ active: uncovered, pxPerMm: mayUpdateScale ? zoom : activity.get().pxPerMm });
+  private paintHud(desk: DesktopMount, live: Projection, plate: { x: number; y: number; scale: number }) {
+    if (desk.scale) writeText(desk.scale, `1 : ${this.camera.scaleRatio.toFixed(2)}`);
+    if (desk.coordinates) {
+      const point = this.pointer && live.table(this.pointer);
+      writeText(desk.coordinates, point ? `X ${point.x.toFixed(1)}   Y ${point.y.toFixed(1)} mm` : 'X —   Y — mm');
+    }
+    if (desk.faceCode) {
+      const cursor = this.pointer && { x: (this.pointer.x - plate.x) / plate.scale, y: (this.pointer.y - plate.y) / plate.scale };
+      const face = (cursor && hitFaces(desk.paper.visible, cursor)?.faceId) ?? routeFace(this.route);
+      const verso = this.route.kind === 'table' || this.route.kind === 'verso';
+      writeText(desk.faceCode, face ? faceLabel(face, this.lang) :
+        verso ? (this.lang === 'es' ? 'Reverso' : 'Verso') : (this.lang === 'es' ? 'Anverso' : 'Recto'));
+    }
+    if (desk.ruler && desk.rulerLabel) {
+      const length = [100, 50, 30, 20, 10, 5].find((mm) => mm * this.camera.pxPerMm <= 78) ?? 5;
+      const scale = `scaleX(${(length * this.camera.pxPerMm / 78).toFixed(4)})`;
+      if (desk.ruler.style.transform !== scale) desk.ruler.style.transform = scale;
+      writeText(desk.rulerLabel, `${length} mm`);
     }
   }
 
-  connect(root: HTMLElement, select: (face: FaceId) => void) {
-    this.desk = {
+  private placeObjects(projection: Projection, moving: boolean, only?: ReadonlySet<string>) {
+    const desk = this.desk!;
+    const origin = projection.project(vec());
+    const right = projection.project(vec(1));
+    const down = projection.project(vec(0, 1));
+    const plane = flatMatrix(origin, right, down, MM);
+    if (desk.ink.style.transform !== plane) desk.ink.style.transform = plane;
+
+    const flying = clamp(this.lift.value);
+    const zoom = Math.max(0.25, Math.ceil(this.camera.pxPerMm * 4) / 4);
+    const settle = this.route.kind === 'table' && !this.ending;
+    for (const [i, { meta }] of this.objects.entries()) {
+      if (only && !only.has(meta.kind)) continue;
+      const el = desk.nodes.get(meta.kind)!;
+      const activity = this.activities.get(meta.kind)!;
+      const rect = this.positions.rect(meta.kind)!;
+      const raised = this.inspection?.kind === meta.kind || this.dragging === meta.kind;
+      const phase = i * 2.39996 + this.drift * 1.25;
+      const h = flying * (9 + 4 * Math.sin(phase));
+      const turn = flying * 0.052 * Math.cos(phase * 1.17);
+      const x = rect.x + 8 * flying * Math.cos(phase);
+      const y = rect.y + 6 * flying * Math.sin(phase * 0.8) - h * 0.34;
+      const detail = this.inspection?.kind === meta.kind ? this.inspection.box : undefined;
+      const footprint = detail ? { ...detail, x: x + detail.x, y: y + detail.y } : { ...rect, x, y };
+      const shape = rectQuad(footprint).map((p) => projection.project(vec(p.x, p.y, h))) as Quad<Vec3>;
+      const screen = bounds(shape);
+      const caption = bounds(rectQuad({ x, y, w: Math.max(40, rect.w), h: rect.h + 17 })
+        .map((p) => projection.project(vec(p.x, p.y, h))));
+      const painted = union(screen, caption);
+      const cropped = !raised && !this.manual && !settle && (
+        painted.y < desk.stage.y + 4 || painted.y + painted.h > desk.stage.y + desk.stage.h - 4
+        || painted.x < 4 || painted.x + painted.w > desk.stage.w - 4
+        || desk.corners.some((corner) => overlaps(painted, corner, 5))
+      );
+      const inView = !cropped && overlaps(desk.stage, painted);
+      el.toggleAttribute('data-offscreen', !inView);
+      el.toggleAttribute('data-raised', raised);
+      if (!inView) {
+        if (activity.get().visible) activity.set({ ...activity.get(), visible: false, active: false });
+        continue;
+      }
+
+      const at = projection.project(vec(x, y, h));
+      const dx = vec(at.x + right.x - origin.x, at.y + right.y - origin.y);
+      const dy = vec(at.x + down.x - origin.x, at.y + down.y - origin.y);
+      const transform = flatMatrix(at, dx, dy, MM) + (flying ? ` rotate(${turn.toFixed(4)}rad)` : '');
+      if (el.style.transform !== transform) el.style.transform = transform;
+      el.toggleAttribute('data-floating', flying > 0);
+      if (flying) {
+        const shadow = shadowOffset(h);
+        el.style.setProperty('--float-shadow', `${shadow.dx * MM}px ${shadow.dy * MM}px ${shadow.blur * MM}px`);
+      }
+
+      const covered = !raised && desk.paper.visible.some((face) =>
+        overlaps(screen, face.bounds) && area(intersection(winding(shape), face.polygon)) > 1e-6);
+      const visible = !covered;
+      const active = visible && !document.hidden && (!moving || raised);
+      const pxPerMm = moving ? activity.get().pxPerMm : zoom;
+      if (activity.get().pxPerMm !== pxPerMm || !activity.get().visible) {
+        el.style.setProperty('--object-grab-scale', String(MM / this.camera.pxPerMm));
+      }
+      activity.set({ active, visible, pxPerMm });
+    }
+  }
+
+  connect(root: HTMLElement, select: (face: FaceId) => void, reduced: boolean) {
+    this.reduced = reduced;
+    if (reduced) this.sheet.finish();
+    const chrome = readChrome(root);
+    const desk: DesktopMount = this.desk = {
       paper: new DesktopDrawing(root),
-      plane: root.querySelector('[data-table-plane]')!,
+      plate: root.querySelector<HTMLElement>('.hoja-scene-plate')!,
+      ink: root.querySelector<HTMLElement>('.hoja-table-ink')!,
       nodes: new Map([...root.querySelectorAll<HTMLElement>('[data-table-object]')].map((node) => [node.dataset.tableObject!, node])),
-      scale: root.parentElement?.querySelector('[data-hoja-scale]') ?? null,
-      faceCode: root.parentElement?.querySelector('[data-hoja-face-code]') ?? null,
-      coordinates: root.parentElement?.querySelector('[data-hoja-coordinates]') ?? null,
-      ruler: root.parentElement?.querySelector('[data-hoja-ruler]') ?? null,
-      rulerLabel: root.parentElement?.querySelector('[data-hoja-ruler-label]') ?? null,
+      stage: { x: 0, y: 0, w: 0, h: 0 },
+      corners: [] as Rect[],
+      scale: root.parentElement?.querySelector('[data-hoja-scale]') as HTMLElement | null,
+      faceCode: root.parentElement?.querySelector('[data-hoja-face-code]') as HTMLElement | null,
+      coordinates: root.parentElement?.querySelector('[data-hoja-coordinates]') as HTMLElement | null,
+      ruler: root.parentElement?.querySelector('[data-hoja-ruler]') as HTMLElement | null,
+      rulerLabel: root.parentElement?.querySelector('[data-hoja-ruler-label]') as HTMLElement | null,
     };
     this.phoneView = undefined;
-    this.lastObjectPaint.clear();
     this.objectFramePending = true;
     const resize = () => {
-      const w = root.clientWidth;
-      const h = root.clientHeight;
-      if (!w || !h || !this.desk) return;
-      if (w === this.camera.viewport.w && h === this.camera.viewport.h && initialized) return;
-      this.camera.resize({ w, h }, {
-        left: w > 1040 ? 205 : 58, right: w > 1040 ? 139 : 50, top: h > 700 ? 93 : 76, bottom: h > 700 ? 118 : 102,
-      });
-      this.desk.paper.resize({ w, h });
-      if (!initialized) {
+      const { w, h, insets, stage, corners } = chrome.measure();
+      if (!w || !h) return;
+      desk.stage = stage;
+      desk.corners = corners;
+      const first = !initialized;
+      if (first || w !== this.camera.viewport.w || h !== this.camera.viewport.h) desk.paper.resize({ w, h });
+      this.camera.resize({ w, h }, insets);
+      if (first) {
         this.frameCamera();
         this.camera.finish();
-        if (!this.reduced && this.mountCount === 0 && this.route.kind === 'packet') {
-          this.camera.logScale.value -= 0.09;
-          this.camera.pitch.value = 0.09;
+        if (!this.reduced && !this.ready && this.route.kind === 'packet' && !this.sheet.settled) {
+          this.camera.logScale.value -= 0.14;
+          this.camera.pitch.value = 0.075;
         }
       }
       initialized = true;
+      this.objectFramePending = true;
       this.wake();
     };
     let initialized = false;
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(root);
-    this.mountCount++;
+    chrome.elements.forEach((node) => observer.observe(node));
+
+    const details = new MutationObserver((changes) => {
+      for (const { target } of changes) {
+        if (!(target instanceof HTMLElement)) continue;
+        const tile = target.closest<HTMLElement>('[data-table-object]');
+        if (!tile) continue;
+        const kind = tile.dataset.tableObject!;
+        const box = objectDetail(tile);
+        if (box) {
+          this.inspection = { kind, box };
+          this.manual = false;
+        } else if (this.inspection?.kind === kind) {
+          this.inspection = undefined;
+        }
+      }
+      this.objectFramePending = true;
+      this.wake();
+    });
+    details.observe(root, { attributes: true, subtree: true, attributeFilter: [DETAIL_ATTRIBUTE] });
     const disconnect = this.bindInput(root, select);
     const visibility = () => {
       this.objectFramePending = true;
@@ -356,6 +508,7 @@ export class Scene {
     const unsubscribe = this.table.on('light', this.wake);
     return () => {
       observer.disconnect();
+      details.disconnect();
       disconnect();
       unsubscribe();
       document.removeEventListener('visibilitychange', visibility);
@@ -404,6 +557,7 @@ export class Scene {
       pointers.set(event.pointerId, { ...point, id: event.pointerId });
       if (pointers.size === 2) {
         if (gesture?.kind) this.positions.drop(gesture.kind);
+        this.dragging = undefined;
         gesture = undefined;
         pinching = true;
         pinchDistance = distance();
@@ -433,6 +587,8 @@ export class Scene {
       const { start, at: previous, kind, origin } = gesture;
       if (!gesture.dragging && Math.hypot(point.x - start.x, point.y - start.y) > 4) {
         gesture.dragging = true;
+        this.dragging = kind;
+        this.objectFramePending = true;
         root.setPointerCapture(event.pointerId);
         root.toggleAttribute('data-dragging', true);
       }
@@ -457,6 +613,8 @@ export class Scene {
       if (!gesture || gesture.pointer !== event.pointerId) return;
       const { dragging, kind } = gesture;
       gesture = undefined;
+      this.dragging = undefined;
+      this.objectFramePending = true;
       root.removeAttribute('data-dragging');
       if (kind) {
         if (dragging) this.positions.drop(kind);

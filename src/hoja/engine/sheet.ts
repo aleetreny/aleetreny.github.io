@@ -24,6 +24,7 @@ const { faceW: W, faceH: H, thickness: T } = SHEET;
 const SPREAD_DEPTH: Record<SpreadSize, number> = { A3: 3, A2: 2, A1: 1, A0: 0 };
 const FLAT: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 const PACKET: Rect = { x: 0, y: 0, w: W, h: H };
+const OPEN_CREASE = foldPlan(0, 'recto').steps[0];
 type TurnMode = 'recto' | 'verso' | 'cv';
 type Destination = { steps: readonly FoldStep[]; mode: TurnMode; root: number };
 type Action = { kind: 'fold'; step: FoldStep; close: boolean } | { kind: 'turn'; mode: Exclude<TurnMode, 'recto'>; close: boolean };
@@ -83,9 +84,12 @@ export class Sheet {
   private root: number;
   private cached: SheetFrame | undefined;
   private readonly history = new Map<string, { count: number; sign: number }>();
+  private wearVersion = 0;
+  private readonly wearListeners = new Set<() => void>();
   private readonly slideX = new Spring(0, SPRING.settle, true);
   private readonly slideY = new Spring(0, SPRING.settle, true);
   private readonly yaw = new Spring(0, SPRING.fold, true);
+  private readonly memory = new Spring(0, SPRING.settle, true);
   private readonly pose = [this.slideX, this.slideY, this.yaw];
 
   constructor(
@@ -100,10 +104,18 @@ export class Sheet {
     for (const step of this.closed) {
       if (!original.some(({ id }) => id === step.id)) this.markFold(step);
     }
+    if (target.kind === 'open') this.memory.set(this.openRest());
   }
 
-  get settled() { return this.motion === undefined && this.pose.every((spring) => !spring.moving); }
+  get settled() { return this.motion === undefined && !this.memory.moving && this.pose.every((spring) => !spring.moving); }
   get tree() { return treeAt(this.root); }
+
+  getWearVersion = () => this.wearVersion;
+  subscribeWear = (listener: () => void) => {
+    this.wearListeners.add(listener);
+    return () => { this.wearListeners.delete(listener); };
+  };
+  foldsAt(id: string) { return this.history.get(id)?.count ?? 0; }
 
   reRoot(face: FaceId) {
     this.root = panelOf(face);
@@ -147,8 +159,14 @@ export class Sheet {
 
   private schedule() {
     const next = this.nextAction();
+    // A rigid grid only has compatible residual motion along an entire cut.
+    // Let the middle cross-crease relax as one hinge when the sheet is open.
+    // Release that bend before asking a mechanical fold to take over.
+    this.memory.target = !this.closed.length && this.target.kind === 'open'
+      && this.motion?.action.kind !== 'fold' && next?.kind !== 'fold'
+      ? this.openRest() : 0;
     if (!this.motion) {
-      if (!next) return;
+      if (!next || (next.kind === 'fold' && this.memory.moving)) return;
       if (next.kind === 'fold' && !next.close) this.closed.pop();
       this.motion = { action: next, drive: new Spring(next.close ? 0 : 1, SPRING.fold, true) };
     }
@@ -167,13 +185,25 @@ export class Sheet {
     for (const [id, joint] of step.joints) {
       this.history.set(id, { count: (this.history.get(id)?.count ?? 0) + 1, sign: joint.sign });
     }
+    this.wearVersion++;
+    for (const listener of this.wearListeners) listener();
+  }
+
+  private openRest() {
+    const [id, joint] = OPEN_CREASE.joints.entries().next().value!;
+    const mark = this.history.get(id);
+    return Math.abs(this.wearModel(mark?.count ?? 0, joint.sign).rest);
   }
 
   step(dt: number) {
     if (this.settled || dt <= 0) return;
     this.cached = undefined;
     for (const spring of this.pose) spring.step(dt, spring === this.yaw ? 0.00005 : 0.003);
-    if (!this.motion) return;
+    this.memory.step(dt, 0.0002);
+    if (!this.motion) {
+      if (!this.memory.moving) this.schedule();
+      return;
+    }
     const { action, drive } = this.motion;
     drive.step(dt);
     if (action.close ? drive.value < 1 : drive.value > 0) return;
@@ -224,6 +254,7 @@ export class Sheet {
       .filter((step) => action?.kind !== 'fold' || action.step.id !== step.id)
       .map((step) => ({ step, angle: Math.PI }));
     if (motion && action?.kind === 'fold') folds.push({ step: action.step, angle: arc(motion) });
+    if (this.memory.value) folds.push({ step: OPEN_CREASE, angle: this.memory.value });
     const joints = actuatedJoints(folds);
     const matrices = solve(this.root, folds, joints);
     const turn = motion && action?.kind === 'turn' ? arc(motion) : this.mode === 'recto' ? 0 : Math.PI;

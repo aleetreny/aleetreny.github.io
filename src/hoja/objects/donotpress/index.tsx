@@ -175,7 +175,10 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
     };
   }, [active, ensureLoop, stopLoop]);
 
-  useEffect(() => clearTimers, [clearTimers]);
+  useEffect(() => () => {
+    clearTimers();
+    if (stageRef.current >= 5) table.emit({ type: 'custom', name: 'gravity-on' });
+  }, [clearTimers, table]);
 
   const resetAll = useCallback(() => {
     const wasZeroG = stageRef.current >= 5;

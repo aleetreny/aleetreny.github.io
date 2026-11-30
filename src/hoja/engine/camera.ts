@@ -48,6 +48,29 @@ export class Camera {
     this.lean.target = options.lean ?? 0;
   }
 
+  /** A spring target can lag a wide swing. Keep its live silhouette inside
+   * the frame while retaining the spring's velocity along the boundary. */
+  keepInView(points: readonly Vec3[], padding: number) {
+    const { w, h } = this.viewport;
+    const { left, top, right, bottom } = this.insets;
+    const projection = this.projection();
+    const box = bounds(points.map((p) => projection.project(p)));
+    const factor = Math.min(1, (w - left - right - 2 * padding) / box.w, (h - top - bottom - 2 * padding) / box.h);
+    if (factor <= 0) return;
+    const { x, y } = projection.screen;
+    const x0 = x + (box.x - x) * factor;
+    const y0 = y + (box.y - y) * factor;
+    const dx = clamp(0, left + padding - x0, w - right - padding - x0 - box.w * factor);
+    const dy = clamp(0, top + padding - y0, h - bottom - padding - y0 - box.h * factor);
+    if (factor === 1 && dx === 0 && dy === 0) return;
+    this.logScale.value += Math.log(factor);
+    const view = this.projection();
+    const shifted = view.table({ x: x - dx, y: y - dy });
+    const origin = view.table(view.screen);
+    this.x.value += shifted.x - origin.x;
+    this.y.value += shifted.y - origin.y;
+  }
+
   step(dt: number) {
     for (const spring of this.springs) spring.step(dt, spring === this.logScale ? 0.00003 : 0.0003);
   }

@@ -8,6 +8,7 @@ import { faceId, type FaceId } from '../sheet/ids';
 import type { Light } from '../table/types';
 import { INK, MM, SHEET } from '../tokens';
 import { CREASE_SIDES } from './Paper';
+import { placePopUps } from './PaperPopUps';
 
 const { faceW: W, faceH: H } = SHEET;
 const Z_EDGES = [vec(0, -1), vec(1), vec(0, 1), vec(-1)];
@@ -80,7 +81,7 @@ function creaseOpacities(frame: SheetFrame): Map<string, number> {
         const edge = hinge.axis === 'x' ? (first ? 'bottom' : 'top')
           : first === (side === 'recto') ? 'right' : 'left';
         const normal = side === 'recto' ? self.normal : scale(self.normal, -1);
-        const shade = contactShade(angle, normal, self.centre, other.centre) + 0.32 * wear.intensity;
+        const shade = contactShade(angle, normal, self.centre, other.centre) + 1.15 * Math.abs(wear.rest);
         result.set(`${faceId(side, col, row)}:${edge}`, shade);
       }
     }
@@ -107,6 +108,7 @@ export function flatMatrix(origin: Vec3, right: Vec3, down: Vec3, base: number, 
 
 export class DesktopDrawing {
   private readonly faces = new Map<FaceId, FaceNode>();
+  private readonly popUps: Map<string, HTMLElement>;
   private readonly desk: CanvasRenderingContext2D;
   private readonly debug: CanvasRenderingContext2D;
   private readonly canvasDpr = Math.min(1.35, window.devicePixelRatio || 1);
@@ -116,6 +118,7 @@ export class DesktopDrawing {
   constructor(root: HTMLElement) {
     this.desk = root.querySelector<HTMLCanvasElement>('[data-hoja-shadow]')!.getContext('2d')!;
     this.debug = root.querySelector<HTMLCanvasElement>('[data-hoja-debug]')!.getContext('2d')!;
+    this.popUps = new Map([...root.querySelectorAll<HTMLElement>('[data-pop-up]')].map((node) => [node.dataset.popUp!, node]));
     for (const element of root.querySelectorAll<HTMLElement>('[data-sheet-face]')) {
       this.faces.set(element.dataset.sheetFace as FaceId, {
         element,
@@ -136,7 +139,7 @@ export class DesktopDrawing {
     }
   }
 
-  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean) {
+  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean) {
     this.desk.clearRect(0, 0, viewport.w, viewport.h);
     paintDesk(this.desk, frame, camera, light);
     // An exposed fraction of a CSS pixel is caliper, painted on the desk
@@ -173,7 +176,9 @@ export class DesktopDrawing {
       node.creases.forEach((crease, k) => set(crease, 'opacity', (creases.get(`${id}:${CREASE_SIDES[k]}`) ?? 0).toFixed(3)));
     });
     this.rasterMiB = faces.length * W * H * (MM * raster * window.devicePixelRatio) ** 2 * 4 / 2 ** 20;
-    this.debug.clearRect(0, 0, viewport.w, viewport.h);
+    placePopUps(this.popUps, frame, camera, faces, reduced);
+    if (debug || this.debug.canvas.dataset.on !== undefined) this.debug.clearRect(0, 0, viewport.w, viewport.h);
+    this.debug.canvas.toggleAttribute('data-on', debug);
     if (debug) this.drawDebug(frame, camera, light);
   }
 

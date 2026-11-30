@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_FACES } from '../sheet/ids';
 import { SHEET } from '../tokens';
+import { restAngle, wear } from '../physics/crease';
 import { Camera, Projection } from './camera';
-import { dot, sub, vec, type Rigid, type Vec3 } from './geometry';
+import { bounds, dot, sub, vec, type Rigid, type Vec3 } from './geometry';
 import { focus, open, packet, Sheet, spread, type Configuration } from './sheet';
 
 const configurations: Configuration[] = [
@@ -168,8 +169,21 @@ describe('the rigid sheet', () => {
     expect(edge.angle).toBe(0);
     expect(edge.wear.count).toBe(19);
     expect(edge.wear.rest).toBeGreaterThan(0);
-    expect(edge.wear.intensity).toBeGreaterThan(0.99);
+    expect(edge.wear.intensity).toBe(wear(19));
     expect(edge.wear.intensity).toBeLessThan(1);
+  });
+
+  it('relaxes the open cross-crease and releases it continuously before refolding', () => {
+    const sheet = new Sheet(new Camera(), open('recto'));
+    const centreBend = () => Math.abs(sheet.frame.hinges.find(({ hinge }) => hinge.id === '4:8')!.angle);
+    expect(centreBend()).toBeCloseTo(restAngle(1));
+    sheet.setTarget(focus('D4'));
+    expect(centreBend()).toBeCloseTo(restAngle(1));
+    expect(sheet.movement).toBeUndefined();
+    sheet.step(1 / 60);
+    expect(centreBend()).toBeLessThan(restAngle(1));
+    sheet.finish();
+    expect(sheet.faceQuads().map(({ id }) => id)).toEqual(['D4']);
   });
 
   it('picks the printed side in its millimetres, including the mirrored poster', () => {
@@ -200,4 +214,23 @@ it('keeps the same table point under the cursor after a spring zoom', () => {
   expect(camera.projection().table(at).x).toBeCloseTo(before.x, 9);
   expect(camera.projection().table(at).y).toBeCloseTo(before.y, 9);
   expect(new Projection(at, vec(), 1).table(at)).toEqual({ x: 0, y: 0 });
+});
+
+it('constrains a swinging sheet to the chrome insets without resetting the camera spring', () => {
+  const camera = new Camera();
+  camera.resize({ w: 1280, h: 800 }, { top: 94, right: 202, bottom: 88, left: 202 });
+  camera.frame({ x: 0, y: 0, w: SHEET.faceW, h: SHEET.faceH }, { pitch: 0.16, lean: -0.18 });
+  camera.finish();
+  camera.logScale.velocity = 0.15;
+  const sheet = new Sheet(camera);
+  sheet.setTarget(open('recto'));
+  sheet.step(0.3);
+  const positions = sheet.frame.panels.flatMap(({ top, bottom }) => [...top, ...bottom]);
+  camera.keepInView(positions, 5);
+  const box = bounds(positions.map((p) => camera.projection().project(p)));
+  expect(box.x).toBeGreaterThanOrEqual(206.99);
+  expect(box.y).toBeGreaterThanOrEqual(98.99);
+  expect(box.x + box.w).toBeLessThanOrEqual(1073.01);
+  expect(box.y + box.h).toBeLessThanOrEqual(707.01);
+  expect(camera.logScale.velocity).toBe(0.15);
 });

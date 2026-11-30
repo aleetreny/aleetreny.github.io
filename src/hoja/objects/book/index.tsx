@@ -716,6 +716,8 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
             : 'Cloth-bound book, 102 × 148 mm. Press to open.'
       }
       data-book-open={isOpen ? 'true' : 'false'}
+      data-table-detail={isOpen ? `0 0 ${SPREAD_W} ${BOOK_H + 11}` : undefined}
+      data-table-lifted={showSpread ? '' : undefined}
       data-book-spread={displayedSpread}
       data-book-ribbon={ribbonSpread}
       onKeyDown={handleKeyDown}

@@ -3,11 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Alejandro Treny — Una hoja</title>
+    <title>Alejandro Treny Ortega · Una hoja</title>
     <meta name="description" content="Alejandro Treny Ortega: estadística, datos e IA. Un metro cuadrado de papel, plegado en A4." />
     <meta name="theme-color" content="#f5f6f4" />
     <meta name="robots" content="noindex" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/src/hoja/folio.svg" />
+    <style>
+      body { margin: 0; background: #f5f6f4; }
+      #hoja-loading { position: fixed; inset: 0; display: grid; place-items: center; color: #0c4aea; }
+      #root:not(:empty) + #hoja-loading { display: none; }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,6 +22,12 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="hoja-loading" role="status" aria-label="Cargando · Loading">
+      <svg width="31" height="35" viewBox="0 0 30 34" fill="none" aria-hidden="true">
+        <path d="M3 1.5h17L27.5 9v23.5H3z M20 1.5V9h7.5 M9 15h13m-13 5h13m-13 5h6"
+          stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+      </svg>
+    </div>
     <script type="module" src="/src/hoja/main.tsx"></script>
   </body>
 </html>

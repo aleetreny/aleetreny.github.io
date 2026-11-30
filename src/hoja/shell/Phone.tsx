@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { lambert } from '../engine/lighting';
 import { clamp } from '../engine/spring';
 import { vec } from '../engine/geometry';
 import type { Lang } from '../i18n';
 import type { RegisteredObject } from '../objects/registry';
+import { NativeReading } from '../reader/Scroller';
 import { RECTO_FACES, VERSO_FACES, type FaceId } from '../sheet/ids';
+import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
 import { PhoneObject } from '../table/ObjectLayer';
 import { MM, SHEET } from '../tokens';
-import { FaceArtwork, type ArtProps } from './Paper';
+import { artOn, BoundArtwork, FaceArtwork, type ArtProps } from './Paper';
 import { faceLabel, pathOf, titleOf, type Route } from './routes';
 import type { Scene } from './scene';
 
@@ -20,11 +22,11 @@ const PHONE_OBJECT_ZOOM = 0.47;
 function Poster({
   art, section, focus, opening,
 }: { art: ArtProps; section: RefObject<HTMLElement | null>; focus?: FaceId; opening: boolean }) {
-  const [whole, setWhole] = useState(opening);
+  const [whole, setWhole] = useState(!focus || opening);
   const port = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const es = art.lang === 'es';
-  useEffect(() => {
+  useLayoutEffect(() => {
     const view = port.current!;
     const poster = sheet.current!;
     let zoom = 1;
@@ -53,7 +55,7 @@ function Poster({
       const locY = y - rect.y;
       const u = (view.scrollLeft + locX) / zoom;
       const v = (view.scrollTop + locY) / zoom;
-      zoom = clamp(zoom * factor, fit * 0.83, fit * 5);
+      zoom = clamp(zoom * factor, view.clientWidth / (SHEET.w * MM), fit * 5);
       poster.style.zoom = String(zoom);
       view.scrollLeft = u * zoom - locX;
       view.scrollTop = v * zoom - locY;
@@ -106,7 +108,7 @@ function Poster({
           setWhole(!whole);
           requestAnimationFrame(() => section.current?.scrollIntoView({ block: 'start', behavior: 'instant' }));
         }}>
-          {whole ? (es ? 'Ver tira' : 'View strip') : (es ? 'Ajustar A0' : 'Fit A0')}
+          {whole ? (es ? 'Ampliar' : 'Zoom in') : (es ? 'Ajustar A0' : 'Fit A0')}
         </button>
       </header>
       <div ref={port} className="phone-poster-port" tabIndex={0} aria-label={es ? 'Desplazar el póster' : 'Pan the poster'}>
@@ -122,6 +124,7 @@ function StripObject({
   object, i, scene, art, reduced, covered,
 }: { object: RegisteredObject; i: number; scene: Scene; art: ArtProps; reduced: boolean; covered: boolean }) {
   const [active, setActive] = useState(false);
+  const [zoom, setZoom] = useState(PHONE_OBJECT_ZOOM);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let inView = false;
@@ -137,10 +140,35 @@ function StripObject({
       document.removeEventListener('visibilitychange', report);
     };
   }, []);
+  useLayoutEffect(() => {
+    const tile = ref.current!;
+    const strip = tile.parentElement!;
+    const observer = new MutationObserver(() => {
+      const detail = objectDetail(tile);
+      if (!detail) {
+        if (tile.querySelector('[data-table-lifted]')) return;
+        tile.style.removeProperty('--detail-width');
+        tile.style.removeProperty('--detail-height');
+        tile.style.removeProperty('--detail-top');
+        setZoom(PHONE_OBJECT_ZOOM);
+        return;
+      }
+      const fit = Math.min(PHONE_OBJECT_ZOOM, (strip.clientWidth - 20) / (detail.w * MM));
+      tile.style.setProperty('--detail-width', `${detail.w * MM}px`);
+      tile.style.setProperty('--detail-height', `${(detail.h + 14) * MM}px`);
+      tile.style.setProperty('--detail-top', `${-detail.y * MM}px`);
+      setZoom(fit);
+      requestAnimationFrame(() => tile.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }));
+    });
+    observer.observe(tile, { subtree: true, attributes: true, attributeFilter: [DETAIL_ATTRIBUTE, 'data-table-lifted'] });
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div ref={ref} className="phone-object-tile" style={{ zoom: PHONE_OBJECT_ZOOM }}>
-      <PhoneObject object={object} i={i} lang={art.lang} active={active && !covered} pxPerMm={PHONE_OBJECT_ZOOM * MM}
-        marks={art.marks} table={scene.table} reduced={reduced} />
+    <div ref={ref} className="phone-object-tile" style={{ zoom, '--float-phase': `${-i * 173}ms` } as CSSProperties}>
+      <div className="phone-object-body">
+        <PhoneObject object={object} i={i} lang={art.lang} visible={active} active={active && !covered} pxPerMm={zoom * MM}
+          marks={art.marks} table={scene.table} reduced={reduced} />
+      </div>
     </div>
   );
 }
@@ -154,7 +182,9 @@ function PhoneStrip({
   const lastPath = useRef('');
   const es = art.lang === 'es';
   const path = pathOf(route);
-  const section = route.kind === 'face' ? route.face : route.kind === 'cv' ? 'B1' : undefined;
+  const section: FaceId | undefined = route.kind === 'face' ? route.face : route.kind === 'cv' ? 'B1'
+    : route.kind === 'spread' ? ({ A3: 'B1', A2: 'B2', A1: 'C1', A0: 'A3' } as const)[route.size]
+    : undefined;
   const toPoster = route.kind === 'verso' || (section && section[0] >= 'E');
   const toTable = route.kind === 'table';
   const opening = toTable && ending && !reduced;
@@ -233,7 +263,7 @@ function PhoneStrip({
     const frame = requestAnimationFrame(() => {
       lastPath.current = path;
       const scroll = (node: HTMLElement) => {
-        const top = Math.max(0, node.offsetTop - 15);
+        const top = Math.max(0, node.offsetTop - (node.matches('[data-leaf]') ? 14 : 0));
         const distance = top - parent.scrollTop;
         if (!initial && !reduced && Math.abs(distance) > parent.clientHeight * 2.5) {
           // An index jump can skip a dozen folds. Preserve a short, native
@@ -259,13 +289,14 @@ function PhoneStrip({
         {LEPORELLO.map((id) => (
           <section key={id} className="phone-leaf" data-leaf={id} aria-label={faceLabel(id, art.lang)}>
             <div className="phone-pleat">
-              <FaceArtwork id={id} {...art} />
+              <BoundArtwork id={id} {...artOn(id, art)} />
               <div aria-hidden="true" className="phone-pleat-shade" />
             </div>
           </section>
         ))}
       </div>
-      <Poster key={opening ? 'ending' : 'poster'} art={art} section={poster} focus={toPoster ? section : undefined} opening={opening} />
+      <Poster key={opening ? 'ending' : toPoster && section ? section : 'poster'}
+        art={art} section={poster} focus={toPoster ? section : undefined} opening={opening} />
       <section ref={objects} className="phone-objects" aria-label={es ? 'Objetos de la mesa' : 'Table objects'}>
         <header className="phone-section-header"><h2>{es ? 'Mesa' : 'Table'}</h2></header>
         {scene.objects.length > 0 && (
@@ -282,10 +313,10 @@ function PhoneStrip({
 }
 
 export function Phone({
-  scene, art, route, reduced, ending, lang, onActive, close,
+  scene, art, route, reduced, ending, lang, onActive, close, foldCv,
 }: {
   scene: Scene; art: ArtProps; route: Route; reduced: boolean; ending: boolean; lang: Lang;
-  onActive: (face: FaceId | undefined) => void; close: () => void;
+  onActive: (face: FaceId | undefined) => void; close: () => void; foldCv: () => void;
 }) {
   const reading = route.kind === 'face' && route.slug;
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -302,10 +333,14 @@ export function Phone({
           <header className="phone-reader-header">
             <button ref={closeButton} type="button" className="hoja-control" onClick={close}>{lang === 'es' ? '← Cerrar' : '← Close'}</button>
             <span>{faceLabel(route.face, lang)}</span>
+            <button type="button" className="hoja-control hoja-cv" onClick={foldCv}
+              aria-label={lang === 'es' ? 'Plegar en CV' : 'Fold to CV'}>CV</button>
           </header>
           <div className="phone-reading-scroll" data-native-scroll>
             <div className="phone-reading-page" style={{ '--reader-zoom': size / (SHEET.faceW * MM) } as CSSProperties}>
-              <FaceArtwork {...art} id={route.face} selected={route.face} state="reading" reading={route.slug} />
+              <NativeReading.Provider value>
+                <FaceArtwork {...art} id={route.face} selected={route.face} state="reading" reading={route.slug} />
+              </NativeReading.Provider>
             </div>
           </div>
         </section>

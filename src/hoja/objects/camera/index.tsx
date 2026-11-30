@@ -440,6 +440,9 @@ export default function CameraObject({ lang, active, reducedMotion, table }: Obj
           : `Instant camera, 108 × 118 mm. ${prints.length} of ${MAX_PRINTS} prints. Press Enter to fire shutter.`
       }
       data-camera-prints={prints.length}
+      data-table-detail={prints.length
+        ? `0 -8 ${printStackTransform(1, MAX_PRINTS - 1).x + PRINT_W + 6} ${CAM_H + PRINT_H + 15}`
+        : undefined}
       onKeyDown={handleKeyDown}
       style={{
         position: 'relative',

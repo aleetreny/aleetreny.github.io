@@ -11,7 +11,6 @@ import {
   oceanText, printedNotes, scaleBox, showDegrees, stampTiles, symbolKey,
 } from './layout';
 import { isPictogram, Pictogram, pictograms, type PictogramKind } from './pictograms';
-import { plate } from './plate';
 import './poster.css';
 
 const posterTitle = bi('Lo demás', 'The rest');
@@ -270,7 +269,7 @@ function PosterFace(props: FaceProps) {
       style={{
         width: mm(cell.w), height: mm(cell.h),
         ...(!stamp && !photo && {
-          backgroundImage: plate, backgroundSize: `${mm(SHEET.w)}px ${mm(SHEET.h)}px`,
+          backgroundImage: 'var(--hoja-poster-plate, none)', backgroundSize: `${mm(SHEET.w)}px ${mm(SHEET.h)}px`,
           backgroundPosition: `${-mm(cell.x)}px ${-mm(cell.y)}px`,
         }),
       }}>

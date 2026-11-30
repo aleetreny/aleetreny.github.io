@@ -1350,6 +1350,8 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
             : 'Closed passport, 88 × 125 mm. Press to open.'
       }
       data-passport-open={isOpen ? 'true' : 'false'}
+      data-table-detail={isOpen ? `0 0 ${SPREAD_W} ${COVER_H + 4}` : undefined}
+      data-table-lifted={showSpread ? '' : undefined}
       data-passport-spread={showSpread || isOpen ? '' : undefined}
       data-passport-uv={uv ? 'true' : 'false'}
       onKeyDown={handleKeyDown}

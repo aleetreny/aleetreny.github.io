@@ -1,4 +1,5 @@
 import { LIGHT } from '../tokens';
+import { restAngle, wear } from '../physics/crease';
 import { dot, scale, sub, type Vec3 } from './geometry';
 import { clamp } from './spring';
 
@@ -21,7 +22,6 @@ export function castShadow(point: Vec3) {
 export type CreaseWear = { count: number; intensity: number; rest: number };
 export type WearModel = (count: number, lastSign: number) => CreaseWear;
 
-export const paperWear: WearModel = (count, lastSign) => {
-  const intensity = 1 - Math.exp(-count / 3);
-  return { count, intensity, rest: lastSign * intensity * 3.4 * Math.PI / 180 };
-};
+export const paperWear: WearModel = (count, lastSign) => ({
+  count, intensity: wear(count), rest: lastSign * restAngle(count),
+});

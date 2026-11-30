@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LABS } from './labs/registry';
+import { preparePosterPlate } from './poster/plate';
 import App from './shell/App';
 import './styles/base.css';
 
@@ -46,8 +47,22 @@ function Root() {
   return <App />;
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Root />
-  </StrictMode>,
-);
+async function start() {
+  const fonts = [
+    ...[500, 600, 700].map((weight) => `${weight} 16px "Barlow Condensed"`),
+    ...[400, 500, 600, 700].map((weight) => `${weight} 16px Barlow`),
+    'italic 400 16px Barlow', 'italic 500 16px "Barlow Condensed"',
+    '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"',
+  ];
+  await Promise.allSettled([
+    preparePosterPlate(),
+    ...fonts.map((font) => document.fonts.load(font, 'Una hoja · ÁÉÜñ')),
+  ]);
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Root />
+    </StrictMode>,
+  );
+}
+
+void start();

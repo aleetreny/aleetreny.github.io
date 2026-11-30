@@ -32,20 +32,30 @@
 .hoja-desk,
 .phone-surface { position: absolute; inset: 0; }
 
-.hoja-desk { overflow: hidden; touch-action: none; cursor: grab; }
+.hoja-desk {
+  overflow: clip;
+  clip-path: inset(var(--stage-top, 82px) 0 var(--stage-bottom, 76px));
+  touch-action: none;
+  cursor: grab;
+}
 .hoja-desk[data-dragging] { cursor: grabbing; user-select: none; }
 
-.hoja-desk canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hoja-scene-plate { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
+.hoja-scene-plate[data-pull-back] { contain: strict; will-change: transform; }
+/* Keep SVG instrument labels in material coordinates through camera zoom. */
+.hoja-scene-plate svg { text-rendering: geometricPrecision; }
+.hoja-scene-plate > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hoja-desk canvas[data-hoja-debug] { z-index: 4; }
 
-.hoja-table-plane, .hoja-paper-layer {
+.hoja-table-plane, .hoja-table-ink, .hoja-paper-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   transform-origin: 0 0;
 }
 
-.hoja-table-plane { width: 0; height: 0; z-index: 1; }
+.hoja-table-plane, .hoja-table-ink { width: 0; height: 0; }
+.hoja-table-ink { z-index: 1; }
 .hoja-paper-layer { z-index: 2; }
 
 .hoja-object {
@@ -53,8 +63,20 @@
   top: 0;
   left: 0;
   width: max-content;
+  z-index: 1;
+  transform-origin: 0 0;
   pointer-events: auto;
   overflow: visible;
+}
+.hoja-object[data-raised],
+[data-route="table"] .hoja-object:has([data-table-detail], [data-table-lifted]) { z-index: 3; }
+.hoja-object[data-floating]::before {
+  content: "";
+  position: absolute;
+  inset: 8% 5%;
+  border-radius: 32%;
+  box-shadow: var(--float-shadow) #17295949;
+  pointer-events: none;
 }
 
 .hoja-object[data-offscreen] { visibility: hidden; content-visibility: hidden; pointer-events: none; }
@@ -113,7 +135,27 @@
   pointer-events: none;
 }
 
-.hoja-paper-face .hoja-artwork { zoom: var(--raster, 1); }
+.hoja-paper-face .hoja-bound-print { zoom: var(--raster, 1); }
+.hoja-crease-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.hoja-pop-up {
+  position: absolute;
+  z-index: 34;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+}
+.hoja-pop-up-ink {
+  position: absolute;
+  left: 40px;
+  top: 94px;
+  transform: rotate(90deg);
+}
 .hoja-lambert, .hoja-crease, .phone-pleat-shade {
   position: absolute;
   pointer-events: none;
@@ -141,6 +183,15 @@
   opacity: 0.78;
 }
 [data-light="uv"] .hoja-diagram [aria-current] { box-shadow: 0 0 12px #daef3780; }
+[data-light="uv"] figure[data-object] figcaption,
+[data-light="uv"] figure[data-object] figcaption span { color: var(--desk-note) !important; }
+[data-light="uv"] .hf-face [data-uv-ink] {
+  z-index: 4;
+  color: var(--ink-lime);
+  background: var(--ink-navy);
+  -webkit-text-stroke: 0;
+  box-shadow: 0 0 calc(1.1 * var(--mm)) #daef3760;
+}
 
 .hoja-splat { position: absolute; pointer-events: none; mix-blend-mode: multiply; z-index: 1; opacity: .82; }
 .hoja-dissolve { position: absolute; inset: 0; z-index: 5; background: var(--desk-surface); pointer-events: none; animation: hoja-dissolve 150ms ease-out both; }
@@ -156,6 +207,7 @@
   display: flex;
   align-items: center;
   gap: 18px;
+  background: var(--desk-surface);
   border-bottom: 1px solid var(--desk-line);
   pointer-events: none;
 }
@@ -207,7 +259,14 @@
 .hoja-language button { min-width: 36px; min-height: 29px; padding: 0 6px; font-size: 9pt; color: var(--desk-note); border-radius: 5px; }
 .hoja-language button[aria-pressed="true"] { color: var(--desk-ink); background: var(--desk-control); }
 
-.hoja-index { position: absolute; bottom: 122px; left: 32px; z-index: 6; }
+.hoja-index {
+  position: absolute;
+  bottom: 30px;
+  left: 22px;
+  z-index: 6;
+  padding: 9px 10px;
+  background: var(--desk-surface);
+}
 .hoja-locator { width: 148px; }
 .hoja-side-tabs { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 8px; }
 .hoja-side-tabs button { min-height: 29px; font-size: 9pt; padding-inline: 6px; color: var(--desk-note); }
@@ -222,6 +281,7 @@
   border: 1px solid var(--desk-crease);
 }
 .hoja-diagram button {
+  position: relative;
   min-width: 0;
   border: 0;
   color: var(--desk-note);
@@ -230,6 +290,19 @@
   padding: 0;
   cursor: pointer;
 }
+.hoja-diagram button[data-bookmark]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  background: var(--desk-action);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.hoja-diagram button[data-bookmark="top-left"]::after { right: auto; left: 2px; transform: rotate(-90deg); }
+.hoja-diagram button[data-bookmark="bottom-left"]::after { right: auto; left: 2px; top: auto; bottom: 2px; transform: rotate(180deg); }
+.hoja-diagram button[data-bookmark="bottom-right"]::after { top: auto; bottom: 2px; transform: rotate(90deg); }
 .hoja-diagram button:hover { background: var(--desk-hover); color: var(--desk-ink); }
 .hoja-diagram button[data-visited] { background: var(--desk-hover); color: var(--desk-ink); }
 .hoja-diagram button[aria-current] { background: var(--ink-lime); color: var(--ink-navy); font-weight: 700; }
@@ -279,24 +352,36 @@
   position: absolute;
   z-index: 6;
   bottom: 24px;
-  right: 32px;
+  right: 22px;
   display: grid;
   justify-items: end;
   gap: 6px;
-  min-width: 144px;
+  width: 166px;
+  padding: 8px 10px 0;
   text-align: right;
   pointer-events: none;
   font: 400 7.5pt/1.25 var(--font-code);
   color: var(--desk-note);
+  background: var(--desk-surface);
+  contain: layout;
 }
+.hoja-answer { position: absolute; right: 10px; bottom: calc(100% + 4px); color: var(--desk-action); }
+.hoja-answer span { display: block; background: var(--desk-surface); padding: 3px 4px; }
 .hoja-caliper { display: grid; justify-items: end; gap: 2px; margin: 0 0 20px; font-size: 6pt; }
 .hoja-format { display: grid; justify-items: end; gap: 3px; color: var(--desk-ink); }
 .hoja-format strong { font: 600 36pt/.91 var(--font-display); letter-spacing: -.025em; }
 .hoja-format span { min-height: 12px; }
 .hoja-hud-coordinates { white-space: pre; }
 .hoja-hud-scale { display: flex; min-height: 27px; gap: 12px; margin-top: 2px; align-items: flex-start; padding-top: 5px; border-top: 1px solid var(--desk-line); }
-.hoja-scale-mark { display: grid; gap: 1px; justify-items: end; }
-.hoja-scale-mark i { display: block; height: 5px; border: 1px solid var(--desk-action); border-top: 0; }
+.hoja-scale-mark { display: grid; gap: 1px; justify-items: end; max-width: 100px; }
+.hoja-scale-mark i {
+  display: block;
+  width: 78px;
+  height: 5px;
+  border: 1px solid var(--desk-action);
+  border-top: 0;
+  transform-origin: right;
+}
 .hoja-scale-mark span { font-size: 6pt; }
 
 @media (max-width: 1040px) and (min-width: 720px) {
@@ -306,16 +391,16 @@
   .hoja-brand { gap: 8px; }
   .hoja-brand strong { font-size: 24pt; }
   .hoja-actions .hoja-control { padding-inline: 6px; font-size: 9pt; }
-  .hoja-index { left: 20px; bottom: 24px; }
+  .hoja-index { left: 10px; bottom: 24px; }
   .hoja-locator { width: 116px; }
   .hoja-diagram { grid-auto-rows: 21px; }
   .hoja-fold-key { gap: 5px; font-size: 6pt; }
-  .hoja-hud { right: 20px; }
+  .hoja-hud { right: 10px; width: 146px; }
 }
 
 .hoja-phone {
   position: absolute;
-  inset: calc(65px + env(safe-area-inset-top)) 0 calc(70px + env(safe-area-inset-bottom));
+  inset: calc(65px + env(safe-area-inset-top)) 0 var(--phone-foot);
   overflow: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
@@ -344,22 +429,24 @@
   contain-intrinsic-size: var(--phone-width) var(--phone-height);
   border-top: 1px solid #1729591a;
 }
-.phone-pleat .hoja-artwork { zoom: var(--phone-zoom); }
+.phone-pleat .hoja-bound-print { zoom: var(--phone-zoom); }
 .phone-pleat-shade { opacity: var(--pleat-shade, 0); }
 .phone-poster, .phone-objects { width: var(--phone-width); margin: 0 auto; padding-top: 24px; scroll-snap-align: start; }
 .phone-section-header { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--desk-line); padding: 12px 0 9px; }
 .phone-section-header h2 { font: 600 24pt/1 var(--font-display); margin: 0; }
-.phone-poster-port { height: min(63dvh, 600px); overflow: auto; overscroll-behavior: auto; touch-action: pan-x pan-y; }
+.phone-poster-port { max-height: min(63dvh, 600px); overflow: auto; overscroll-behavior: auto; touch-action: pan-x pan-y; }
 .phone-poster-grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, var(--hoja-face-w));
+  grid-template-columns: repeat(4, var(--hoja-face-w));
   width: max-content;
   margin-inline: auto;
   background: var(--paper);
 }
-.phone-poster-grid[data-fitted] { grid-template-columns: repeat(4, var(--hoja-face-w)); }
-.phone-objects { padding-bottom: 30px; }
+.phone-objects {
+  min-height: calc(100dvh - 65px - env(safe-area-inset-top) - var(--phone-foot));
+  padding-bottom: 30px;
+}
 .phone-object-strip {
   display: flex;
   align-items: flex-start;
@@ -369,7 +456,23 @@
   scroll-snap-type: x proximity;
   touch-action: pan-x pan-y;
 }
-.phone-object-tile { flex: none; scroll-snap-align: center; min-width: 40mm; padding-bottom: 70px; }
+.phone-object-tile {
+  flex: none;
+  scroll-snap-align: center;
+  min-width: 40mm;
+  width: var(--detail-width, max-content);
+  min-height: var(--detail-height, 0);
+  padding-top: max(0px, var(--detail-top, 0px));
+  padding-bottom: 70px;
+}
+.phone-object-tile:has([data-table-detail]) { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-weightless] .phone-object-body { animation: hoja-phone-float 4.8s var(--float-phase, 0ms) ease-in-out infinite alternate; }
+}
+@keyframes hoja-phone-float {
+  from { transform: translate(-3px, -5px) rotate(-1deg); }
+  to { transform: translate(3px, -14px) rotate(2deg); }
+}
 
 .hoja-phone-reader {
   position: absolute;
@@ -387,7 +490,8 @@
   gap: 10px;
   font: 600 14pt/1 var(--font-display);
 }
-.phone-reading-scroll { overflow: auto; padding: 14px 0; }
+.phone-reader-header .hoja-cv { margin-left: auto; min-height: 43px; }
+.phone-reading-scroll { overflow: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); background: var(--paper); }
 .phone-reading-page { width: max-content; margin-inline: auto; }
 .phone-reading-page .hoja-artwork { zoom: var(--reader-zoom); }
 
@@ -399,20 +503,25 @@
   overflow: visible;
   zoom: 1;
 }
-.phone-reading-page .hf-list-layer { visibility: hidden; }
+.phone-reading-page .hf-face { --hf-col: 34px; --hf-gutter: 12px; --hf-b: 20px; line-height: 1.5; }
+.phone-reading-page .hf-list-layer { display: none; }
 .phone-reading-page .hf-dossier {
   position: relative;
   display: block;
   padding: 20px 21px 30px;
 }
-.phone-reading-page .hf-dossier h2 { font-size: 24pt; line-height: 1.04; }
+.phone-reading-page .hf-dossier h2 { font-size: 27pt; line-height: 1.06; max-width: 100%; }
 .phone-reading-page .hf-dossier-body { margin: 17px 0; overflow: visible; }
 .phone-reading-page .hf-scroller { height: auto !important; max-height: none; overflow: visible; }
 .phone-reading-page .hf-scroller > div { max-width: none; padding-right: 0; }
+.phone-reading-page .hf-scroller .hf-reading-print { padding-inline: 0; }
+.phone-reading-page .hf-scroller .hf-lede { font-size: 1.15em; line-height: 1.4; }
 .phone-reading-page .hf-ink-title { display: none; }
 .phone-reading-page .hf-dossier-nav button { min-height: 43px; }
 
 @media (width < 720px) {
+  .hoja-app { --phone-foot: calc(68px + env(safe-area-inset-bottom)); }
+  .hoja-app:has(.hoja-tour-label[data-current-stop]) { --phone-foot: calc(94px + env(safe-area-inset-bottom)); }
   .hoja-head { top: env(safe-area-inset-top); left: 16px; right: 16px; height: 65px; gap: 7px; background: var(--desk-surface); }
   .hoja-brand { gap: 9px; }
   .hoja-brand-icon { width: 23px; height: 27px; }
@@ -437,11 +546,11 @@
     left: 0;
     right: 0;
     bottom: 0;
-    min-height: calc(68px + env(safe-area-inset-bottom));
+    min-height: var(--phone-foot);
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) 85px;
     background: var(--desk-surface);
     border-top: 1px solid var(--desk-line);
-    align-items: center;
+    align-items: flex-end;
     justify-content: flex-start;
   }
   .hoja-tour { border: 0; padding: 0; min-height: 0; gap: 5px; width: 100%; justify-content: flex-end; }
@@ -449,18 +558,16 @@
   .hoja-tour-label[data-current-stop] {
     display: block;
     position: absolute;
-    left: 13px;
-    bottom: calc(100% + 3px);
-    max-width: calc(100vw - 77px);
-    padding: 4px 6px;
-    border-radius: 4px;
+    left: 12px;
+    top: 7px;
+    max-width: calc(100vw - 24px);
     background: var(--desk-surface);
   }
   .hoja-tour-label[data-current-stop] span { display: none; }
   .hoja-tour-label strong { font-size: 11pt; }
   .hoja-tour-actions { gap: 1px; }
   .hoja-tour-actions .hoja-control { min-height: 43px; padding-inline: 9px; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 173px); }
-  .hoja-index { bottom: calc(11px + env(safe-area-inset-bottom)); left: 12px; z-index: 7; }
+  .hoja-index { bottom: calc(11px + env(safe-area-inset-bottom)); left: 12px; z-index: 7; padding: 0; }
   .hoja-index summary {
     min-width: 61px;
     min-height: 43px;
@@ -485,9 +592,9 @@
     border-radius: 7px;
   }
   .hoja-index .hoja-diagram { grid-auto-rows: 41px; }
-  .hoja-hud { bottom: calc(77px + env(safe-area-inset-bottom)); right: 16px; }
-  .hoja-format span { display: none; }
-  .hoja-format strong { background: var(--desk-surface); padding: 4px 6px; font: 500 7.5pt/1 var(--font-code); }
+  .hoja-hud { bottom: calc(76px + env(safe-area-inset-bottom)); right: 16px; width: auto; padding: 0; }
+  .hoja-answer { right: 0; }
+  .hoja-format { display: none; }
   [data-reading] .hoja-index, [data-reading] .hoja-footer, [data-reading] .hoja-hud { visibility: hidden; }
 }
 

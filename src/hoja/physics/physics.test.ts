@@ -118,6 +118,18 @@ describe('dog-ear', () => {
 });
 
 describe('V-fold', () => {
+  it('uses reverse glue lines to rise above a crease that folds under the sheet', () => {
+    const a = 3 * Math.PI / 4;
+    const { left, right, spine } = popUpPose(Math.PI / 2, { glueAngles: [a, a], lengthMm: 32 });
+    expect(spine.z).toBeLessThan(-0.9);
+    const leftTip = transform(left, Math.cos(a), -Math.sin(a));
+    const rightTip = transform(right, Math.cos(a), Math.sin(a));
+    expect(leftTip.x).toBeCloseTo(-0.5);
+    expect(rightTip.x).toBeCloseTo(0.5);
+    expect(leftTip.z).toBeCloseTo(0.5);
+    expect(rightTip.z).toBeCloseTo(0.5);
+  });
+
   it.each([15, 30, 44.999, 45, 45.001, 60, 75])('keeps both leaves and glue lines rigid (%s°)', (left) => {
     const a = left * Math.PI / 180;
     const b = Math.PI / 2 - a;

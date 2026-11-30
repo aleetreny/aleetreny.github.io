@@ -5,9 +5,9 @@ import { tx, type Lang } from '../i18n';
 import type { LiveTable, PlacedSplat } from './services';
 import { InkMarks } from './InkMarks';
 
-type State = { active: boolean; pxPerMm: number };
+type State = { visible: boolean; active: boolean; pxPerMm: number };
 export class ObjectActivity {
-  private state: State = { active: false, pxPerMm: 1 };
+  private state: State = { visible: false, active: false, pxPerMm: 1 };
   private readonly listeners = new Set<() => void>();
   get = () => this.state;
   subscribe = (fn: () => void) => {
@@ -15,7 +15,7 @@ export class ObjectActivity {
     return () => { this.listeners.delete(fn); };
   };
   set(state: State) {
-    if (this.state.active === state.active && this.state.pxPerMm === state.pxPerMm) return;
+    if (this.state.visible === state.visible && this.state.active === state.active && this.state.pxPerMm === state.pxPerMm) return;
     this.state = state;
     this.listeners.forEach((fn) => fn());
   }
@@ -29,13 +29,12 @@ type TileProps = {
   marks: readonly PlacedSplat[];
   reduced: boolean;
 };
-function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm }: TileProps & State) {
-  const [seen, setSeen] = useState(active);
-  if (active && !seen) setSeen(true);
-  const mounted = !object.meta.heavy || seen || active;
+function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm, visible }: TileProps & State) {
+  const [seen, setSeen] = useState(visible);
+  if (visible && !seen) setSeen(true);
   return (
     <ObjectFrame meta={object.meta} index={i + 1} lang={lang}>
-      {mounted && <object.Component active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
+      {(seen || visible) && <object.Component active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
       <InkMarks marks={marks} kind="object" id={object.meta.kind} />
     </ObjectFrame>
   );
@@ -45,7 +44,7 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity }) {
   const state = useSyncExternalStore(props.activity.subscribe, props.activity.get);
   const { i, object: { meta }, lang } = props;
   return (
-    <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} inert={!state.active}>
+    <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} data-offscreen="" inert={!state.visible}>
       <Tile {...props} {...state} />
       <button type="button" className="hoja-object-grab" data-object-grab={meta.kind}
         aria-label={`${lang === 'es' ? 'Mover' : 'Move'} ${tx(meta.name, lang)}`}
@@ -63,7 +62,7 @@ export function ObjectLayer({
 }: Omit<TileProps, 'i' | 'object'> & { objects: readonly RegisteredObject[]; activities: Map<string, ObjectActivity> }) {
   return (
     <div className="hoja-table-plane" data-table-plane>
-      <InkMarks marks={props.marks} kind="table" />
+      <div className="hoja-table-ink"><InkMarks marks={props.marks} kind="table" /></div>
       {objects.map((object, i) => (
         <DesktopTile key={object.meta.kind} object={object} i={i} activity={activities.get(object.meta.kind)!} {...props} />
       ))}

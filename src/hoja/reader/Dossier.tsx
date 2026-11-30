@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useContext, useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
 import { articleSlug, normaliseExternalHref, linksForLanguage, linksForLanguageAt, type TextLink } from '../../lib/rich-text';
 import { FACE_GRID, mm } from '../tokens';
@@ -7,7 +7,7 @@ import type { FaceProps } from '../faces/types';
 import type { RectoFaceId } from '../sheet/ids';
 import { EntryPhoto, Locator } from '../faces/Furniture';
 import { bi, tx, type Lang } from '../i18n';
-import { Scroller } from './Scroller';
+import { NativeReading, Scroller } from './Scroller';
 import './reader.css';
 
 type BlockProps = Pick<FaceProps, 'lang' | 'onRead'>;
@@ -89,6 +89,7 @@ export function Dossier({
   entry: StoredPortfolioEntry; entries: string[]; face: RectoFaceId; open: boolean; region: Ref<HTMLElement>;
 }) {
   const titleId = useId();
+  const native = useContext(NativeReading);
   const { title, kicker, when, where, blocks } = describeEntry(entry, lang);
   const index = entries.indexOf(entry.slug);
   const lede = blocks.find(({ type }) => type === 'text');
@@ -97,13 +98,13 @@ export function Dossier({
   const [height, setHeight] = useState(baseline * 41);
   useLayoutEffect(() => {
     const element = body.current;
-    if (!element) return;
+    if (!element || native) return;
     const observer = new ResizeObserver(() => {
       setHeight(Math.floor(element.clientHeight / mm(baseline)) * baseline);
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [baseline]);
+  }, [baseline, native]);
   return <article className="hf-dossier" ref={region} tabIndex={-1} aria-labelledby={titleId}
     inert={!open} onKeyDown={(event) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -121,7 +122,7 @@ export function Dossier({
       {(when || where) && <p className="hf-dossier-meta" data-ink-line><span>{when}</span><span>{where}</span></p>}
     </header>
     <div className="hf-dossier-body" ref={body}>
-      <Scroller key={entry.slug} height={height} lang={lang}>
+      <Scroller key={entry.slug} height={height} lang={lang} native={native}>
         {lede && <ReaderBlock block={lede} lang={lang} onRead={onRead} lede />}
         {blocks.filter((block) => block !== lede).map((block) =>
           <ReaderBlock key={block.id} block={block} lang={lang} onRead={onRead} />,

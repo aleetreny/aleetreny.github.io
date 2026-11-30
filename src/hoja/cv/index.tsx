@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { cardById, describeEntry, entriesForGroup } from '../content/model';
 import { plateOf, type Plate } from '../content/imposition';
 import { bi, tx, type Lang } from '../i18n';
@@ -67,9 +67,21 @@ export function Cv({ lang }: { lang: Lang }) {
   </div>;
 }
 
-/** The print root sits outside camera transforms, folded faces and lab scaling. */
+/** A browser print shortcut can print the CV from any part of the sheet. */
+export function CvPrint({ lang }: { lang: Lang }) {
+  return createPortal(
+    <div className="hf-cv-print" inert aria-hidden="true"><Cv lang={lang} /></div>,
+    document.body,
+  );
+}
+
+/** In the workbench, create the same print root for the duration of printing. */
 export async function printCv(lang: Lang = document.querySelector<HTMLElement>('.hf-cv')?.lang === 'en' ? 'en' : 'es') {
-  if (document.querySelector('.hf-cv-print')) return;
+  if (document.querySelector('.hf-cv-print')) {
+    await document.fonts.ready;
+    window.print();
+    return;
+  }
   const container = document.createElement('div');
   container.className = 'hf-cv-print';
   document.body.append(container);
