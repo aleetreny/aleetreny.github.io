@@ -47,24 +47,17 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
   // On the open table an object is first brought close, then used: the first
   // press is the shell's, every later one the object's.
   const intercept = (event: React.SyntheticEvent<HTMLDivElement>) => {
-    if (!onPick || event.currentTarget.hasAttribute('data-exhibited')) return;
-    if ((event.target as Element).closest('[data-object-grab]')) return;
+    if (!onPick || meta.direct || event.currentTarget.hasAttribute('data-exhibited')) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.type === 'click') onPick(meta.kind);
   };
   return (
     <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} data-offscreen="" inert={!state.visible}
+      data-direct={meta.direct ? '' : undefined}
       onPointerDownCapture={intercept} onClickCapture={intercept}>
       <Tile {...tile} {...state} />
       <span className="hoja-object-name" aria-hidden="true">{tx(meta.name, lang)}</span>
-      <button type="button" className="hoja-object-grab" data-object-grab={meta.kind}
-        aria-label={`${lang === 'es' ? 'Mover' : 'Move'} ${tx(meta.name, lang)}`}
-        title={lang === 'es' ? 'Arrastrar o usar las flechas' : 'Drag or use arrow keys'}>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 1v14M1 8h14M6 3l2-2 2 2M6 13l2 2 2-2M3 6 1 8l2 2m10-4 2 2-2 2" stroke="currentColor" />
-        </svg>
-      </button>
     </div>
   );
 }

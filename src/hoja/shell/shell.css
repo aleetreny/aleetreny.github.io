@@ -81,29 +81,7 @@
 .hoja-object[inert] { pointer-events: none; }
 .hoja-object > figure { z-index: 0; }
 
-.hoja-object-grab {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  background: var(--desk-control);
-  border: 1px solid var(--desk-line);
-  color: var(--desk-ink);
-  border-radius: 5px;
-  cursor: grab;
-  transform: scale(var(--object-grab-scale, 1));
-  transform-origin: top right;
-  opacity: 0;
-  touch-action: none;
-}
 
-.hoja-object:hover .hoja-object-grab,
-.hoja-object-grab:focus-visible { opacity: 1; }
 
 .hoja-artwork {
   position: relative;
@@ -468,13 +446,12 @@
 }
 [data-route="table"]:not([data-exhibit]) .hoja-object:hover .hoja-object-name,
 .hoja-app:not([data-exhibit]) .hoja-object[data-companion]:hover .hoja-object-name { opacity: 1; }
-[data-route="table"]:not([data-exhibit]) .hoja-object,
-.hoja-app:not([data-exhibit]) .hoja-object[data-companion] { cursor: zoom-in; }
-[data-route="table"]:not([data-exhibit]) .hoja-object > :not(.hoja-object-grab),
-.hoja-app:not([data-exhibit]) .hoja-object[data-companion] > :not(.hoja-object-grab) { pointer-events: none; }
+[data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]),
+.hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) { cursor: zoom-in; }
+[data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]) > *,
+.hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) > * { pointer-events: none; }
 /* A page's two companions arrive once the camera has, and cannot be dragged off. */
 .hoja-object[data-companion] { animation: hoja-companion 420ms 160ms cubic-bezier(.2, .7, .2, 1) both; }
-.hoja-object[data-companion] .hoja-object-grab { display: none; }
 @keyframes hoja-companion { from { opacity: 0; } }
 .hoja-object[data-receded] { opacity: .1; transition: opacity 320ms; }
 .hoja-object[data-receded]:hover { opacity: .4; }

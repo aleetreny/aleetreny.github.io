@@ -40,6 +40,9 @@ export type ObjectMeta = {
   heavy?: boolean;
   /** Reacts to the UV light (shows invisible ink, fluoresces). */
   uv?: boolean;
+  /** Its whole use is one press (a switch, a toss): it works where it lies,
+   *  without being brought close first. */
+  direct?: boolean;
 };
 
 export type ObjectProps = {
