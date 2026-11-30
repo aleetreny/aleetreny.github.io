@@ -72,10 +72,20 @@ export class Camera {
   }
 
   step(dt: number) {
-    // Stop when the remainder is below a twentieth of a pixel: a long,
-    // invisible tail would keep every face on its moving layer.
-    for (const spring of this.springs) {
-      spring.step(dt, spring === this.logScale ? 0.0004 : spring === this.x || spring === this.y || spring === this.z ? 0.02 : 0.0005);
+    // Stop once the remainder is well under a quarter of a pixel so an
+    // invisible asymptotic tail does not hold layers or transitions open.
+    const posTol = Math.max(0.05, 0.15 / Math.max(0.4, this.pxPerMm));
+    this.x.step(dt, posTol);
+    this.y.step(dt, posTol);
+    this.logScale.step(dt, 0.0012);
+    this.pitch.step(dt, 0.002);
+    this.lean.step(dt, 0.002);
+    // In an orthographic view, centre.z only affects screen x/y via tilt.
+    if (!this.pitch.moving && !this.lean.moving && this.pitch.value === 0 && this.lean.value === 0) {
+      this.z.set(this.z.target);
+    } else {
+      const tilt = Math.max(Math.abs(this.pitch.value), Math.abs(this.lean.value));
+      this.z.step(dt, posTol / Math.max(0.08, tilt));
     }
   }
 

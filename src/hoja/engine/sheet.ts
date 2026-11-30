@@ -179,8 +179,8 @@ export class Sheet {
       if (!next || (next.kind === 'fold' && this.memory.moving)) return;
       if (next.kind === 'fold' && !next.close) this.closed.pop();
       // A crease that is one of several in a row is made faster: the sheet is
-      // only travelling through it.
-      const spec = this.actionsLeft() > 1 ? SPRING.rush : SPRING.crease;
+      // only travelling through it. A turnover runs in lockstep with its spin.
+      const spec = next.kind === 'turn' ? SPRING.spin : this.actionsLeft() > 1 ? SPRING.rush : SPRING.crease;
       this.motion = { action: next, drive: new Spring(next.close ? 0 : 1, spec, true) };
     }
     const { action, drive } = this.motion;
@@ -233,7 +233,7 @@ export class Sheet {
     this.spin.target = this.spinTarget();
     if (this.settled || dt <= 0) return;
     this.cached = undefined;
-    for (const spring of this.pose) spring.step(dt, spring === this.yaw ? 0.00005 : 0.003);
+    for (const spring of this.pose) spring.step(dt, spring === this.yaw ? 0.00005 : spring === this.spin ? 0.005 : 0.003);
     this.memory.step(dt, 0.0002);
     if (!this.motion) {
       if (!this.memory.moving) this.schedule();

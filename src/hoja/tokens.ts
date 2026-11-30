@@ -126,10 +126,10 @@ export const SPRING = {
   settle: { stiffness: 260, damping: 32, mass: 1 },
   /** The sheet itself: one crease in about a quarter of a second. */
   crease: { stiffness: 300, damping: 34.6, mass: 1 },
-  /** A crease passed through on the way to another: about 0.17 s. */
-  rush: { stiffness: 620, damping: 49.8, mass: 1 },
-  /** The directed camera: a glide that is visually done in under half a second. */
-  glide: { stiffness: 150, damping: 24.5, mass: 1 },
-  /** The quarter turn that lays the poster side landscape. */
-  spin: { stiffness: 280, damping: 33.5, mass: 1 },
+  /** A crease passed through on the way to another: about 0.09 s. */
+  rush: { stiffness: 2000, damping: 89.4, mass: 1 },
+  /** The directed camera: a glide that settles cleanly in about a third of a second. */
+  glide: { stiffness: 300, damping: 34.6, mass: 1 },
+  /** The turnover and quarter turn that lay the poster side landscape. */
+  spin: { stiffness: 520, damping: 45.6, mass: 1 },
 } as const;
