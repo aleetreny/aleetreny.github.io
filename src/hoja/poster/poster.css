@@ -69,6 +69,7 @@
 }
 .hp-mark[data-recent] { background: var(--ink-blue); }
 .hp-mark::before { content: ""; position: absolute; inset: calc(-3 * var(--mm)); border-radius: 50%; }
+.hp-mark[data-kind="world"]::before { inset: calc(-1.1 * var(--mm)); }
 .hp-mark:hover, .hp-mark:focus-visible { z-index: 4; transform: scale(1.35); background: var(--ink-lime); box-shadow: 0 0 0 calc(.9 * var(--mm)) var(--ink-navy); }
 .hp-mark-label {
   position: absolute;
@@ -84,8 +85,7 @@
   pointer-events: none;
   transition: opacity 120ms;
 }
-.hp-mark:hover .hp-mark-label, .hp-mark:focus-visible .hp-mark-label { opacity: 1; }
-.hp-mark:hover { scale: calc(1 / 1.35); }
+.hp-mark:hover .hp-mark-label, .hp-mark:focus-visible .hp-mark-label { opacity: 1; scale: calc(1 / 1.35); transform-origin: left center; }
 
 /* The country index; hovering a country lights its stamps on both maps. */
 .hp-index { display: grid; grid-template-rows: auto 1fr; gap: calc(7 * var(--mm)); border-top: calc(1.4 * var(--mm)) solid var(--ink-navy); padding-top: calc(6 * var(--mm)); }
