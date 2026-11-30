@@ -1,5 +1,5 @@
-// Exact Raup (1966) logarithmic spiral shell geometry for Nautilus pompilius
-// and comparative coiled cephalopod / golden spiral morphs.
+// Illustrative planar logarithmic spiral model for coiled cephalopods.
+// A planar section captures the expansion rate in Raup’s coiling model.
 //
 // In polar coordinates r(θ) = a * exp(b * θ), the whorl expansion rate per full
 // revolution is W = exp(2π b), giving b = ln(W) / (2π), constant tangential
@@ -14,7 +14,7 @@ export type ShellMorph = {
   whorlRate: number;
   /** Chambers per full revolution. */
   chambersPerWhorl: number;
-  /** Total spiral angular span in radians. */
+  /** Total spiral span in full turns. */
   turns: number;
 };
 
@@ -85,7 +85,7 @@ export type ShellGeometry = {
   volumeRatio: number;
 };
 
-/** Generate exact SVG paths in mm centred at (0, 0) fitting within `maxRadius` mm. */
+/** Sample SVG paths in mm centred at (0, 0) fitting within `maxRadius` mm. */
 export function buildShellGeometry(morph: ShellMorph, maxRadius = 35.5): ShellGeometry {
   const b = growthConstant(morph.whorlRate);
   const thetaMax = morph.turns * Math.PI * 2;

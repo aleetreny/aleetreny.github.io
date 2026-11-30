@@ -13,8 +13,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Anillos de Saturno en rotación kepleriana ω ∝ r⁻³/². Mimas esculpe la división de Cassini por resonancia 2:1 y toda luna helada que cruza el límite de Roche se desgarra en un anillo.',
-      en: 'Saturn’s rings in Keplerian rotation ω ∝ r⁻³/². Mimas carves the Cassini Division via a 2:1 resonance, and any icy moonlet crossing the Roche limit is sheared apart into a ring.',
+      es: 'Los anillos giran con ω ∝ r⁻³/². Mimas resuena 2:1 cerca del borde interior de la división de Cassini. El modelo ilustra la disgregación de una luna helada sin cohesión.',
+      en: 'The rings rotate with ω ∝ r⁻³/². Mimas’s 2:1 resonance lies near the inner edge of the Cassini Division. The model shows how tides can disrupt a strengthless icy moonlet.',
     },
     how: {
       es: 'Acerca la luna con el deslizador r/Rₛ para cruzar el límite de Roche, cambia la inclinación y prueba la luz UV.',

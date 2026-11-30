@@ -2,32 +2,36 @@
 // Mimas 2:1 Cassini Division Lindblad resonance, and fluid Roche limit tidal
 // disruption of an icy moonlet.
 //
-// All radii are normalized to Saturn's equatorial radius R_S = 1 (58 232 km).
+// All radii are normalized to Saturn's equatorial radius R_S = 1 (60 268 km).
 
 import { mulberry32 } from '../../../lib/world/rng';
 
-export const RHO_SATURN = 687; // kg/m³ (less dense than water!)
+// NASA/JPL physical parameters and the NASA Saturnian Rings Fact Sheet.
+export const EQUATORIAL_RADIUS_KM = 60_268;
+const MEAN_RADIUS_KM = 58_232;
+const GM_KM3_S2 = 37_931_000;
+export const RHO_SATURN = 687.1; // kg/m³
 export const RHO_ICE_MOON = 920; // kg/m³
 
-/** Fluid Roche limit d_R = 2.44 · R_S · (ρ_S / ρ_m)^(1/3) ≈ 2.214 R_S. */
-export const ROCHE_LIMIT_RS = 2.44 * (RHO_SATURN / RHO_ICE_MOON) ** (1 / 3);
+/** Fluid Roche limit for an ideal strengthless satellite around a spherical primary. */
+export const ROCHE_LIMIT_RS =
+  2.44 * (MEAN_RADIUS_KM / EQUATORIAL_RADIUS_KM) * (RHO_SATURN / RHO_ICE_MOON) ** (1 / 3);
 
-/** Mimas semi-major axis in Saturn radii (185 539 km / 58 232 km ≈ 3.186 R_S). */
-export const MIMAS_RADIUS_RS = 3.075;
+/** Mimas mean semimajor axis from JPL SAT441, in Saturn equatorial radii. */
+export const MIMAS_RADIUS_RS = 186_000 / EQUATORIAL_RADIUS_KM;
 
-/** Exact 2:1 orbital period resonance with Mimas: r = 2^(-2/3) * r_Mimas ≈ 1.937 R_S
- *  (the inner edge of the Cassini Division!). */
+/** Keplerian 2:1 resonance estimate near the B-ring outer edge. */
 export const CASSINI_RESONANCE_RS = MIMAS_RADIUS_RS * 2 ** (-2 / 3);
 
 export const RING_BANDS = {
-  cInner: 1.24,
-  cOuter: 1.53,
-  bInner: 1.53,
-  bOuter: 1.95,
-  cassiniInner: 1.95,
-  cassiniOuter: 2.025,
-  aInner: 2.025,
-  aOuter: 2.27,
+  cInner: 74_658 / EQUATORIAL_RADIUS_KM,
+  cOuter: 92_000 / EQUATORIAL_RADIUS_KM,
+  bInner: 92_000 / EQUATORIAL_RADIUS_KM,
+  bOuter: 117_507 / EQUATORIAL_RADIUS_KM,
+  cassiniInner: 117_507 / EQUATORIAL_RADIUS_KM,
+  cassiniOuter: 122_340 / EQUATORIAL_RADIUS_KM,
+  aInner: 122_340 / EQUATORIAL_RADIUS_KM,
+  aOuter: 136_780 / EQUATORIAL_RADIUS_KM,
 } as const;
 
 /** Kepler's third law angular velocity ω(r) ∝ r^(-3/2), scaled for smooth real-time display. */
@@ -35,9 +39,10 @@ export function keplerOmega(radiusRs: number, baseOmega = 1.65): number {
   return baseOmega * Math.max(0.8, radiusRs) ** -1.5;
 }
 
-/** Orbital period in hours (Saturn surface Kepler period ≈ 4.18 h -> T(r) = 4.18 * r^(3/2)). */
+/** Orbital period in hours (Saturn surface Kepler period ≈ 4.19 h). */
 export function orbitalPeriodHours(radiusRs: number): number {
-  return 4.18 * Math.max(1, radiusRs) ** 1.5;
+  const radiusKm = radiusRs * EQUATORIAL_RADIUS_KM;
+  return 2 * Math.PI * Math.sqrt(radiusKm ** 3 / GM_KM3_S2) / 3600;
 }
 
 /** Tidal disruption index in [0, 1]: 0 outside Roche limit, approaches 1 deep inside. */
@@ -92,7 +97,7 @@ export type MoonFragment = {
 export function createMoonFragments(count = 26): MoonFragment[] {
   const rng = mulberry32(184805);
   return Array.from({ length: count }, (_, i) => {
-    const u = (i / (count - 1)) * 2 - 1;
+    const u = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
     return {
       dr: u * 0.095 + (rng() - 0.5) * 0.025,
       dTheta: (rng() - 0.5) * 0.06,

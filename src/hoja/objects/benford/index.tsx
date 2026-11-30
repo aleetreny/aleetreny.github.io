@@ -8,10 +8,9 @@ import { meta } from './meta';
 import { BENFORD_EXPECTED, CHI2_CRITICAL_05, DIGITS, baseCounts, evaluateBenford, type DatasetId } from './model';
 
 const { w, h } = cardLayout('A7', true).figure;
-const PLOT = { left: 10, right: 94, top: 3, bottom: 34, maxP: 0.36 };
+const PLOT = { left: 10, right: 94, top: 13, bottom: 34 };
 const BAR_STEP = (PLOT.right - PLOT.left) / 9;
 const barX = (i: number) => PLOT.left + i * BAR_STEP + BAR_STEP * 0.5;
-const py = (p: number) => PLOT.bottom - (Math.min(PLOT.maxP, p) / PLOT.maxP) * (PLOT.bottom - PLOT.top);
 
 const DATASETS: ReadonlyArray<{ id: DatasetId; es: string; en: string }> = [
   { id: 'pow2', es: '2ⁿ', en: '2ⁿ' },
@@ -32,6 +31,9 @@ export default function BenfordLaw({ lang }: ObjectProps) {
 
   const stats = useMemo(() => evaluateBenford(counts), [counts]);
   const tampered = extra.some((v) => v > 0);
+  const maxP = Math.max(0.36, Math.ceil(10 * Math.max(...stats.proportions)) / 10);
+  const py = (p: number) => PLOT.bottom - p / maxP * (PLOT.bottom - PLOT.top);
+  const grid = maxP < 0.5 ? [0.1, 0.2, 0.3] : [0.2, 0.4, 0.6, 0.8].filter((p) => p <= maxP);
 
   const selectDataset = (id: DatasetId) => {
     setDataset(id);
@@ -70,7 +72,7 @@ export default function BenfordLaw({ lang }: ObjectProps) {
           role="group"
           aria-label={tx(meta.name, lang)}
         >
-          {[0.1, 0.2, 0.3].map((p) => (
+          {grid.map((p) => (
             <g key={p}>
               <line x1={PLOT.left} y1={py(p)} x2={PLOT.right} y2={py(p)} stroke={TINT.line} strokeWidth={0.22} />
               <text x={PLOT.left - 1.5} y={py(p) + 0.65} textAnchor="end" fill={TINT.muted}>{Math.round(p * 100)}%</text>
@@ -128,7 +130,7 @@ export default function BenfordLaw({ lang }: ObjectProps) {
           ))}
 
           {/* Forensic χ² status readout badge (lime ONLY on anomaly) */}
-          <g transform="translate(54.5, 3.6)" pointerEvents="none">
+          <g transform="translate(54.5, 2.6)" pointerEvents="none">
             <rect
               x={0}
               y={0}

@@ -10,7 +10,7 @@ import { memo } from 'react';
 import { FONT, INK, MM, PAPER, pt } from '../../tokens';
 import type { Dimension } from '../types';
 
-const HAIR = 0.18;
+const HAIR = 0.25;
 const ARROW = 1.6;
 const EXT_GAP = 0.8;
 const EXT_OVER = 1.4;
@@ -46,7 +46,7 @@ function Label({ x, y, angle, text }: { x: number; y: number; angle: number; tex
   );
 }
 
-function Linear({ d }: { d: Extract<Dimension, { kind: 'linear' }> }) {
+export function linearGeometry(d: Extract<Dimension, { kind: 'linear' }>) {
   const [x1, y1] = d.from;
   const [x2, y2] = d.to;
   const len = Math.hypot(x2 - x1, y2 - y1) || 1;
@@ -57,12 +57,19 @@ function Linear({ d }: { d: Extract<Dimension, { kind: 'linear' }> }) {
   const a = { x: x1 + nx * d.offset, y: y1 + ny * d.offset };
   const b = { x: x2 + nx * d.offset, y: y2 + ny * d.offset };
   const s = Math.sign(d.offset) || 1;
+  const extensions = [
+    [{ x: x1 + nx * EXT_GAP * s, y: y1 + ny * EXT_GAP * s }, { x: a.x + nx * EXT_OVER * s, y: a.y + ny * EXT_OVER * s }],
+    [{ x: x2 + nx * EXT_GAP * s, y: y2 + ny * EXT_GAP * s }, { x: b.x + nx * EXT_OVER * s, y: b.y + ny * EXT_OVER * s }],
+  ] as const;
+  return { a, b, ux, uy, segments: [[a, b], ...extensions] as const };
+}
+
+function Linear({ d }: { d: Extract<Dimension, { kind: 'linear' }> }) {
+  const { a, b, ux, uy, segments } = linearGeometry(d);
   return (
     <g>
       <path
-        d={`M${x1 + nx * EXT_GAP * s},${y1 + ny * EXT_GAP * s} L${a.x + nx * EXT_OVER * s},${a.y + ny * EXT_OVER * s}
-            M${x2 + nx * EXT_GAP * s},${y2 + ny * EXT_GAP * s} L${b.x + nx * EXT_OVER * s},${b.y + ny * EXT_OVER * s}
-            M${a.x},${a.y} L${b.x},${b.y}`}
+        d={segments.map(([start, end]) => `M${start.x},${start.y} L${end.x},${end.y}`).join(' ')}
         stroke={INK.navy}
         strokeWidth={HAIR}
         fill="none"
@@ -132,6 +139,8 @@ export const Dimensions = memo(function Dimensions({ dims, w, h, visible }: { di
   return (
     <svg
       aria-hidden
+      data-object-dimensions
+      data-show={visible ? '' : undefined}
       width={(w + pad * 2) * MM}
       height={(h + pad * 2) * MM}
       viewBox={`${-pad} ${-pad} ${w + pad * 2} ${h + pad * 2}`}
@@ -141,8 +150,6 @@ export const Dimensions = memo(function Dimensions({ dims, w, h, visible }: { di
         top: -pad * MM,
         pointerEvents: 'none',
         overflow: 'visible',
-        opacity: visible ? 1 : 0,
-        transition: 'opacity 220ms ease',
       }}
     >
       {dims.map((d, i) => (

@@ -240,7 +240,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
           {tx(meta.name, lang)}
         </text>
         <text x={60} y={110.5} fill={TINT.muted} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.75)}>
-          {`K ${String(harmonicsCount).padStart(2, '0')} · ${(harmonicsCount < harmonics.length ? Math.min(99.9, energy * 100) : 100).toFixed(1)}% · ${shapeName}`}
+          {`K ${String(harmonicsCount).padStart(2, '0')} · ${(energy * 100).toFixed(1)}% · ${shapeName}`}
         </text>
       </svg>
 
@@ -264,7 +264,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
           draw(phaseRef.current);
         }}
         onPointerMove={(e) => {
-          if (!sketchRef.current) return;
+          if (!e.currentTarget.hasPointerCapture(e.pointerId) || !sketchRef.current || sketchRef.current.length >= 512) return;
           const ptLocal = toDialPoint(e);
           if (!ptLocal) return;
           const last = sketchRef.current[sketchRef.current.length - 1];
@@ -331,7 +331,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
             className="science-focus"
             aria-label={label('Número de armónicos K', 'Number of harmonics K')}
             min={1}
-            max={24}
+            max={SAMPLE_N}
             step={1}
             value={harmonicsCount}
             onChange={(e) => setHarmonicsCount(Number(e.target.value))}
@@ -342,11 +342,17 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
         <button
           type="button"
           className="science-tab"
-          aria-pressed={running}
-          onClick={() => setRunning((v) => !v)}
+          aria-pressed={reducedMotion ? undefined : running}
+            onClick={() => {
+              if (!active) return;
+              if (reducedMotion) {
+                phaseRef.current = (phaseRef.current + 1 / 24) % 1;
+                draw(phaseRef.current);
+              } else setRunning((value) => !value);
+            }}
           style={{ minHeight: 6.2 * MM, fontSize: pt(7.75) * MM, cursor: 'pointer' }}
         >
-          {running ? label('Pausa', 'Pause') : label('Girar', 'Play')}
+          {reducedMotion ? label('Avanzar', 'Step') : running ? label('Pausa', 'Pause') : label('Girar', 'Play')}
         </button>
       </div>
     </div>

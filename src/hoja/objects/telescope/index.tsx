@@ -469,9 +469,13 @@ export default function Telescope({ lang, active, reducedMotion, table, pxPerMm 
     }
   }, [centerAlt, centerAz, fovDeg, isOpen, isUv, jd, lang, lst, mode, selectedStar, skyData, pxPerMm]);
 
+  const endDrag = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => endDrag.current?.(), [isOpen]);
+
   const handleCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {
-      if (event.button !== 0) return;
+      if (!event.isPrimary || event.button !== 0) return;
+      endDrag.current?.();
       event.stopPropagation();
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -486,6 +490,7 @@ export default function Telescope({ lang, active, reducedMotion, table, pxPerMm 
       canvas.setPointerCapture?.(event.pointerId);
 
       const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId !== event.pointerId) return;
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
         if (Math.hypot(dx, dy) > 5) {
@@ -498,14 +503,19 @@ export default function Telescope({ lang, active, reducedMotion, table, pxPerMm 
         }
       };
 
-      const onUp = () => {
+      const finish = () => {
+        endDrag.current = undefined;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
-        canvas.releasePointerCapture?.(event.pointerId);
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
         dragRef.current.active = false;
+      };
 
-        if (!moved) {
+      const onUp = (ev: PointerEvent) => {
+        if (ev.pointerId !== event.pointerId) return;
+        finish();
+        if (!moved && ev.type === 'pointerup') {
           // Pick nearest star to click point.
           const chartRatio = (OCULAR_PX / 2 - 20) / (OCULAR_PX / 2);
           const cx = nx / chartRatio;
@@ -521,6 +531,7 @@ export default function Telescope({ lang, active, reducedMotion, table, pxPerMm 
         }
       };
 
+      endDrag.current = finish;
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);

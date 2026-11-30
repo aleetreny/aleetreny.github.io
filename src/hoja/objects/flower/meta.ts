@@ -24,6 +24,7 @@ export const meta: ObjectMeta = {
   size: { w, h },
   scale: 'card',
   uv: true,
+  direct: true,
   dims: [
     { kind: 'linear', from: [0, 0], to: [w, 0], offset: -5.5, label: '105 mm' },
     { kind: 'linear', from: [w, 0], to: [w, h], offset: -5.5, label: '148 mm' },

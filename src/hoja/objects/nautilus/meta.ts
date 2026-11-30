@@ -13,8 +13,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Lámina malacológica de Nautilus pompilius. Su concha sigue una espiral logarítmica r(θ) = a·e^(bθ) de ángulo constante y razón de vuelta W ≈ 3,1 (no la espiral áurea, W ≈ 6,85).',
-      en: 'A zoological plate of Nautilus pompilius. Its shell grows as a logarithmic spiral r(θ) = a·e^(bθ) with whorl ratio W ≈ 3.1, noticeably tighter than the golden spiral (6.85).',
+      es: 'Espiral logarítmica r(θ) = a·e^(bθ) de ángulo constante. La lámina compara una razón de vuelta ilustrativa de Nautilus W = 3,1 con la áurea W ≈ 6,85.',
+      en: 'The shell model uses a constant-angle logarithmic spiral r(θ) = a·e^(bθ). Compare an illustrative Nautilus whorl ratio W = 3.1 with the golden spiral’s W ≈ 6.85.',
     },
     how: {
       es: 'Pulsa la concha para abrir la sección sagital, cambia entre Nautilus, Ammonite y Áurea y prueba la luz UV.',

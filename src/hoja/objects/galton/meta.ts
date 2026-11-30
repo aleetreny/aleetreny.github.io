@@ -11,8 +11,8 @@ export const meta: ObjectMeta = {
   caption: bi('Suelta bolas por los clavos y ve emerger la campana.', 'Drop beads through the pins and watch the bell curve emerge.'),
   info: {
     what: {
-      es: 'Un tablero de Galton de diez filas. Cada bola rebota al azar izquierda o derecha y el histograma converge a la distribución binomial y a la campana normal.',
-      en: 'A ten-row Galton board. Each bead bounces randomly left or right, and the stacked bins converge to the binomial law and the Gaussian bell curve.',
+      es: 'Diez filas de rebotes independientes. El histograma converge a la binomial. La curva normal la aproxima mejor con p cerca de 0,5.',
+      en: 'Ten rows of independent rebounds. The histogram converges to the binomial law. The normal curve approximates it best when p is near 0.5.',
     },
     how: {
       es: 'Pulsa +25 para soltar bolas, inclina el sesgo p con el deslizador para desplazar la campana y pulsa ↺ para vaciar.',

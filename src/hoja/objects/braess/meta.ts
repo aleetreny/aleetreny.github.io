@@ -11,8 +11,8 @@ export const meta: ObjectMeta = {
   caption: bi('Abre el atajo gratuito y comprueba cómo se ralentiza toda la red.', 'Open the zero-cost shortcut and watch the whole network slow down.'),
   info: {
     what: {
-      es: 'En la paradoja de Braess abrir un atajo gratuito en una red congestionada empeora el tiempo de viaje de todos: si cada conductor elige su ruta óptima, el trayecto pasa de 65 a 80 min.',
-      en: 'In Braess’s paradox opening a zero-cost shortcut in a congested network slows every commuter down: selfish routing pushes the trip from 65 to 80 min.',
+      es: 'Con 4000 viajeros que eligen su ruta, el atajo gratuito eleva el viaje de 65 a 80 min. Con rutas coordinadas, 500 usan el atajo y la media baja a 64,69 min.',
+      en: 'With 4,000 commuters choosing their own routes, a free shortcut raises travel time from 65 to 80 min. Coordinating 500 commuters onto the shortcut lowers the mean to 64.69 min.',
     },
     how: {
       es: 'Abre o cierra el atajo A→B, alterna entre equilibrio egoísta y óptimo social y varía el coste c del enlace.',

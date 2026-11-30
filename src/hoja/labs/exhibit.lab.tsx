@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { tx, type Lang } from '../i18n';
 import { OBJECTS } from '../objects/registry';
+import { useInstrumentActivity } from '../objects/petri/useInstrumentActivity';
 import { exhibitScale } from '../table/exhibit';
 import { createStubTable, useStubLight } from '../table/stub';
 import { MM } from '../tokens';
@@ -131,6 +132,8 @@ function Specimen({ index, lang, light: initialLight }: { index: number; lang: L
   const [audit, setAudit] = useState<Audit | null>(null);
   const [detail, setDetail] = useState('');
   const specimen = useRef<HTMLDivElement>(null);
+  const active = useInstrumentActivity(specimen, true);
+  const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const { meta, Component } = OBJECTS[index];
   const pxPerMm = exhibitScale(meta.size, viewport);
 
@@ -138,6 +141,13 @@ function Specimen({ index, lang, light: initialLight }: { index: number; lang: L
     const resize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
   }, []);
 
   useEffect(() => {
@@ -173,8 +183,7 @@ function Specimen({ index, lang, light: initialLight }: { index: number; lang: L
             transform: `scale(${pxPerMm / MM})`, transformOrigin: '0 0',
           }}>
             <Suspense fallback={null}>
-              <Component lang={lang} active pxPerMm={pxPerMm}
-                reducedMotion={matchMedia('(prefers-reduced-motion: reduce)').matches} table={table} />
+              <Component lang={lang} active={active} pxPerMm={pxPerMm} reducedMotion={reducedMotion} table={table} />
             </Suspense>
           </div>
         </div>

@@ -14,6 +14,11 @@ describe('galton board binomial & CLT model', () => {
     }
   });
 
+  it('puts all probability in one bin for deterministic rebounds', () => {
+    expect(binomialPmf(ROWS, 0)).toEqual([1, ...Array(ROWS).fill(0)]);
+    expect(binomialPmf(ROWS, 1)).toEqual([...Array(ROWS).fill(0), 1]);
+  });
+
   it('matches the De Moivre-Laplace Gaussian peak closely at n = 10, p = 0.5', () => {
     const pmf = binomialPmf(ROWS, 0.5);
     const peak = gaussianDensity(5, ROWS, 0.5);

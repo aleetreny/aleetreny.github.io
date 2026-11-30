@@ -16,8 +16,7 @@ export function binomialCoeff(n: number, k: number): number {
 
 /** Exact Binomial(n, p) probability mass for k = 0..n. */
 export function binomialPmf(n: number, p: number): number[] {
-  const clamped = Math.max(0.01, Math.min(0.99, p));
-  return Array.from({ length: n + 1 }, (_, k) => binomialCoeff(n, k) * clamped ** k * (1 - clamped) ** (n - k));
+  return Array.from({ length: n + 1 }, (_, k) => binomialCoeff(n, k) * p ** k * (1 - p) ** (n - k));
 }
 
 /** Continuous Gaussian approximation N(np, np(1-p)) evaluated at x. */
@@ -39,7 +38,7 @@ export function sampleBeadPath(p: number, rand: () => number): number[] {
   return path;
 }
 
-/** Sample mean and sample standard deviation of a bin count array. */
+/** Mean and population standard deviation of the observed bins. */
 export function empiricalStats(counts: readonly number[]) {
   let total = 0;
   let sum = 0;

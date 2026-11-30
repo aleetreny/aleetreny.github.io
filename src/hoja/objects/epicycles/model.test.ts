@@ -18,6 +18,13 @@ describe('fourier epicycles DFT synthesis', () => {
     }
   });
 
+  it('represents an even-length Nyquist mode with the negative frequency', () => {
+    const harmonics = computeDft([1, -1, 1, -1].map((x) => ({ x, y: 0 })));
+    expect(harmonics[0].freq).toBe(-2);
+    expect(evaluateEpicycles(harmonics, 1, 1 / 8).tip.y).toBeCloseTo(-1);
+    expect(evaluateEpicycles([], 1, 0).tip).toEqual({ x: 0, y: 0 });
+  });
+
   it('captures >95% of energy with very few harmonics and orders amplitudes monotonically', () => {
     const harmonics = computeDft(presetCurve('trefoil', 25, SAMPLE_N));
     for (let i = 1; i < harmonics.length; i += 1) {

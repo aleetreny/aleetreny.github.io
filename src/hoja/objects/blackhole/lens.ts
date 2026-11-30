@@ -6,7 +6,7 @@ export const WIDTH = 97;
 export const RS = 5.3;
 const SHADOW = SHADOW_RS * RS;
 const SOURCE_DISTANCE = 10;
-const TEXTURE_PX = 512;
+const TEXTURE_PX = 1024;
 const TEXTURE_MM = 100;
 const RADIAL_DELTA = 0.0075;
 

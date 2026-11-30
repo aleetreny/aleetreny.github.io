@@ -229,7 +229,8 @@ export default function GaltonBoard({ lang, active: enabled, pxPerMm, reducedMot
   }, [active, animating, draw, reducedMotion]);
 
   const dropBatch = (count: number) => {
-    if (reducedMotion || !active) {
+    if (!active) return;
+    if (reducedMotion || beadsRef.current.length >= 150) {
       for (let i = 0; i < count; i += 1) {
         const path = sampleBeadPath(bias, rngRef.current);
         binsRef.current[path[ROWS]] += 1;

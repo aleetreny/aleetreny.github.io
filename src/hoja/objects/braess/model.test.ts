@@ -33,7 +33,12 @@ describe('braess paradox Wardrop equilibrium solver', () => {
     expect(high.paradox).toBe(false);
 
     const social = solveBraess(true, 0, 'social');
-    expect(social.shortcut).toBe(0);
-    expect(social.avgTime).toBeCloseTo(65, 10);
+    expect(social.shortcut).toBe(500);
+    expect(social.upper).toBe(1750);
+    expect(social.avgTime).toBeCloseTo(64.6875, 10);
+    expect(social.priceOfAnarchy).toBeCloseTo(1, 10);
+    expect(solveBraess(true, 0, 'selfish').priceOfAnarchy).toBeCloseTo(80 / 64.6875, 10);
+    expect(solveBraess(true, 3, 'social').shortcut).toBe(200);
+    expect(solveBraess(true, 5, 'social').shortcut).toBe(0);
   });
 });

@@ -18,6 +18,17 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
   const [revision, redraw] = useState(0);
 
   useEffect(() => {
+    if (!open) return;
+    const tile = lensButton.current?.closest('[data-table-object][data-exhibited]');
+    if (!tile) return;
+    const observer = new MutationObserver(() => {
+      if (!tile.hasAttribute('data-exhibited')) setOpen(false);
+    });
+    observer.observe(tile, { attributes: true, attributeFilter: ['data-exhibited'] });
+    return () => observer.disconnect();
+  }, [open]);
+
+  useEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext('2d');
     if (!el || !ctx || !open) return;
@@ -104,7 +115,15 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
   }, [active, lamp, open, pxPerMm, reducedMotion, revision]);
 
   return (
-    <div style={{ width: 75 * MM, height: 25 * MM, position: 'relative', boxShadow: TABLE_SHADOW, borderRadius: 0.65 * MM }}>
+    <div data-table-detail={open ? '0 0 134 68' : undefined}
+      onKeyDown={(event) => {
+        if (!open || event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        lensButton.current?.focus();
+      }}
+      style={{ width: 75 * MM, height: 25 * MM, position: 'relative', boxShadow: TABLE_SHADOW, borderRadius: 0.65 * MM }}>
       <svg viewBox="0 0 75 25" width={75 * MM} height={25 * MM} aria-hidden="true" style={{ display: 'block' }}>
         <rect x=".125" y=".125" width="74.75" height="24.75" rx=".65" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
         <path d="M1 23.8V1.2H73.8 M73.8 1.2V23.8H1" fill="none" stroke={PAPER} strokeWidth=".25" />
@@ -132,9 +151,6 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
       {open && (
         <div role="group" aria-label={tx({ es: 'Ocular de elodea', en: 'Elodea eyepiece' }, lang)}
           data-eyepiece onPointerDown={(event) => event.stopPropagation()}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') { setOpen(false); lensButton.current?.focus(); }
-          }}
           style={{
             position: 'absolute', top: 0, left: 82 * MM, width: 52 * MM, zIndex: 1,
             padding: 3 * MM, background: PAPER, border: lensBorder, boxShadow: TABLE_SHADOW,
