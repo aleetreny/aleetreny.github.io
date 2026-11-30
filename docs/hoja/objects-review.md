@@ -1,0 +1,84 @@
+# Una hoja · Review of the 34 tabletop objects
+
+The review started at `aeafe3b` on `hoja`. The code changes are on `t3/review-fix-hoja-objects`. The final implementation commit is `37cb14193cbe00e31619aae4b1d0ee8221170f5c`. This review is in the following commit.
+
+## Object findings
+
+All 34 remain in the collection. “Close” means the first press opens the exhibit. “Direct” means the visitor uses the object where it lies. All objects received the shared dimension hover fix. The layout and controls were checked in Chromium at DPR 2. The equations and model tests were reviewed alongside the browser evidence. Model-specific assumptions and physical validation gaps are noted below.
+
+| Object | Verdict and first press | Issue found and fix made | Open recommendation |
+| --- | --- | --- | --- |
+| `chloroplast` | Fixed · Close | The coverslip’s two extension lines crossed the slide. Both now start at the footprint edge. Opening the ocular declares its extent for camera framing. Escape closes it and returns focus. Exiting the exhibit clears its detail. The description identifies the lamp-speed relation as illustrative. | Replace model speeds with measured values if the slide is ever presented as a calibration experiment. |
+| `dunes` | Pass · Close | Wind rose, sand activation and rake exercised. The lee shadow and transport follow the Werner-inspired grid. Bilinear rendering intentionally softens the field. | Keep the sand, stone and wind controls together in the close view for comparison. |
+| `ferrofluid` | Pass · Close | The field threshold, wavelength and pin/release interaction form a readable qualitative demonstration. Arrow aiming and the reduced-motion response are available. | Treat cone relief as schematic when discussing the physical experiment. |
+| `petri` | Pass · Close | Gray–Scott reaction and diffusion, preset selection and inoculation inspected. The continuous field is interpolated. Both the control plate and dish need the close view. | — |
+| `physarum` | Pass · Close | Food deposition and arrow aiming work with a Jones-inspired agent model. Reduced motion advances agents in a bounded batch. | Keep the catalogue description tied to the agent model. |
+| `blackhole` | Fixed · Close | The CPU lens fallback rendered at a fixed low density. It now follows display density up to 768 px per side. The bilinear GPU sky texture has twice the resolution per side. Null deflection and the 1.5 and 3√3/2 Schwarzschild-radius markers were checked. | The finite backdrop and UV disc are display constructions. |
+| `chladni` | Pass · Close | Plate placement, the frequency selector and bow control work. The cosine superposition and amplitude-based grain migration are illustrative. | A physical reproduction would need measured mode frequencies and boundary conditions. |
+| `epicycles` | Fixed · Close | The even-length DFT now uses the negative Nyquist frequency. Zero harmonics and empty input are safe. The slider reaches all 64 coefficients, and energy uses the actual Parseval fraction. Reduced motion exposes a single step. Freehand input is bounded. | The custom sketch uses a pointer. Presets, the harmonic slider and playback remain keyboard accessible. |
+| `life` | Pass · Close | Toroidal Life, drawing, pattern placement, clear, step and run/pause checked. The paused canvas stayed pixel-identical. Reduced motion keeps single-step available. | — |
+| `lorenz` | Pass · Close | RK4 trajectories and the initial 10⁻³ separation are distinct from the λ ≈ 0.906 reference line, which uses the conversion to the chart’s base-10 log scale. Playback and the step path were checked. | Keep the chart in close view. A single playback action would omit much of the experiment at distant scale. |
+| `saturn` | Fixed · Close | Normalized ring and moon distances consistently to the 60,268 km equatorial radius. Kepler periods use GM. The spherical fluid Roche estimate uses the mean radius with bulk density and is displayed in equatorial radii. Reduced-motion Step replaces the inert play toggle. | The tidal stream shows differential shear schematically. A cohesive moonlet requires a different disruption model. |
+| `voronoi` | Pass · Close | Seed editing, Delaunay dual and Lloyd centroid relaxation inspected. Sites are bounded and canvas uses display density. | — |
+| `benford` | Fixed · Close | Repeated additions could push a bar over the plot’s fixed scale. The probability axis expands and the χ² badge sits above the bars. Copy now describes a screening signal and allows χ² to move either way. | The deterministic sequences illustrate first-digit frequencies. Interpret the asymptotic χ² threshold under its sampling assumptions. |
+| `braess` | Fixed · Close | Corrected the social optimum. At zero shortcut cost, 500 use the shortcut, 1,750 use each outer path and the mean is 64.6875 min. The selfish equilibrium is 80 min versus 65 min with the shortcut closed. Price of anarchy now uses the optimum of the same network. | — |
+| `buffon` | Pass · Close | Checked uniform orientation and position over four plank intervals, counts, ratio and reset. The short-needle relation applies for L ≤ t, and the estimate is undefined before a first crossing. | The trace is intentionally a recent window with a bounded vertical scale. An axis for total throws would improve quantitative comparisons across runs. |
+| `coin` | Pass · Close | Eight browser tosses reached the Beta(1,1) posterior readout, including credible interval; copy attributes the threshold to the card. The single toss is easy, but the comparison requires repeated tosses and the small adjacent register. | For in-place use, make the register or a compact tally readable at overview scale first. |
+| `descent` | Pass · Close | Contour starting point, step and decay sliders, race and rotation reviewed. Checked gradient, momentum, bias correction and coupled versus decoupled decay. | Interpret a single race as evidence about this loss surface and parameter setting. |
+| `galton` | Fixed · Close | The exact binomial now includes p = 0 and p = 1. Copy distinguishes convergence to the binomial from the normal approximation. Additional batches settle immediately when the animation queue is already full. | — |
+| `montyhall` | Pass · Close | Manual selection, host reveal, stay/switch comparison, door count and simulation controls reviewed. The theoretical switch probability is (n−1)/n under the host rule. The Wilson interval describes simulated runs. | — |
+| `pcalamp` | Pass · Close | Beam orientation, variance projection and PCA snap work. The principal-axis calculation uses power iteration on the sample covariance. | — |
+| `randomwalk` | Pass · Close | Drift, spread, path draw and batch reset reviewed. Endpoint mean and variance follow nμ and nσ² for independent normal increments. | Label the normal overlay as a density scaled to bin width if adding a numeric vertical axis. |
+| `regression` | Pass · Close | Point editing and reset reviewed. OLS, median-slope Theil–Sen and selected-point Cook’s distance were checked against the model tests. | — |
+| `simpson` | Pass · Close | Group toggle and between-group shift produce the positive within-group slopes and negative pooled fit. Source data are synthetic by construction. | — |
+| `calculator` | Pass · Close | Key matrix, precedence, percent, repeated equals and base-13 conversion checked against the engine tests. Base 13 and 42 remain part of the portfolio interaction. | — |
+| `dilemma` | Fixed · Close | Each lever is now a keyboard-operable control. Pointer cancellation returns the lever without scoring. Rearming no longer starts a frame loop from a callback holding stale activity state. The copy qualifies when cooperation pays. | If long matches become a use case, store totals and strategy state separately from the ten-round display window. |
+| `donotpress` | Fixed · Direct | The decorative alarm is static, removing a continuous animation at stage four. Stage five preserves the mushroom release timer. All five stages and early reset were exercised. | Treat the sequence as a portfolio easter egg. Its in-place effect is the reason to retain it. |
+| `hourglass` | Pass · Direct | Flip works beside B3. The simulated discharge uses the calibrated Beverloo relation, a 60 s model and a 34° repose cone. Reduced motion snaps the flip and updates the readout at a lower rate. | The full timer is a model result. Physical discharge timing requires a prototype. |
+| `arcade` | Fixed · Close | Pointer steering cleans up on deactivation or removal. The braking timer is replaced and cleared. Parent key handling ignores events from child controls. Start, thrust and pause were exercised. | A paused game requires a deliberate resume. Reduced motion runs the playable physics at a slower rate. |
+| `flower` | Fixed · Direct | One press blooms or re-presses the illustrated herbarium; it now works beside B4 with keyboard repeat suppressed. The fictional species is marked on the plate. | Retain as a geometry illustration. If the collection later excludes reversible illustrations, this is the weakest standalone experiment. |
+| `garden` | Pass · Close | Six-cell watering, watering all and reseeding reviewed. Growth and Fibonacci/Vogel structure remain visible with reduced-motion discrete growth. | Seed and growth parameters are visual models. |
+| `illusion` | Fixed · Close | Copy identifies the effects without a causal claim about neural mechanism. The sRGB transfer threshold matches 0.04045. Verification shows horizontal mortar or identical patch luminance. | — |
+| `nautilus` | Fixed · Close | Copy now describes an illustrative planar model. Whorl ratios are sample parameters, and the 3D volume ratio assumes self-similarity. Morphs and sectional reveal need close reading. | Add measured specimen data if a biological fit is intended. |
+| `telescope` | Fixed · Close | The focal overlay releases drag listeners when closed, suspended or unmounted. Pointer cancellation no longer selects a star. Time stepping and drag-to-slew checked. | Fixed catalogue and approximate Saturn ephemeris omit refraction and stellar proper motion. |
+| `uvswitch` | Fixed · Direct | A single press changes the table light. Drag cleanup filters pointer identity and cancellation no longer toggles by mistake. Returning to the page resynchronizes the rocker. | — |
+
+Saturn values use the [JPL planetary parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html), [JPL satellite mean elements](https://ssd.jpl.nasa.gov/sats/elem/sep.html), [NASA Saturn fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) and [NASA ring dimensions](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html). The 2:1 location on the plate is a Keplerian estimate near the B-ring edge. The Nautilus model uses the expansion idea in [Raup’s shell coiling paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC221494/).
+
+## Companions
+
+The 14 configured pairs are useful as assigned. Each has an equal 24 mm gap from the page edge and centre vertically on the page. Ten pairs match exactly in both dimensions. A1, C2, B3 and D3 differ by 6–10 mm in at least one dimension. Retain current pairings so each companion occurs on one page and the original physical footprints stay meaningful.
+
+| Page | Pair | Footprint and thematic assessment |
+| --- | --- | --- |
+| A1 · Cover | UV switch / Do not press | 86 and 80 mm squares. Both operate the table in place. |
+| B1 · At a glance | — | Unassigned. For an owner-approved expansion, show two representative objects already used elsewhere. |
+| A2 · Scholarships | — | Unassigned. If repeat assignments are allowed, Galton and Buffon are the closest match for the education theme. |
+| B2 · Work | Simpson / Benford | Matching A7 landscape. Confounding and digit diagnostics both fit applied analytics. |
+| C1 · Studies | Regression / PCA | Matching A7 landscape. Two complementary statistical methods. |
+| D1 · Research | Descent / Braess | Matching A6 landscape. Optimisation and individual versus collective outcomes. |
+| C2 · Laboratory | Petri / Chladni | 90 and 100 mm squares. Different mechanisms producing emergent patterns. |
+| D2 · Projects | Life / Voronoi | Matching A7 portrait. Computational rules turn simple inputs into geometry. |
+| A3 · Competitions | Monty Hall / Random walk | Matching A7 landscape. Decisions under uncertainty and paths under noise. |
+| B3 · Entrepreneurship | Calculator / Hourglass | 70 and 60 mm wide, both 120 mm high. Arithmetic and time are a serviceable pair. |
+| C3 · Volunteering | Galton / Buffon | Matching A7 portrait. Both work as hands-on teaching activities. |
+| D3 · Mobility | Physarum / Ferrofluid | 60 and 70 mm circles. Food networks fit strongly. The magnetic field is a looser fit. If repeats and a larger pair are acceptable, try Braess with an A6 landscape partner. |
+| A4 · Languages | Illusion / Dunes | Matching A7 landscape. The link through context is loose. Keep the footprint match until there is a similarly sized language or acoustic exhibit. |
+| B4 · Off the CV | Flower / Nautilus | Matching A6 portrait. Paired natural-history plates. |
+| C4 · Podcast | Lorenz / Epicycles | Both 120 mm diameter. Fourier connects directly to sound. Lorenz supplies a contrasting example of dynamics. |
+| D4 · Contact | Black hole / Saturn | Matching A6 portrait. Coherent astronomy pair, with a loose connection to contact. |
+
+## Browser and test evidence
+
+- Chromium DPR 2, with the folds, camera and fonts settled before measuring. Each kind was loaded at `/mesa?o=<kind>`, inspected with hover dimensions, captured and exercised through visible controls. The 14 configured companion routes were exercised separately at both viewport sizes. All four direct objects worked without a route change, and all 24 other companions entered and exited the exhibit on the same page. Visual inspection used contact sheets for all 34 exhibits and the page captures. The first measurements inadvertently included camera movement and were discarded.
+- The exhibit lab’s DOM/SVG and declared canvas-font checks pass for all 34 at both viewport sizes. The 1440×900 pass includes resting instruments and the three expanded/readout cases. At 1280×720 the audit also sampled interacted states and repeated the run with reduced motion.
+- At 1440×900 the lowest measured values were **12.00 px text** and **24.00 px targets**. At 1280×720 they were **11.01 px text** and **24.00 px targets**. These are lab measurements using the exhibit scale. The shell camera frames the selected object and its info panel separately.
+- Targeted Playwright assertions exercised the Braess optimum, repeated Benford bar additions, Saturn radius and step, a custom Fourier sketch and 64-term reconstruction, Life and Arcade pause, Life suspension and resumption after viewport exit, two keyboard Dilemma rounds, Telescope time controls and close during drag, Elodea step and lamp slider, and the five-stage button reset. Two further checks covered exit while the Elodea detail was open and the CPU lens fallback with WebGL disabled. These scenarios and the sweeps recorded zero browser errors.
+- `pnpm check` passes repository validation, ESLint, TypeScript and Vitest, with **492 tests across 68 files**. Regressions cover the Braess optimum, Saturn normalization, Galton boundary probabilities, the Fourier Nyquist term, and exterior linear dimensions for every registered object.
+- Local evidence is under `_local/shots/objects-review/`. The `final/` and `final-1280/` folders contain table close-ups and companion spreads. `final/` also contains the lab captures and both lab measurements. `final-motion/motion.json` records the reduced-motion lab pass. `scenarios.json` records the focused assertions. These artifacts are local and excluded from Git.
+
+## Shell follow-ups
+
+1. The lab tests object controls directly. The shell is responsible for page keyboard entry into a close exhibit. On D4, Tab can reach the Schwarzschild lens before it is raised. Enter leaves the visitor on D4, while an arrow moves the lens at companion scale. The native Simpson button on B2, by comparison, opens its exhibit with Enter. Make the closed tile a named keyboard entry point and gate the instrument controls until it is exhibited. Direct objects should keep their own focus entry.
+2. The camera frames the object body and info panel. In some close views the upper dimension labels reach the top chrome. Reserve room for exterior annotation on hover without scaling the instrument down in the normal resting view.
+3. Preserve the intent behind the visual floor for expanded states. The lab is an exhibit-scale baseline. In the shell an expanded eyepiece can cause the camera to pull back, reducing text and targets. A viewport overlay or a separate detail inset would let the Elodea slide retain its close-view scale while the eyepiece is open.
