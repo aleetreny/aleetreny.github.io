@@ -20,12 +20,20 @@ function Caption({ entry, onRead }: { entry: Entry; onRead: FaceProps['onRead'] 
 /** How many photographs fill the bottom row of each face. The row always
  *  spans the full measure in equal 4:3 frames, so it reads as one band. */
 const PHOTO_ROW: Partial<Record<Plate['face'], number>> = { B2: 3, C1: 2, A3: 4, C3: 3, D3: 3, B4: 3 };
+/** Entries whose photographs read best small, first; others follow. The
+ *  telescope's night sky, for one, is a black square at band size. */
+const PHOTO_FIRST: Partial<Record<Plate['face'], string[]>> = { B4: ['garden', 'genome', 'racket'] };
 const isPhotograph = (url: string) => /\.(jpe?g|webp|heic)(\?|$)/i.test(url);
 
 function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry[]; lang: Lang }) {
   const wanted = PHOTO_ROW[face];
   if (!wanted) return null;
-  const pictures = entries.flatMap((entry) => entry.blocks
+  const first = PHOTO_FIRST[face] ?? [];
+  const ordered = [...entries].sort((a, b) => {
+    const rank = (slug: string) => (first.includes(slug) ? first.indexOf(slug) : first.length);
+    return rank(a.slug) - rank(b.slug);
+  });
+  const pictures = ordered.flatMap((entry) => entry.blocks
     .filter((block) => block.type === 'image')
     .map((block) => ({ ...photoOf(block, lang), slug: entry.slug, title: entry.title }))
     .filter(({ url }) => isPhotograph(url))
