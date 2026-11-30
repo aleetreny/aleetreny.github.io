@@ -59,11 +59,36 @@ export function entriesForGroup(group: string) {
     .sort((a, b) => orderOf(a) - orderOf(b));
 }
 
+// Labels the board left in one language or one casing. Running prose is left
+// exactly as written: an English word inside a Spanish sentence is the
+// owner's own voice. Names that are only ever said in English stay English.
+const LABELS: Record<Lang, Record<string, string>> = {
+  es: {
+    Obsessions: 'Obsesiones', Projects: 'Proyectos', Competitions: 'Competiciones', HACKATHON: 'Hackathon',
+    HackatHon: 'Hackathon', CÓDIGO: 'Código', Paper: 'Artículo', 'Workshop Paper': 'Artículo de workshop',
+    'Part-Time': 'Media jornada', 'Full-time': 'Jornada completa', London: 'Londres', 'COMPUTER VISION': 'Visión artificial',
+    'Last day': 'Último día',
+  },
+  en: {
+    HACKATHON: 'Hackathon', HackatHon: 'Hackathon', CODE: 'Code', 'Part-Time': 'Part-time', 'COMPUTER VISION': 'Computer vision',
+    mosqueteros: 'musketeers',
+  },
+};
+// Where the board's own data is wrong in one language.
+const ENTRY_FIXES: Record<string, Partial<Record<Lang, { where?: string }>>> = {
+  'firescope-3d': { en: { where: 'Computer vision' } },
+};
+/** Months print as three letters in both languages: «Mayo» stands alone. */
+const monthsOf = (text: string) => text.replace(/\bMayo\b/g, 'May');
+export const label = (text: string, lang: Lang) => LABELS[lang][text.trim()] ?? text;
+
 export function describeEntry(entry: StoredPortfolioEntry, lang: Lang) {
   const { slug, title, summary, metadata, blocks } = entry;
+  const fix = ENTRY_FIXES[slug]?.[lang];
   return {
     slug, title: tx(title, lang).trim(), summary: tx(summary, lang).trim(),
-    kicker: tx(metadata.kicker, lang), when: tx(metadata.when, lang), where: tx(metadata.where, lang),
+    kicker: label(tx(metadata.kicker, lang), lang), when: monthsOf(tx(metadata.when, lang)),
+    where: fix?.where ?? label(tx(metadata.where, lang), lang),
     blocks: [...blocks].sort((a, b) => a.position - b.position),
     source: entry,
   };
@@ -73,7 +98,7 @@ export function photoOf(block: ContentBlock, lang: Lang) {
   const { url, caption, alt } = block.props;
   return {
     url: typeof url === 'string' ? url : '',
-    caption: tx(caption, lang),
+    caption: label(tx(caption, lang), lang),
     alt: tx(alt, lang),
   };
 }
