@@ -176,7 +176,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
 
   const throwLever = useCallback(
     (side: DilemmaChoice) => {
-      if (latchedRef.current !== null) return;
+      if (!active || latchedRef.current !== null) return;
       if (reducedMotion) {
         leversRef.current[side] = { p: 1, v: 0, well: 1, dragging: false };
         setPos((prev) => ({ ...prev, [side]: 1 }));
@@ -189,7 +189,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
       body.v = Math.max(body.v, 3.8);
       ensureLoop();
     },
-    [commitRound, ensureLoop, reducedMotion],
+    [active, commitRound, ensureLoop, reducedMotion],
   );
 
   const resetMatch = useCallback(
@@ -225,7 +225,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
 
   const onLeverPointerDown = useCallback(
     (side: DilemmaChoice, e: React.PointerEvent<SVGGElement>) => {
-      if (latchedRef.current !== null) return;
+      if (!active || !e.isPrimary || e.button !== 0 || latchedRef.current !== null) return;
       e.stopPropagation();
       e.currentTarget.setPointerCapture?.(e.pointerId);
       const body = leversRef.current[side];
@@ -233,7 +233,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
       body.v = 0;
       dragRef.current = { side, startClientY: e.clientY, startP: body.p, moved: false };
     },
-    [],
+    [active],
   );
 
   const onLeverPointerMove = useCallback(
@@ -505,11 +505,24 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
 
               <g
                 role="button"
+                tabIndex={0}
+                className="science-focus"
                 aria-label={tx(lv.label, lang)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (!event.repeat) throwLever(lv.side);
+                }}
                 onPointerDown={(e) => onLeverPointerDown(lv.side, e)}
                 onPointerMove={(e) => onLeverPointerMove(lv.side, e)}
                 onPointerUp={() => onLeverPointerUp(lv.side)}
-                onPointerCancel={() => onLeverPointerUp(lv.side)}
+                onPointerCancel={() => {
+                  if (dragRef.current?.side !== lv.side) return;
+                  dragRef.current = null;
+                  leversRef.current[lv.side] = createLeverBody();
+                  setPos((prev) => ({ ...prev, [lv.side]: 0 }));
+                }}
                 style={{ cursor: latched === null ? 'grab' : 'default' }}
               >
                 <rect x={lv.x - 10.5} y={handleY - 5} width={21} height={10} fill="transparent" />
