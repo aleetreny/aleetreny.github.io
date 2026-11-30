@@ -107,7 +107,7 @@ function PrintImage({ scene, elapsedMs }: { scene: ProjectedScene; elapsedMs: nu
                       x={face.cx - face.w * 0.36}
                       y={face.cy - face.h * 0.24}
                       fontFamily={FONT.code}
-                      fontSize={Math.min(2.6, Math.max(1.5, face.w * 0.14))}
+                      fontSize={2.65}
                       fill={accentInk}
                     >
                       {face.id}
@@ -183,7 +183,7 @@ function PrintImage({ scene, elapsedMs }: { scene: ProjectedScene; elapsedMs: nu
                   y={obj.y + obj.h / 2 + 0.6}
                   textAnchor="middle"
                   fontFamily={FONT.code}
-                  fontSize={1.5}
+                  fontSize={2.65}
                   fill={lineInk}
                 >
                   {obj.label.slice(0, 4)}
@@ -266,7 +266,7 @@ function CameraBodySvg({
         <circle cx={50} cy={53} r={16} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
         <circle cx={50} cy={53} r={13} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
         <path d="M50 39.5 V44 M37 53 H40 M60 53 H63 M50 63 V66" stroke={INK.blue} strokeWidth={0.25} />
-        <text x={50} y={53.8} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>f/8 · 60{'\u2009mm'}</text>
+        <text x={50} y={53.8} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.5)} fill={TINT.muted}>f/8 · 60{'\u2009mm'}</text>
 
         <g transform="translate(92, 26)">
           <circle r={7.6} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
@@ -277,7 +277,7 @@ function CameraBodySvg({
         <text x={9} y={93} fontFamily={FONT.display} fontSize={pt(14)} fontWeight={600} fill={INK.navy}>
           {lang === 'es' ? 'INSTANTÁNEA' : 'INSTANT'}
         </text>
-        <text x={9} y={99} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>
+        <text x={9} y={99} fontFamily={FONT.code} fontSize={pt(7.5)} fill={TINT.muted}>
           {String(shotCount).padStart(2, '0')}/{String(MAX_PRINTS).padStart(2, '0')} · 8{'\u2009s'}
         </text>
         <rect x={(CAM_W - PRINT_W) / 2} y={111} width={PRINT_W} height={3.5} rx={0.8} fill={INK.navy} />
@@ -516,7 +516,7 @@ export default function CameraObject({ lang, active, reducedMotion, table }: Obj
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 fontFamily: FONT.code,
-                fontSize: pt(5.5) * MM,
+                fontSize: pt(7.5) * MM,
                 color: TINT.muted,
                 fontVariantNumeric: 'tabular-nums',
               }}
@@ -543,12 +543,12 @@ export default function CameraObject({ lang, active, reducedMotion, table }: Obj
                       background: PAPER,
                       color: INK.navy,
                       borderRadius: 0.4 * MM,
-                      width: 4.6 * MM,
-                      height: 4.6 * MM,
+                      width: 6 * MM,
+                      height: 6 * MM,
                       padding: 0,
                       lineHeight: 1,
                       fontFamily: FONT.code,
-                      fontSize: pt(5.5) * MM,
+                      fontSize: pt(7.5) * MM,
                       cursor: 'pointer',
                     }}
                   >

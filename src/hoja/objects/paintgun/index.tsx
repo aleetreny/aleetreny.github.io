@@ -337,7 +337,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
           style={{ display: 'block', overflow: 'visible' }}
         >
           {/* ---- Top-down precision gravity-feed airbrush (centreline y = 18 mm) ---- */}
-          <g
+          <g data-exhibit-target="Airbrush trigger"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.stopPropagation();
@@ -495,7 +495,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               y={19.4}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(6.5)}
               fill={isUv ? TINT.blueSoft : TINT.blueSoft}
             >
               02
@@ -503,7 +503,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
           </g>
 
           {/* Rear spray-aperture preset dial (x = 135.5..146) — clickable */}
-          <g
+          <g data-exhibit-target="Rear nozzle dial"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.stopPropagation();
@@ -530,7 +530,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               y={19.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(6.5)}
               fontWeight={600}
               fill={INK.blue}
             >
@@ -548,6 +548,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             return (
               <g
                 key={item.id}
+                data-exhibit-target={tx(item.label, lang)}
                 onPointerDown={(e) => {
                   if (e.button !== 0) return;
                   e.stopPropagation();
@@ -589,7 +590,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
                   y={cy + 1.15}
                   textAnchor="middle"
                   fontFamily={FONT.code}
-                  fontSize={pt(5.5)}
+                  fontSize={pt(6.5)}
                   fontWeight={600}
                   fill={item.id === 'lime' ? INK.navy : PAPER}
                 >
@@ -600,7 +601,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
           })}
 
           {/* Compact tactile action pills: AIM toggle & Nozzle radius readout */}
-          <g
+          <g data-exhibit-target="Aim"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.stopPropagation();
@@ -630,7 +631,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               y={41.8}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(6.5)}
               fontWeight={500}
               fill={isArmed ? INK.navy : INK.navy}
             >
@@ -638,7 +639,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
             </text>
           </g>
 
-          <g
+          <g data-exhibit-target="Nozzle size"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.stopPropagation();
@@ -662,7 +663,7 @@ export default function PaintGun({ lang, active, pxPerMm, reducedMotion, table }
               y={41.8}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(6.5)}
               fill={INK.navy}
             >
               {nozzle.id} · R {nozzle.r.toFixed(0)}

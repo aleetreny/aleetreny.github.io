@@ -109,7 +109,7 @@ export default function BlackHoleCard({ lang, active, pxPerMm, reducedMotion, ta
               stroke={TINT.blueSoft} strokeWidth=".25" />
           </svg>
         </div>
-        <div style={{ paddingTop: 3 * MM, fontSize: pt(6) * MM }}>
+        <div style={{ paddingTop: 3 * MM, fontSize: pt(9.25) * MM }}>
           <output className="science-reading" style={{ display: 'block', marginBottom: 2 * MM }}
             aria-label={tx({ es: 'Posición de la lente', en: 'Lens position' }, lang)}>
             x {point.x.toFixed(1)} · y {point.y.toFixed(1)}{'\u2009'}mm

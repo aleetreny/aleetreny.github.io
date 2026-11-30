@@ -136,7 +136,7 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
           <path d="M4 2 V17.5 H41" fill="none" stroke={INK.navy} strokeWidth=".25" />
           <g fill={INK.navy} fontFamily={FONT.code} fontSize={pt(6)}>
             <text x="1.2" y="4">F</text><text x="42" y="17.5">k</text>
-            <text x="22.5" y="20.5" textAnchor="middle" fill={TINT.muted} fontSize={pt(5.5)}>F {regime.f.toFixed(3)}  ·  k {regime.k.toFixed(3)}</text>
+            <text x="22.5" y="20.5" textAnchor="middle" fill={TINT.muted} fontSize={pt(6)}>F {regime.f.toFixed(3)}  ·  k {regime.k.toFixed(3)}</text>
           </g>
         </svg>
         {REGIMES.map(({ code, f, k }, i) => (
@@ -149,11 +149,15 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
             style={{
               ...measure, position: 'absolute', cursor: 'pointer',
               left: px(k) * MM, top: py(f) * MM, transform: 'translate(-50%, -50%)',
-              width: 4 * MM, height: 4 * MM, padding: 0, borderRadius: '50%',
-              border: `${0.25 * MM}px solid ${INK.navy}`, color: INK.navy,
-              background: selected === i ? INK.lime : PAPER,
+              width: 4.5 * MM, height: 4.5 * MM, padding: 0, border: 0, background: 'transparent',
+              display: 'grid', placeItems: 'center', color: INK.navy,
             }}
-          >{code}</button>
+          >
+            <span style={{
+              width: 4 * MM, height: 4 * MM, borderRadius: '50%', display: 'grid', placeItems: 'center',
+              border: `${0.25 * MM}px solid ${INK.navy}`, background: selected === i ? INK.lime : PAPER,
+            }}>{code}</span>
+          </button>
         ))}
       </div>
     </div>

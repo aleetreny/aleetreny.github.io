@@ -7,11 +7,11 @@ export const meta: ObjectMeta = {
   caption: { es: 'Elige una; el trinquete fija la decisión', en: 'Pick one; the detent locks your decision' },
   info: {
     what: {
-      es: 'Dos palancas para el dilema del prisionero. Tu decisión y la de la otra parte determinan el resultado que muestra la máquina.',
-      en: 'Two levers for the prisoner\'s dilemma. Your choice and the other player\'s choice determine the outcome the machine shows.',
+      es: 'Dos palancas para el dilema del prisionero. Elige una y verás qué ganas en cada caso, según lo que haga la otra parte.',
+      en: 'Two levers for the prisoner’s dilemma. Pick one to see what you would gain in each case, depending on the other player’s choice.',
     },
     how: {
-      es: 'Pulsa o tira de la palanca de colaborar o traicionar y pulsa Rearmar para elegir de nuevo.',
+      es: 'Pulsa o tira de la palanca de cooperar o traicionar y pulsa Rearmar para elegir de nuevo.',
       en: 'Click or pull the cooperate or betray lever, then press Re-arm to choose again.',
     },
   },

@@ -66,7 +66,7 @@ export default function LorenzCup({ lang, active: enabled, pxPerMm, reducedMotio
     ctx.strokeStyle = INK.navy;
     ctx.strokeRect(AXIS.x, AXIS.y, AXIS.w, AXIS.h);
     ctx.fillStyle = TINT.muted;
-    ctx.font = `${pt(5.5)}px ${FONT.code}`;
+    ctx.font = `${pt(7.5)}px ${FONT.code}`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     for (const [value, label] of [[2, '10²'], [0, '10⁰'], [-3, '10⁻³']] as const) {
@@ -165,24 +165,25 @@ export default function LorenzCup({ lang, active: enabled, pxPerMm, reducedMotio
         <text x="60" y="11.6" fill={INK.navy} textAnchor="middle" fontFamily={FONT.display} fontWeight="600" fontSize={pt(11)}>
           {tx(meta.name, lang)}
         </text>
-        <text x="32" y="80" fill={INK.navy} fontFamily={FONT.text} fontSize={pt(6)}>
+        <text x="32" y="80" fill={INK.navy} fontFamily={FONT.text} fontSize={pt(7.5)}>
           {tx({ es: 'Distancia entre trayectorias', en: 'Trajectory separation' }, lang)}
         </text>
-        <text x="90" y="80" textAnchor="end" fill={INK.navy} fontFamily={FONT.code} fontSize={pt(6)}>– – λ 0.906</text>
+        <text x="90" y="80" textAnchor="end" fill={INK.navy} fontFamily={FONT.code} fontSize={pt(7.5)}>– – λ 0.906</text>
       </svg>
-      <canvas ref={canvas} width={resolution} height={resolution} aria-hidden style={{
+      <canvas ref={canvas} width={resolution} height={resolution}
+        data-exhibit-canvas-font={pt(7.5) * resolution / W} aria-hidden style={{
         position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none',
       }} />
       <button className="science-tab" type="button" aria-label={`${action} · ${tx(meta.name, lang)}`} data-nodrag onClick={activate} aria-pressed={reducedMotion ? undefined : running}
         onPointerDown={(event) => event.stopPropagation()}
         style={{
-          position: 'absolute', top: 66 * MM, left: 48 * MM, width: 24 * MM, cursor: 'pointer',
+          position: 'absolute', top: 66 * MM, left: 48 * MM, width: 24 * MM, minHeight: 5.8 * MM, fontSize: pt(7.5) * MM, cursor: 'pointer',
         }}>
         {action}
       </button>
       <output className="science-reading" ref={measurement} aria-live="off" aria-label={tx({ es: 'Tiempo y separación', en: 'Time and separation' }, lang)}
         style={{
-          position: 'absolute', bottom: 10 * MM, left: 0, width: '100%', textAlign: 'center',
+          position: 'absolute', bottom: 10 * MM, left: 0, width: '100%', textAlign: 'center', fontSize: pt(7.5) * MM,
           pointerEvents: 'none',
         }} />
     </div>

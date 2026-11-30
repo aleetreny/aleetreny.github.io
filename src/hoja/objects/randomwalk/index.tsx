@@ -15,8 +15,8 @@ const bins = 16;
 const batch = 32;
 const timeX = (t: number) => 8 + 52 * t / steps;
 const density = (z: number) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
-const tab = { cursor: 'pointer', minHeight: 3.9 * MM };
-const dialStyle = { width: 19 * MM, height: 3 * MM, margin: 0, accentColor: INK.blue };
+const tab = { cursor: 'pointer' };
+const dialStyle = { width: 19 * MM, minHeight: 3.6 * MM, margin: 0, accentColor: INK.blue };
 
 function WalkTrace({ path, y, clip, lang, playing, reducedMotion, complete }: {
   path: readonly number[];

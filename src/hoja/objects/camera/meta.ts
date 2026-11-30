@@ -12,8 +12,8 @@ export const meta: ObjectMeta = {
       en: 'An instant camera that prints a view of the table. The picture takes eight seconds to develop.',
     },
     how: {
-      es: 'Pulsa el obturador o Intro, espera a que salga la imagen y pulsa la foto para verla de cerca o retirarla.',
-      en: 'Press the shutter or Enter, wait for the image to develop and click the print to inspect or discard it.',
+      es: 'Pulsa el obturador o Intro, deja que se revele la copia y pulsa la foto para seleccionarla o × para retirarla.',
+      en: 'Press the shutter or Enter, let the print develop and click it to select it or × to discard it.',
     },
   },
   size: { w: 108, h: 118 },

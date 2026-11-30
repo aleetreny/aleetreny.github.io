@@ -203,8 +203,8 @@ export default function Dunes({ lang, active, pxPerMm, reducedMotion }: ObjectPr
           {ROSE.map((point, i) => <path key={point} d="M8 3v1" transform={`rotate(${i * 45} 8 8)`} stroke={INK.navy} strokeWidth=".25" />)}
           <path d="M8 4.2 9.65 9.8 8 9 6.35 9.8Z" transform={`rotate(${direction * 45} 8 8)`}
             stroke={INK.navy} strokeWidth=".25" fill={running && !reducedMotion ? INK.lime : TINT.blueSoft} />
-          <text x="8" y="2.3" fill={INK.navy} fontFamily={FONT.code} fontSize={pt(6)} textAnchor="middle">N</text>
-          <text x="8" y="15.6" fill={TINT.muted} fontFamily={FONT.code} fontSize={pt(5.5)} textAnchor="middle">{degrees}°</text>
+          <text x="8" y="2.3" fill={INK.navy} fontFamily={FONT.code} fontSize={pt(6.5)} textAnchor="middle">N</text>
+          <text x="8" y="15.6" fill={TINT.muted} fontFamily={FONT.code} fontSize={pt(6.5)} textAnchor="middle">{degrees}°</text>
         </svg>
       </button>
     </Card>

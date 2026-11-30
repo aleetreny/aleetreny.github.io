@@ -15,7 +15,7 @@ export const meta: ObjectMeta = {
       en: 'In the Monty Hall problem you pick one of three doors and the host reveals a goat behind another. Switching wins two times out of three in the long run.',
     },
     how: {
-      es: 'Elige una puerta y decide si te quedas o cambias. Usa Simular para probar muchas partidas y el selector n para ver otras opciones.',
+      es: 'Elige una puerta y quédate o cambia. Pulsa Simular para probar muchas partidas y usa n para comparar probabilidades.',
       en: 'Pick a door and stay or switch. Use Simulate to run many games and the n selector to compare other door counts.',
     },
   },

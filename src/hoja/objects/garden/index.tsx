@@ -29,6 +29,8 @@ const CELL_GAP = 2.5;
 const CELL_W = (FIG_W - CELL_GAP * (COLS - 1)) / COLS; // ~45 mm
 const CELL_H = (FIG_H - CELL_GAP * (ROWS - 1)) / ROWS; // ~38.75 mm
 
+const CELL_LABEL_MM = pt(7);
+
 function drawTray(
   ctx: CanvasRenderingContext2D,
   cells: readonly CellState[],
@@ -285,12 +287,12 @@ function drawTray(
     ctx.strokeRect(x0 + 0.125, y0 + 0.125, CELL_W - 0.25, CELL_H - 0.25);
 
     // Cell top-left code & Latin genus.
-    ctx.font = `500 ${pt(5.2)}px ${FONT.code}`;
+    ctx.font = `500 ${CELL_LABEL_MM}px ${FONT.code}`;
     ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
     ctx.textAlign = 'left';
     ctx.fillText(spec.cellCode, x0 + 1.8, y0 + 3.6);
 
-    ctx.font = `italic 400 ${pt(5.5)}px ${FONT.text}`;
+    ctx.font = `italic 400 ${CELL_LABEL_MM}px ${FONT.text}`;
     ctx.fillStyle = isUv ? TINT.blueSoft : TINT.muted;
     ctx.textAlign = 'right';
     ctx.fillText(spec.latin, x0 + CELL_W - 1.8, y0 + 3.6);
@@ -304,7 +306,7 @@ function drawTray(
     ctx.fillStyle = cell.moisture > 0.5 ? (isUv ? TINT.blueSoft : INK.blue) : (isUv ? TINT.blueSoft : TINT.muted);
     ctx.fillRect(barX, barY, barW * cell.moisture, 1.05);
 
-    ctx.font = `400 ${pt(5)}px ${FONT.code}`;
+    ctx.font = `400 ${CELL_LABEL_MM}px ${FONT.code}`;
     ctx.fillStyle = isUv ? TINT.blueSoft : TINT.muted;
     ctx.textAlign = 'right';
     ctx.fillText(`${Math.round(cell.age * 100)}%`, x0 + CELL_W - 1.6, y0 + CELL_H - 1.5);
@@ -342,6 +344,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
       canvas.width = pxW;
       canvas.height = pxH;
     }
+    canvas.dataset.exhibitCanvasFont = String(CELL_LABEL_MM * pxW / FIG_W);
     ctx.setTransform(pxW / FIG_W, 0, 0, pxH / FIG_H, 0, 0);
     drawTray(ctx, cellsRef.current, selectedRef.current, isUvRef.current);
   }, [pxPerMm]);
@@ -497,7 +500,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
               justifyContent: 'space-between',
               gap: 3 * MM,
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(7) * MM,
             }}
           >
             <span>
@@ -524,6 +527,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
       >
         <canvas
           ref={canvasRef}
+          data-exhibit-target={tx({ es: 'Celdas del semillero', en: 'Seed tray cells' }, lang)}
           onPointerDown={handleCanvasPointerDown}
           style={{
             width: FIG_W * MM,

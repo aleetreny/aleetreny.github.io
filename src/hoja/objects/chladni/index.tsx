@@ -146,7 +146,7 @@ export default function ChladniPlate({ lang, active: enabled, pxPerMm, reducedMo
       }}>
         <span style={{ font: `600 ${pt(11) * MM}px ${FONT.display}` }}>{tx(meta.name, lang)}</span>
         <br />
-        <span style={{ font: `${pt(6) * MM}px ${FONT.text}` }}>
+        <span style={{ font: `${pt(6.5) * MM}px ${FONT.text}` }}>
           {tx({ es: 'Modos cosenoidales', en: 'Cosine modes' }, lang)}
         </span>
       </div>
@@ -154,9 +154,9 @@ export default function ChladniPlate({ lang, active: enabled, pxPerMm, reducedMo
         position: 'absolute', bottom: 6 * MM, left: 6 * MM, right: 6 * MM,
         background: PAPER, border: `${0.25 * MM}px solid ${INK.navy}`,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 * MM, padding: `${MM}px ${2 * MM}px`,
-        fontSize: pt(6) * MM,
+        fontSize: pt(6.5) * MM,
       }}>
-        <output className="science-reading">
+        <output className="science-reading" style={{ fontSize: pt(6.5) * MM }}>
           {resonance.hz}{'\u2009'}Hz · ({resonance.n},{resonance.m}) {resonance.sign > 0 ? '+' : '−'}
         </output>
         <label style={{ display: 'flex', alignItems: 'center', gap: MM }}>
@@ -166,7 +166,7 @@ export default function ChladniPlate({ lang, active: enabled, pxPerMm, reducedMo
             style={{ width: 22 * MM, margin: 0, accentColor: INK.blue }}
             onChange={(event) => excite(Number(event.target.value))} />
         </label>
-        <button className="science-tab" type="button" style={{ cursor: 'pointer' }} aria-label={tx({ es: 'Hacer vibrar la placa', en: 'Vibrate plate' }, lang)}
+        <button className="science-tab" type="button" style={{ cursor: 'pointer', fontSize: pt(6.5) * MM }} aria-label={tx({ es: 'Hacer vibrar la placa', en: 'Vibrate plate' }, lang)}
           onClick={() => excite(mode)}>{tx({ es: 'Vibrar', en: 'Vibrate' }, lang)}</button>
       </div>
     </div>

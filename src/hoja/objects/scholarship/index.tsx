@@ -105,6 +105,16 @@ function ScholarshipPanelContent({
   return (
     <div
       data-scholarship-card={card.id}
+      role="button"
+      tabIndex={0}
+      aria-label={title}
+      aria-pressed={selected}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        event.stopPropagation();
+        onSelect();
+      }}
       onClick={(e) => {
         e.stopPropagation();
         onSelect();
@@ -174,7 +184,7 @@ function ScholarshipPanelContent({
               style={{
                 marginTop: 0.8 * MM,
                 fontFamily: FONT.code,
-                fontSize: pt(5.5) * MM,
+                fontSize: pt(7.5) * MM,
                 color: TINT.muted,
                 letterSpacing: '0.03em',
               }}
@@ -227,7 +237,7 @@ function ScholarshipPanelContent({
           <span
             style={{
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(7.5) * MM,
               color: TINT.muted,
               whiteSpace: 'nowrap',
             }}
@@ -522,7 +532,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
             x={10}
             y={ENV_H - 6.5}
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.5)}
             letterSpacing={0.5}
             fill={TINT.muted}
           >
@@ -533,7 +543,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
             y={ENV_H - 6.5}
             textAnchor="end"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.5)}
             letterSpacing={0.5}
             fill={TINT.muted}
           >
@@ -669,7 +679,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                     <circle cx={0} cy={0} r={0.85} fill={INK.navy} />
                   </svg>
                   <div>
-                    <div style={{ fontFamily: FONT.code, fontSize: pt(5.5) * MM, color: TINT.muted, letterSpacing: '0.08em' }}>
+                    <div style={{ fontFamily: FONT.code, fontSize: pt(7.5) * MM, color: TINT.muted, letterSpacing: '0.08em' }}>
                       UNA HOJA · C6 · 2 {lang === 'es' ? 'BECAS' : 'AWARDS'}
                     </div>
                     <div
@@ -700,9 +710,10 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                     background: PAPER,
                     color: INK.navy,
                     borderRadius: 0.6 * MM,
+                    minHeight: 5.6 * MM,
                     padding: `${0.8 * MM}px ${2.2 * MM}px`,
                     fontFamily: FONT.code,
-                    fontSize: pt(5.5) * MM,
+                    fontSize: pt(7.5) * MM,
                     lineHeight: 1.1,
                     cursor: 'pointer',
                   }}
@@ -719,7 +730,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                   borderTop: `${0.25 * MM}px solid ${INK.navy}`,
                   paddingTop: 2.5 * MM,
                   fontFamily: FONT.code,
-                  fontSize: pt(5.5) * MM,
+                  fontSize: pt(7.5) * MM,
                   color: TINT.muted,
                 }}
               >
@@ -740,9 +751,10 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
                           background: activeCard ? TINT.selectedSoft : PAPER,
                           color: INK.navy,
                           borderRadius: 0.5 * MM,
+                          minHeight: 5.6 * MM,
                           padding: `${0.4 * MM}px ${1.8 * MM}px`,
                           fontFamily: FONT.code,
-                          fontSize: pt(5.5) * MM,
+                          fontSize: pt(7.5) * MM,
                           cursor: 'pointer',
                         }}
                       >
@@ -820,7 +832,7 @@ export default function ScholarshipObject({ lang, active, reducedMotion }: Objec
               >
                 <circle cx={0} cy={0} r={6.8} fill="none" stroke={TINT.fieldLine} strokeWidth={0.28} />
                 <circle cx={0} cy={0} r={5.4} fill="none" stroke={TINT.line} strokeWidth={0.25} strokeDasharray="0.8 0.8" />
-                <text x={0} y={1.1} textAnchor="middle" fontFamily={FONT.code} fontSize={2.2} fill={TINT.fieldLine}>
+                <text x={0} y={1.1} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={TINT.muted}>
                   C6 · 3×60
                 </text>
               </svg>

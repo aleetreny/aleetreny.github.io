@@ -63,9 +63,9 @@ function SwitchExperiment({ lang, active, reducedMotion }: Pick<ObjectProps, 'la
   const rate = auto.games ? auto.wins / auto.games : 0;
   return <>
     <div style={{ display: 'flex', alignItems: 'center', gap: 1.4 * MM, borderTop: '1px solid var(--tint-line)', paddingTop: 0.8 * MM }}>
-      <button className="science-tab" type="button" aria-pressed={running} style={{ cursor: running ? 'default' : 'pointer' }}
+      <button className="science-tab" type="button" aria-pressed={running} style={{ cursor: running ? 'default' : 'pointer', minHeight: 4.5 * MM }}
         disabled={running} onClick={run}>{label('Simular', 'Simulate')}</button>
-      <label>N <select className="science-focus" aria-label={label('Partidas por simulación', 'Games per simulation')} style={keyStyle}
+      <label>N <select className="science-focus" aria-label={label('Partidas por simulación', 'Games per simulation')} style={{ ...keyStyle, minHeight: 4.5 * MM }}
         value={count} disabled={running} onChange={(e) => setCount(Number(e.target.value))}>
         {[100, 1000, 10000].map((v) => <option key={v} value={v}>{v}</option>)}
       </select></label>
@@ -136,7 +136,7 @@ export default function MontyHall({ lang, active: enabled, reducedMotion }: Obje
                 <span style={{ background: selected ? INK.lime : 'transparent', justifySelf: 'center',
                   padding: `0 ${0.6 * MM}px` }}>{String(door + 1).padStart(2, '0')}</span>
                 {open ? <DoorMark prize={round?.prize === door} /> : action
-                  ? <span style={{ font: `600 ${pt(6) * MM}px ${FONT.display}`, textTransform: 'uppercase',
+                  ? <span style={{ font: `600 ${pt(7.5) * MM}px ${FONT.display}`, textTransform: 'uppercase',
                     letterSpacing: '.04em' }}>{action}</span> : <DoorKnob />}
               </button>
             );
@@ -149,11 +149,11 @@ export default function MontyHall({ lang, active: enabled, reducedMotion }: Obje
               : round.final === round.prize ? label('Ganaste', 'You won') : label('Salió una cabra', 'You found a goat')}
             {' · '}{manual.wins}/{manual.games}
           </span>
-          {round?.final != null && <button className="science-tab" type="button" onClick={() => setRound(null)}>{label('Otra ronda', 'Again')}</button>}
+          {round?.final != null && <button className="science-tab" type="button" style={{ minHeight: 4.5 * MM }} onClick={() => setRound(null)}>{label('Otra ronda', 'Again')}</button>}
         </div>
         <SwitchExperiment lang={lang} active={active} reducedMotion={reducedMotion} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 1.6 * MM }}>
-          <label>n <select className="science-focus" aria-label={label('Número de puertas', 'Door count')} style={keyStyle} value={n} onChange={(e) => setN(Number(e.target.value))}>
+          <label>n <select className="science-focus" aria-label={label('Número de puertas', 'Door count')} style={{ ...keyStyle, minHeight: 4.5 * MM }} value={n} onChange={(e) => setN(Number(e.target.value))}>
             {[3, 4, 5, 6, 8, 10, 20, 50].map((v) => <option key={v} value={v}>{v}</option>)}
           </select></label>
           <output className="science-reading">P({label('cambio', 'switch')}) = (n−1)/(n·(n−2)) = {pct(p.switchAfterOneReveal)}</output>

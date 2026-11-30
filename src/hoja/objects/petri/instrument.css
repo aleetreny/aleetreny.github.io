@@ -6,12 +6,13 @@
 
 .science-tab {
   appearance: none;
+  min-height: var(--instrument-target, calc(var(--mm) * 4.8));
   border: calc(var(--mm) * .25) solid var(--ink-navy);
   border-radius: 0;
   padding: calc(var(--mm) * .45) calc(var(--mm) * 1.4);
   background: transparent;
   color: var(--ink-navy);
-  font: 600 calc(var(--pt) * 6) / 1 var(--font-display);
+  font: 600 max(calc(var(--pt) * 6), var(--instrument-print, 0px)) / 1 var(--font-display);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -27,7 +28,7 @@
 
 .science-reading {
   color: var(--tint-muted);
-  font: calc(var(--pt) * 5.5) / 1.35 var(--font-code);
+  font: max(calc(var(--pt) * 5.5), var(--instrument-print, 0px)) / 1.35 var(--font-code);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -41,18 +42,18 @@
   outline: none;
 }
 
-.s3-fit-point + .science-point-ring {
+.s3-fit-point ~ .science-point-ring {
   display: none;
 }
 
-.s3-fit-point:focus-visible + .science-point-ring {
+.s3-fit-point:focus-visible ~ .science-point-ring {
   display: initial;
 }
 
 .science-focus[type="range"] {
   appearance: none;
   background: transparent;
-  min-height: calc(var(--mm) * 3);
+  min-height: max(calc(var(--mm) * 3.6), var(--instrument-target, calc(var(--mm) * 4.8)));
   cursor: ew-resize;
 }
 

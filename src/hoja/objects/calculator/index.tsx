@@ -329,7 +329,8 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
         {/* Top header strip: model stamp, backlight toggle, 4-cell solar panel */}
         <g>
           {/* Model plate TR-42 (clicking quietly toggles base 13) */}
-          <g onClick={handleToggleBase13} style={{ cursor: 'pointer' }}>
+          <g onClick={handleToggleBase13} data-exhibit-target="TR·42" style={{ cursor: 'pointer' }}>
+            <rect x={5} y={3.6} width={20} height={12} fill="transparent" />
             <text
               x={6.2}
               y={10.2}
@@ -345,7 +346,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
               x={6.2}
               y={13.5}
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(7.5)}
               fill={calc.base13 ? INK.blue : TINT.muted}
             >
               {calc.base13 ? 'BASE 13' : lang === 'es' ? 'PRECISIÓN' : 'PRECISION'}
@@ -372,7 +373,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
               y={7.4}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(7.5)}
               fill={TINT.muted}
             >
               {uv ? 'UV' : lang === 'es' ? 'LUZ' : 'EL'}
@@ -622,7 +623,7 @@ export default function Calculator({ lang, active, reducedMotion, table }: Objec
           y={H - 1.7}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(7.5)}
           fill={TINT.muted}
           letterSpacing="0.14em"
         >
