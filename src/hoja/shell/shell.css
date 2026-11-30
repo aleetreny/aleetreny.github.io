@@ -440,24 +440,6 @@
 .hoja-galley-port { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 
 /* --------------------------------------------------------------- objects */
-.hoja-object-name {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  z-index: 2;
-  margin-top: calc(6px * var(--object-grab-scale, 1));
-  padding: calc(3px * var(--object-grab-scale, 1)) calc(6px * var(--object-grab-scale, 1));
-  font: 600 calc(13px * var(--object-grab-scale, 1)) / 1.2 var(--font-text);
-  color: var(--paper);
-  background: var(--ink-navy);
-  border-radius: calc(4px * var(--object-grab-scale, 1));
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 140ms;
-}
-[data-route="table"]:not([data-exhibit]) .hoja-object:hover .hoja-object-name,
-.hoja-app:not([data-exhibit]) .hoja-object[data-companion]:hover .hoja-object-name { opacity: 1; }
 [data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]),
 .hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) { cursor: zoom-in; }
 [data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]) > *,
@@ -782,3 +764,6 @@
 .engine-diagnostic ul { padding: 0; margin: 0; list-style: none; columns: 2; }
 
 .hoja-object[data-pickable]:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 6px; border-radius: 4px; }
+
+.hoja-dock-object { color: var(--desk-action) !important; }
+.hoja-dock-object small { font: 500 13px/1 var(--font-text); color: var(--desk-note); }

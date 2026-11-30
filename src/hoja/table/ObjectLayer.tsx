@@ -3,7 +3,6 @@ import { ObjectFrame } from '../objects/kit/ObjectFrame';
 import type { RegisteredObject } from '../objects/registry';
 import { tx, type Lang } from '../i18n';
 import type { LiveTable, PlacedSplat } from './services';
-import { InkMarks } from './InkMarks';
 
 type State = { visible: boolean; active: boolean; pxPerMm: number };
 export class ObjectActivity {
@@ -29,13 +28,12 @@ type TileProps = {
   marks: readonly PlacedSplat[];
   reduced: boolean;
 };
-const Tile = memo(function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm, visible }: TileProps & State) {
+const Tile = memo(function Tile({ object, i, lang, table, reduced, active, pxPerMm, visible }: TileProps & State) {
   const [seen, setSeen] = useState(visible);
   if (visible && !seen) setSeen(true);
   return (
     <ObjectFrame meta={object.meta} index={i + 1} lang={lang}>
       {(seen || visible) && <object.Component active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
-      <InkMarks marks={marks} kind="object" id={object.meta.kind} />
     </ObjectFrame>
   );
 });
@@ -69,9 +67,10 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
         event.stopPropagation();
         onPick!(meta.kind);
       }}
+      onPointerEnter={() => window.dispatchEvent(new CustomEvent('hoja-object-hover', { detail: meta.kind }))}
+      onPointerLeave={() => window.dispatchEvent(new CustomEvent('hoja-object-hover', { detail: null }))}
       onPointerDownCapture={intercept} onClickCapture={intercept}>
       <Tile {...tile} {...state} />
-      <span className="hoja-object-name" aria-hidden="true">{tx(meta.name, lang)}</span>
     </div>
   );
 }
@@ -83,7 +82,7 @@ export function ObjectLayer({
 }) {
   return (
     <div className="hoja-table-plane" data-table-plane>
-      <div className="hoja-table-ink"><InkMarks marks={props.marks} kind="table" /></div>
+      <div className="hoja-table-ink" />
       {objects.map((object, i) => (
         <DesktopTile key={object.meta.kind} object={object} i={i} activity={activities.get(object.meta.kind)!} {...props} />
       ))}

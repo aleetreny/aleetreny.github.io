@@ -12,10 +12,10 @@ const RIGHT_W = POSTER.w - MARGIN - RIGHT_X;
 
 export const boxes = {
   title: { x: MARGIN, y: 26, w: LEFT_W, h: 140 },
-  europe: { x: MARGIN, y: 186, w: LEFT_W, h: 424 },
+  europe: { x: MARGIN, y: 200, w: LEFT_W, h: 410 },
   sheet: { x: MARGIN, y: 632, w: LEFT_W, h: POSTER.h - 26 - 632 },
   stats: { x: RIGHT_X, y: 26, w: RIGHT_W, h: 140 },
-  world: { x: RIGHT_X, y: 186, w: RIGHT_W, h: 236 },
+  world: { x: RIGHT_X, y: 200, w: RIGHT_W, h: 222 },
   index: { x: RIGHT_X, y: 446, w: RIGHT_W, h: POSTER.h - 26 - 446 },
 } satisfies Record<string, Box>;
 
@@ -24,7 +24,7 @@ export const boxes = {
 const inner = (box: Box, pad: number): [[number, number], [number, number]] =>
   [[box.x + pad, box.y + pad], [box.x + box.w - pad, box.y + box.h - pad]];
 
-const europeExtent = { type: 'MultiPoint' as const, coordinates: [[-28, 34], [47, 34], [-14, 71], [36, 71]] };
+const europeExtent = { type: "MultiPoint" as const, coordinates: [[-28, 34], [47, 34], [12, 33], [-14, 71], [36, 71]] };
 export const europeProjection: GeoProjection = geoConicConformal()
   .parallels([40, 64]).rotate([-12, 0])
   .fitExtent(inner(boxes.europe, 10), europeExtent)

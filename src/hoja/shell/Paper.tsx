@@ -7,7 +7,6 @@ import { FACES } from '../faces/registry';
 import type { FaceProps } from '../faces/types';
 import { CreaseMark } from '../physics';
 import { ALL_FACES, cellOf, faceId, type FaceId } from '../sheet/ids';
-import { InkMarks } from '../table/InkMarks';
 import type { PlacedSplat } from '../table/services';
 import { MM, SHEET } from '../tokens';
 import { PopUpLayer } from './PaperPopUps';
@@ -45,7 +44,7 @@ export function artOn(id: FaceId, art: ArtProps): ArtProps {
   return art.selected === id ? art : { ...art, selected: undefined, state: 'rest', reading: null };
 }
 
-export function FaceArtwork({ id, lang, state, reading, selected, onRead, onGo, light, marks }: ArtProps & { id: FaceId }) {
+export function FaceArtwork({ id, lang, state, reading, selected, onRead, onGo, light }: ArtProps & { id: FaceId }) {
   const { Component } = FACES[id];
   const focused = id === selected;
   return (
@@ -53,7 +52,6 @@ export function FaceArtwork({ id, lang, state, reading, selected, onRead, onGo, 
       data-face-state={focused ? state : 'rest'} data-entry-slug={focused ? reading ?? undefined : undefined}>
       <Component id={id} lang={lang} state={focused ? state : 'rest'} reading={focused ? reading : null}
         onRead={(slug) => onRead(id, slug)} onGo={onGo} light={light} />
-      <InkMarks marks={marks} kind="face" id={id} />
     </div>
   );
 }

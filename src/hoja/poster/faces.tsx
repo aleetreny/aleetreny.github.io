@@ -58,10 +58,10 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
       <div><dt>{tx(posterText.years, lang)}</dt><dd>{years.replace(/^20(\d\d)–20(\d\d)$/, '’$1–’$2')}</dd></div>
     </dl>}
 
-    {shows(boxes.europe) && <h2 className="hp-map-title" style={place({ ...boxes.europe, h: 24 }, crop)}>
+    {shows(boxes.europe) && <h2 className="hp-map-title" style={place({ ...boxes.europe, y: boxes.europe.y - 24, h: 22 }, crop)}>
       <span>{tx(posterText.europe, lang)}</span><code>{placeMarks.filter(({ europe }) => europe).length}</code>
     </h2>}
-    {shows(boxes.world) && <h2 className="hp-map-title" style={place({ ...boxes.world, h: 24 }, crop)}>
+    {shows(boxes.world) && <h2 className="hp-map-title" style={place({ ...boxes.world, y: boxes.world.y - 24, h: 22 }, crop)}>
       <span>{tx(posterText.world, lang)}</span><code>{placeMarks.length}</code>
     </h2>}
 

@@ -181,7 +181,16 @@ function Lab({ entries, onRead }: CompositionProps) {
   </ol>;
 }
 
-const sentenceCase = (text: string) => text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+// One spelling per field, whatever the dossier says.
+const FIELDS: Record<string, string> = {
+  ml: 'Machine learning', 'machine learning': 'Machine learning',
+  'computer vision': 'Computer vision', 'computer visión': 'Computer vision',
+};
+const sentenceCase = (text: string) => {
+  const known = FIELDS[text.trim().toLowerCase()];
+  if (known) return known;
+  return text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+};
 
 function Projects({ entries, onRead, lang }: CompositionProps) {
   return <table className="hf-parts">

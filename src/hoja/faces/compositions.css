@@ -200,8 +200,8 @@
   display: block;
   margin-top: calc(3 * var(--hf-b));
   color: var(--ink-blue);
-  font: 700 var(--hf-pt-800) / calc(6 * var(--hf-b)) var(--font-display);
-  letter-spacing: -.035em;
+  font: 700 calc(var(--hf-pt-540) * 1.16) / calc(5 * var(--hf-b)) var(--font-display);
+  letter-spacing: -.03em;
 }
 .hf-letter h4 { margin-top: auto; font: 700 var(--hf-pt-240) / calc(2 * var(--hf-b)) var(--font-display); }
 .hf-letter p { margin-top: calc(var(--hf-b) / 2); font-size: var(--hf-pt-110); line-height: var(--hf-b); }

@@ -54,7 +54,7 @@
   gap: calc(4 * var(--mm));
   font: 700 calc(19 * var(--mm)) / 1 var(--font-display);
 }
-.hp-map-title { z-index: 1; margin: calc(.6 * var(--mm)); padding: calc(4 * var(--mm)) calc(6 * var(--mm)); height: auto !important; width: auto !important; pointer-events: none; background: var(--paper); }
+.hp-map-title { z-index: 1; align-items: end; height: auto !important; pointer-events: none; }
 .hp-map-title code, .hp-sheet-title code, .hp-index h2 code { font: 500 calc(11 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
 
 /* Stamps: a disc for each, numbered nowhere, named on hover. */

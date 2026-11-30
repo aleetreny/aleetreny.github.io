@@ -132,6 +132,14 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const [mobileFace, setMobileFace] = useState<FaceId>();
   const [weightless, setWeightless] = useState(false);
   const [answer, setAnswer] = useState(false);
+  // An object under the pointer is named in the dock, never over the table.
+  const [hovered, setHovered] = useState<string | null>(null);
+  useEffect(() => {
+    const hover = (event: Event) => setHovered((event as CustomEvent<string | null>).detail);
+    window.addEventListener('hoja-object-hover', hover);
+    return () => window.removeEventListener('hoja-object-hover', hover);
+  }, []);
+  const hoveredMeta = hovered ? objects.find(({ meta }) => meta.kind === hovered)?.meta : undefined;
   const phone = useMedia(PHONE);
   const reduced = useMedia(REDUCED);
   const width = useSyncExternalStore(subscribeResize, viewportWidth);
@@ -418,7 +426,9 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           <div className="hoja-dock-where" aria-live="polite">
             <p>
               <span>{stop >= 0 ? `${String(stop + 1).padStart(2, '0')} / ${TOUR.length}` : caption.kicker}</span>
-              {caption.title && <strong>{stop >= 0 ? tx(TOUR[stop].label, lang) : caption.title}</strong>}
+              {hoveredMeta
+                ? <strong className="hoja-dock-object">{tx(hoveredMeta.name, lang)}<small>{es ? ' · pulsa para acercarlo' : ' · press to bring it close'}</small></strong>
+                : caption.title && <strong>{stop >= 0 ? tx(TOUR[stop].label, lang) : caption.title}</strong>}
             </p>
             {!tablePath && (
               <ol className="hoja-ticks" aria-label={es ? 'Paradas del recorrido' : 'Tour stops'}>

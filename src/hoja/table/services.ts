@@ -13,19 +13,13 @@ type TableInputs = {
   resolve(at: Vec2): SplatSurface;
 };
 
-function sessionMarks(key: string): PlacedSplat[] {
-  try {
-    const stored: unknown = JSON.parse(sessionStorage.getItem(key) ?? '[]');
-    return Array.isArray(stored) ? stored.filter((item) => item?.surface && item?.id && item?.at) : [];
-  } catch {
-    return [];
-  }
-}
 
 export function createTable(inputs: TableInputs, namespace = 'site') {
   const key = `hoja.splats.${namespace}.v1`;
   let light: Light = 'day';
-  let marks = sessionMarks(key);
+  // Nothing on the table paints any more; old marks from a session are dropped.
+  let marks: PlacedSplat[] = [];
+  try { sessionStorage.removeItem(key); } catch { /* Optional storage. */ }
   const listeners = new Map<TableEvent['type'], Set<(event: TableEvent) => void>>();
   const subscribers = new Set<() => void>();
   const changed = () => subscribers.forEach((fn) => fn());
