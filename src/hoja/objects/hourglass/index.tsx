@@ -676,7 +676,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
                   y={tick.y + 0.6}
                   textAnchor="end"
                   fontFamily={FONT.code}
-                  fontSize={pt(5.5)}
+                  fontSize={pt(7.5)}
                   fill={TINT.muted}
                 >
                   {tick.label}
@@ -730,7 +730,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
               y={5.6}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(7.5)}
               fill={INK.navy}
               letterSpacing="0.06em"
             >
@@ -790,7 +790,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
               y={BULB_BOT_Y + 6.45}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(7.5)}
               fontWeight={500}
               fill={INK.navy}
             >

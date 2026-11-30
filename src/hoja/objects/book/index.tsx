@@ -148,7 +148,7 @@ function ClosedClothCover({ lang }: { lang: Lang }) {
           <text fontFamily={FONT.display} fontSize={pt(24)} fontWeight={600} fill={INK.navy} style={{ mixBlendMode: 'multiply' }}>
             {lang === 'es' ? 'CUADERNO' : 'NOTEBOOK'}
           </text>
-          <text y={7} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.blueSoft} opacity={0.8}>
+          <text y={7} fontFamily={FONT.code} fontSize={pt(9.25)} fill={TINT.blueSoft} opacity={0.8}>
             102 × 148{'\u2009mm'} · {PAGE_COUNT} pp.
           </text>
         </g>
@@ -166,7 +166,7 @@ function ClosedClothCover({ lang }: { lang: Lang }) {
           textAnchor="middle"
           transform={`rotate(-90 6.8 ${BOOK_H / 2})`}
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(9.25)}
           letterSpacing={1.1}
           fill={TINT.paperSoft}
           opacity={0.75}
@@ -231,7 +231,7 @@ function BookLeaf({
               <g transform="translate(22, 46)">
                 <rect x={0} y={0} width={52} height={34} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
                 <rect x={2} y={2} width={48} height={30} fill="none" stroke={TINT.fieldLine} strokeWidth={0.25} />
-                <text x={26} y={13} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>
+                <text x={26} y={13} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(9.25)} fill={TINT.muted}>
                   EX LIBRIS
                 </text>
                 <line x1={10} y1={17} x2={42} y2={17} stroke={INK.navy} strokeWidth={0.2} />
@@ -252,7 +252,7 @@ function BookLeaf({
               y={34}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               letterSpacing={0.9}
               fill={TINT.muted}
             >
@@ -275,7 +275,7 @@ function BookLeaf({
               y={61}
               textAnchor="middle"
               fontFamily={FONT.text}
-              fontSize={pt(9)}
+              fontSize={pt(9.25)}
               fill={TINT.muted}
             >
               {lang === 'es' ? 'Cuarenta y ocho hojas en blanco' : 'Forty-eight blank leaves'}
@@ -292,7 +292,7 @@ function BookLeaf({
               y={116}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               letterSpacing={0.6}
               fill={TINT.muted}
             >
@@ -329,7 +329,7 @@ function BookLeaf({
               y={LEAF_H - 10}
               textAnchor={side === 'left' ? 'start' : 'end'}
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               fill={spec.hasFleuron ? INK.blue : TINT.muted}
             >
               {String(folio).padStart(2, '0')}
@@ -352,29 +352,29 @@ function BookLeaf({
               x={14}
               y={38}
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               letterSpacing={0.8}
               fill={INK.navy}
             >
               {lang === 'es' ? 'COLOFÓN' : 'COLOPHON'}
             </text>
-            <text x={14} y={53} fontFamily={FONT.text} fontSize={pt(7.5)} fill={INK.navy}>
+            <text x={14} y={53} fontFamily={FONT.text} fontSize={pt(9.25)} fill={INK.navy}>
               {lang === 'es' ? 'Formato: 102 × 148 mm (duodécimo)' : 'Trim size: 102 × 148 mm (duodecimo)'}
             </text>
-            <text x={14} y={61} fontFamily={FONT.text} fontSize={pt(7.5)} fill={INK.navy}>
+            <text x={14} y={61} fontFamily={FONT.text} fontSize={pt(9.25)} fill={INK.navy}>
               {lang === 'es' ? 'Papel: offset blanco 90 g/m² · 48 pp.' : 'Stock: 90 g/m² uncoated white · 48 pp.'}
             </text>
-            <text x={14} y={69} fontFamily={FONT.text} fontSize={pt(7.5)} fill={INK.navy}>
+            <text x={14} y={69} fontFamily={FONT.text} fontSize={pt(9.25)} fill={INK.navy}>
               {lang === 'es' ? 'Encuadernación: tela cosida y cinta.' : 'Binding: sewn cloth with silk ribbon.'}
             </text>
-            <text x={14} y={81} fontFamily={FONT.text} fontStyle="italic" fontSize={pt(7.5)} fill={TINT.muted}>
+            <text x={14} y={81} fontFamily={FONT.text} fontStyle="italic" fontSize={pt(9.25)} fill={TINT.muted}>
               {lang === 'es' ? 'Hojas deliberadamente en blanco.' : 'Leaves intentionally left blank.'}
             </text>
             <line x1={14} y1={92} x2={LEAF_W - 11} y2={92} stroke={TINT.line} strokeWidth={0.2} />
-            <text x={14} y={100} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>
+            <text x={14} y={100} fontFamily={FONT.code} fontSize={pt(9.25)} fill={TINT.muted}>
               UNA HOJA · T1 · 48/48
             </text>
-            <text x={14} y={LEAF_H - 10} fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>
+            <text x={14} y={LEAF_H - 10} fontFamily={FONT.code} fontSize={pt(9.25)} fill={TINT.muted}>
               48
             </text>
           </g>
@@ -973,7 +973,7 @@ export default function BookObject({ lang, active, reducedMotion }: ObjectProps)
               justifyContent: 'space-between',
               gap: 1.5 * MM,
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(9.25) * MM,
               zIndex: 9,
             }}
           >
@@ -1105,10 +1105,14 @@ function btnStyle(disabled: boolean, activeLime: boolean): React.CSSProperties {
     background: activeLime ? TINT.selectedSoft : PAPER,
     color: disabled ? TINT.muted : INK.navy,
     borderRadius: 0.7 * MM,
+    minWidth: 7.6 * MM,
+    minHeight: 7.6 * MM,
     padding: `${0.85 * MM}px ${2.2 * MM}px`,
-    fontFamily: FONT.code,
-    fontSize: pt(5.5) * MM,
+    fontFamily: FONT.display,
+    fontSize: pt(9.25) * MM,
+    fontWeight: 600,
     lineHeight: 1.1,
+    whiteSpace: 'nowrap',
     cursor: disabled ? 'default' : 'pointer',
     opacity: disabled ? 0.45 : 1,
   };

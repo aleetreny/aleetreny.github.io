@@ -562,7 +562,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
             x={3.6}
             y={5.1}
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(6.5)}
             letterSpacing={0.5}
             fill={PAPER}
           >
@@ -681,16 +681,16 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
           style={{
             position: 'absolute',
             left: (tearProgress * (PAD_W - 6) - 2.2) * MM,
-            top: (PERF_Y - 2.2) * MM,
+            top: (PERF_Y - 2.6) * MM,
             width: 5.4 * MM,
-            height: 4.4 * MM,
+            height: 5.2 * MM,
             padding: 0,
             border: `${0.25 * MM}px solid ${INK.navy}`,
             borderRadius: 0.7 * MM,
             background: draggingTear || tearProgress > 0.05 ? INK.lime : PAPER,
             color: INK.navy,
             fontFamily: FONT.code,
-            fontSize: pt(5.5) * MM,
+            fontSize: pt(6.5) * MM,
             lineHeight: 1,
             display: 'grid',
             placeItems: 'center',
@@ -730,9 +730,10 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
                 background: 'transparent',
                 color: TINT.paperSoft,
                 borderRadius: 0.6 * MM,
+                minHeight: 5.2 * MM,
                 padding: `${0.4 * MM}px ${1.5 * MM}px`,
                 fontFamily: FONT.code,
-                fontSize: pt(5.5) * MM,
+                fontSize: pt(6.5) * MM,
                 lineHeight: 1.1,
                 cursor: 'pointer',
               }}
@@ -752,9 +753,10 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
               background: strokes.length > 0 ? TINT.blueSoft : 'transparent',
               color: strokes.length > 0 ? INK.navy : PAPER,
               borderRadius: 0.6 * MM,
+              minHeight: 5.2 * MM,
               padding: `${0.4 * MM}px ${1.8 * MM}px`,
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(6.5) * MM,
               fontWeight: 500,
               lineHeight: 1.1,
               cursor: 'pointer',
@@ -775,7 +777,7 @@ export default function NotepadObject({ lang, active, reducedMotion }: ObjectPro
             top: (SPIKE_CY + SPIKE_R + 4) * MM,
             textAlign: 'center',
             fontFamily: FONT.code,
-            fontSize: pt(5.5) * MM,
+            fontSize: pt(6.5) * MM,
             color: TINT.muted,
             pointerEvents: 'none',
             zIndex: 2,

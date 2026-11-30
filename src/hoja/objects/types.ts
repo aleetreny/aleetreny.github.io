@@ -27,6 +27,8 @@ export type ObjectMeta = {
   name: Bi;
   /** One line: what happens when you touch it. Shown on its table label. */
   caption: Bi;
+  /** The exhibit card: what the thing is (and the idea behind it), and how to use it. */
+  info: { what: Bi; how: Bi };
   /** Footprint at rest, in millimetres, seen from above. */
   size: { w: number; h: number };
   /** `real`: drawn at the true size of the real thing (a 1 € coin is

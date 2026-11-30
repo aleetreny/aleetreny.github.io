@@ -23,7 +23,7 @@ const bandsInk = [RAMP[0], RAMP[2], TINT.selectedSoft, TINT.paperSoft];
 const bandsOpacity = [0.66, 0.44, 1, 1];
 const maxSteps = 180;
 const coordinate = ([x, y]: Vec) => `${px(x).toFixed(2)},${py(y).toFixed(2)}`;
-const tab = { cursor: 'pointer', minHeight: 4.5 * MM };
+const tab = { cursor: 'pointer' };
 const dial = { accentColor: INK.blue, height: 3.6 * MM, margin: 0, width: '100%' };
 
 type Runner = { method: Method; state: State; path: string; left: boolean };
@@ -154,7 +154,7 @@ export default function Descent({ lang, active: enabled, reducedMotion, table }:
     <Card size="A6" landscape code="S3·05" title={meta.name} lang={lang}
       legend={label('Adam: L2 acoplada · AdamW: decaimiento desacoplado · GD y momento: pérdida sin regularizar.',
         'Adam: coupled L2 · AdamW: decoupled decay · GD and momentum: unregularised loss.')}>
-      <svg ref={figure} width={76 * MM} height={h * MM} viewBox={`0 0 76 ${h}`} fontFamily={FONT.code} fontSize={pt(6)}
+      <svg ref={figure} width={76 * MM} height={h * MM} viewBox={`0 0 76 ${h}`} fontFamily={FONT.code} fontSize={pt(7)}
         fill={INK.navy} role="group" aria-label={label('Mapa de pérdida. Elige el inicio con las flechas.', 'Loss map. Choose a start with the arrow keys.')} className="science-focus"
         tabIndex={0} data-nodrag
         onKeyDown={(e) => {
@@ -197,7 +197,7 @@ export default function Descent({ lang, active: enabled, reducedMotion, table }:
           }} />
       </svg>
       <div style={{ position: 'absolute', left: 79 * MM, right: 1 * MM, top: 2 * MM, bottom: 0, display: 'grid',
-        alignContent: 'space-between', fontFamily: FONT.code, fontSize: pt(5.5) * MM, lineHeight: 1.35 }}
+        alignContent: 'space-between', fontFamily: FONT.code, fontSize: pt(7) * MM, lineHeight: 1.35 }}
         onPointerDown={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid', paddingBottom: MM }}>
           <span>{label('Iteración', 'Iteration')} <output className="science-reading" ref={iteration} aria-live="off" /></span>

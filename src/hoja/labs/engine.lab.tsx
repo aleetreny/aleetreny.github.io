@@ -54,6 +54,7 @@ function instrument(view: string) {
 const LAB_OBJECTS: RegisteredObject[] = samples.map(([kind, name, [w, h], view]) => ({
   meta: {
     kind: `lab-${kind}`, name, caption: bi('Pieza de ensayo', 'Test specimen'), cluster: 'T2',
+    info: { what: bi('Pieza de ensayo del motor.', 'An engine test specimen.'), how: bi('Arrástrala.', 'Drag it.') },
     size: { w, h }, scale: 'real', uv: true,
     dims: [{ kind: 'linear', from: [0, 0], to: [w, 0], offset: -5, label: `${w} mm` }],
   },

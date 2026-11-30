@@ -8,6 +8,16 @@ export const meta: ObjectMeta = {
     es: 'Placa europea 86 × 86 mm · 365 nm, cambia la luz de la mesa',
     en: 'European 86 × 86 mm plate · 365 nm, switches table light',
   },
+  info: {
+    what: {
+      es: 'Un interruptor de luz ultravioleta de 365 nm. Con él aparecen detalles impresos en tinta UV en la mesa.',
+      en: 'A 365 nm ultraviolet light switch. It reveals details printed in UV ink around the table.',
+    },
+    how: {
+      es: 'Pulsa o arrastra el balancín para alternar entre la luz UV y la luz de día.',
+      en: 'Press or drag the rocker to switch between UV light and daylight.',
+    },
+  },
   size: { w: 86, h: 86 },
   scale: 'real',
   uv: true,

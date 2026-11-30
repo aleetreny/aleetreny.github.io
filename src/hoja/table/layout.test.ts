@@ -8,6 +8,7 @@ import { createTable } from './services';
 const samples: ObjectMeta[] = Array.from({ length: 33 }, (_, i) => ({
   kind: `test-${i}`, size: { w: [74, 16, 148, 23.25][i % 4], h: [105, 16, 105, 23.25][i % 4] },
   scale: 'real', cluster: 'T2', dims: [], name: { es: '', en: '' }, caption: { es: '', en: '' },
+  info: { what: { es: '', en: '' }, how: { es: '', en: '' } },
 }));
 
 describe('the tabletop', () => {

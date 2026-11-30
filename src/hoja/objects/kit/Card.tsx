@@ -5,7 +5,7 @@
 // Sizes are millimetres in world units (1 mm = MM px). Put the live figure
 // (canvas or SVG) in `children`; it is given the figure box exactly.
 
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { tx, type Bi, type Lang } from '../../i18n';
 import { FONT, INK, ISO, MM, PAPER, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from './shadow';
@@ -47,9 +47,16 @@ export function Card({
   children: ReactNode;
 }) {
   const L = cardLayout(size, landscape);
+  const printPt = size === 'A6' ? (landscape ? 7 : 9.25) : size === 'A7' && !landscape ? 6.5 : 5.5;
+  const targetMm = size === 'A6' && !landscape ? 7.2 : L.h >= 105 ? 5.1 : 3.6;
+  const printStyle = {
+    '--instrument-print': `${pt(printPt) * MM}px`,
+    '--instrument-target': `${targetMm * MM}px`,
+  } as CSSProperties;
   return (
     <div
       style={{
+        ...printStyle,
         position: 'relative',
         width: L.w * MM,
         height: L.h * MM,
@@ -76,7 +83,7 @@ export function Card({
         <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: pt(size === 'A8' ? 9 : 11) * MM, lineHeight: 1 }}>
           {tx(title, lang)}
         </span>
-        <span style={{ fontFamily: FONT.code, fontSize: pt(5.5) * MM, color: TINT.muted }}>{code}</span>
+        <span style={{ fontFamily: FONT.code, fontSize: pt(printPt) * MM, color: TINT.muted }}>{code}</span>
       </div>
       <div
         style={{
@@ -100,7 +107,7 @@ export function Card({
             display: 'flex',
             alignItems: 'center',
             fontFamily: FONT.text,
-            fontSize: pt(6) * MM,
+            fontSize: pt(Math.max(6, printPt)) * MM,
             color: TINT.muted,
             borderTop: `${0.18 * MM}px solid ${TINT.line}`,
           }}

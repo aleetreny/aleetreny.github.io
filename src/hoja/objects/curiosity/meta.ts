@@ -12,6 +12,16 @@ export const meta: ObjectMeta = {
   cluster: 'T2',
   name: { es: 'Máquina de curiosidad', en: 'Curiosity dispenser' },
   caption: { es: 'Gira la manivela; imprime y arranca un ticket', en: 'Turn the crank; prints a tear-off ticket' },
+  info: {
+    what: {
+      es: 'Una máquina de tickets que imprime preguntas para darle una vuelta a algo en lo que quizá no habías pensado.',
+      en: 'A ticket dispenser that prints questions about things you might not have thought about before.',
+    },
+    how: {
+      es: 'Gira la manivela o pulsa Espacio para imprimir una pregunta y pulsa el borde del ticket o T para arrancarlo.',
+      en: 'Turn the crank or press Space to print a question, then click the ticket edge or press T to tear it off.',
+    },
+  },
   size: { w: WIDTH, h: HEIGHT },
   scale: 'real',
   dims: [

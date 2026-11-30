@@ -133,7 +133,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               alignItems: 'center',
               justifyContent: 'space-between',
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(9.25) * MM,
             }}
           >
             <span>
@@ -180,7 +180,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             y={8.4}
             textAnchor="end"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(9.25)}
             fill={isUv ? TINT.blueSoft : TINT.muted}
           >
             HERB. HOJA · 05/26
@@ -404,16 +404,16 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             <rect x={0} y={0} width={5} height={1.3} fill={isUv ? TINT.blueSoft : INK.navy} />
             <rect x={5} y={0} width={5} height={1.3} fill={PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
             <rect x={0} y={0} width={10} height={1.3} fill="none" stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
-            <text x={0} y={4.2} fontFamily={FONT.code} fontSize={pt(5.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>0</text>
-            <text x={10} y={4.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>10 mm</text>
+            <text x={0} y={4.2} fontFamily={FONT.code} fontSize={pt(9.25)} fill={isUv ? TINT.blueSoft : TINT.muted}>0</text>
+            <text x={10} y={4.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(9.25)} fill={isUv ? TINT.blueSoft : TINT.muted}>10 mm</text>
           </g>
 
-          {/* ---- Formal Herbarium Specimen Label (bottom-right, 49 × 29 mm) ---- */}
-          <g transform="translate(44.5 91.5)">
+          {/* ---- Formal Herbarium Specimen Label (bottom-right, 55 × 29 mm) ---- */}
+          <g transform="translate(39.5 91.5)">
             <rect
               x={0}
               y={0}
-              width={49.5}
+              width={54.5}
               height={28.5}
               fill={isUv ? INK.navy : PAPER}
               stroke={isUv ? TINT.blueSoft : INK.navy}
@@ -422,7 +422,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             <rect
               x={1.1}
               y={1.1}
-              width={47.3}
+              width={52.3}
               height={26.3}
               fill="none"
               stroke={isUv ? TINT.blueSoft : INK.navy}
@@ -430,17 +430,17 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             />
             {/* Label institution rule */}
             <text
-              x={24.75}
+              x={27.25}
               y={4.8}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               fill={isUv ? TINT.blueSoft : INK.navy}
               letterSpacing="0.06em"
             >
               HERBARIUM UNA HOJA
             </text>
-            <line x1={3} y1={6.2} x2={46.5} y2={6.2} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.2} />
+            <line x1={3} y1={6.2} x2={51.5} y2={6.2} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.2} />
 
             {/* Taxon (invented, explicitly marked sp. fict.) */}
             <text
@@ -449,17 +449,17 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               fontFamily={FONT.text}
               fontStyle="italic"
               fontWeight={600}
-              fontSize={pt(7.5)}
+              fontSize={pt(9.25)}
               fill={isUv ? PAPER : INK.navy}
             >
               Cistus chartaceus
             </text>
             <text
-              x={46.3}
+              x={51.3}
               y={10.8}
               textAnchor="end"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               fill={isUv ? TINT.blueSoft : INK.blue}
             >
               sp. fict.
@@ -470,7 +470,7 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               x={3.2}
               y={15.4}
               fontFamily={FONT.text}
-              fontSize={pt(6)}
+              fontSize={pt(9.25)}
               fill={isUv ? TINT.blueSoft : INK.navy}
             >
               Loc. Málaga · 36°46′N 04°23′W
@@ -481,24 +481,24 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
               x={3.2}
               y={19.6}
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               fill={isUv ? TINT.blueSoft : TINT.muted}
             >
               14 IV 2026 · Leg. A.T.O.
             </text>
 
-            <line x1={3} y1={21.6} x2={46.5} y2={21.6} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.25} />
+            <line x1={3} y1={21.6} x2={51.5} y2={21.6} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.25} />
 
             {/* Explicit invented-specimen disclosure */}
             <text
-              x={24.75}
+              x={27.25}
               y={25.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(9.25)}
               fill={isUv ? TINT.blueSoft : TINT.muted}
             >
-              {tx({ es: 'ESPECIMEN FICTICIO · INVENTADO', en: 'FICTITIOUS SPECIMEN · INVENTED' }, lang)}
+              {tx({ es: 'ESPECIMEN FICTICIO', en: 'FICTITIOUS SPECIMEN' }, lang)}
             </text>
           </g>
         </svg>

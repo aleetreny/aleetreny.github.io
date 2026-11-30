@@ -31,7 +31,7 @@ export default function Regression({ lang }: ObjectProps) {
     } : point));
   }
 
-  function drag(event: PointerEvent<SVGCircleElement>, i: number) {
+  function drag(event: PointerEvent<SVGRectElement>, i: number) {
     if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
     const svg = event.currentTarget.ownerSVGElement;
     const transform = svg?.getScreenCTM();
@@ -74,8 +74,9 @@ export default function Regression({ lang }: ObjectProps) {
             stroke={INK.navy} strokeDasharray="1.25 .85" strokeWidth=".4" />}
         </g>
         {points.map((p, i) => (
-          <g key={i}><circle className="s3-fit-point" cx={x(p.x)} cy={y(p.y)} r={i === selected ? 1.35 : 1}
-            fill={i === selected ? INK.lime : PAPER} stroke={INK.navy} strokeWidth=".25"
+          <g key={i}>
+            <rect className="s3-fit-point" x={x(p.x) - 1.85} y={y(p.y) - 1.85}
+              width={3.7} height={3.7} fill="transparent"
             tabIndex={0} role="button" aria-label={`${label('Punto', 'Point')} ${i + 1}: x ${p.x.toFixed(1)}, y ${p.y.toFixed(1)}`}
             aria-pressed={i === selected} style={{ cursor: 'grab', touchAction: 'none' }}
             onClick={() => setSelected(i)} onFocus={() => setSelected(i)}
@@ -88,6 +89,8 @@ export default function Regression({ lang }: ObjectProps) {
               if (dx || dy) { e.preventDefault(); e.stopPropagation(); move(i, { x: p.x + step * dx, y: p.y + step * dy }); }
               if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(i); }
             }} />
+            <circle cx={x(p.x)} cy={y(p.y)} r={i === selected ? 1.35 : 1}
+              fill={i === selected ? INK.lime : PAPER} stroke={INK.navy} strokeWidth=".25" pointerEvents="none" />
             <circle className="science-point-ring" cx={x(p.x)} cy={y(p.y)} r={i === selected ? 2.6 : 2.25}
               fill="none" stroke={INK.blue} strokeWidth=".25" pointerEvents="none" />
           </g>

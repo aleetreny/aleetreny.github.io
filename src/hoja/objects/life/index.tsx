@@ -185,7 +185,7 @@ export default function LifeCard({ lang, active: enabled, pxPerMm, reducedMotion
             event.stopPropagation();
           }}
         />
-        <div data-nodrag style={{ display: 'grid', gap: 0.6 * MM, marginTop: MM, fontSize: pt(6) * MM }}>
+        <div data-nodrag style={{ display: 'grid', gap: 0.6 * MM, marginTop: MM, fontSize: pt(6.5) * MM }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: MM }}>
             <div style={{ display: 'flex', gap: MM }}>
               {!reducedMotion && (

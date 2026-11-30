@@ -27,6 +27,7 @@ import {
 const W = 160;
 const H = 32;
 const OCULAR_PX = 368;
+const OCULAR_PRINT = 12;
 const OCULAR_WIDTH = 'min(368px, calc(100vw - 56px), calc(100dvh - 170px))';
 
 type ViewMode = 'zenith' | 'slew';
@@ -206,6 +207,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       canvas.height = px;
     }
 
+    canvas.dataset.exhibitCanvasFont = String(OCULAR_PRINT * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const R = OCULAR_PX / 2;
     const cx = R;
@@ -316,6 +318,24 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       return a.star.mag - b.star.mag;
     });
     const labelBoxes: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+    const labelRadius = R - 18;
+    function drawLabel(context: CanvasRenderingContext2D, text: string, sx: number, sy: number, gap: number) {
+      const width = context.measureText(text).width;
+      for (const [dx, dy] of [[gap, 3], [-gap - width, 3], [-width / 2, -gap], [-width / 2, gap + OCULAR_PRINT]]) {
+        const x = sx + dx;
+        const y = sy + dy;
+        const box = { x0: x - 1, y0: y - OCULAR_PRINT, x1: x + width + 2, y1: y + 2 };
+        const outside = [box.x0, box.x1].some((left) =>
+          [box.y0, box.y1].some((top) => Math.hypot(left - cx, top - cy) > labelRadius));
+        const overlaps = labelBoxes.some((b) =>
+          !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1));
+        if (outside || overlaps) continue;
+        labelBoxes.push(box);
+        context.textAlign = 'left';
+        context.fillText(text, x, y);
+        return;
+      }
+    }
 
     for (const entry of ordered) {
       if (!entry.inFov) continue;
@@ -357,18 +377,9 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
         || entry.star.id === 'polaris'
         || entry.star.id === focusId;
       if (showLabel) {
-        ctx.font = `500 9px ${FONT.code}`;
-        const lx = sx + r + 3.5;
-        const ly = sy + 3;
-        const tw = ctx.measureText(entry.star.name).width;
-        const box = { x0: lx - 1, y0: ly - 9, x1: lx + tw + 2, y1: ly + 2 };
-        const collides = labelBoxes.some((b) => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1));
-        if (!collides || entry.star.id === focusId) {
-          labelBoxes.push(box);
-          ctx.fillStyle = entry.star.id === focusId ? (isUv ? PAPER : INK.navy) : labelInk;
-          ctx.textAlign = 'left';
-          ctx.fillText(entry.star.name, lx, ly);
-        }
+        ctx.font = `500 ${OCULAR_PRINT}px ${FONT.code}`;
+        ctx.fillStyle = entry.star.id === focusId ? (isUv ? PAPER : INK.navy) : labelInk;
+        drawLabel(ctx, entry.star.name, sx, sy, r + 3.5);
       }
     }
 
@@ -389,9 +400,9 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
       ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
       ctx.fill();
       ctx.restore();
-      ctx.font = `600 9px ${FONT.code}`;
+      ctx.font = `600 ${OCULAR_PRINT}px ${FONT.code}`;
       ctx.fillStyle = isUv ? TINT.blueSoft : INK.blue;
-      ctx.fillText('Saturn', sx + 9, sy + 3);
+      drawLabel(ctx, tx({ es: 'Saturno', en: 'Saturn' }, lang), sx, sy, 9);
     }
 
     // ---- Centre optical reticle (lime accent) ----
@@ -450,12 +461,12 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
         { label: 'E', x: 10, y: cy + 3.5 },
         { label: 'W', x: OCULAR_PX - 10, y: cy + 3.5 },
       ];
-      ctx.font = `600 10px ${FONT.code}`;
+      ctx.font = `600 ${OCULAR_PRINT}px ${FONT.code}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
       for (const c of cardinals) ctx.fillText(c.label, c.x, c.y);
     }
-  }, [centerAlt, centerAz, fovDeg, isOpen, isUv, jd, lst, mode, selectedStar, skyData]);
+  }, [centerAlt, centerAz, fovDeg, isOpen, isUv, jd, lang, lst, mode, selectedStar, skyData]);
 
   const handleCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -537,7 +548,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
   const eyepiece = isOpen && typeof document !== 'undefined'
     ? createPortal(
       <div
-        className="hoja-eyepiece"
+        className="hoja-eyepiece" data-exhibit-portal
         data-uv={isUv ? '' : undefined}
         role="dialog"
         aria-modal="false"
@@ -577,7 +588,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
               display: 'flex',
               alignItems: 'baseline',
               justifyContent: 'space-between',
-              fontSize: pt(5.5) * MM,
+              fontSize: OCULAR_PRINT,
               flexWrap: 'wrap',
               gap: 4,
               borderBottom: `1px solid ${isUv ? INK.blue : TINT.line}`,
@@ -604,6 +615,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
           {/* Circular ocular sky chart */}
           <canvas
             ref={canvasRef}
+            data-exhibit-target={tx({ es: 'Carta celeste', en: 'Sky chart' }, lang)}
             width={OCULAR_PX}
             height={OCULAR_PX}
             onPointerDown={handleCanvasPointerDown}
@@ -623,7 +635,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
               width: OCULAR_WIDTH,
               display: 'grid',
               gap: 6,
-              fontSize: pt(5.5) * MM,
+              fontSize: OCULAR_PRINT,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -656,7 +668,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
-                <span style={{ color: isUv ? TINT.blueSoft : TINT.muted, fontSize: pt(5.5) * MM }}>
+                <span style={{ color: isUv ? TINT.blueSoft : TINT.muted, fontSize: OCULAR_PRINT }}>
                   {tx({ es: 'Arrastra o usa flechas · Z zoom', en: 'Drag or arrows · Z zoom' }, lang)}
                 </span>
                 <div style={{ display: 'flex', gap: 4 }}>
@@ -788,7 +800,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             y={18.4}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.5)}
             fill={isUv ? TINT.blueSoft : TINT.muted}
           >
             36°43′N 04°25′W
@@ -798,7 +810,7 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
             y={22.3}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.5)}
             fill={isUv ? TINT.blueSoft : INK.blue}
           >
             f/8 · 400 mm
@@ -826,9 +838,9 @@ export default function Telescope({ lang, active, reducedMotion, table }: Object
                 strokeWidth={0.25}
               />
             ))}
-            <text x={99} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={INK.navy}>∞</text>
-            <text x={108} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>50</text>
-            <text x={117} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.muted}>15</text>
+            <text x={99} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.5)} fill={INK.navy}>∞</text>
+            <text x={108} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.5)} fill={TINT.muted}>50</text>
+            <text x={117} y={10.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.5)} fill={TINT.muted}>15</text>
             <polygon points="105,20.7 104,22.4 106,22.4" fill={INK.blue} />
             {/* Knurled collar ring */}
             <rect x={123.4} y={4.5} width={3.2} height={23} rx={0.4} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />

@@ -159,7 +159,7 @@ export function SevenSegment({
               x={x + 2.2}
               y={y + 2.0}
               width={9.2}
-              height={3.6}
+              height={5.8}
               rx={0.5}
               fill={base13 ? INK.navy : 'transparent'}
               stroke={INK.navy}
@@ -168,10 +168,10 @@ export function SevenSegment({
             />
             <text
               x={x + 6.8}
-              y={y + 4.65}
+              y={y + 6}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(7.5)}
               fontWeight={500}
               fill={base13 ? PAPER : INK.navy}
             >
@@ -186,7 +186,7 @@ export function SevenSegment({
             x={x + (base13 || hintBase13 ? 13.4 : 2.6)}
             y={y + 4.9}
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.5)}
             fontWeight={500}
             fill={INK.navy}
           >
@@ -200,7 +200,7 @@ export function SevenSegment({
           y={y + 4.8}
           textAnchor="end"
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(7.5)}
           fill={INK.navy}
           fillOpacity={0.72}
         >

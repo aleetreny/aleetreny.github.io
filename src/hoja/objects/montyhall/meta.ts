@@ -9,6 +9,16 @@ export const meta: ObjectMeta = {
   cluster: 'S3',
   name: bi('Tres puertas', 'Three doors'),
   caption: bi('Elige una puerta, luego quédate o cambia.', 'Pick a door, then stay or switch.'),
+  info: {
+    what: {
+      es: 'En el problema de Monty Hall eliges una de tres puertas y el anfitrión abre otra con una cabra. Cambiar de puerta gana dos de cada tres veces a la larga.',
+      en: 'In the Monty Hall problem you pick one of three doors and the host reveals a goat behind another. Switching wins two times out of three in the long run.',
+    },
+    how: {
+      es: 'Elige una puerta y quédate o cambia. Pulsa Simular para probar muchas partidas y usa n para comparar probabilidades.',
+      en: 'Pick a door and stay or switch. Use Simulate to run many games and the n selector to compare other door counts.',
+    },
+  },
   size,
   scale: 'card',
   heavy: true,

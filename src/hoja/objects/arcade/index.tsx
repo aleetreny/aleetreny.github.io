@@ -31,6 +31,8 @@ const PAD_CX = 23;
 const PAD_CY = 96.5;
 const PAD_R = 14;
 
+const LCD_PRINT_MM = pt(7.5);
+
 function drawLcd(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -66,7 +68,7 @@ function drawLcd(
   ctx.fillStyle = INK.navy;
   ctx.fillRect(0, 0, LCD_W, 6.2);
 
-  ctx.font = `600 ${pt(5.5)}px ${FONT.code}`;
+  ctx.font = `600 ${LCD_PRINT_MM}px ${FONT.code}`;
   ctx.fillStyle = TINT.blueSoft;
   ctx.textAlign = 'left';
   ctx.fillText(`T ${state.elapsed.toFixed(1)}s`, 1.8, 4.2);
@@ -220,12 +222,12 @@ function drawLcd(
     ctx.font = `600 ${pt(8)}px ${FONT.display}`;
     if (state.status === 'idle') {
       ctx.fillText('SONDA-06 · GRAVITÓN', LCD_W / 2, by + 6.8);
-      ctx.font = `400 ${pt(5.2)}px ${FONT.code}`;
+      ctx.font = `400 ${LCD_PRINT_MM}px ${FONT.code}`;
       ctx.fillStyle = PAPER;
       ctx.fillText(tx({ es: 'PULSA START O ESPACIO', en: 'PRESS START OR SPACE' }, lang), LCD_W / 2, by + 12.6);
     } else if (state.status === 'paused') {
       ctx.fillText(tx({ es: 'PAUSA', en: 'PAUSED' }, lang), LCD_W / 2, by + 7.2);
-      ctx.font = `400 ${pt(5.2)}px ${FONT.code}`;
+      ctx.font = `400 ${LCD_PRINT_MM}px ${FONT.code}`;
       ctx.fillStyle = PAPER;
       ctx.fillText(tx({ es: 'PULSA PARA SEGUIR', en: 'PRESS TO RESUME' }, lang), LCD_W / 2, by + 12.8);
     } else {
@@ -236,10 +238,10 @@ function drawLcd(
         LCD_W / 2,
         by + 6.2,
       );
-      ctx.font = `600 ${pt(6)}px ${FONT.code}`;
+      ctx.font = `600 ${LCD_PRINT_MM}px ${FONT.code}`;
       ctx.fillStyle = PAPER;
       ctx.fillText(`${state.elapsed.toFixed(1)}s · ${state.samples} ◆`, LCD_W / 2, by + 12.2);
-      ctx.font = `400 ${pt(5)}px ${FONT.code}`;
+      ctx.font = `400 ${LCD_PRINT_MM}px ${FONT.code}`;
       ctx.fillStyle = TINT.blueSoft;
       ctx.fillText(tx({ es: 'START PARA REINTENTAR', en: 'START TO LAUNCH AGAIN' }, lang), LCD_W / 2, by + 17.5);
     }
@@ -290,6 +292,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
       canvas.width = pxW;
       canvas.height = pxH;
     }
+    canvas.dataset.exhibitCanvasFont = String(LCD_PRINT_MM * pxW / LCD_W);
     ctx.setTransform(pxW / LCD_W, 0, 0, pxH / LCD_H, 0, 0);
     drawLcd(ctx, gameRef.current, readInput(), bestRef.current, lang, isUv, reducedMotion);
   }, [isUv, lang, pxPerMm, readInput, reducedMotion]);
@@ -570,7 +573,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           y={8.3}
           textAnchor="end"
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(7.5)}
           fill={isUv ? TINT.blueSoft : TINT.muted}
         >
           Δv · G·M/r²
@@ -600,7 +603,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         />
 
         {/* ---- Left: Original milled circular vector thrust pad (Ø 28 mm) ---- */}
-        <g onPointerDown={handlePadPointerDown} style={{ cursor: 'pointer' }}>
+        <g data-exhibit-target="D-pad" onPointerDown={handlePadPointerDown} style={{ cursor: 'pointer' }}>
           <circle
             cx={PAD_CX}
             cy={PAD_CY}
@@ -654,7 +657,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
           y={115.4}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(7.5)}
           fill={TINT.blueSoft}
           letterSpacing="0.08em"
         >
@@ -663,7 +666,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
 
         {/* ---- Right: Two Braun-inspired vertical lozenge switches ---- */}
         {/* Upper switch: START / BRAKE (ultramarine cap) */}
-        <g
+        <g data-exhibit-target="Start / brake"
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.stopPropagation();
@@ -687,7 +690,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             y={88.9}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.5)}
             fontWeight={600}
             fill={brakeFlash ? INK.navy : PAPER}
             letterSpacing="0.06em"
@@ -697,7 +700,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         </g>
 
         {/* Lower switch: PAUSE / RESET (paper cap) */}
-        <g
+        <g data-exhibit-target="Pause / reset"
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.stopPropagation();
@@ -722,7 +725,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
             y={101.8}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.5)}
             fontWeight={500}
             fill={INK.navy}
           >
@@ -738,7 +741,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         {[47, 50.5, 54, 57.5, 61, 64.5].map((xx) => (
           <rect key={xx} x={xx} y={109.5} width={1.4} height={4.4} rx={0.7} fill={TINT.blueSoft} fillOpacity={0.55} />
         ))}
-        <text x={67} y={117.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.blueSoft} fillOpacity={0.75}>
+        <text x={67} y={117.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(7.5)} fill={TINT.blueSoft} fillOpacity={0.75}>
           T3·06 · 74×120
         </text>
       </svg>
@@ -746,6 +749,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
       {/* Recessed live lime LCD canvas positioned cleanly inside the bezel */}
       <canvas
         ref={canvasRef}
+        data-exhibit-target="LCD"
         onPointerDown={handleLcdPointerDown}
         style={{
           position: 'absolute',

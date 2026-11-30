@@ -77,14 +77,12 @@ function RubberStamp({
   const place = tx(stamp.place, lang).toUpperCase();
   const city = tx(stamp.city, lang);
   const fullPlace = place.length > 16 ? `${place.slice(0, 15)}·` : place;
-  const placeSizeRound = fullPlace.length > 11 ? 1.55 : fullPlace.length > 8 ? 1.75 : 2.05;
-  const placeSizeRect = fullPlace.length > 12 ? 2.65 : fullPlace.length > 9 ? 3.05 : 3.45;
-  const placeSizeOval = fullPlace.length > 11 ? 1.4 : fullPlace.length > 8 ? 1.72 : 2.0;
-  const placeSizeShield = fullPlace.length > 10 ? 2.15 : 2.75;
   const w = stamp.w;
   const h = stamp.h;
   const rx = w / 2;
   const ry = h / 2;
+  // Compensate for the viewBox bleed around each stamp.
+  const stampPrint = 2.8 * Math.max((w + 2) / w, (h + 2) / h);
 
   const shapeSvg = (
     <svg
@@ -138,8 +136,8 @@ function RubberStamp({
               x={0}
               y={-5.2}
               textAnchor="middle"
-              fontFamily={FONT.code}
-              fontSize={placeSizeRound}
+              fontFamily={FONT.display}
+              fontSize={stampPrint}
               fontWeight={500}
               letterSpacing={0.2}
               fill={colors.stroke}
@@ -163,10 +161,10 @@ function RubberStamp({
             </g>
             <text
               x={0}
-              y={7.4}
+              y={7}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={stampPrint}
               fontWeight={500}
               fill={colors.stroke}
             >
@@ -230,7 +228,7 @@ function RubberStamp({
               y={4.2}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={placeSizeRect}
+              fontSize={stampPrint}
               fontWeight={600}
               letterSpacing={0.28}
               fill={colors.stroke}
@@ -242,7 +240,7 @@ function RubberStamp({
               y={7.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={stampPrint}
               fill={colors.stroke}
             >
               {stamp.year} · E/{imp.serial}
@@ -278,8 +276,8 @@ function RubberStamp({
               x={0}
               y={-3.6}
               textAnchor="middle"
-              fontFamily={FONT.code}
-              fontSize={placeSizeOval}
+              fontFamily={FONT.display}
+              fontSize={stampPrint}
               letterSpacing={0.18}
               fill={colors.stroke}
             >
@@ -302,7 +300,7 @@ function RubberStamp({
               y={6.2}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={stampPrint}
               fill={colors.stroke}
             >
               {stamp.year}
@@ -332,7 +330,7 @@ function RubberStamp({
               y={-6.6}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={stampPrint}
               letterSpacing={0.2}
               fill={colors.stroke}
             >
@@ -355,7 +353,7 @@ function RubberStamp({
               y={5.3}
               textAnchor="middle"
               fontFamily={FONT.display}
-              fontSize={placeSizeShield}
+              fontSize={stampPrint}
               fontWeight={600}
               letterSpacing={0.16}
               fill={colors.stroke}
@@ -447,6 +445,7 @@ function PassportLeaf({
   const isRemarksPage = page === TOTAL_PAGES && placed.length === 0;
   const pageBg = uv ? '#0c1433' : PAPER;
   const borderCol = uv ? TINT.muted : TINT.line;
+  const edge = uv ? 'rgba(157,180,246,0.28)' : INK.navy;
   const textCol = uv ? TINT.blueSoft : TINT.muted;
   const folioStr = String(page).padStart(2, '0');
   const radiusStyle =
@@ -465,9 +464,9 @@ function PassportLeaf({
         borderRadius: radiusStyle,
         overflow: 'hidden',
         boxSizing: 'border-box',
-        border: `${0.25 * MM}px solid ${uv ? 'rgba(157,180,246,0.28)' : INK.navy}`,
-        borderRight: side === 'left' ? `${0.18 * MM}px solid ${borderCol}` : undefined,
-        borderLeft: side === 'right' ? `${0.18 * MM}px solid ${borderCol}` : undefined,
+        borderStyle: 'solid',
+        borderWidth: `${0.25 * MM}px ${(side === 'left' ? 0.18 : 0.25) * MM}px ${0.25 * MM}px ${(side === 'right' ? 0.18 : 0.25) * MM}px`,
+        borderColor: `${edge} ${side === 'left' ? borderCol : edge} ${edge} ${side === 'right' ? borderCol : edge}`,
       }}
     >
       {/* Background security engraving + UV fluorescent layer */}
@@ -575,7 +574,7 @@ function PassportLeaf({
               y={16.5}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.5)}
+              fontSize={pt(7.75)}
               letterSpacing={0.9}
               fill={TINT.blueSoft}
               opacity={0.7}
@@ -604,7 +603,7 @@ function PassportLeaf({
           y={8.7}
           textAnchor={side === 'left' ? 'start' : 'end'}
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(7.75)}
           fontWeight={500}
           fill={uv ? TINT.blueSoft : INK.navy}
         >
@@ -615,7 +614,7 @@ function PassportLeaf({
           y={8.7}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(7.75)}
           letterSpacing={0.5}
           fill={textCol}
         >
@@ -639,7 +638,7 @@ function PassportLeaf({
           y={LEAF_H - 9.1}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={pt(7.75)}
           letterSpacing={0.7}
           fill={textCol}
         >
@@ -688,7 +687,7 @@ function PassportLeaf({
                 gridTemplateColumns: '1fr auto',
                 rowGap: 2.4 * MM,
                 fontFamily: FONT.code,
-                fontSize: pt(5.5) * MM,
+                fontSize: pt(7.75) * MM,
               }}
             >
               <dt style={{ color: textCol }}>{lang === 'es' ? 'SELLOS' : 'STAMPS'}</dt>
@@ -706,7 +705,7 @@ function PassportLeaf({
           <div
             style={{
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(7.75) * MM,
               lineHeight: 1.45,
               color: textCol,
               borderTop: `${0.25 * MM}px solid ${borderCol}`,
@@ -845,7 +844,7 @@ function ClosedCover({ uv }: { uv: boolean }) {
             textAnchor="middle"
             fontFamily={FONT.code}
             fontWeight={400}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.75)}
             letterSpacing={1.3}
             fill={TINT.blueSoft}
             opacity={0.84}
@@ -897,7 +896,7 @@ function ClosedCover({ uv }: { uv: boolean }) {
             y={93}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(7.75)}
             letterSpacing={0.8}
             fill={TINT.blueSoft}
             opacity={0.78}
@@ -983,7 +982,7 @@ function StampPhotoCard({
           paddingBottom: 1.5 * MM,
         }}
       >
-        <span style={{ fontFamily: FONT.code, fontSize: pt(5.5) * MM, color: TINT.muted }}>
+        <span style={{ fontFamily: FONT.code, fontSize: pt(7.75) * MM, color: TINT.muted }}>
           <strong style={{ color: INK.navy }}>{stamp.code}</strong> · P.{String(stamp.page).padStart(2, '0')} · {stamp.year}
         </span>
         <button
@@ -995,11 +994,11 @@ function StampPhotoCard({
             background: PAPER,
             color: INK.navy,
             borderRadius: 0.5 * MM,
-            width: 5.5 * MM,
-            height: 5.5 * MM,
+            width: 6.35 * MM,
+            height: 6.35 * MM,
             lineHeight: 1,
             fontFamily: FONT.code,
-            fontSize: pt(5.5) * MM,
+            fontSize: pt(7.75) * MM,
             cursor: 'pointer',
             padding: 0,
             display: 'grid',
@@ -1041,7 +1040,7 @@ function StampPhotoCard({
               display: 'grid',
               placeItems: 'center',
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(7.75) * MM,
               color: TINT.muted,
               textAlign: 'center',
               padding: 3 * MM,
@@ -1072,7 +1071,7 @@ function StampPhotoCard({
           {place}
         </div>
         {city && (
-          <div style={{ fontFamily: FONT.code, fontSize: pt(5.5) * MM, color: INK.blue }}>
+          <div style={{ fontFamily: FONT.code, fontSize: pt(7.75) * MM, color: INK.blue }}>
             {city} · {stamp.year}
           </div>
         )}
@@ -1080,7 +1079,7 @@ function StampPhotoCard({
           style={{
             margin: `${1 * MM}px 0 0`,
             fontFamily: FONT.text,
-            fontSize: pt(7.5) * MM,
+            fontSize: pt(7.75) * MM,
             lineHeight: 1.35,
             color: note ? INK.navy : TINT.muted,
           }}
@@ -1569,7 +1568,7 @@ export default function PassportObject({ lang, active, reducedMotion, table }: O
               justifyContent: 'space-between',
               gap: 2 * MM,
               fontFamily: FONT.code,
-              fontSize: pt(5.5) * MM,
+              fontSize: pt(7.75) * MM,
               zIndex: 7,
             }}
           >
@@ -1675,9 +1674,11 @@ function navBtnStyle(disabled: boolean, uv: boolean): React.CSSProperties {
     background: uv ? '#0c1433' : PAPER,
     color: disabled ? TINT.muted : uv ? TINT.blueSoft : INK.navy,
     borderRadius: 0.7 * MM,
+    minWidth: 6.35 * MM,
+    minHeight: 6.35 * MM,
     padding: `${0.9 * MM}px ${2.4 * MM}px`,
     fontFamily: FONT.code,
-    fontSize: pt(5.5) * MM,
+    fontSize: pt(7.75) * MM,
     lineHeight: 1.1,
     cursor: disabled ? 'default' : 'pointer',
     opacity: disabled ? 0.45 : 1,

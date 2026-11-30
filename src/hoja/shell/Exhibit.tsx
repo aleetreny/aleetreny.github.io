@@ -1,7 +1,5 @@
-import { bi, tx, type Bi, type Lang } from '../i18n';
+import { bi, tx, type Lang } from '../i18n';
 import type { RegisteredObject } from '../objects/registry';
-
-type Info = { what: Bi; how: Bi };
 
 /** The museum label of the object brought close on /mesa/<kind>: what it is,
  *  how to use it, and the way to the next one. */
@@ -11,7 +9,7 @@ export function Exhibit({ objects, kind, lang, go, close }: {
   const index = objects.findIndex(({ meta }) => meta.kind === kind);
   if (index < 0) return null;
   const { meta } = objects[index];
-  const info = (meta as typeof meta & { info?: Info }).info;
+  const { info } = meta;
   const count = objects.length;
   const step = (by: number) => go(objects[(index + by + count) % count].meta.kind);
   const es = lang === 'es';
@@ -25,11 +23,9 @@ export function Exhibit({ objects, kind, lang, go, close }: {
     <h2>{tx(meta.name, lang)}</h2>
     <dl>
       <dt>{tx(bi('Qué es', 'What it is'), lang)}</dt>
-      <dd>{tx(info?.what ?? meta.caption, lang)}</dd>
-      {info && <>
-        <dt>{tx(bi('Cómo se usa', 'How to use it'), lang)}</dt>
-        <dd>{tx(info.how, lang)}</dd>
-      </>}
+      <dd>{tx(info.what, lang)}</dd>
+      <dt>{tx(bi('Cómo se usa', 'How to use it'), lang)}</dt>
+      <dd>{tx(info.how, lang)}</dd>
     </dl>
     <p className="hoja-exhibit-size"><code>{meta.size.w} × {meta.size.h} mm</code>
       <span>{meta.scale === 'real' ? (es ? 'tamaño real' : 'true size') : (es ? 'impreso en tarjeta ISO' : 'printed on an ISO card')}</span></p>

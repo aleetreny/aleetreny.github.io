@@ -1,5 +1,5 @@
 /* Printed controls and keyboard focus for the T1–T3 objects. */
-:where(figure:is(
+:where([data-exhibit-object], figure:is(
     [data-object="passport"], [data-object="notepad"], [data-object="book"],
     [data-object="scholarship"], [data-object="camera"], [data-object="die"],
     [data-object="calculator"], [data-object="hourglass"], [data-object="donotpress"],
@@ -17,13 +17,18 @@
   border: calc(var(--mm) * 0.25) solid var(--ink-navy);
   background: transparent;
   color: var(--ink-navy);
-  font: 600 calc(var(--pt) * 6) / 1.1 var(--font-display);
+  font: 600 max(calc(var(--pt) * 6), var(--instrument-print, 0px)) / 1.1 var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 button.hoja-printed-tab {
+  min-height: var(--instrument-target, 24px);
   cursor: pointer;
+}
+
+.hoja-eyepiece {
+  --instrument-print: 12px;
 }
 
 .hoja-eyepiece[data-uv] .hoja-printed-tab {

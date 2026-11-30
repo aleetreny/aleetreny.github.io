@@ -635,27 +635,21 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
 
           {/* Hinged clear polycarbonate safety lid + 3-knuckle top piano hinge */}
           <g>
-            {/* Piano hinge mounted along y = 18.2..20.2 */}
+            {/* Hinge and lid share one continuous pointer target. */}
             <g
               role="button"
-              aria-label={lidOpen ? (lang === 'es' ? 'Cerrar tapa' : 'Close lid') : (lang === 'es' ? 'Abrir tapa' : 'Open lid')}
+              aria-label={lidOpen ? (lang === 'es' ? 'Cerrar tapa transparente' : 'Close clear lid') : (lang === 'es' ? 'Levantar tapa transparente' : 'Lift clear lid')}
               onClick={toggleLid}
               style={{ cursor: 'pointer' }}
             >
+              <rect x={17.7} y={15.3} width={44.6} height={5.5} fill="transparent" />
               <rect x={21} y={18.2} width={38} height={2.0} rx={0.4} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
               {[25.5, 36.5, 47.5].map((kx) => (
                 <rect key={kx} x={kx} y={17.9} width={7} height={2.6} rx={0.45} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
               ))}
               <line x1={21.5} y1={19.2} x2={58.5} y2={19.2} stroke={TINT.muted} strokeWidth={0.2} />
-            </g>
 
-            {/* Clear polycarbonate lid body (foreshortens cleanly as it swings open) */}
-            <g
-              onClick={toggleLid}
-              style={{ cursor: 'pointer' }}
-              role="button"
-              aria-label={lidOpen ? (lang === 'es' ? 'Cerrar tapa transparente' : 'Close clear lid') : (lang === 'es' ? 'Levantar tapa transparente' : 'Lift clear lid')}
-            >
+              {/* Clear polycarbonate lid body foreshortens as it swings open. */}
               {/* Soft shadow cast by closed or angled lid */}
               {lidCos > 0.15 && (
                 <rect

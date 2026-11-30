@@ -8,6 +8,7 @@ import { shadowOffset } from '../objects/kit/shadow';
 import type { RegisteredObject } from '../objects/registry';
 import { cellOf, type FaceId } from '../sheet/ids';
 import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
+import { EXHIBIT } from '../table/exhibit';
 import { ObjectPositions } from '../table/layout';
 import { ObjectActivity } from '../table/ObjectLayer';
 import { createTable, type SplatSurface } from '../table/services';
@@ -299,7 +300,7 @@ export class Scene {
       const detail = this.inspection && this.inspection.kind === this.exhibit ? this.inspection.box : undefined;
       const body = { x: shown.x, y: shown.y, w: shown.w, h: shown.h };
       const subject = detail ? union(body, { ...detail, x: shown.x + detail.x, y: shown.y + detail.y }) : body;
-      this.frameAround(subject, { margin: 36, zoom: 9 }, this.exhibitInset);
+      this.frameAround(subject, { margin: 36, zoom: EXHIBIT.maxPxPerMm }, this.exhibitInset);
       return;
     }
     if (this.inspection) {
