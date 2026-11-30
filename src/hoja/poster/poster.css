@@ -118,4 +118,5 @@
 .hp-frame code { font: 500 calc(9 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
 .hp-frame:hover .hp-frame-window, .hp-frame:focus-visible .hp-frame-window { outline: calc(1.2 * var(--mm)) solid var(--ink-lime); }
 
-[data-light="uv"] .hp-mark { background: var(--ink-lime); box-shadow: 0 0 calc(3 * var(--mm)) var(--ink-lime); }
+/* Under the lamp the discs glow lime; a navy ring keeps each one legible. */
+[data-light="uv"] .hp-mark { background: var(--ink-lime); box-shadow: 0 0 0 calc(.9 * var(--mm)) var(--ink-navy), 0 0 calc(3 * var(--mm)) var(--ink-lime); }
