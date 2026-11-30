@@ -245,7 +245,8 @@
   white-space: nowrap;
   border-radius: 8px;
 }
-.hoja-brand:hover { background: color-mix(in srgb, var(--desk-surface) 84%, transparent); }
+.hoja-brand { background: color-mix(in srgb, var(--desk-surface) 80%, transparent); backdrop-filter: blur(10px); }
+.hoja-brand:hover { background: var(--desk-hover); }
 .hoja-brand-icon { display: block; width: 24px; height: 28px; color: var(--desk-action); }
 .hoja-brand strong { display: block; font: 600 19px/1 var(--font-display); letter-spacing: -.01em; }
 .hoja-brand small { display: block; margin-top: 4px; font: 500 11px/1.15 var(--font-text); color: var(--desk-note); }
@@ -487,8 +488,12 @@
 [data-route="table"]:not([data-exhibit]) .hoja-object:hover .hoja-object-name { opacity: 1; }
 [data-route="table"]:not([data-exhibit]) .hoja-object { cursor: zoom-in; }
 [data-route="table"]:not([data-exhibit]) .hoja-object > :not(.hoja-object-grab) { pointer-events: none; }
-.hoja-object[data-receded] { opacity: .28; transition: opacity 320ms; }
-.hoja-object[data-receded]:hover { opacity: .55; }
+.hoja-object[data-receded] { opacity: .1; transition: opacity 320ms; }
+.hoja-object[data-receded]:hover { opacity: .4; }
+[data-exhibit] .hoja-step, [data-exhibit] .hoja-caption { visibility: hidden; }
+/* Printed labels are read close up; from afar an object is named on hover. */
+.hoja-desk .hoja-object:not([data-exhibited]) figure[data-object] > figcaption { opacity: 0; }
+[data-exhibit] .hoja-paper-face::after { opacity: .7; }
 [data-exhibit] .hoja-object[data-receded] { cursor: pointer; }
 
 .hoja-exhibit {
