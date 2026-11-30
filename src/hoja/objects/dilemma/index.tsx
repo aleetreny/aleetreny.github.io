@@ -79,7 +79,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
   }, []);
 
   const ensureLoop = useCallback(() => {
-    if (!active || rafRef.current !== null) return;
+    if (!active || reducedMotion || rafRef.current !== null) return;
     lastTsRef.current = null;
     const tick = (ts: number) => {
       const prev = lastTsRef.current ?? ts;
@@ -118,7 +118,6 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
             leversRef.current.cooperate.v = -2.6;
             leversRef.current.betray.well = 0;
             leversRef.current.betray.v = -2.6;
-            if (rafRef.current === null) rafRef.current = requestAnimationFrame(tick);
           }, REARM_DELAY_MS);
         }
       }
@@ -132,7 +131,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [active, clearRearm, stopLoop, table]);
+  }, [active, clearRearm, reducedMotion, stopLoop, table]);
 
   const commitRound = useCallback(
     (side: DilemmaChoice) => {
@@ -168,7 +167,7 @@ export default function Dilemma({ lang, active, reducedMotion, table }: ObjectPr
     return () => {
       stopLoop();
     };
-  }, [active, ensureLoop, reducedMotion, stopLoop]);
+  }, [active, ensureLoop, latched, reducedMotion, stopLoop]);
 
   useEffect(() => () => {
     clearRearm();

@@ -268,6 +268,8 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const runCountRef = useRef(0);
+  const brakeTimer = useRef<number | undefined>(undefined);
+  const stopSteering = useRef<(() => void) | undefined>(undefined);
 
   const readInput = useCallback((): SteerInput => {
     let txVal = pointerVecRef.current.tx;
@@ -326,9 +328,13 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
     }
     gameRef.current = applyRetroBrake(g);
     setBrakeFlash(true);
-    window.setTimeout(() => setBrakeFlash(false), 140);
+    window.clearTimeout(brakeTimer.current);
+    brakeTimer.current = window.setTimeout(() => setBrakeFlash(false), 140);
     paint();
   }, [paint, startRun]);
+
+  useEffect(() => () => window.clearTimeout(brakeTimer.current), []);
+  useEffect(() => () => stopSteering.current?.(), [active]);
 
   // Pause automatically whenever object becomes inactive.
   useEffect(() => {
@@ -379,7 +385,8 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
   // Pointer drag on circular thrust pad.
   const handlePadPointerDown = useCallback(
     (event: React.PointerEvent<SVGGElement>) => {
-      if (event.button !== 0) return;
+      if (!active || !event.isPrimary || event.button !== 0) return;
+      stopSteering.current?.();
       event.stopPropagation();
       hostRef.current?.focus();
       if (gameRef.current.status !== 'playing') startRun();
@@ -399,25 +406,31 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
       };
 
       updateFromClient(event.clientX, event.clientY);
-      const onMove = (ev: PointerEvent) => updateFromClient(ev.clientX, ev.clientY);
-      const onUp = () => {
+      const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId === event.pointerId) updateFromClient(ev.clientX, ev.clientY);
+      };
+      const onUp = (ev?: PointerEvent) => {
+        if (ev && ev.pointerId !== event.pointerId) return;
+        stopSteering.current = undefined;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
         pointerVecRef.current = { tx: 0, ty: 0 };
         setPadVec({ tx: 0, ty: 0 });
       };
+      stopSteering.current = onUp;
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
     },
-    [startRun],
+    [active, startRun],
   );
 
   // Direct pointer steering on the LCD itself (points thrust toward pointer relative to probe).
   const handleLcdPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {
-      if (event.button !== 0) return;
+      if (!active || !event.isPrimary || event.button !== 0) return;
+      stopSteering.current?.();
       event.stopPropagation();
       hostRef.current?.focus();
       if (gameRef.current.status !== 'playing') {
@@ -439,23 +452,29 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
       };
 
       aimAt(event.clientX, event.clientY);
-      const onMove = (ev: PointerEvent) => aimAt(ev.clientX, ev.clientY);
-      const onUp = () => {
+      const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId === event.pointerId) aimAt(ev.clientX, ev.clientY);
+      };
+      const onUp = (ev?: PointerEvent) => {
+        if (ev && ev.pointerId !== event.pointerId) return;
+        stopSteering.current = undefined;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
         pointerVecRef.current = { tx: 0, ty: 0 };
         setPadVec({ tx: 0, ty: 0 });
       };
+      stopSteering.current = onUp;
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
     },
-    [startRun],
+    [active, startRun],
   );
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (!active || event.altKey || event.ctrlKey || event.metaKey || event.target !== event.currentTarget) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) {
         event.preventDefault();
       }
@@ -477,7 +496,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
       }
       setPadVec(readInput());
     },
-    [impulseOrStart, readInput, startRun, togglePause],
+    [active, impulseOrStart, readInput, startRun, togglePause],
   );
 
   const handleKeyUp = useCallback(

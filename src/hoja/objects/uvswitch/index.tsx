@@ -131,8 +131,8 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
       } else {
         s.striking = false;
       }
-      ensureLoop();
     }
+    ensureLoop();
   }, [active, ensureLoop, isUv, reducedMotion, stopLoop]);
 
   useEffect(() => () => stopLoop(), [stopLoop]);
@@ -141,9 +141,13 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
     table.setLight(isUv ? 'day' : 'uv');
   }, [isUv, table]);
 
+  const endDrag = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => endDrag.current?.(), [active, reducedMotion]);
+
   const handlePointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      if (event.button !== 0) return;
+      if (!active || !event.isPrimary || event.button !== 0) return;
+      endDrag.current?.();
       event.stopPropagation();
       event.currentTarget.focus();
 
@@ -173,6 +177,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
       el.setPointerCapture?.(event.pointerId);
 
       const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId !== event.pointerId) return;
         const dy = ev.clientY - startY;
         if (Math.abs(dy) > 4) moved = true;
         if (!moved) return;
@@ -189,36 +194,35 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
         }
       };
 
-      const finish = () => {
+      const cleanup = () => {
+        endDrag.current = undefined;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', finish);
         window.removeEventListener('pointercancel', finish);
-        el.releasePointerCapture?.(event.pointerId);
+        if (el.hasPointerCapture(event.pointerId)) el.releasePointerCapture(event.pointerId);
         s.dragging = false;
-
-        if (!moved) {
-          toggle();
-        } else if (!flippedDuringDrag) {
-          // Released before crossing detent: spring back to original stop.
-          s.target = startUv ? 1 : -1;
-          ensureLoop();
-        } else {
-          ensureLoop();
-        }
       };
 
+      const finish = (ev: PointerEvent) => {
+        if (ev.pointerId !== event.pointerId) return;
+        cleanup();
+        if (!moved && ev.type === 'pointerup') toggle();
+        else ensureLoop();
+      };
+
+      endDrag.current = cleanup;
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', finish);
       window.addEventListener('pointercancel', finish);
     },
-    [ensureLoop, isUv, reducedMotion, stopLoop, table, toggle],
+    [active, ensureLoop, isUv, reducedMotion, stopLoop, table, toggle],
   );
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        toggle();
+        if (!event.repeat) toggle();
       } else if (event.key === 'ArrowDown' && !isUv) {
         event.preventDefault();
         table.setLight('uv');

@@ -5,7 +5,7 @@
 //   1. Nothing (only the first lime receipt lamp turns on)
 //   2. A corner machine screw unscrews and falls loose
 //   3. The guard bezel collar breaks free and spins askew
-//   4. Visual alarm: flashing lime/navy diagonal caution hatch
+//   4. Visual alarm: lime/navy diagonal caution hatch
 //   5. Gravity goes: emits `gravity-off` and floats weightlessly, then resets
 
 import '../kit/object-style.css';
@@ -47,7 +47,6 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   const uid = useId().replace(/:/g, '');
   const metalHatchId = `dnp-metal-${uid}`;
   const alarmHatchId = `dnp-alarm-${uid}`;
-  const alarmHatchAltId = `dnp-alarm-alt-${uid}`;
   const ringHatchId = `dnp-ring-${uid}`;
 
   const subscribeLight = useCallback((change: () => void) => table.on('light', change), [table]);
@@ -55,7 +54,6 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
 
   const [lidOpen, setLidOpen] = useState(false);
   const [stage, setStage] = useState(0); // 0..5
-  const [alarmPhase, setAlarmPhase] = useState(false);
 
   // Rendered physical animation snapshot
   const [anim, setAnim] = useState({
@@ -78,7 +76,6 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   const stageRef = useRef(0);
   const lidOpenRef = useRef(false);
   const floatTimeRef = useRef(0);
-  const alarmTimeRef = useRef(0);
   const rafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
   const resetTimerRef = useRef<number | null>(null);
@@ -120,16 +117,6 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
 
       const curStage = stageRef.current;
 
-      // Visual alarm hatch strobe on stage 4 (and subtle hold on stage 5)
-      if (curStage === 4) {
-        alarmTimeRef.current += dt;
-        const nextPhase = Math.floor(alarmTimeRef.current * 4.2) % 2 === 0;
-        setAlarmPhase((p) => (p === nextPhase ? p : nextPhase));
-        moving = true;
-      } else {
-        setAlarmPhase((p) => (p ? false : p));
-      }
-
       // Weightless zero-G floating drift on stage 5
       let floatX = 0;
       let floatY = 0;
@@ -167,7 +154,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
   useEffect(() => {
     if (!active) {
       stopLoop();
-    } else if (stageRef.current >= 4 || lidSp.current.x !== lidSp.current.target) {
+    } else if (stageRef.current >= 5 || [lidSp, btnSp, screwSp, collarSp, floatZSp].some(({ current }) => current.x !== current.target)) {
       ensureLoop();
     }
     return () => {
@@ -186,8 +173,6 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
     lidOpenRef.current = false;
     setStage(0);
     setLidOpen(false);
-    setAlarmPhase(false);
-    alarmTimeRef.current = 0;
     if (wasZeroG) {
       table.emit({ type: 'custom', name: 'gravity-on' });
     }
@@ -268,8 +253,6 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
       }
     } else if (next === 4) {
       table.emit({ type: 'custom', name: 'alarm' });
-      alarmTimeRef.current = 0;
-      setAlarmPhase(true);
     } else if (next === 5) {
       table.emit({ type: 'custom', name: 'gravity-off' });
       floatTimeRef.current = 0;
@@ -279,7 +262,6 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
       } else {
         floatZSp.current.target = 24;
       }
-      clearTimers();
       resetTimerRef.current = window.setTimeout(() => {
         resetAll();
       }, RESET_DELAY_MS);
@@ -370,15 +352,10 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
           <pattern id={metalHatchId} width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="1.2" stroke={TINT.fieldLine} strokeWidth={0.25} />
           </pattern>
-          {/* Flashing caution diagonal hatch (lime + navy, phase A) */}
+          {/* Caution diagonal hatch */}
           <pattern id={alarmHatchId} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
             <rect x="0" y="0" width="2.2" height="4.4" fill={INK.lime} />
             <rect x="2.2" y="0" width="2.2" height="4.4" fill={INK.navy} />
-          </pattern>
-          {/* Flashing caution diagonal hatch (lime + pale lime, phase B so alarm never drops blank) */}
-          <pattern id={alarmHatchAltId} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-            <rect x="0" y="0" width="2.2" height="4.4" fill={TINT.blueSoft} />
-            <rect x="2.2" y="0" width="2.2" height="4.4" fill={INK.lime} />
           </pattern>
           {/* Radial-style fine hatch for guard ring */}
           <pattern id={ringHatchId} width="1.0" height="1.0" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
@@ -435,14 +412,14 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
             );
           })}
 
-          {/* Inner switch deck frame (strobes lime/navy diagonal caution hatch on Stage 4!) */}
+          {/* Inner deck caution frame */}
           <rect
             x={7.5}
             y={7.5}
             width={65}
             height={65}
             rx={2.2}
-            fill={stage === 4 ? (alarmPhase ? `url(#${alarmHatchId})` : `url(#${alarmHatchAltId})`) : TINT.paperSoft}
+            fill={stage === 4 ? `url(#${alarmHatchId})` : TINT.paperSoft}
             stroke={INK.navy}
             strokeWidth={0.25}
           />

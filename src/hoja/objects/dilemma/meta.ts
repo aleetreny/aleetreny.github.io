@@ -7,8 +7,8 @@ export const meta: ObjectMeta = {
   caption: { es: 'Dos palancas · juega rondas contra estrategias de Axelrod', en: 'Two levers · play rounds against Axelrod strategies' },
   info: {
     what: {
-      es: 'El dilema del prisionero repetido. Traicionar gana en una sola ronda, pero al repetir la partida estrategias recíprocas como ojo por ojo superan al egoísmo.',
-      en: 'The iterated prisoner’s dilemma. Defecting wins a single round, yet across repeated play reciprocal strategies like Tit-for-Tat outperform pure defection.',
+      es: 'Traicionar mejora tu pago en una ronda aislada. Al repetir el juego, cooperar puede sumar más puntos según el rival y la duración.',
+      en: 'Defecting improves your payoff in an isolated round. In repeated play, cooperation can yield more points depending on the opponent and the match length.',
     },
     how: {
       es: 'Cambia de rival en la placa superior, tira de cooperar o traicionar varias rondas seguidas y compara puntos en la cinta.',
