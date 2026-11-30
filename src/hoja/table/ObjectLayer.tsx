@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { memo, useState, useSyncExternalStore } from 'react';
 import { ObjectFrame } from '../objects/kit/ObjectFrame';
 import type { RegisteredObject } from '../objects/registry';
 import { tx, type Lang } from '../i18n';
@@ -29,7 +29,7 @@ type TileProps = {
   marks: readonly PlacedSplat[];
   reduced: boolean;
 };
-function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm, visible }: TileProps & State) {
+const Tile = memo(function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm, visible }: TileProps & State) {
   const [seen, setSeen] = useState(visible);
   if (visible && !seen) setSeen(true);
   return (
@@ -38,11 +38,12 @@ function Tile({ object, i, lang, table, marks, reduced, active, pxPerMm, visible
       <InkMarks marks={marks} kind="object" id={object.meta.kind} />
     </ObjectFrame>
   );
-}
+});
 
 function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (kind: string) => void }) {
-  const state = useSyncExternalStore(props.activity.subscribe, props.activity.get);
-  const { i, object: { meta }, lang, onPick } = props;
+  const { activity, onPick, ...tile } = props;
+  const state = useSyncExternalStore(activity.subscribe, activity.get);
+  const { i, object: { meta }, lang } = tile;
   // On the open table an object is first brought close, then used: the first
   // press is the shell's, every later one the object's.
   const intercept = (event: React.SyntheticEvent<HTMLDivElement>) => {
@@ -55,7 +56,7 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
   return (
     <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} data-offscreen="" inert={!state.visible}
       onPointerDownCapture={intercept} onClickCapture={intercept}>
-      <Tile {...props} {...state} />
+      <Tile {...tile} {...state} />
       <span className="hoja-object-name" aria-hidden="true">{tx(meta.name, lang)}</span>
       <button type="button" className="hoja-object-grab" data-object-grab={meta.kind}
         aria-label={`${lang === 'es' ? 'Mover' : 'Move'} ${tx(meta.name, lang)}`}
