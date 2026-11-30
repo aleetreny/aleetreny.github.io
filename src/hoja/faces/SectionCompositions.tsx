@@ -207,17 +207,40 @@ function Projects({ entries, onRead, lang }: CompositionProps) {
 }
 
 // Results named in the corresponding dossier. A dash denotes an unspecified rank.
-const results: Record<string, ReturnType<typeof bi>> = {
-  'hackathon-de-cabify': bi('Finalista', 'Finalist'),
-  'hack-malaga': bi('2.º', '2nd'),
-  'hack-accenture': bi('Finalista', 'Finalist'),
-  'hack-diputacion': bi('Finalista', 'Finalist'),
-  'photo-prize': bi('2.º / 3.º', '2nd / 3rd'),
-  'mvp-hidro': bi('2.º', '2nd'),
+// Placings as each dossier tells them. `rank` 1 is a win; no entry means the
+// dossier names no placing.
+type Result = { label: ReturnType<typeof bi>; rank: 1 | 2 | 3 | 'final' | 'other' };
+const results: Record<string, Result> = {
+  'le-chonk-mistral-vibe-hackathon': { label: bi('1.º · +70 equipos', '1st · 70+ teams'), rank: 1 },
+  'g-research-quant-challenge': { label: bi('1.º · +50 equipos', '1st · 50+ teams'), rank: 1 },
+  'google-deepmind-hackathon': { label: bi('1.º', '1st'), rank: 1 },
+  'nvidia-and-spacex-hackathon': { label: bi('Finalista · +150 equipos', 'Finalist · 150+ teams'), rank: 'final' },
+  'fc-barcelona-more-than-a-hack': { label: bi('23.º de +760', '23rd of 760+'), rank: 'other' },
+  'hackathon-de-cabify': { label: bi('Finalista', 'Finalist'), rank: 'final' },
+  'hack-malaga': { label: bi('2.º', '2nd'), rank: 2 },
+  'hack-accenture': { label: bi('Finalista', 'Finalist'), rank: 'final' },
+  'hack-diputacion': { label: bi('Finalista', 'Finalist'), rank: 'final' },
+  'photo-prize': { label: bi('2.º y 3.º', '2nd and 3rd'), rank: 2 },
+  'mvp-hidro': { label: bi('2.º', '2nd'), rank: 2 },
 };
+
+/** The honours, counted from the placings above. */
+function Honours({ lang }: { lang: Lang }) {
+  const values = Object.values(results);
+  const count = (rank: Result['rank']) => values.filter((result) => result.rank === rank).length;
+  const rows: [number, ReturnType<typeof bi>][] = [
+    [count(1), bi('primeros premios', 'first prizes')],
+    [count(2), bi('segundos puestos', 'second places')],
+    [count('final'), bi('finales', 'finals')],
+  ];
+  return <dl className="hf-honours" data-list-line>
+    {rows.map(([n, label]) => <div key={label.en}><dd>{n}</dd><dt>{tx(label, lang)}</dt></div>)}
+  </dl>;
+}
 
 function Competitions({ entries, photo, onRead, lang }: CompositionProps) {
   return <>
+    <Honours lang={lang} />
     <table className="hf-results">
       <thead>
         <tr><th scope="col">{tx(bi('Año', 'Year'), lang)}</th>
@@ -229,7 +252,7 @@ function Competitions({ entries, photo, onRead, lang }: CompositionProps) {
           <div className="hf-caption">
             <h3>
               <ReadTitle slug={entry.slug} onRead={onRead}>{entry.title}</ReadTitle>
-              {results[entry.slug] && <span className="hf-place">{tx(results[entry.slug], lang)}</span>}
+              {results[entry.slug] && <span className="hf-place" data-rank={results[entry.slug].rank}>{tx(results[entry.slug].label, lang)}</span>}
             </h3>
           </div>
         </th>

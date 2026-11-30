@@ -554,3 +554,11 @@
 
 /* C2 · Titles breathe above their descriptions */
 .hf-specimen-grid .hf-caption h3 { line-height: calc(var(--hf-b) * .95); }
+
+/* A3 · Honours above the board; wins in lime */
+.hf-honours { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: var(--hf-b); border-top: calc(2 * var(--hf-hair)) solid var(--ink-navy); }
+.hf-honours > div { display: flex; align-items: baseline; gap: var(--hf-gutter); padding-top: calc(var(--hf-b) / 2); }
+.hf-honours dd { margin: 0; font: 700 var(--hf-pt-540) / calc(4 * var(--hf-b)) var(--font-display); color: var(--ink-blue); }
+.hf-honours dt { font: 600 var(--hf-pt-110) / var(--hf-b) var(--font-text); }
+.hf-place[data-rank="1"] { background: var(--ink-lime); color: var(--ink-navy); }
+.hf-place[data-rank="other"] { background: none; color: var(--ink-blue); border: var(--hf-hair) solid var(--ink-blue); }
