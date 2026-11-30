@@ -79,7 +79,7 @@ export function SpotlightPlate({ plate, lang, onRead }: PlateProps) {
       {Array.isArray(card.footer) && <p className="hf-spotlight-meta" data-list-line>
         {card.footer.slice(0, -1).map((value) => tx(value, lang)).join(' · ')}
       </p>}
-      {photo && <div className="hf-spotlight-photo" data-list-line><EntryPhoto photo={photo} lang={lang} duotone /></div>}
+      {photo && <div className="hf-spotlight-photo" data-list-line><EntryPhoto photo={photo} lang={lang} /></div>}
     </article>
     {track && <a className="hf-track" href={track} target="_blank" rel="noreferrer" data-nodrag
       data-board-card={spotify.id} data-list-line>

@@ -1,6 +1,6 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { tx, type Lang, bi } from '../i18n';
-import { entryBySlug } from '../content/model';
+import { cardsOnPlate, entryBySlug } from '../content/model';
 import { cellOf, type RectoFaceId } from '../sheet/ids';
 import { FACE_GRID, INK, SHEET } from '../tokens';
 import { SECTION_MARKS } from '../pictograms';
@@ -18,31 +18,33 @@ export function ReadTitle({ slug, children, onRead }: {
     : <span>{children}</span>;
 }
 
-export function Locator({ face }: { face: RectoFaceId }) {
-  const { col, row } = cellOf(face);
-  return <svg className="hf-locator" viewBox="0 0 48 32" fill="none" aria-hidden="true">
-    <path d="M.5.5h47v31H.5zM12 .5v31M24 .5v31M36 .5v31M.5 8h47m-47 8h47m-47 8h47"
-      stroke="currentColor" />
-    <rect x={12 * col} y={8 * row} width="12" height="8" fill="currentColor" />
-  </svg>;
-}
-
 export function RunningFoot({ plate, lang }: { plate: Plate; lang: Lang }) {
   return <footer className="hf-foot">
     <span><code>{plate.face}</code> {tx(plate.title, lang)}</span>
-    <Locator face={plate.face} />
+    <span>{tx(bi('Una hoja · Alejandro Treny Ortega', 'One sheet · Alejandro Treny Ortega'), lang)}</span>
   </footer>;
 }
 
+/** The folio, whole and inside the margin: this face's place in reading order. */
 export function PlateNumber({ order }: { order: number }) {
-  return <div className="hf-numeral" aria-hidden="true">{String(order).padStart(2, '0')}</div>;
+  return <div className="hf-numeral" aria-hidden="true">
+    <strong>{String(order).padStart(2, '0')}</strong><span>/16</span>
+  </div>;
 }
 
+/** Running head: key, title and, on a section, the card's own introduction,
+ *  all in one flow so nothing can sit on top of anything else. */
 export function PlateHead({ plate, lang }: { plate: Plate; lang: Lang }) {
   const Symbol = SECTION_MARKS[plate.face];
+  const [card] = plate.kind === 'section' ? cardsOnPlate(plate) : [];
+  const subtitle = card && tx(card.subtitle, lang).trim();
   return <header className="hf-head">
     <div className="hf-heading-key"><Symbol size={12} /><code>{plate.face}</code></div>
     <h2>{tx(plate.title, lang)}</h2>
+    {card && <div className="hf-intro" data-board-card={card.id}>
+      <h3>{tx(card.title, lang)}</h3>
+      {subtitle && <p>{subtitle}</p>}
+    </div>}
   </header>;
 }
 
@@ -85,23 +87,13 @@ export function ContactLinks({ card, lang }: { card: Card; lang: Lang }) {
 
 const unavailable = bi('Imagen no disponible', 'Image unavailable');
 
-export function EntryPhoto({ photo, lang, duotone = false }: {
-  photo: { url: string; alt: string; caption: string }; lang: Lang; duotone?: boolean;
+/** A photograph in its own colours, always whole: it is scaled into its
+ *  frame, never cropped. */
+export function EntryPhoto({ photo, lang }: {
+  photo: { url: string; alt: string; caption: string }; lang: Lang;
 }) {
-  const filter = useId();
-  return <figure className={duotone ? 'hf-photo hf-photo--ink' : 'hf-photo hf-photo--print'}>
-    {duotone && <svg className="hf-filter" width="0" height="0" aria-hidden="true">
-      <filter id={filter} colorInterpolationFilters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues=".0902 .0471 1" />
-          <feFuncG type="table" tableValues=".1608 .2902 1" />
-          <feFuncB type="table" tableValues=".3490 .9176 1" />
-        </feComponentTransfer>
-      </filter>
-    </svg>}
+  return <figure className="hf-photo">
     <img src={photo.url} alt={photo.alt || photo.caption} decoding="async" loading="lazy"
-      style={duotone ? { filter: `url("#${filter}")` } : undefined}
       onError={(event) => { event.currentTarget.hidden = true; }} />
     <span className="hf-image-fallback">{tx(unavailable, lang)}</span>
     {photo.caption && <figcaption>{photo.caption}</figcaption>}

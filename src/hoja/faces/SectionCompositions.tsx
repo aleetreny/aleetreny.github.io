@@ -28,19 +28,56 @@ function Figure({ face, entries, lang }: { face: Plate['face']; entries: Entry[]
   if (!entry || !image) return null;
   const photo = photoOf(image, lang);
   return <div className="hf-section-photo">
-    <EntryPhoto photo={{ ...photo, alt: photo.alt || tx(entry.title, lang) }} lang={lang} duotone />
+    <EntryPhoto photo={{ ...photo, alt: photo.alt || tx(entry.title, lang) }} lang={lang} />
   </div>;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Months since year 0 for "Nov 2025 → Sep 2026" (the English sidecar). */
+function spanOf(entry: Entry) {
+  const match = tx(entry.source.metadata.when, 'en').match(/(\w{3})\w* (\d{4})\s*(?:→|-|–)\s*(\w{3})\w* (\d{4})/);
+  if (!match) return undefined;
+  const month = (name: string, year: string) => Number(year) * 12 + Math.max(0, MONTHS.indexOf(name));
+  return { start: month(match[1], match[2]), end: month(match[3], match[4]) + 1 };
+}
+
+/** Work as a time ruler: each job a bar as long as it lasted, side by side
+ *  when two ran at once, the most recent at the top. */
 function Work({ entries, photo, onRead }: CompositionProps) {
+  const jobs = entries.flatMap((entry) => {
+    const span = spanOf(entry);
+    return span ? [{ entry, ...span }] : [];
+  }).sort((a, b) => b.end - a.end);
+  const top = Math.max(...jobs.map(({ end }) => end));
+  const bottom = Math.min(...jobs.map(({ start }) => start));
+  const lanes: number[] = [];
+  const placed = jobs.map((job) => {
+    let lane = lanes.findIndex((free) => free >= job.end);
+    if (lane < 0) lane = lanes.length;
+    lanes[lane] = job.start;
+    return { ...job, lane };
+  });
+  const at = (month: number) => `${((top - month) / (top - bottom)) * 100}%`;
+  const years = Array.from({ length: Math.floor((top - 1) / 12) - Math.ceil(bottom / 12) + 1 }, (_, i) => Math.ceil(bottom / 12) + i);
+  const ticks = Array.from({ length: top - bottom + 1 }, (_, i) => bottom + i);
   return <>
-    <ol className="hf-transit">
-      {entries.map((entry, index) => <li data-list-line key={entry.slug} data-interchange={index > 0 && entry.where !== entries[index - 1].where || undefined}>
-        <p className="hf-station-time">{entry.when}</p>
-        <Caption entry={entry} onRead={onRead} />
-        <p className="hf-station-city">{entry.where}</p>
-      </li>)}
-    </ol>
+    <div className="hf-ruler">
+      <div className="hf-ruler-scale" aria-hidden="true">
+        {ticks.map((month) => <i key={month} style={{ top: at(month) }} data-year={month % 12 === 0 ? '' : undefined} />)}
+        {years.map((year) => <code key={year} style={{ top: at(year * 12) }}>{year}</code>)}
+      </div>
+      <ol className="hf-ruler-jobs">
+        {placed.map(({ entry, start, end, lane }) => <li key={entry.slug} data-list-line
+          style={{ '--from': at(end), '--to': at(start), '--lane': lane } as CSSProperties}>
+          <i className="hf-ruler-bar" aria-hidden="true" />
+          <div className="hf-ruler-label">
+            <p className="hf-entry-meta">{entry.when} · <strong>{entry.where}</strong></p>
+            <Caption entry={entry} onRead={onRead} />
+          </div>
+        </li>)}
+      </ol>
+    </div>
     {photo}
   </>;
 }
@@ -131,13 +168,21 @@ function Competitions({ entries, photo, onRead, lang }: CompositionProps) {
   return <>
     <table className="hf-results">
       <thead>
-        <tr><th scope="col">{tx(bi('Resultado', 'Result'), lang)}</th>
-          <th scope="col">{tx(bi('Prueba', 'Event'), lang)}</th><th scope="col">{tx(bi('Sede / año', 'Venue / year'), lang)}</th></tr>
+        <tr><th scope="col">{tx(bi('Año', 'Year'), lang)}</th>
+          <th scope="col">{tx(bi('Prueba', 'Event'), lang)}</th><th scope="col">{tx(bi('Sede', 'Venue'), lang)}</th></tr>
       </thead>
       <tbody>{entries.map((entry) => <tr data-list-line key={entry.slug}>
-        <td className="hf-place">{tx(results[entry.slug], lang) || '—'}</td>
-        <th scope="row"><Caption entry={entry} onRead={onRead} /></th>
-        <td>{entry.where} · {entry.when}</td>
+        <td className="hf-year">{entry.when}</td>
+        <th scope="row">
+          <div className="hf-caption">
+            <h3>
+              <ReadTitle slug={entry.slug} onRead={onRead}>{entry.title}</ReadTitle>
+              {results[entry.slug] && <span className="hf-place">{tx(results[entry.slug], lang)}</span>}
+            </h3>
+            {entry.summary && <p>{entry.summary}</p>}
+          </div>
+        </th>
+        <td>{entry.where}</td>
       </tr>)}</tbody>
     </table>
     {photo}
@@ -216,10 +261,6 @@ export function SectionPlate({ plate, lang, onRead }: SectionProps) {
   const Composition = compositions[plate.face as keyof typeof compositions];
   const photo = <Figure face={plate.face} entries={entries} lang={lang} />;
   return <>
-    <div className="hf-intro" data-board-card={card.id}>
-      <h3>{tx(card.title, lang)}</h3>
-      <p>{tx(card.subtitle, lang).trim()}</p>
-    </div>
     <div className="hf-plate-body hf-section">
       <Composition entries={entries} photo={photo} lang={lang} onRead={onRead} />
       {card.intro && <p className="hf-drawer-note">{tx(card.intro, lang)}</p>}
