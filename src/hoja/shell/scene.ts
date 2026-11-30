@@ -134,7 +134,11 @@ export class Scene {
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
-    this.sheet = new Sheet(this.camera, configuration(initial));
+    // A page opened cold starts unfolded as far as the tour would have left it,
+    // so the paper lies where the camera frames it (faceRect, open sheet).
+    const start = initial.kind === 'face' && cellOf(initial.face).side === 'recto'
+      ? LEVELS[levelOf(initial.face)] : configuration(initial);
+    this.sheet = new Sheet(this.camera, start);
     if (initial.kind === 'packet') this.sheet.arrive();
     this.positions = new ObjectPositions(objects.map(({ meta }) => meta), LANDSCAPE);
     if (this.sheet.spun) this.positions.orient('landscape', true);
