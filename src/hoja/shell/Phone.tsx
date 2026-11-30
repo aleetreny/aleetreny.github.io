@@ -14,10 +14,8 @@ import { artOn, BoundArtwork, type ArtProps } from './Paper';
 import { faceLabel, pathOf, type Route } from './routes';
 import type { Scene } from './scene';
 
-const LEPORELLO = [0, 1, 2, 3].flatMap((row) => {
-  const line = RECTO_FACES.slice(row * 4, row * 4 + 4);
-  return row % 2 === 0 ? line : line.reverse();
-});
+// On a phone the faces run in folio order, 01 to 16, like the tour.
+const LEPORELLO = RECTO_FACES;
 const PHONE_OBJECT_ZOOM = 0.47;
 
 function Poster({
