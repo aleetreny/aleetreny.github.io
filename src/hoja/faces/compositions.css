@@ -210,7 +210,7 @@
 
 /* B2 · A time ruler: bars as long as the jobs, side by side when parallel */
 [data-recto="B2"] .hf-head h2 { font-size: var(--hf-pt-800); line-height: calc(6 * var(--hf-b)); }
-.hf-ruler { position: relative; flex: 0 0 calc(28 * var(--hf-b)); margin-top: calc(2 * var(--hf-b)); }
+.hf-ruler { position: relative; flex: 0 0 calc(26 * var(--hf-b)); margin-top: var(--hf-b); }
 .hf-ruler-scale { position: absolute; inset: 0 auto 0 0; width: calc(2 * var(--hf-col)); border-right: var(--hf-hair) solid var(--ink-navy); }
 .hf-ruler-scale i { position: absolute; right: 0; width: calc(var(--mm) * 1.5); border-top: var(--hf-hair) solid var(--tint-muted); }
 .hf-ruler-scale i[data-year] { width: calc(var(--mm) * 4); border-top-color: var(--ink-navy); }
@@ -234,9 +234,10 @@
   padding-left: var(--hf-gutter);
   border-top: var(--hf-hair) dashed var(--ink-blue);
 }
-.hf-ruler-label .hf-entry-meta { padding-top: calc(var(--hf-b) / 4); }
+.hf-ruler-label .hf-entry-meta { padding-top: calc(var(--hf-b) * .12); line-height: calc(var(--hf-b) * .85); }
 .hf-ruler-label .hf-entry-meta strong { color: var(--ink-navy); }
-.hf-ruler-label .hf-caption h3 { margin-top: calc(var(--hf-b) / 4); }
+.hf-ruler-label .hf-caption h3 { margin-top: calc(var(--hf-b) * .12); }
+.hf-ruler-label .hf-caption p { line-height: calc(var(--hf-b) * .88); }
 
 /* C1 · Dimensioned time scale */
 [data-recto="C1"] { --hf-body-top: calc(20 * var(--hf-b)); --hf-intro-y: calc(12.5 * var(--hf-b)); }
@@ -299,11 +300,12 @@
 .hf-specimen-grid li {
   display: grid; grid-template-columns: calc(1.3 * var(--hf-col)) minmax(0, 1fr);
   gap: 0 var(--hf-gutter);
-  padding: calc(var(--hf-b) / 2) var(--hf-gutter);
+  padding: calc(var(--hf-b) * .35) var(--hf-gutter);
   border: solid var(--ink-blue); border-width: 0 var(--hf-hair) var(--hf-hair) 0;
 }
 .hf-specimen-grid li:nth-child(4n + 2), .hf-specimen-grid li:nth-child(4n + 1) { background: var(--tint-paper-soft); }
 .hf-specimen-grid .hf-caption h3 { font-size: var(--hf-pt-140); line-height: var(--hf-b); }
+.hf-specimen-grid .hf-caption p { line-height: calc(var(--hf-b) * .9); }
 .hf-specimen-glyph { grid-row: span 2; display: flex; flex-direction: column; align-items: flex-start; color: var(--ink-blue); }
 .hf-specimen-glyph svg { width: 100%; height: calc(3 * var(--hf-b)); }
 .hf-specimen-glyph code { font-size: var(--hf-pt-75); }

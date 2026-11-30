@@ -41,7 +41,7 @@ export class Spring {
     const wave = offset * c + b * s;
     this.value = this.target + decay * wave;
     this.velocity = decay * (offset * discriminant * s + b * c - decayRate * wave);
-    if (Math.abs(this.value - this.target) < tolerance && Math.abs(this.velocity) < tolerance * 5) {
+    if (Math.abs(this.value - this.target) < tolerance && Math.abs(this.velocity) < tolerance * Math.max(5, natural)) {
       this.set(this.target);
     }
   }

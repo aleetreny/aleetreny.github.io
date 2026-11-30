@@ -1,4 +1,4 @@
-import { memo, useState, useSyncExternalStore } from 'react';
+import { memo, startTransition, useEffect, useState } from 'react';
 import { ObjectFrame } from '../objects/kit/ObjectFrame';
 import type { RegisteredObject } from '../objects/registry';
 import { tx, type Lang } from '../i18n';
@@ -40,7 +40,12 @@ const Tile = memo(function Tile({ object, i, lang, table, reduced, active, pxPer
 
 function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (kind: string) => void }) {
   const { activity, onPick, ...tile } = props;
-  const state = useSyncExternalStore(activity.subscribe, activity.get);
+  const [state, setState] = useState(() => activity.get());
+  useEffect(() => {
+    const sync = () => startTransition(() => setState(activity.get()));
+    sync();
+    return activity.subscribe(sync);
+  }, [activity]);
   const { i, object: { meta }, lang } = tile;
   // On the open table an object is first brought close, then used: the first
   // press is the shell's, every later one the object's.

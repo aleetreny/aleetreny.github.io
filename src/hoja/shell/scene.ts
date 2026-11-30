@@ -29,11 +29,14 @@ type PointerGesture = {
 };
 
 type DesktopMount = {
+  app: HTMLElement | null;
   ink: HTMLElement;
   plate: HTMLElement;
   nodes: Map<string, HTMLElement>;
   stage: Rect;
   corners: Rect[];
+  dock?: Rect;
+  formatLabel: HTMLElement | null;
   scale: HTMLElement | null;
   faceCode: HTMLElement | null;
   coordinates: HTMLElement | null;
@@ -125,6 +128,9 @@ export class Scene {
    *  (drawings may run past the nominal footprint). Measured once in view. */
   private exhibitPaint: { kind: string; box: Rect } | undefined;
   private pinned = false;
+  /** Snap the next orientation switch when objects were previously hidden. */
+  private snapOrient = false;
+  private wasSettled = true;
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
@@ -183,7 +189,10 @@ export class Scene {
     this.reduced = reduced;
     if (reduced) this.lift.set(0);
     this.route = route;
+    const wasPinned = this.pinned;
     this.pinCompanions(route);
+    if (wasPinned && !this.pinned) this.snapOrient = true;
+    if (this.pinned) this.snapOrient = false;
     if (changed || showEnding) {
       this.inspection = undefined;
       this.ending = showEnding && !phone && !reduced ? 'open' : undefined;
@@ -384,16 +393,20 @@ export class Scene {
     const above = arc ? Math.sin(arc.angle) : 0;
     const face = this.route.kind === 'face' && cellOf(this.route.face).side === 'recto' && !this.ending
       ? faceRect(this.route.face) : undefined;
-    const sweep = arc ? aheadOf(current, union(this.sheet.sweptBounds, current), arc.kind === 'turn' ? 1 : 0.85) : current;
+    const toPoster = this.route.kind === 'verso' && !this.ending;
+    const swept = arc ? union(this.sheet.sweptBounds, current) : current;
+    const sweep = toPoster
+      ? (arc?.kind === 'turn' ? LANDSCAPE : union(current, LANDSCAPE))
+      : arc ? aheadOf(current, swept, arc.kind === 'turn' ? 1 : 0.85) : current;
     // A face is the subject: while the paper is still unfolding towards it,
     // keep the moving flap and the face in the same shot.
     const frame = tabletop ? this.positions.frames.landscape : face ? (arc ? union(face, sweep) : face) : sweep;
     this.frameAround(frame, {
       height: arc ? height * 0.58 : height / 2,
-      margin: tabletop ? 14 : face && !arc ? 18 : this.route.kind === 'packet' && !arc ? 32 : 16 + 26 * above,
+      margin: tabletop ? 14 : face && !arc ? 18 : this.route.kind === 'packet' && !arc ? 32 : toPoster ? 14 : 16 + 26 * above,
       zoom: 3.6,
-      pitch: arc ? 0.19 * above : 0,
-      lean: arc ? (arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
+      pitch: arc ? (toPoster ? 0.08 : 0.19) * above : 0,
+      lean: arc ? (toPoster ? -0.10 : arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
     }, this.readingInset);
   }
 
@@ -454,7 +467,16 @@ export class Scene {
     const dt = Math.min(elapsed / 1000, 0.048) * this.timeScale;
     const movingBefore = this.camera.moving || !this.sheet.settled || this.positions.moving || Boolean(this.ending);
     this.sheet.step(dt);
-    if (this.positions.orient(this.sheet.spun ? 'landscape' : 'portrait', this.reduced)) this.objectFramePending = true;
+    const immediateOrient = this.reduced || this.snapOrient;
+    if (this.positions.orient(this.sheet.spun ? 'landscape' : 'portrait', immediateOrient)) {
+      this.snapOrient = false;
+      this.objectFramePending = true;
+    }
+    if (!this.wasSettled && this.sheet.settled) {
+      this.snapOrient = false;
+      this.objectFramePending = true;
+    }
+    this.wasSettled = this.sheet.settled;
     const objectsMoving = this.positions.moving;
     const moved = objectsMoving ? this.positions.step(dt) : undefined;
     const floating = this.lift.target !== 0 || this.lift.moving;
@@ -480,15 +502,13 @@ export class Scene {
     const motion = !plate.enabled && moving && this.timeScale > 0;
     const previous = desk.previous;
     if (pose !== previous?.frame || cameraKey !== previous.camera || light !== previous.light || motion !== previous.motion || this.debug !== previous.debug) {
-      const target = this.sheet.target;
-      const posterFlat = this.sheet.settled && target.kind === 'open' && target.side === 'verso';
-      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace(), posterFlat);
+      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace());
       desk.previous = { frame: pose, camera: cameraKey, light, motion, debug: this.debug };
     }
 
     if (desk.previous !== previous || floating || this.objectFramePending) {
-      this.placeObjects(projection, moving || plate.enabled);
       this.objectFramePending = false;
+      this.placeObjects(projection, moving || plate.enabled);
     } else if (moved?.size) {
       this.placeObjects(projection, moving || plate.enabled, moved);
     }
@@ -506,7 +526,7 @@ export class Scene {
       if (this.workSamples.length > 1200) this.workSamples.shift();
       this.peakRaster = Math.max(this.peakRaster, desk.paper.rasterMiB);
     }
-    if ((moving || objectsMoving || floating || this.ending) && this.timeScale > 0 && !document.hidden) {
+    if ((moving || objectsMoving || floating || this.ending || this.objectFramePending) && this.timeScale > 0 && !document.hidden) {
       this.last = now;
       this.wake();
     } else {
@@ -524,6 +544,10 @@ export class Scene {
   }
 
   private paintHud(desk: DesktopMount, live: Projection, plate: { x: number; y: number; scale: number }) {
+    const target = this.sheet.target;
+    const format = target.kind === 'spread' ? target.size : target.kind === 'packet' || target.kind === 'focus' ? 'A4' : 'A0';
+    if (desk.formatLabel) writeText(desk.formatLabel, format);
+    if (desk.app && desk.app.dataset.hojaFormat !== format) desk.app.dataset.hojaFormat = format;
     if (desk.scale) writeText(desk.scale, `1 : ${this.camera.scaleRatio.toFixed(2)}`);
     if (desk.coordinates) {
       const point = this.pointer && live.table(this.pointer);
@@ -555,17 +579,29 @@ export class Scene {
     const flying = clamp(this.lift.value);
     const zoom = Math.max(0.25, Math.ceil(this.camera.pxPerMm * 4) / 4);
     const settle = this.route.kind === 'table' && !this.ending;
+    const sheetBusy = !this.sheet.settled;
+    // Pace newly-revealed table objects across a few frames so Blink never
+    // lays out and paints 15–34 off-screen instruments in a single frame.
+    let revealBudget = this.reduced ? Infinity : 3;
+    let sheetBox: Rect | undefined;
+    for (const face of desk.paper.visible) {
+      sheetBox = sheetBox ? union(sheetBox, face.bounds) : face.bounds;
+    }
     for (const [i, { meta }] of this.objects.entries()) {
       if (only && !only.has(meta.kind)) continue;
       const el = desk.nodes.get(meta.kind)!;
       const activity = this.activities.get(meta.kind)!;
+      const currentActivity = activity.get();
       const rect = this.objectRect(meta.kind)!;
       const companion = this.pins.has(meta.kind);
       const raised = companion || this.inspection?.kind === meta.kind || this.dragging === meta.kind || this.exhibit === meta.kind;
-      if (this.hiddenObject(meta.kind)) {
-        el.toggleAttribute('data-offscreen', true);
-        el.toggleAttribute('data-companion', false);
-        if (activity.get().visible) activity.set({ ...activity.get(), visible: false, active: false });
+      // Do not newly reveal or mount off-screen table objects while the sheet
+      // is folding or turning over; reveal them cleanly once the paper lands.
+      const wasOffscreen = el.hasAttribute('data-offscreen');
+      if (this.hiddenObject(meta.kind) || (sheetBusy && !raised && wasOffscreen)) {
+        if (!wasOffscreen) el.toggleAttribute('data-offscreen', true);
+        if (el.hasAttribute('data-companion')) el.toggleAttribute('data-companion', false);
+        if (currentActivity.visible) activity.set({ ...currentActivity, visible: false, active: false });
         continue;
       }
       el.toggleAttribute('data-companion', companion);
@@ -585,20 +621,32 @@ export class Scene {
         painted.y < desk.stage.y + 4 || painted.y + painted.h > desk.stage.y + desk.stage.h - 4
         || painted.x < 4 || painted.x + painted.w > desk.stage.w - 4
         || desk.corners.some((corner) => overlaps(painted, corner, 5))
+        || (desk.dock ? overlaps(painted, desk.dock, 5) : false)
       );
       const inView = !cropped && overlaps(desk.stage, painted);
+      if (inView && !raised && wasOffscreen) {
+        if (revealBudget <= 0) {
+          this.objectFramePending = true;
+          continue;
+        }
+        revealBudget--;
+      }
       el.toggleAttribute('data-offscreen', !inView);
       el.toggleAttribute('data-raised', raised || this.exhibit === meta.kind);
       el.toggleAttribute('data-exhibited', this.exhibit === meta.kind);
       // A closed object's own controls stay out of the tab order until it is
       // brought close; the tile itself is the keyboard's way in.
       const inner = el.firstElementChild as HTMLElement | null;
-      if (inner && el.hasAttribute('data-pickable')) inner.inert = this.exhibit !== meta.kind;
+      const pickable = el.hasAttribute('data-pickable');
+      if (inner && pickable) {
+        const nextInert = this.exhibit !== meta.kind;
+        if (inner.inert !== nextInert) inner.inert = nextInert;
+      }
       if (this.exhibit === meta.kind && el.tabIndex === 0) el.tabIndex = -1;
-      else if (this.exhibit !== meta.kind && el.hasAttribute('data-pickable')) el.tabIndex = 0;
+      else if (this.exhibit !== meta.kind && pickable && el.tabIndex !== 0) el.tabIndex = 0;
       el.toggleAttribute('data-receded', Boolean(this.exhibit) && this.exhibit !== meta.kind);
       if (!inView) {
-        if (activity.get().visible) activity.set({ ...activity.get(), visible: false, active: false });
+        if (currentActivity.visible) activity.set({ ...currentActivity, visible: false, active: false });
         continue;
       }
 
@@ -613,12 +661,12 @@ export class Scene {
         el.style.setProperty('--float-shadow', `${shadow.dx * MM}px ${shadow.dy * MM}px ${shadow.blur * MM}px`);
       }
 
-      const covered = !raised && desk.paper.visible.some((face) =>
+      const covered = !raised && Boolean(sheetBox && overlaps(screen, sheetBox)) && desk.paper.visible.some((face) =>
         overlaps(screen, face.bounds) && area(intersection(winding(shape), face.polygon)) > 1e-6);
       const visible = !covered;
       const active = visible && !document.hidden && (!moving || raised);
-      const pxPerMm = moving ? activity.get().pxPerMm : zoom;
-      if (activity.get().pxPerMm !== pxPerMm || !activity.get().visible) {
+      const pxPerMm = moving ? currentActivity.pxPerMm : zoom;
+      if (currentActivity.pxPerMm !== pxPerMm || !currentActivity.visible) {
         el.style.setProperty('--object-grab-scale', String(MM / this.camera.pxPerMm));
       }
       activity.set({ active, visible, pxPerMm });
@@ -630,12 +678,14 @@ export class Scene {
     if (reduced) this.sheet.finish();
     const chrome = readChrome(root);
     const desk: DesktopMount = this.desk = {
+      app: root.parentElement,
       paper: new DesktopDrawing(root),
       plate: root.querySelector<HTMLElement>('.hoja-scene-plate')!,
       ink: root.querySelector<HTMLElement>('.hoja-table-ink')!,
       nodes: new Map([...root.querySelectorAll<HTMLElement>('[data-table-object]')].map((node) => [node.dataset.tableObject!, node])),
       stage: { x: 0, y: 0, w: 0, h: 0 },
       corners: [] as Rect[],
+      formatLabel: root.parentElement?.querySelector('[data-hoja-format-label]') as HTMLElement | null,
       scale: root.parentElement?.querySelector('[data-hoja-scale]') as HTMLElement | null,
       faceCode: root.parentElement?.querySelector('[data-hoja-face-code]') as HTMLElement | null,
       coordinates: root.parentElement?.querySelector('[data-hoja-coordinates]') as HTMLElement | null,
@@ -645,10 +695,11 @@ export class Scene {
     this.phoneView = undefined;
     this.objectFramePending = true;
     const resize = () => {
-      const { w, h, insets, stage, corners } = chrome.measure();
+      const { w, h, insets, stage, corners, dock } = chrome.measure();
       if (!w || !h) return;
       desk.stage = stage;
       desk.corners = corners;
+      desk.dock = dock;
       const first = !initialized;
       if (first || w !== this.camera.viewport.w || h !== this.camera.viewport.h) desk.paper.resize({ w, h });
       this.baseInsets = insets;

@@ -28,6 +28,7 @@
   --desk-crease: #9db4f6;
   color-scheme: dark;
 }
+.hoja-app[data-light="uv"] :focus-visible { outline-color: var(--ink-lime); }
 
 .hoja-desk,
 .phone-surface { position: absolute; inset: 0; }
@@ -54,7 +55,7 @@
 
 .hoja-table-plane, .hoja-table-ink { width: 0; height: 0; }
 .hoja-table-ink { z-index: 1; }
-.hoja-paper-layer { z-index: 2; }
+.hoja-paper-layer { z-index: 2; contain: layout style; }
 
 .hoja-object {
   position: absolute;
@@ -65,6 +66,7 @@
   transform-origin: 0 0;
   pointer-events: auto;
   overflow: visible;
+  contain: layout style;
 }
 .hoja-object[data-raised],
 [data-route="table"] .hoja-object:has([data-table-detail], [data-table-lifted]) { z-index: 3; }
@@ -102,6 +104,7 @@
   transform-origin: 0 0;
   overflow: hidden;
   pointer-events: auto;
+  contain: strict;
   isolation: isolate;
   cursor: zoom-in;
 }
@@ -111,8 +114,8 @@
 
 .hoja-paper-face[data-culled] {
   visibility: hidden;
-  content-visibility: hidden;
   pointer-events: none;
+  transform: translate3d(-100000px, 0, 0);
 }
 
 .hoja-bound-print { position: relative; }
@@ -125,8 +128,14 @@
   height: calc(841 * var(--mm));
   transform-origin: 0 0;
   pointer-events: auto;
+  contain: layout style paint;
+  isolation: isolate;
 }
-.hoja-poster-overlay[hidden] { display: none; }
+.hoja-poster-overlay[data-culled] {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-100000px, 0, 0);
+}
 .hoja-paper-layer[data-poster-flat] .hp-crop { visibility: hidden; }
 /* The lamp: on a face route the rest of the paper falls back into the table. */
 .hoja-paper-face::after {
@@ -487,6 +496,8 @@
 .hoja-exhibit-size code { font: 500 11px/1 var(--font-code); color: var(--ink-navy); }
 .hoja-exhibit nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 16px; }
 .hoja-exhibit nav .hoja-control { justify-content: space-between; min-width: 0; padding-inline: 10px; border-color: var(--tint-field-line); }
+.hoja-exhibit nav .hoja-control:not(.hoja-primary) { color: var(--ink-navy); }
+.hoja-exhibit nav .hoja-control:not(.hoja-primary):hover { background: var(--tint-selected-soft); }
 .hoja-exhibit nav .hoja-primary { border-color: var(--ink-blue); }
 .hoja-exhibit nav .hoja-exhibit-pair { grid-column: 1 / -1; }
 .hoja-exhibit nav span { overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
@@ -514,7 +525,8 @@
 .hcv-bar p code { font: 600 12px/1 var(--font-code); color: var(--ink-blue); }
 .hcv-bar p span { font: 600 19px/1 var(--font-display); }
 .hcv-bar p small { font: 500 12px/1 var(--font-text); color: var(--tint-muted); }
-.hcv-bar .hoja-control:not(.hoja-primary) { border-color: var(--tint-field-line); background: var(--paper); }
+.hcv-bar .hoja-control:not(.hoja-primary) { color: var(--ink-navy); border-color: var(--tint-field-line); background: var(--paper); }
+.hcv-bar .hoja-control:not(.hoja-primary):hover { background: var(--tint-selected-soft); }
 .hcv-close { width: 38px; padding: 0; }
 .hcv-pages {
   display: flex;
@@ -537,7 +549,7 @@
 .hcv-page figcaption code { font: 500 11px/1 var(--font-code); color: var(--tint-muted); }
 @keyframes hcv-page { from { transform: translateY(40px) rotate(calc(-1.2deg + var(--i) * 2.2deg)); opacity: 0; } }
 @media (max-aspect-ratio: 5 / 4) {
-  .hcv-pages { flex-direction: column; align-items: center; }
+  .hcv-pages { flex-direction: column; justify-content: flex-start; align-items: center; }
   .hcv-page img { height: auto; width: min(100%, 760px); }
 }
 
@@ -580,8 +592,6 @@
 .phone-poster-port { max-height: min(63dvh, 600px); overflow: auto; overscroll-behavior: auto; touch-action: pan-x pan-y; }
 .phone-poster-grid {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, var(--hoja-face-w));
   width: max-content;
   margin-inline: auto;
   background: var(--paper);

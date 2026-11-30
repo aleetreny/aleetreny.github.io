@@ -77,9 +77,18 @@ const CreasePrint = memo(function CreasePrint({ sheet, id }: { sheet: Sheet; id:
 // artwork on first reveal, and keep it mounted so interactive state survives.
 function createPrints(sheet: Sheet) {
   let printed = new Set(visibleFaces(sheet.frame.surfaces, TABLE_VIEW, undefined, 0.36).map(({ id }) => id));
+  let poster = [...printed].some((id) => cellOf(id).side === 'verso');
+  let version = 0;
+  let snapshot = { printed, poster };
   const listeners = new Set<() => void>();
+  const notify = () => {
+    version++;
+    snapshot = { printed, poster };
+    listeners.forEach((listener) => listener());
+  };
   return {
-    get: () => printed,
+    get: () => snapshot,
+    getVersion: () => version,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
@@ -87,7 +96,12 @@ function createPrints(sheet: Sheet) {
     reveal(faces: readonly ProjectedFace[]) {
       if (faces.every(({ id }) => printed.has(id))) return;
       printed = new Set([...printed, ...faces.map(({ id }) => id)]);
-      listeners.forEach((listener) => listener());
+      notify();
+    },
+    revealPoster() {
+      if (poster) return;
+      poster = true;
+      notify();
     },
   };
 }
@@ -96,14 +110,28 @@ export const paperPrints = new WeakMap<HTMLElement, ReturnType<typeof createPrin
 
 export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
   const [prints] = useState(() => createPrints(sheet));
-  const printed = useSyncExternalStore(prints.subscribe, prints.get);
+  const { printed, poster } = useSyncExternalStore(prints.subscribe, prints.get);
   const [warm, setWarm] = useState(false);
   useEffect(() => {
-    // Give the first visible print a paint before typesetting the rest of the sheet.
-    let next = requestAnimationFrame(() => {
-      next = requestAnimationFrame(() => startTransition(() => setWarm(true)));
+    // Let the arrival paint and settle start before typesetting off-screen
+    // recto faces and the single landscape poster overlay during idle time.
+    let idle = 0;
+    let timer = 0;
+    const trigger = () => startTransition(() => setWarm(true));
+    const ric = window.requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
+    const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
+    const raf = requestAnimationFrame(() => {
+      if (typeof ric === 'function') {
+        idle = ric(trigger, { timeout: 450 });
+      } else {
+        timer = window.setTimeout(trigger, 150);
+      }
     });
-    return () => cancelAnimationFrame(next);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (idle && typeof cic === 'function') cic(idle);
+      if (timer) window.clearTimeout(timer);
+    };
   }, []);
   const attach = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
@@ -114,7 +142,7 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
     <div className="hoja-paper-layer" ref={attach}>
       {ALL_FACES.map((id) => (
         <div key={id} className="hoja-paper-face" data-sheet-face={id} data-culled="" inert>
-          {(printed.has(id) || warm)
+          {(printed.has(id) || (warm && cellOf(id).side === 'recto'))
             && <BoundArtwork id={id} {...artOn(id, props)} />}
           <CreasePrint sheet={sheet} id={id} />
           {CREASE_SIDES.map((side) => <div key={side} aria-hidden="true" className={`hoja-crease hoja-crease-${side}`} />)}
@@ -122,10 +150,12 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
         </div>
       ))}
       <PopUpLayer />
-      {/* Laid flat, the poster is one print over the whole back: labels and
-          rows are never cut at a crease. Moving, the faces carry its crops. */}
-      <div className="hoja-poster-overlay" data-poster-overlay hidden>
-        {warm && <PosterSheet lang={props.lang} onRead={(slug) => props.onRead('E1', slug)} />}
+      {/* Whenever the verso lies flat (turning over, gliding, or at rest),
+          one single print covers the back so labels are never cut at a crease
+          and the turn composites one layer instead of sixteen crops. */}
+      <div className="hoja-poster-overlay" data-poster-overlay data-culled="" inert>
+        {(warm || poster) && <PosterSheet lang={props.lang} onRead={(slug) => props.onRead('E1', slug)} />}
+        <div aria-hidden="true" className="hoja-lambert" />
       </div>
     </div>
   );

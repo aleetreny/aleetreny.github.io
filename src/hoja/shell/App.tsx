@@ -5,7 +5,7 @@ import {
 import { CvPrint } from '../cv';
 import { FACES } from '../faces/registry';
 import { tx, type Lang } from '../i18n';
-import { OBJECTS, type RegisteredObject } from '../objects/registry';
+import { OBJECTS, preloadObject, type RegisteredObject } from '../objects/registry';
 import { Galley } from '../reader/Galley';
 import { cellOf, type FaceId } from '../sheet/ids';
 import { ObjectLayer } from '../table/ObjectLayer';
@@ -219,6 +219,11 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     scene.configure(readRoute(path), ending, phone, reduced, readObject(path));
   }, [scene, path, ending, phone, reduced]);
 
+  useEffect(() => {
+    if (phone || !companions) return;
+    for (const kind of companions) preloadObject(kind);
+  }, [phone, companions]);
+
   useLayoutEffect(() => {
     scene.setReadingInset(reading && !phone ? galleyWidth + 24 : 0);
     scene.setExhibitInset(exhibit && !phone ? Math.min(340, Math.round(width * 0.26)) + 24 : 0);
@@ -268,7 +273,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   };
   const next = () => {
     if (exhibit) objectStep(1);
-    else if (tablePath) pick(objects[0].meta.kind);
+    else if (tablePath) { if (!phone) pick(objects[0].meta.kind); }
     else if (lastStop) go('/mesa', true);
     else if (stop >= 0) chooseFace(TOUR[stop + 1].face);
     else if (route.kind === 'verso') go('/mesa', true);
@@ -347,7 +352,12 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     </div>
   );
   const caption = tablePath
-    ? { kicker: es ? 'Mesa' : 'Table', title: exhibit ? '' : (es ? `${objects.length} objetos · pulsa uno para acercarlo` : `${objects.length} objects · press one to bring it close`) }
+    ? {
+      kicker: es ? 'Mesa' : 'Table',
+      title: exhibit ? ''
+        : phone ? (es ? `${objects.length} objetos · desliza para usarlos` : `${objects.length} objects · swipe to use them`)
+          : (es ? `${objects.length} objetos · pulsa uno para acercarlo` : `${objects.length} objects · press one to bring it close`),
+    }
     : stop >= 0 ? { kicker: es ? 'Recorrido' : 'Tour', title: tx(TOUR[stop].label, lang) }
       : route.kind === 'packet' ? { kicker: es ? 'Una hoja A0 plegada en A4' : 'One A0 sheet folded to A4', title: es ? 'Pulsa → para desplegarla' : 'Press → to unfold it' }
           : side === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Sellos de pasaporte y fotografías' : 'Passport stamps and photographs' }
@@ -378,7 +388,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           <button type="button" className="hoja-control" aria-label={tx(TOUR_LABELS.backLabel, lang)}
             disabled={route.kind === 'packet'} onClick={previous}><Arrow back /></button>
           <p><span>{caption.kicker}</span><strong>{caption.title}</strong></p>
-          <button type="button" className="hoja-control hoja-primary" onClick={next} aria-label={es ? 'Siguiente' : 'Next'}><Arrow /></button>
+          <button type="button" className="hoja-control hoja-primary" disabled={tablePath} onClick={next} aria-label={es ? 'Siguiente' : 'Next'}><Arrow /></button>
         </footer>
         {reading && selected && <Galley phone slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={readFrom} />}
         {route.kind === 'cv' && <CvView lang={lang} close={closeCv} />}
@@ -465,7 +475,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           {answer && <span title={es ? 'La respuesta de la calculadora' : 'The calculator’s answer'}>→ 42</span>}
         </output>
         <div className="hoja-format">
-          <strong>{formatOf(route)}</strong>
+          <strong data-hoja-format-label>{formatOf(route)}</strong>
           <span data-hoja-face-code="">{side === 'verso' ? (es ? 'Reverso' : 'Verso') : (es ? 'Anverso' : 'Recto')}</span>
         </div>
         <div className="hoja-hud-scale">
