@@ -380,7 +380,9 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
           fillOpacity={uvOn ? effectiveGlow : 0.9}
           letterSpacing="0.08em"
         >
-          {isUv ? 'UV-A · 365 nm · ON' : 'DAY · 10 A 250 V~'}
+          {isUv
+            ? tx({ es: 'UV-A · 365 nm · ACTIVO', en: 'UV-A · 365 nm · ON' }, lang)
+            : tx({ es: 'DÍA · 10 A 250 V~', en: 'DAY · 10 A 250 V~' }, lang)}
         </text>
 
         {/* Recessed rocker aperture (44 × 56 mm) */}

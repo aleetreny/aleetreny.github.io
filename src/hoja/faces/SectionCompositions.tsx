@@ -320,7 +320,7 @@ export function SectionPlate({ plate, lang, onRead }: SectionProps) {
       {card.intro && <p className="hf-drawer-note">{tx(card.intro, lang)}</p>}
       {card.footer && !Array.isArray(card.footer) && <p className="hf-drawer-note">{tx(card.footer, lang)}</p>}
       {card.footerLink && <p className="hf-drawer-note">
-        <a href={card.footerLink[1]} target="_blank" rel="noreferrer" data-nodrag>{tx(card.footerLink[0], lang)} ↗</a>
+        <a href={card.footerLink[1]} target="_blank" rel="noreferrer" data-nodrag>{tx(card.footerLink[0], lang).replace(/\s*[→↗]\s*$/, '')} ↗</a>
       </p>}
     </div>
   </>;
