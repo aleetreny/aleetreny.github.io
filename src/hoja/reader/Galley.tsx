@@ -8,7 +8,7 @@ import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
 import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHref, type TextLink } from '../../lib/rich-text';
 import { describeEntry, entryBySlug, faceForEntry, imageSource, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
-import { photoFrames, posterText, stampMarks } from '../poster/landscape';
+import { stampMarks } from '../poster/landscape';
 import './galley.css';
 
 type Read = (slug: string | null) => void;
@@ -190,29 +190,26 @@ function Proof({ entry, siblings, face, lang, onRead, titleId }: {
   </article>;
 }
 
-/** A stamp or a contact-sheet frame from the poster, printed large. */
+/** A stamp from the poster, printed large. */
 function PosterProof({ slug, siblings, lang, onRead, titleId }: {
   slug: string; siblings: string[]; lang: Lang; onRead: Read; titleId: string;
 }) {
   const mark = stampMarks.find((item) => item.slug === slug);
-  const frame = photoFrames.find((item) => item.slug === slug);
   const index = siblings.indexOf(slug);
   const step = (by: number) => siblings[(index + by + siblings.length) % siblings.length];
   const nameOf = (other: string) => {
     const stamp = stampMarks.find((item) => item.slug === other)?.stamp;
-    if (stamp) return tx(stamp.city, lang) || tx(stamp.place, lang);
-    const photo = photoFrames.find((item) => item.slug === other);
-    return photo ? `${tx(posterText.sheet, lang)} ${String(photo.n).padStart(2, '0')}` : '';
+    return stamp ? tx(stamp.city, lang) || tx(stamp.place, lang) : '';
   };
   const stamp = mark?.stamp;
   const title = stamp ? tx(stamp.city, lang) || tx(stamp.place, lang) : nameOf(slug);
-  const url = stamp?.assetUrl ?? frame?.photo.assetUrl;
-  const note = stamp ? tx(stamp.note, lang) : tx(frame?.photo.caption, lang);
+  const url = stamp?.assetUrl;
+  const note = stamp ? tx(stamp.note, lang) : '';
   return <article className="hg-proof" lang={lang}>
     <header className="hg-head">
       <p className="hg-kicker">
-        <code>{stamp ? `${stamp.code} · ${stamp.year}` : `${String(frame?.n ?? 0).padStart(2, '0')}/${String(photoFrames.length).padStart(2, '0')}`}</code>
-        <span>{stamp ? tx(bi('Sello de pasaporte', 'Passport stamp'), lang) : tx(posterText.sheet, lang)}</span>
+        <code>{stamp ? `${stamp.code} · ${stamp.year}` : ''}</code>
+        <span>{tx(bi('Sello de pasaporte', 'Passport stamp'), lang)}</span>
       </p>
       <h2 id={titleId}>{title}</h2>
       {stamp && <p className="hg-meta"><span>{tx(stamp.place, lang)}</span><span>{stamp.year}</span></p>}

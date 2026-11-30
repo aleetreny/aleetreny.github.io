@@ -54,14 +54,14 @@
 .hp-stats dt { margin-top: calc(3 * var(--mm)); font: 600 calc(13 * var(--mm)) / 1 var(--font-text); color: var(--tint-muted); }
 .hp-stats dd { font: 700 calc(78 * var(--mm)) / .9 var(--font-display); letter-spacing: -.03em; color: var(--ink-blue); white-space: nowrap; }
 
-.hp-map-title, .hp-sheet-title, .hp-index h2 {
+.hp-map-title, .hp-index h2 {
   display: flex;
   align-items: baseline;
   gap: calc(4 * var(--mm));
   font: 700 calc(19 * var(--mm)) / 1 var(--font-display);
 }
 .hp-map-title { z-index: 1; align-items: end; height: auto !important; pointer-events: none; }
-.hp-map-title code, .hp-sheet-title code, .hp-index h2 code { font: 500 calc(11 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
+.hp-map-title code, .hp-index h2 code { font: 500 calc(11 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
 
 /* Stamps: a disc for each, numbered nowhere, named on hover. */
 .hp-mark-group { display: contents; }
@@ -111,12 +111,6 @@
 .hp-index li small { flex: none; font: 500 calc(9.5 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
 .hp-index li button:hover, .hp-index li button:focus-visible { background: var(--ink-lime); }
 
-.hp-sheet-title { height: auto !important; border-top: calc(1.4 * var(--mm)) solid var(--ink-navy); padding-top: calc(5 * var(--mm)); }
-.hp-frame { display: grid; grid-template-rows: auto 1fr; gap: calc(2 * var(--mm)); text-align: left; }
-.hp-frame-window { display: block; background: var(--tint-paper-soft); overflow: hidden; }
-.hp-frame-window img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.hp-frame code { font: 500 calc(9 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
-.hp-frame:hover .hp-frame-window, .hp-frame:focus-visible .hp-frame-window { outline: calc(1.2 * var(--mm)) solid var(--ink-lime); }
 
 /* Under the lamp the discs glow lime; a navy ring keeps each one legible. */
 [data-light="uv"] .hp-mark { background: var(--ink-lime); box-shadow: 0 0 0 calc(.9 * var(--mm)) var(--ink-navy), 0 0 calc(3 * var(--mm)) var(--ink-lime); }

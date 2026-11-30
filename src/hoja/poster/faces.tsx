@@ -3,9 +3,8 @@ import type { FaceDef, FaceProps } from '../faces/types';
 import { tx, type Lang } from '../i18n';
 import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET, mm } from '../tokens';
-import { imageSource } from '../content/model';
 import {
-  boxes, countryIndex, cropOf, MARK, overlaps, photoFrames, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks, years,
+  boxes, countryIndex, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks, years,
   type Box, type PlaceMark,
 } from './landscape';
 import { preparePosterPlate } from './plate';
@@ -85,17 +84,6 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
       </div>
     </section>}
 
-    {shows(boxes.sheet) && <h2 className="hp-sheet-title" style={place({ ...boxes.sheet, h: 18 }, crop)}>
-      <span>{tx(posterText.sheet, lang)}</span><code>{photoFrames.length}</code>
-    </h2>}
-    {photoFrames.filter(({ box }) => shows(box)).map(({ photo, slug, n, box }) => <button key={slug} type="button"
-      className="hp-frame" style={place({ ...box, h: box.h + 11 }, crop)} onClick={() => onRead(slug)}
-      aria-label={`${tx(posterText.sheet, lang)} ${n}`}>
-      <span className="hp-frame-window" style={{ height: mm(box.h) }}>
-        <img alt="" src={imageSource(photo.assetUrl, 'small')} loading="lazy" decoding="async" />
-      </span>
-      <code>{String(n).padStart(2, '0')}</code>
-    </button>)}
   </>;
 }
 

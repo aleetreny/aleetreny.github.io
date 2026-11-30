@@ -15,7 +15,7 @@ import type { GeoProjection } from 'd3-geo';
 import { cellOf, type VersoFaceId } from '../sheet/ids';
 import { SHEET } from '../tokens';
 import { bi, tx, type Bi, type Lang } from '../i18n';
-import { anchors, photos, stamps, type LonLat } from './data';
+import { anchors, stamps, type LonLat } from './data';
 import { PLACES } from './places';
 
 import { boxes, europeProjection, worldProjection, type Box } from './plateGeometry';
@@ -114,32 +114,14 @@ export const years = (() => {
   return `${all[0]}–${all.at(-1)}`;
 })();
 
-// The contact sheet: seven frames a row, each a 4:3 window the photograph is
-// fitted into whole.
-const COLUMNS = 7;
-const FRAME_GAP = 10;
-const HEADER = 22;
-const frameW = (boxes.sheet.w - FRAME_GAP * (COLUMNS - 1)) / COLUMNS;
-const frameH = Math.min(frameW * 0.75, (boxes.sheet.h - HEADER - FRAME_GAP) / 2 - 12);
-export type PhotoFrame = { photo: (typeof photos)[number]; slug: string; n: number; box: Box };
-export const photoFrames: PhotoFrame[] = photos.map((photo, i) => ({
-  photo, slug: `photo:${photo.id}`, n: i + 1,
-  box: {
-    x: boxes.sheet.x + (i % COLUMNS) * (frameW + FRAME_GAP),
-    y: boxes.sheet.y + HEADER + Math.floor(i / COLUMNS) * (frameH + 12 + FRAME_GAP),
-    w: frameW, h: frameH,
-  },
-}));
-
-export const POSTER_SLUGS = [...stampMarks.map(({ slug }) => slug), ...photoFrames.map(({ slug }) => slug)];
+export const POSTER_SLUGS = stampMarks.map(({ slug }) => slug);
 
 export const posterText = {
   kicker: bi('Cara B · Reverso', 'Side B · Verso'),
   title: bi('Lo demás', 'The rest'),
-  subtitle: bi('Sellos de pasaporte y fotografías', 'Passport stamps and photographs'),
+  subtitle: bi('Sellos de pasaporte', 'Passport stamps'),
   europe: bi('Europa', 'Europe'),
   world: bi('El mundo', 'The world'),
-  sheet: bi('Hoja de contactos', 'Contact sheet'),
   index: bi('Países', 'Countries'),
   stamps: bi('sellos', 'stamps'),
   countries: bi('países', 'countries'),

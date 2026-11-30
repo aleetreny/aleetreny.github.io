@@ -206,7 +206,7 @@ const GUIDE: { mark: ReactNode; title: Bi; text: Bi }[] = [
   {
     mark: <><rect x="14" y="14" width="40" height="30" /><path d="M60 29c10-14 26-14 34 0m0 0-6-1m6 1 1-6" stroke={navy} /><rect x="76" y="34" width="34" height="22" fill={TINT.paperSoft} /></>,
     title: bi('Dale la vuelta', 'Turn it over'),
-    text: bi('El reverso es un póster horizontal: viajes, sellos y fotos.', 'The back is a landscape poster: travels, stamps and photographs.'),
+    text: bi('El reverso es un póster horizontal: viajes, sellos y sus fotos.', 'The back is a landscape poster: travels, stamps and their photographs.'),
   },
   {
     mark: <><rect x="40" y="10" width="40" height="40" fill={navy} /><path d="M48 24h24M48 30h18" stroke={lime} strokeWidth="2" /><path d="M60 2v4M86 30h6M34 30h-6M78 12l4-4M42 12l-4-4" stroke={lime} /></>,

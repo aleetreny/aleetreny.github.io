@@ -5,7 +5,7 @@ import { SHEET } from '../tokens';
 import { anchors, stamps } from './data';
 import { VERSO_FACE_DEFS } from './faces';
 import {
-  boxes, countryIndex, cropOf, europeProjection, MARK, overlaps, photoFrames, POSTER, POSTER_SLUGS, stampMarks,
+  boxes, countryIndex, cropOf, europeProjection, MARK, overlaps, POSTER, POSTER_SLUGS, stampMarks,
   worldProjection, type Box,
 } from './landscape';
 
@@ -69,14 +69,10 @@ describe('the landscape verso', () => {
     }
   });
 
-  it('lists every stamp once in the country index and every photograph on the contact sheet', () => {
+  it('lists every stamp once in the country index', () => {
     for (const lang of ['es', 'en'] as const) {
       expect(countryIndex(lang).reduce((sum, { count }) => sum + count, 0)).toBe(60);
     }
-    photoFrames.forEach(({ box }, i) => {
-      expect(inside(box, boxes.sheet)).toBe(true);
-      photoFrames.slice(i + 1).forEach((other) => expect(overlaps(box, other.box)).toBe(false));
-    });
     expect(new Set(POSTER_SLUGS).size).toBe(POSTER_SLUGS.length);
     expect(VERSO_FACE_DEFS.E1.entries).toEqual(POSTER_SLUGS);
   });

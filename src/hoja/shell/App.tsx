@@ -360,7 +360,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     }
     : stop >= 0 ? { kicker: es ? 'Recorrido' : 'Tour', title: tx(TOUR[stop].label, lang) }
       : route.kind === 'packet' ? { kicker: es ? 'Hola' : 'Hello', title: es ? 'Pulsa → para desplegar' : 'Press → to unfold' }
-          : side === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Sellos de pasaporte y fotografías' : 'Passport stamps and photographs' }
+          : side === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Sellos de pasaporte' : 'Passport stamps' }
             : { kicker: es ? 'Anverso' : 'Recto', title: selected ? titleOf(selected, lang) : '' };
 
   const sideTabs = (
