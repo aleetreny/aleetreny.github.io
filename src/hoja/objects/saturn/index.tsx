@@ -328,11 +328,17 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
           <button
             type="button"
             className="science-tab"
-            aria-pressed={running}
-            onClick={() => setRunning((v) => !v)}
+            aria-pressed={reducedMotion ? undefined : running}
+            onClick={() => {
+              if (!active) return;
+              if (reducedMotion) {
+                timeRef.current += 0.5;
+                draw(timeRef.current);
+              } else setRunning((value) => !value);
+            }}
             style={{ minHeight: 7.5 * MM, fontSize: pt(9.5) * MM, cursor: 'pointer' }}
           >
-            {running ? label('Pausar', 'Pause') : label('Órbita', 'Orbit')}
+            {reducedMotion ? label('Avanzar', 'Step') : running ? label('Pausar', 'Pause') : label('Órbita', 'Orbit')}
           </button>
         </div>
       </div>

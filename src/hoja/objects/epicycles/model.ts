@@ -3,7 +3,7 @@
 //
 // Given N complex samples z_n = x_n + i y_n, computes coefficients:
 //   c_k = (1/N) * sum_{n=0}^{N-1} z_n * exp(-i * 2π k n / N)
-// for signed frequencies k ∈ [-N/2, N/2 - 1], sorted by descending amplitude |c_k|
+// for signed frequencies k ∈ [-floor(N/2), ceil(N/2) - 1], sorted by descending amplitude |c_k|
 // so truncating to K harmonics retains the maximum Parseval energy.
 
 export type Point2 = { x: number; y: number };
@@ -85,7 +85,7 @@ export function computeDft(samples: readonly Point2[]): Harmonic[] {
   const half = Math.floor(n / 2);
   const harmonics: Harmonic[] = [];
   for (let idx = 0; idx < n; idx += 1) {
-    const k = idx <= half ? idx : idx - n;
+    const k = idx < n - half ? idx : idx - n;
     let re = 0;
     let im = 0;
     for (let m = 0; m < n; m += 1) {
@@ -114,7 +114,7 @@ export function evaluateEpicycles(harmonics: readonly Harmonic[], count: number,
   joints: Point2[];
   tip: Point2;
 } {
-  const k = Math.max(1, Math.min(harmonics.length, count));
+  const k = Math.max(0, Math.min(harmonics.length, count));
   let x = 0;
   let y = 0;
   const joints: Point2[] = [{ x, y }];

@@ -10,8 +10,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Un disco armónico de Fourier: descompone cualquier contorno cerrado en círculos que giran a frecuencias enteras. Con pocos armónicos ya recupera casi toda la energía de la forma.',
-      en: 'A Fourier harmonic plate: it decomposes any closed contour into rotating circles at integer frequencies. Even a few harmonics capture nearly all of the curve’s energy.',
+      es: 'Un disco armónico de Fourier: descompone las muestras de un contorno en círculos que giran a frecuencias enteras. Cuantos más armónicos, más energía recupera.',
+      en: 'A Fourier harmonic plate: it decomposes samples of a closed curve into circles rotating at integer frequencies. More harmonics recover more of the signal energy.',
     },
     how: {
       es: 'Dibuja un bucle cerrado dentro del círculo o cambia de figura, ajusta el número de armónicos K y pulsa Pausa.',
