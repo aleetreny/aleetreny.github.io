@@ -109,12 +109,9 @@ export function countryIndex(lang: Lang): CountryLine[] {
   }).sort((a, b) => a.name.localeCompare(b.name, lang));
 }
 
-/** Stamps grouped by the year they were stamped, oldest year first. */
-export const stampsPerYear = (() => {
-  const groups = new Map<string, StampMark[]>();
-  for (const mark of stampMarks) groups.set(mark.stamp.year, [...(groups.get(mark.stamp.year) ?? []), mark]);
-  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([year, marks]) => ({ year, marks }));
-})();
+/** The latest trips, newest first: one row of photographs under Europe. */
+export const RECENT = 6;
+export const recentStamps = stampMarks.filter(({ stamp }) => stamp.assetUrl).slice(-RECENT).reverse();
 
 export const years = (() => {
   const all = stamps.map(({ year }) => year).sort();
@@ -130,7 +127,7 @@ export const posterText = {
   europe: bi('Europa', 'Europe'),
   world: bi('El mundo', 'The world'),
   index: bi('Países', 'Countries'),
-  perYear: bi('Sellos por año', 'Stamps per year'),
+  recent: bi('Últimos viajes', 'Latest trips'),
   stamps: bi('sellos', 'stamps'),
   countries: bi('países', 'countries'),
   years: bi('años', 'years'),
