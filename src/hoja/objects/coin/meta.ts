@@ -27,7 +27,7 @@ export const meta: ObjectMeta = {
   scale: 'real',
   heavy: true,
   dims: [
-    { kind: 'diameter', centre: [radius, size.h / 2], r: radius, angle: -Math.PI / 3, label: '⌀ 23.25 mm' },
+    { kind: 'diameter', centre: [radius, size.h / 2], r: radius, angle: Math.PI, label: 'Ø 23.25 mm' },
     { kind: 'linear', from: [0, 0], to: [size.w, 0], offset: -4, label: `${size.w} mm` },
     { kind: 'linear', from: [size.w, 0], to: [size.w, size.h], offset: -4, label: `${size.h} mm` },
   ],

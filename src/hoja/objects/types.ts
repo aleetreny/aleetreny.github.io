@@ -18,8 +18,8 @@ export type ClusterId = 'S1' | 'S2' | 'S3' | 'T1' | 'T2' | 'T3';
 /** A dimension line drawn on hover, technical-drawing style, in object mm. */
 export type Dimension =
   | { kind: 'linear'; from: [number, number]; to: [number, number]; offset: number; label: string }
-  | { kind: 'diameter'; centre: [number, number]; r: number; angle: number; label: string }
-  | { kind: 'radius'; centre: [number, number]; r: number; angle: number; label: string };
+  | { kind: 'diameter'; centre: [number, number]; r: number; angle: number; label: string; offset?: number }
+  | { kind: 'radius'; centre: [number, number]; r: number; angle: number; label: string; offset?: number };
 
 export type ObjectMeta = {
   kind: string;

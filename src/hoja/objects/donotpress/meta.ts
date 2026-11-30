@@ -20,8 +20,8 @@ export const meta: ObjectMeta = {
   uv: true,
   direct: true,
   dims: [
-    { kind: 'linear', from: [0, 0], to: [80, 0], offset: -5.5, label: '80 mm' },
+    { kind: 'linear', from: [0, 0], to: [80, 0], offset: -9.5, label: '80 mm' },
+    { kind: 'linear', from: [24.5, 0], to: [55.5, 0], offset: -4.2, label: 'Ø 31 mm' },
     { kind: 'linear', from: [80, 0], to: [80, 80], offset: -5.5, label: '80 mm' },
-    { kind: 'diameter', centre: [40, 41], r: 15.5, angle: -0.62, label: 'Ø 31 mm' },
   ],
 };

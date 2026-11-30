@@ -17,6 +17,6 @@ export const meta: ObjectMeta = {
   },
   size: { w: 90, h: 90 },
   scale: 'real',
-  dims: [{ kind: 'diameter', centre: [45, 45], r: 45, angle: -0.57, label: 'Ø 90 mm' }],
+  dims: [{ kind: 'diameter', centre: [45, 45], r: 45, angle: -Math.PI / 2, label: 'Ø 90 mm' }],
   heavy: true,
 };
