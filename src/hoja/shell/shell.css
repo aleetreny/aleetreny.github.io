@@ -81,9 +81,11 @@
 
 .hoja-object[data-offscreen] { visibility: hidden; content-visibility: hidden; pointer-events: none; }
 .hoja-object[inert] { pointer-events: none; }
+.hoja-object > figure { z-index: 0; }
 
 .hoja-object-grab {
   position: absolute;
+  z-index: 1;
   right: 0;
   top: 0;
   display: grid;
