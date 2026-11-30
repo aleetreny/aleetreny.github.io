@@ -2,7 +2,8 @@
 // and its dimension drawing on hover. The object itself renders inside, in its
 // own millimetres (world units, 1 mm = MM px), at the size its meta declares.
 
-import { Suspense, useState, type ReactNode } from 'react';
+import './object-style.css';
+import { Suspense, type ReactNode } from 'react';
 import { tx, type Lang } from '../../i18n';
 import { FONT, INK, MM, TINT, pt } from '../../tokens';
 import type { ObjectMeta } from '../types';
@@ -23,13 +24,10 @@ export function ObjectFrame({
   showDims?: boolean;
   children: ReactNode;
 }) {
-  const [hover, setHover] = useState(false);
   const { w, h } = meta.size;
   return (
     <figure
       data-object={meta.kind}
-      onPointerEnter={() => setHover(true)}
-      onPointerLeave={() => setHover(false)}
       style={{ position: 'relative', width: w * MM, height: h * MM, margin: 0 }}
     >
       <div style={{ position: 'absolute', inset: 0 }}>
@@ -37,7 +35,7 @@ export function ObjectFrame({
           {children}
         </Suspense>
       </div>
-      <Dimensions dims={meta.dims} w={w} h={h} visible={Boolean(showDims) || hover} />
+      <Dimensions dims={meta.dims} w={w} h={h} visible={Boolean(showDims)} />
       <figcaption
         style={{
           position: 'absolute',

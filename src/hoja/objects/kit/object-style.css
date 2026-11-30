@@ -48,10 +48,19 @@ div:has(> .hoja-card-readout) {
   color: var(--paper) !important;
 }
 
+[data-object-dimensions] {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+[data-object-dimensions][data-show],
+figure[data-object]:hover > [data-object-dimensions],
+.hoja-app:not([data-exhibit]) .hoja-object:not([data-offscreen]):hover > figure > [data-object-dimensions] {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-t1-lab] figure[data-object] > svg,
-  [data-t2-light] figure[data-object] > svg,
-  [data-t3-lab] figure[data-object] > svg {
-    transition: none !important;
+  [data-object-dimensions] {
+    transition: none;
   }
 }

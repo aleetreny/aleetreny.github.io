@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DIAMETER_OFFSET, diameterGeometry } from './Dimensions';
+import { OBJECTS } from '../registry';
+import { DIAMETER_OFFSET, diameterGeometry, linearGeometry } from './Dimensions';
 
 function segmentMinDistanceToPoint(
   a: { x: number; y: number },
@@ -36,4 +37,18 @@ describe('diameterGeometry', () => {
     expect(g.a.y).toBeCloseTo(-DIAMETER_OFFSET, 8);
     expect(g.b.y).toBeCloseTo(-DIAMETER_OFFSET, 8);
   });
+});
+
+it('places every registered linear dimension and its extension lines outside the footprint', () => {
+  for (const { meta } of OBJECTS) {
+    const { w, h } = meta.size;
+    for (const d of meta.dims) {
+      if (d.kind !== 'linear') continue;
+      for (const [a, b] of linearGeometry(d).segments) {
+        const outside = Math.max(a.x, b.x) <= 0 || Math.min(a.x, b.x) >= w
+          || Math.max(a.y, b.y) <= 0 || Math.min(a.y, b.y) >= h;
+        expect(outside, `${meta.kind} ${d.label}`).toBe(true);
+      }
+    }
+  }
 });
