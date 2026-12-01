@@ -161,11 +161,12 @@ function InkStrip({ lang }: { lang: Lang }) {
   </div>;
 }
 
-export function ContactPlate({ plate, lang, onRead }: PlateProps) {
+export function ContactPlate({ plate, lang }: PlateProps) {
   const [card] = cardsOnPlate(plate);
+  // Only the ways to reach him: the title opens nothing.
   return <div className="hf-plate-body hf-contact">
     <div data-board-card={card.id}>
-      <h3><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h3>
+      <h3>{tx(card.title, lang)}</h3>
       <ContactLinks card={card} lang={lang} />
       <p>{tx(card.note, lang)}</p>
     </div>
