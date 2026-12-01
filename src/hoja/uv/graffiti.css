@@ -93,11 +93,29 @@
 }
 [data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) .uvg-object { display: none; }
 
+/* The galley is the same paper as the sheet, so it goes violet too, and
+   whoever reads a dossier to the end finds a note under it. */
+.hg-uv-note { display: none; }
+[data-light="uv"] .hg-paper { --paper: #bdc8f3; }
+[data-light="uv"] .hg-uv-note {
+  display: block;
+  margin: 30px 0 0;
+  text-align: right;
+  transform: rotate(-2.5deg);
+  font: 400 19px / 1.15 'Permanent Marker', var(--font-display), cursive;
+  color: var(--ink-lime);
+  text-shadow:
+    1px 1px 0 var(--ink-navy), -1px 1px 0 var(--ink-navy), 1px -1px 0 var(--ink-navy), -1px -1px 0 var(--ink-navy),
+    0 0 6px rgb(218 239 55 / .7), 0 0 16px rgb(96 116 255 / .6);
+  pointer-events: none;
+  animation: uvg-spray 700ms 200ms ease-out both;
+}
+
 @keyframes uvg-spray {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-light="uv"] :is(.uvg, .uvg-object, .hf-face p[data-uv-ink]) { animation: none; }
+  [data-light="uv"] :is(.uvg, .uvg-object, .hf-face p[data-uv-ink], .hg-uv-note) { animation: none; }
 }

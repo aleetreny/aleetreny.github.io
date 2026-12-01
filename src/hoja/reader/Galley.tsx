@@ -9,6 +9,7 @@ import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHre
 import { describeEntry, entryBySlug, faceForEntry, imageSource, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
 import { stampMarks } from '../poster/landscape';
+import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/recipes';
 import './galley.css';
 
 type Read = (slug: string | null) => void;
@@ -187,6 +188,7 @@ function Proof({ entry, siblings, face, lang, onRead, titleId }: {
         <span>{tx(bi('Fin del dossier', 'End of dossier'), lang)}</span><strong>{tx(bi('Volver a la hoja', 'Back to the sheet'), lang)}</strong>
       </button>}
     </footer>
+    <p className="hg-uv-note" aria-hidden="true">{tx(GALLEY_NOTE, lang)}</p>
   </article>;
 }
 
@@ -229,5 +231,6 @@ function PosterProof({ slug, siblings, lang, onRead, titleId }: {
         <span>{tx(bi('Siguiente →', 'Next →'), lang)}</span><strong>{nameOf(step(1))}</strong>
       </button>
     </footer>
+    <p className="hg-uv-note" aria-hidden="true">{tx(GALLEY_STAMP_NOTE, lang)}</p>
   </article>;
 }
