@@ -1,0 +1,5 @@
+.hoja-hand-btn:focus-visible,
+.hoja-hand-finger:focus-visible {
+  outline: calc(var(--mm) * 0.25) solid var(--ink-blue);
+  outline-offset: var(--mm);
+}
