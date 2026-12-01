@@ -825,8 +825,8 @@
    The pointer becomes a round lens: whatever is under it, poster, pages or
    objects, shows 4.5 times larger inside the circle. Clicks go through it.
    The lime handle is only drawn; Esc or the button puts the loupe away. */
-/* Hide the native cursor on the hit element without invalidating the desk. */
-.hoja-desk [data-loupe-target], .hoja-desk[data-loupe-target] { cursor: none !important; }
+.hoja-app[data-loupe] > .hoja-desk,
+.hoja-app[data-loupe] > .hoja-desk * { cursor: none !important; }
 .hoja-lens {
   position: fixed; z-index: 30; left: 0; top: 0;
   width: 280px; height: 280px; border-radius: 50%;

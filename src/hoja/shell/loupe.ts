@@ -7,7 +7,6 @@ const PRINTS = '[data-table-object], [data-sheet-face], [data-poster-overlay], [
 // A little off-glass room prewarms the next print and prevents it from
 // cycling in and out when the pointer rests on an edge.
 const EDGE = 12;
-const CURSOR_TARGET = 'data-loupe-target';
 
 type Point = { x: number; y: number };
 type Print = {
@@ -46,7 +45,6 @@ function syncAttribute(source: Element, image: Element, name: string) {
 
 function prepareElement(source: Element, image: Element) {
   if (image.hasAttribute('autofocus')) image.removeAttribute('autofocus');
-  if (image.hasAttribute(CURSOR_TARGET)) image.removeAttribute(CURSOR_TARGET);
   for (const { name, value } of source.attributes) {
     if (name === 'id' || name.endsWith('href') || value.includes('url(#')) syncAttribute(source, image, name);
   }
@@ -103,7 +101,6 @@ class Mirror {
       const { target } = record;
       if (!this.nodes.has(target)) continue;
       if (target instanceof Element && record.type === 'attributes') {
-        if (record.attributeName === CURSOR_TARGET) continue;
         let names = attributes.get(target);
         if (!names) attributes.set(target, names = new Set());
         names.add(record.attributeName!);
@@ -278,7 +275,6 @@ export class Loupe {
   private width = 0;
   private height = 0;
   private pointer: Point | undefined;
-  private cursorTarget?: Element;
   private dirty = true;
   private raf = 0;
 
@@ -365,15 +361,9 @@ export class Loupe {
 
   private move = (event: Event) => {
     if (!(event instanceof PointerEvent) || event.pointerType === 'touch') return;
-    const target = event.target;
-    if (!(target instanceof Element) || !this.desk.contains(target)) {
+    if (!(event.target instanceof Node) || !this.desk.contains(event.target)) {
       this.hide();
       return;
-    }
-    if (this.cursorTarget !== target) {
-      this.cursorTarget?.removeAttribute(CURSOR_TARGET);
-      target.setAttribute(CURSOR_TARGET, '');
-      this.cursorTarget = target;
     }
     this.pointer = { x: event.clientX, y: event.clientY };
     if (!this.needsMeasure) this.position(this.pointer);
@@ -382,8 +372,6 @@ export class Loupe {
 
   private hide = () => {
     if (!this.pointer && this.lens.hidden) return;
-    this.cursorTarget?.removeAttribute(CURSOR_TARGET);
-    this.cursorTarget = undefined;
     this.pointer = undefined;
     this.lens.hidden = true;
     cancelAnimationFrame(this.raf);
