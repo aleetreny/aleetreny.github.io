@@ -6,7 +6,7 @@ import { actuatedJoints, foldPlan, HINGES, panelOf, PANELS, solve, treeAt, type 
 import { AXES, add, bounds, compose, point, rotate, scale, translation, union, vec, type Quad, type Rigid, type Vec3 } from './geometry';
 import { lambert, paperWear, type CreaseWear, type WearModel } from './lighting';
 import { hitFaces, visibleFaces, type Surface } from './projection';
-import { jointAngle, Spring } from './spring';
+import { clamp, jointAngle, Spring } from './spring';
 
 export type SpreadSize = 'A3' | 'A2' | 'A1' | 'A0';
 export type Configuration =
@@ -35,6 +35,8 @@ type TurnMode = 'recto' | 'verso' | 'cv';
 type Destination = { steps: readonly FoldStep[]; mode: TurnMode; root: number };
 type Action = { kind: 'fold'; step: FoldStep; close: boolean } | { kind: 'turn'; mode: Exclude<TurnMode, 'recto'>; close: boolean };
 type Motion = { action: Action; drive: Spring };
+const TURNOVER_SECONDS = 0.90;
+const TURNOVER_FOLD_SECONDS = 0.14;
 
 function destination(target: Configuration): Destination {
   if (target.kind === 'open') return { mode: target.side, steps: [], root: 0 };
@@ -229,7 +231,7 @@ export class Sheet {
   /** Only the whole open poster is laid landscape; a folded verso face is not. */
   private get lying() { return this.target.kind === 'open' && this.target.side === 'verso'; }
 
-  step(dt: number) {
+  step(dt: number, turnover = false) {
     this.spin.target = this.spinTarget();
     if (this.settled || dt <= 0) return;
     this.cached = undefined;
@@ -240,7 +242,18 @@ export class Sheet {
       return;
     }
     const { action, drive } = this.motion;
-    drive.step(dt);
+    if (turnover) {
+      // The mechanical stops already ease the angle at both ends. Drive the
+      // legal arc directly so the turn and the landscape spin arrive together.
+      const speed = (action.close ? 1 : -1) / (action.kind === 'turn' ? TURNOVER_SECONDS : TURNOVER_FOLD_SECONDS);
+      drive.velocity = drive.velocity * speed < 0
+        ? drive.velocity + Math.sign(speed) * Math.min(Math.abs(speed - drive.velocity), dt * 35)
+        : speed;
+      drive.value = clamp(drive.value + drive.velocity * dt);
+      if (action.kind === 'turn' && action.mode === 'verso') this.spin.set(SPIN * arc(this.motion) / Math.PI);
+    } else {
+      drive.step(dt);
+    }
     if (action.close ? drive.value < 1 : drive.value > 0) return;
     if (action.kind === 'fold') {
       if (action.close) {

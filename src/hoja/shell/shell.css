@@ -814,6 +814,7 @@
   animation: hoja-exit-in 260ms 400ms ease-out both;
 }
 .hoja-zoom span { font-size: 16px; }
+.hoja-app[data-route="verso"] .hoja-zoom { animation-delay: 0ms; }
 .hoja-zoom:is(:hover, :focus-visible) { background: var(--ink-navy); color: var(--paper); }
 .hoja-immersive-exit {
   position: absolute; z-index: 12; top: 14px; right: 14px;

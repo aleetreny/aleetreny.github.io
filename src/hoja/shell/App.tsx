@@ -563,7 +563,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
-      {(route.kind === 'verso' || (tablePath && !exhibit)) && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
+      {((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
         title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
         <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}
       </button>}

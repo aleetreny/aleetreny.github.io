@@ -44,6 +44,30 @@ function validateFrame(sheet: Sheet) {
 }
 
 describe('the rigid sheet', () => {
+  it('keeps the turnover and quarter turn on the same path in both directions', () => {
+    const before = open('recto');
+    const after = open('verso');
+    const forward = new Sheet(new Camera(), before);
+    const backward = new Sheet(new Camera(), after);
+    forward.setTarget(after);
+    backward.setTarget(before);
+
+    for (let i = 0; i < 30; i++) {
+      forward.step(0.015, true);
+      backward.step(0.015, true);
+    }
+    for (const [i, panel] of forward.frame.panels.entries()) {
+      expect(distance(panel.centre, backward.frame.panels[i].centre)).toBeLessThan(1e-8);
+    }
+    const at = forward.frame.panels[0].centre;
+    forward.setTarget(before);
+    expect(distance(at, forward.frame.panels[0].centre)).toBeLessThan(1e-8);
+    for (let i = 0; i < 60; i++) forward.step(0.015, true);
+    expect(forward.settled).toBe(true);
+    expect(forward.spun).toBe(false);
+    validateFrame(forward);
+  });
+
   it('folds all sixteen 0.1 mm plies under A1 and leaves B1 at the bottom', () => {
     const sheet = new Sheet();
     const { panels, surfaces } = sheet.frame;

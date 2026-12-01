@@ -1,4 +1,5 @@
 import { Camera, LANDSCAPE, open, packet, Sheet, spread, type Configuration, type Projection, type SheetFrame } from '../engine';
+import { foldPlan } from '../engine/folding';
 import { area, bounds, intersection, overlaps, rectQuad, union, vec, winding, type Quad, type Vec3 } from '../engine/geometry';
 import type { Insets } from '../engine/camera';
 import { hitFaces } from '../engine/projection';
@@ -31,6 +32,7 @@ type PointerGesture = {
 type DesktopMount = {
   app: HTMLElement | null;
   ink: HTMLElement;
+  objects: HTMLElement;
   plate: HTMLElement;
   nodes: Map<string, HTMLElement>;
   stage: Rect;
@@ -47,6 +49,41 @@ type DesktopMount = {
 };
 
 type FrameStats = { median: number; p95: number; max: number };
+type CameraPose = ReturnType<typeof cameraPose>;
+type Turnover = {
+  from: CameraPose;
+  toVerso: boolean;
+  table: boolean;
+  elapsed: number;
+  lead: number;
+  objectOpacity: number;
+  repinned: boolean;
+};
+
+const CAMERA_AXES = ['x', 'y', 'z', 'logScale', 'pitch', 'lean'] as const;
+const TURNOVER_DURATION = 1.58;
+const COMPANION_FADE_OUT = 0.24;
+const FULL_RECTO: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
+// Leave room for the diagonal of the paper as it rotates out of portrait.
+const TURNOVER_SWEEP: Rect = { x: SHEET.w / 2 - 655, y: SHEET.h / 2 - 655, w: 1310, h: 1310 };
+
+function cameraPose(camera: Camera, target = false) {
+  return {
+    axes: CAMERA_AXES.map((axis) => target ? camera[axis].target : camera[axis].value),
+    insets: { ...camera.insets },
+  };
+}
+
+const mix = (from: number, to: number, t: number) => from + (to - from) * t;
+function ease(t: number) {
+  const p = clamp(t);
+  return p * p * (3 - 2 * p);
+}
+
+function isRecto(route: Route) {
+  return route.kind === 'recto' || route.kind === 'packet' || route.kind === 'spread'
+    || (route.kind === 'face' && cellOf(route.face).side === 'recto');
+}
 
 function statistics(samples: number[]): FrameStats {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -88,6 +125,7 @@ function faceRect(face: FaceId): Rect {
 export class Scene {
   readonly camera = new Camera();
   private readonly pullBackCamera = new Camera();
+  private readonly turnoverCamera = new Camera();
   readonly sheet: Sheet;
   readonly positions: ObjectPositions;
   readonly activities: Map<string, ObjectActivity>;
@@ -96,6 +134,8 @@ export class Scene {
   private route: Route;
   private ending: 'open' | 'flip' | 'pull' | undefined;
   private dwell = 0;
+  private turnover: Turnover | undefined;
+  private tourEnding = false;
   private lang: Lang = 'es';
   private ready = '';
   private readonly watchers = new Set<() => void>();
@@ -172,7 +212,7 @@ export class Scene {
   setPhoneView(view?: Rect) { this.phoneView = view; }
 
   getReady = () => this.ready;
-  getPhase = () => this.ending ?? (this.sheet.settled ? 'rest' : 'fold');
+  getPhase = () => this.turnover ? 'turnover' : this.ending ?? (this.sheet.settled ? 'rest' : 'fold');
   subscribeReady = (fn: () => void) => {
     this.watchers.add(fn);
     return () => { this.watchers.delete(fn); };
@@ -185,35 +225,45 @@ export class Scene {
   }
 
   configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string) {
+    const previous = this.route;
+    const forward = (route.kind === 'verso' || (route.kind === 'table' && showEnding)) && isRecto(previous);
+    const backward = isRecto(route) && (previous.kind === 'verso'
+      || (previous.kind === 'table' && this.tourEnding));
+    const from = !phone && !reduced && !object && (forward || backward) ? cameraPose(this.camera) : undefined;
+    const motion = this.sheet.movement;
     this.exhibit = object && this.objects.some(({ meta }) => meta.kind === object) ? object : undefined;
     if (this.exhibitPaint?.kind !== this.exhibit) this.exhibitPaint = undefined;
     this.objectFramePending = true;
-    this.remeasure?.();
     const changed = pathOf(this.route) !== pathOf(route);
     const initial = this.ready === '' && !changed && !showEnding;
     const sameFace = routeFace(this.route) === routeFace(route) && this.route.kind === route.kind;
     this.reduced = reduced;
     if (reduced) this.lift.set(0);
     this.route = route;
-    const wasPinned = this.pinned;
-    this.pinCompanions(route);
-    if (wasPinned && !this.pinned) this.snapOrient = true;
-    if (this.pinned) this.snapOrient = false;
     if (changed || showEnding) {
       this.inspection = undefined;
-      this.ending = showEnding && !phone && !reduced ? 'open' : undefined;
+      this.tourEnding = route.kind === 'table' && showEnding && (forward || this.tourEnding);
+      this.turnover = from ? {
+        from, toVerso: forward, table: route.kind === 'table' || previous.kind === 'table',
+        elapsed: 0, lead: motion?.kind === 'turn' && motion.travel > 0 && motion.travel < 1 ? 0 : 0.33,
+        objectOpacity: Number(this.desk?.objects.style.opacity || 1), repinned: false,
+      } : undefined;
+      this.ending = showEnding && !this.turnover && !phone && !reduced ? 'open' : undefined;
       this.dwell = 0;
       this.sheet.setTarget(this.ending ? open('recto') : this.targetFor(route, phone));
     }
     if (phone || reduced) {
       this.sheet.finish();
       this.ending = undefined;
+      this.turnover = undefined;
       this.sheet.setTarget(this.targetFor(route, phone));
       this.sheet.finish();
       this.setReady(pathOf(route));
-    } else if (!initial && !this.sheet.settled && !sameFace) {
+    } else if (!initial && (this.turnover || !this.sheet.settled) && !sameFace) {
       this.setReady('');
     }
+    if (!this.turnover) this.updateCompanions();
+    this.remeasure?.();
     this.wake();
   }
 
@@ -285,6 +335,13 @@ export class Scene {
       const x = i === 0 ? page.x - COMPANION_GAP - w : page.x + page.w + COMPANION_GAP;
       this.pins.set(kind, { x, y: page.y + (page.h - h) / 2, w, h });
     });
+  }
+
+  private updateCompanions() {
+    const wasPinned = this.pinned;
+    this.pinCompanions(this.route);
+    if (wasPinned && !this.pinned) this.snapOrient = true;
+    if (this.pinned) this.snapOrient = false;
   }
 
   /** The exhibit card holds the right of the viewport; frame beside it. */
@@ -378,10 +435,47 @@ export class Scene {
     }
   }
 
-  private frameCamera() {
-    const { height, bounds: current } = this.sheet.frame;
+  private frameTurnover(turnover: Turnover) {
+    const guide = this.turnoverCamera;
+    guide.resize(this.camera.viewport);
+    this.frameAround(TURNOVER_SWEEP, { margin: 20 }, 0, guide);
+    const wide = cameraPose(guide, true);
+    this.frameCamera(guide, true);
+    const destination = cameraPose(guide, true);
+    const recto = turnover.toVerso ? turnover.from : destination;
+    const verso = turnover.toVerso ? destination : turnover.from;
+    const elapsed = clamp(turnover.elapsed / TURNOVER_DURATION);
+    const t = turnover.toVerso ? elapsed : 1 - elapsed;
+    const pullOut = ease(t / 0.52);
+    const intoPoster = ease((t - 0.40) / 0.60);
+    // On the tour, pass through the poster framing before the whole table
+    // comes into view. Both the approach and the pull back share this curve.
+    const posterWeight = turnover.table ? ease((t - 0.53) / 0.28) * (1 - ease((t - 0.78) / 0.22)) : 0;
+    if (posterWeight) this.frameAround(LANDSCAPE, { margin: 14 }, 0, guide);
+    const poster = posterWeight ? cameraPose(guide, true) : destination;
+    const blend = (a: number, b: number, c: number, d: number) =>
+      mix(mix(mix(a, b, pullOut), c, intoPoster), d, posterWeight);
+
     const arc = this.sheet.movement;
-    if (this.dragging) return;
+    const tilt = arc?.kind === 'turn' ? Math.sin(arc.angle) ** 2 : 0;
+    for (const [i, axis] of CAMERA_AXES.entries()) {
+      const accent = axis === 'pitch' ? 0.09 * tilt : axis === 'lean' ? -0.11 * tilt
+        : axis === 'z' ? this.sheet.frame.height * 0.35 * tilt : 0;
+      this.camera[axis].set(blend(recto.axes[i], wide.axes[i], verso.axes[i], poster.axes[i]) + accent);
+    }
+    const inset = (side: keyof Insets) => blend(recto.insets[side], wide.insets[side], verso.insets[side], poster.insets[side]);
+    this.camera.insets = { top: inset('top'), right: inset('right'), bottom: inset('bottom'), left: inset('left') };
+  }
+
+  private frameCamera(camera = this.camera, resting = false) {
+    const pose = this.sheet.frame;
+    const target = this.sheet.target;
+    const folds = target.kind === 'packet' ? 4 : target.kind === 'spread' ? 4 - opennessOf(target) : 0;
+    const current = !resting || this.sheet.settled ? pose.bounds : folds ? foldPlan(0, 'recto').steps[folds - 1].to
+      : target.kind === 'open' && target.side === 'verso' ? LANDSCAPE : FULL_RECTO;
+    const height = resting ? 0 : pose.height;
+    const arc = resting ? undefined : this.sheet.movement;
+    if (this.dragging && !resting) return;
     const shown = this.exhibit && this.objectRect(this.exhibit);
     if (shown && (!this.ending || this.ending === 'pull')) {
       const detail = this.inspection && this.inspection.kind === this.exhibit ? this.inspection.box : undefined;
@@ -390,15 +484,15 @@ export class Scene {
       // Room for the technical dimensions drawn outside the object on hover.
       const body = { x: painted.x - 9, y: painted.y - 9, w: painted.w + 18, h: painted.h + 18 };
       const subject = detail ? union(body, { ...detail, x: shown.x + detail.x, y: shown.y + detail.y }) : body;
-      this.frameAround(subject, { margin: 26, zoom: EXHIBIT.maxPxPerMm * 1.35 }, this.exhibitInset);
+      this.frameAround(subject, { margin: 26, zoom: EXHIBIT.maxPxPerMm * 1.35 }, this.exhibitInset, camera);
       return;
     }
-    if (this.inspection) {
+    if (this.inspection && !resting) {
       const { kind, box } = this.inspection;
       const { x, y } = this.objectRect(kind)!;
       this.frameAround({ ...box, x: x + box.x, y: y + box.y }, {
         margin: 32, zoom: kind === 'camera' ? 2 : 3.6,
-      });
+      }, 0, camera);
       return;
     }
     // In the full view the table is cleared: the camera frames the poster alone.
@@ -420,20 +514,20 @@ export class Scene {
       zoom: 3.6,
       pitch: arc ? (toPoster ? 0.08 : 0.19) * above : 0,
       lean: arc ? (toPoster ? -0.10 : arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
-    }, this.readingInset);
+    }, this.readingInset, camera);
   }
 
   /** Frame `subject`, then step clear of any corner cluster it would run
    *  under. Corners only cost room when the subject actually reaches them. */
-  private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0) {
+  private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0, camera = this.camera) {
     const base = this.immersive ? { top: 12, right: 12, bottom: 12, left: 12 } : this.baseInsets;
     const insets = { ...base, right: right ? Math.max(base.right, right) : base.right };
-    this.camera.insets = insets;
-    this.camera.frame(subject, options);
+    camera.insets = insets;
+    camera.frame(subject, options);
     const corners = this.immersive ? [] : this.desk?.corners ?? [];
-    const { h } = this.camera.viewport;
+    const { h } = camera.viewport;
     for (let pass = 0; pass < 3; pass++) {
-      const target = this.camera.projection(true);
+      const target = camera.projection(true);
       const box = bounds(rectQuad(subject).map((p) => target.project(vec(p.x, p.y))));
       let moved = false;
       for (const corner of corners) {
@@ -447,8 +541,8 @@ export class Scene {
         }
       }
       if (!moved) break;
-      this.camera.insets = insets;
-      this.camera.frame(subject, options);
+      camera.insets = insets;
+      camera.frame(subject, options);
     }
   }
 
@@ -479,8 +573,22 @@ export class Scene {
     const start = performance.now();
     const elapsed = this.last ? now - this.last : 1000 / 60;
     const dt = Math.min(elapsed / 1000, 0.048) * this.timeScale;
-    const movingBefore = this.camera.moving || !this.sheet.settled || this.positions.moving || Boolean(this.ending);
-    this.sheet.step(dt);
+    const turnover = this.turnover;
+    const movingBefore = this.camera.moving || !this.sheet.settled || this.positions.moving || Boolean(this.ending || turnover);
+    if (turnover) {
+      // Let the camera start pulling out before the lift. Early faces use
+      // that lead-in to unfold, then go straight into the turn.
+      const turnDt = this.sheet.movement?.kind === 'turn'
+        ? clamp(turnover.elapsed + dt - turnover.lead, 0, dt) : dt;
+      turnover.elapsed += dt;
+      if (!turnover.repinned && turnover.elapsed >= COMPANION_FADE_OUT) {
+        turnover.repinned = true;
+        this.updateCompanions();
+      }
+      this.sheet.step(turnDt, true);
+    } else {
+      this.sheet.step(dt);
+    }
     const immediateOrient = this.reduced || this.snapOrient;
     if (this.positions.orient(this.sheet.spun ? 'landscape' : 'portrait', immediateOrient)) {
       this.snapOrient = false;
@@ -498,15 +606,23 @@ export class Scene {
       this.lift.step(dt, 0.002);
       this.drift += dt;
     }
-    this.advanceEnding(dt);
-    this.frameCamera();
-    if (this.reduced) this.camera.finish();
-    this.camera.step(this.ending === 'pull' ? elapsed / 1000 * this.timeScale : dt);
+    if (turnover) {
+      this.frameTurnover(turnover);
+      if (turnover.elapsed >= TURNOVER_DURATION && this.sheet.settled) this.turnover = undefined;
+    } else {
+      this.advanceEnding(dt);
+      this.frameCamera();
+      if (this.reduced) this.camera.finish();
+      this.camera.step(this.ending === 'pull' ? elapsed / 1000 * this.timeScale : dt);
+    }
     const pose = this.sheet.frame;
-    if (!this.inspection && this.sheet.movement) {
+    if (!turnover && !this.inspection && this.sheet.movement) {
       this.camera.keepInView(pose.panels.flatMap(({ top, bottom }) => [...top, ...bottom]), 5);
     }
-    const moving = this.camera.moving || !this.sheet.settled;
+    const moving = this.camera.moving || !this.sheet.settled || Boolean(this.turnover);
+    const objectOpacity = turnover && this.turnover ? (turnover.objectOpacity * (1 - ease(turnover.elapsed / COMPANION_FADE_OUT))
+      + ease((turnover.elapsed - 0.94) / 0.55)).toFixed(3) : '';
+    if (desk.objects.style.opacity !== objectOpacity) desk.objects.style.opacity = objectOpacity;
     const live = this.camera.projection();
     const plate = this.drawPullBack(desk, live);
     const { projection } = plate;
@@ -531,7 +647,7 @@ export class Scene {
       this.paintHud(desk, live, plate);
       this.lastHud = now;
     }
-    if (!this.ending && this.sheet.settled) this.setReady(pathOf(this.route));
+    if (!this.ending && !this.turnover && this.sheet.settled) this.setReady(pathOf(this.route));
 
     if (this.lab && movingBefore && this.timeScale > 0) {
       if (this.last) this.deltaSamples.push(elapsed);
@@ -551,7 +667,7 @@ export class Scene {
   /** The lamp: on a face route the face in hand is lit and the rest of the
    *  paper falls back into the table. */
   private litFace(): FaceId | undefined {
-    if (this.route.kind !== 'face' || this.ending) return undefined;
+    if (this.route.kind !== 'face' || this.ending || this.turnover) return undefined;
     const { side } = cellOf(this.route.face);
     if (side === 'verso' || this.sheet.target.kind === 'packet') return undefined;
     return this.route.face;
@@ -593,7 +709,10 @@ export class Scene {
     const flying = clamp(this.lift.value);
     const zoom = Math.max(0.25, Math.ceil(this.camera.pxPerMm * 4) / 4);
     const settle = this.route.kind === 'table' && !this.ending;
-    const sheetBusy = !this.sheet.settled;
+    // On a turnover, prepare newly framed instruments in small batches
+    // while the table plane is still transparent.
+    const preparingTable = this.turnover && this.turnover.elapsed >= 0.58;
+    const sheetBusy = !this.sheet.settled && !preparingTable;
     // Pace newly-revealed table objects across a few frames so Blink never
     // lays out and paints 15–34 off-screen instruments in a single frame.
     let revealBudget = this.reduced ? Infinity : 3;
@@ -609,8 +728,8 @@ export class Scene {
       const rect = this.objectRect(meta.kind)!;
       const companion = this.pins.has(meta.kind);
       const raised = companion || this.inspection?.kind === meta.kind || this.dragging === meta.kind || this.exhibit === meta.kind;
-      // Do not newly reveal or mount off-screen table objects while the sheet
-      // is folding or turning over; reveal them cleanly once the paper lands.
+      // Off-screen instruments wait until the sheet lands or the turnover
+      // reaches the transparent part of the table fade.
       const wasOffscreen = el.hasAttribute('data-offscreen');
       if (this.hiddenObject(meta.kind) || (sheetBusy && !raised && wasOffscreen)) {
         if (!wasOffscreen) el.toggleAttribute('data-offscreen', true);
@@ -696,6 +815,7 @@ export class Scene {
       paper: new DesktopDrawing(root),
       plate: root.querySelector<HTMLElement>('.hoja-scene-plate')!,
       ink: root.querySelector<HTMLElement>('.hoja-table-ink')!,
+      objects: root.querySelector<HTMLElement>('.hoja-table-plane')!,
       nodes: new Map([...root.querySelectorAll<HTMLElement>('[data-table-object]')].map((node) => [node.dataset.tableObject!, node])),
       stage: { x: 0, y: 0, w: 0, h: 0 },
       corners: [] as Rect[],
@@ -717,7 +837,7 @@ export class Scene {
       const first = !initialized;
       if (first || w !== this.camera.viewport.w || h !== this.camera.viewport.h) desk.paper.resize({ w, h });
       this.baseInsets = insets;
-      this.camera.resize({ w, h }, insets);
+      this.camera.resize({ w, h }, this.turnover && !first ? this.camera.insets : insets);
       if (first) {
         this.frameCamera();
         this.camera.finish();
