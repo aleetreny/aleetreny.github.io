@@ -94,17 +94,6 @@ export const DOODLES = {
     <path className="f" d="M0-30C22-30 30 0 14 22C2 36-24 30-24 8C-24-12-14-30 0-30Z" />
     <path d="M0-30q10-14 26-12q-8 12-26 12" />
   </>,
-  avocadoNo: <>
-    <path className="f" d="M0-44C14-44 18-24 24-6C32 18 20 40 0 40C-20 40-32 18-24-6C-18-24-14-44 0-44Z" />
-    <circle className="u" cy="14" r="12" />
-    <path className="w" d="M-42-40L42 42M42-40L-42 42" style={{ strokeWidth: 'calc(var(--sw) * 1.5)' }} />
-  </>,
-  cricket: <>
-    <ellipse className="f" cx="-2" cy="4" rx="24" ry="9" transform="rotate(-8)" />
-    <circle cx="26" cy="-2" r="7" />
-    <path d="M30-6q14-20 26-24M28-8q6-22 18-34M-8 8l-16-20-12 28M6 10l-4 14M14 9l6 13" />
-    <path className="u" d="M-22-2q20-12 40-4" />
-  </>,
   clapper: <>
     <path className="f" d="M-34-6h68v38h-68Z" />
     <path d="M-34-6l-4-16 66-14 4 16Z" />
@@ -202,6 +191,87 @@ export const DOODLES = {
     <path className="u" d="M-26 16l-5 12M-10 16l-5 12M6 16l-5 12M22 16l-5 12" />
   </>,
   needle: <path className="u" d="M-40 20L40-20M-34 30L30-30M-40-10L40 10" />,
+
+  // What the crew draws on people, as on the original board's Polaroids.
+  // These sit on a face: the origin is its centre and the face is about
+  // forty units across, so a hat rises above zero and a moustache below.
+  mortarboard: <>
+    <path className="f" d="M-30-30L0-41L30-30L0-19Z" />
+    <path d="M-15-25v8q15 7 30 0v-8M30-30v15" />
+    <circle className="w" cx="30" cy="-12" r="2.5" />
+  </>,
+  partyHat: <>
+    <path className="f" d="M-15-17L0-60L15-17Z" />
+    <path className="u" d="M-10-31l9 5M-5-44l8 5M-13-21l24 0" />
+    <circle className="w" cy="-62" r="4.5" />
+  </>,
+  pilotCap: <>
+    <path className="f" d="M-22-15Q-20-38 0-39Q20-38 22-15Z" />
+    <path d="M-25-14Q0-6 25-14" />
+    <path className="w" d="M-8-27h16M0-31v8M-13-27q-4-4-9-3M13-27q4-4 9-3" />
+  </>,
+  viking: <>
+    <path className="f" d="M-21-12Q-21-38 0-38Q21-38 21-12Z" />
+    <path d="M-23-12h46M0-38v26" />
+    <path className="w" d="M-21-22Q-40-26-38-50Q-32-36-20-32M21-22Q40-26 38-50Q32-36 20-32" />
+  </>,
+  beanie: <>
+    <path className="f" d="M-20-12Q-20-38 0-38Q20-38 20-12Z" />
+    <path className="u" d="M-22-14h44v-6h-44Z" />
+    <circle className="w" cy="-42" r="5" />
+  </>,
+  halo3: <>
+    <ellipse className="w" cy="-32" rx="17" ry="4.5" />
+    <path d="M-22-38l3 3M22-38l-3 3" />
+  </>,
+  horns: <path className="f" d="M-12-16C-26-22-26-38-18-46C-19-36-12-30-6-22ZM12-16C26-22 26-38 18-46C19-36 12-30 6-22Z" />,
+  pixelShades: <>
+    <path className="w" d="M-20-7h17v8h-17ZM3-7h17v8H3ZM-3-5h6" style={{ fill: 'rgb(23 41 89 / .9)' }} />
+    <path d="M-17-5h3M6-5h3" />
+  </>,
+  moustache: <path className="f" d="M0 9C-6 4-15 5-21 12C-13 17-5 15 0 11C5 15 13 17 21 12C15 5 6 4 0 9Z" />,
+  crossEyes: <path className="w" d="M-13-9l7 7m0-7l-7 7M6-9l7 7m0-7l-7 7" />,
+  googly: <>
+    <circle className="w" cx="-9" cy="-6" r="7" style={{ fill: 'rgb(247 255 216 / .55)' }} />
+    <circle className="w" cx="9" cy="-6" r="7" style={{ fill: 'rgb(247 255 216 / .55)' }} />
+    <circle className="u" cx="-7" cy="-4" r="2.5" />
+    <circle className="u" cx="11" cy="-8" r="2.5" />
+    <path d="M-10 10q10 8 20 0" />
+  </>,
+  tears: <path className="u f" d="M-10 0q-4 7 0 10q4-3 0-10ZM10 0q-4 7 0 10q4-3 0-10ZM-12 16q-3 5 0 7q3-2 0-7Z" />,
+  antennae: <>
+    <path d="M-7-18l-6-18M7-18l6-18" />
+    <circle className="w" cx="-13" cy="-38" r="3.5" />
+    <circle className="w" cx="13" cy="-38" r="3.5" />
+  </>,
+  hearts: <path className="f" d="M0 2C-14-8-12-20 0-14C12-20 14-8 0 2ZM-26-14C-34-20-32-27-26-24C-20-27-18-20-26-14ZM26-20C18-26 20-33 26-30C32-33 34-26 26-20Z" />,
+  questions: <path className="w" d="M-24-20q0-10 8-10t8 8q0 6-8 8v5M-16-1v1M10-34q0-8 7-8t7 7q0 5-7 7v4M17-18v1" />,
+  snowflakes: <path className="w" d="M-30-20v14M-37-13h14M-35-18l10 10M-25-18l-10 10M20-34v10M15-29h10M16-33l8 8M24-33l-8 8M26 4v10M21 9h10M22 5l8 8M30 5l-8 8" />,
+  nessie: <>
+    <path className="f" d="M-34 12C-34 0-24-4-24-18C-24-30-12-32-10-22C-14-22-18-18-16-12C-14 0-22 4-22 12ZM-6 12C-6 4 6 4 6 12ZM14 12C14 6 24 6 24 12Z" />
+    <circle className="w" cx="-15" cy="-24" r="1.5" />
+    <path className="u" d="M-44 14q6-4 12 0t12 0t12 0t12 0t12 0t12 0t12 0" />
+  </>,
+  zzz: <path className="w" d="M-14-10h10l-10 10h10M2-24h8l-8 8h8M14-36h6l-6 6h6" />,
+  chef: <>
+    <path className="f" d="M-15-16h30v-8c9-2 9-17-2-15c0-10-16-10-15-1c-5-7-18-4-15 5c-9 1-8 12 2 11Z" />
+    <path className="u" d="M-15-19h30" />
+  </>,
+  sweat: <path className="u f" d="M22-18q-5 8 0 11q5-3 0-11ZM28-4q-4 6 0 8q4-2 0-8Z" />,
+  ball: <>
+    <circle className="f" r="10" />
+    <path className="u" d="M-9-4q9 6 18 0M-8 5q8-5 16 0" />
+    <path className="w" d="M-16-14h-8M-18-6h-10M-16 2h-8" />
+  </>,
+  tag: <>
+    <path className="f" d="M-30-12h44l16 12-16 12h-44Z" />
+    <circle className="w" cx="18" r="3" />
+  </>,
+  postmark: <>
+    <circle r="22" />
+    <circle className="u d" r="17" />
+    <path className="u" d="M24-10q8-6 16 0t16 0M24 0q8-6 16 0t16 0M24 10q8-6 16 0t16 0" />
+  </>,
 } satisfies Record<string, ReactNode>;
 
 export type DoodleName = keyof typeof DOODLES;
