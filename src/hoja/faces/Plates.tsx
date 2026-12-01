@@ -42,7 +42,7 @@ const amount = (card: Card) => Number(tx(card.barCaption, 'en').replace(/[^\d]/g
 
 // What each award is, from the funders' own terms (fguma.es/becas-talento,
 // fundaciontelefonica.com/becas), and the year it was won.
-const AWARDS: Record<string, { logo: string; year: string; programme: Bi; line: Bi }> = {
+export const AWARDS: Record<string, { logo: string; year: string; programme: Bi; line: Bi }> = {
   'kareema-scholarship': {
     logo: kareemaLogo,
     year: '2025',
@@ -92,12 +92,12 @@ export function ScholarshipsPlate({ plate, lang, onRead }: PlateProps) {
 
 /** The episode's waveform: a fixed pattern, drawn once, so the sleeve looks
  *  the same on every visit. The playhead stands a little past halfway. */
-const WAVE = Array.from({ length: 87 }, (_, i) => {
+export const WAVE = Array.from({ length: 87 }, (_, i) => {
   const envelope = 0.35 + 0.65 * Math.abs(Math.sin(i / 5.5) * Math.cos(i / 14.5));
   const grain = (Math.sin(i * 12.9898) * 43758.5453) % 1;
   return 2 + Math.abs(grain) * 17 * envelope;
 });
-const PLAYHEAD = 50;
+export const PLAYHEAD = 50;
 
 /** C4 · The podcast as a record: the sleeve with the vinyl slipping out of
  *  it, the episode's waveform, and two numbers. */

@@ -38,8 +38,11 @@ export function initialLanguage(): Lang {
   return browser === 'es' || browser === 'en' ? browser : language.primary;
 }
 
+export type VersoSection = 'mapa' | 'archivo';
+
 export type Route =
-  | { kind: 'packet' | 'recto' | 'verso' | 'cv' | 'table' }
+  | { kind: 'packet' | 'recto' | 'cv' | 'table' }
+  | { kind: 'verso'; section?: VersoSection }
   | { kind: 'face'; face: FaceId; slug: string | null }
   | { kind: 'spread'; size: SpreadSize };
 
@@ -51,7 +54,10 @@ export function readRoute(raw: string): Route {
   })();
   if (isFaceId(path.toUpperCase())) return { kind: 'face', face: path.toUpperCase() as FaceId, slug };
   if (path === 'abierta') return { kind: 'recto' };
-  if (path === 'reverso') return { kind: 'verso' };
+  if (path === 'reverso') {
+    const section = slug === 'mapa' || slug === 'archivo' ? slug : undefined;
+    return section ? { kind: 'verso', section } : { kind: 'verso' };
+  }
   if (path === 'mesa') return { kind: 'table' };
   if (path === 'cv') return { kind: 'cv' };
   if (path === 'pliego' && /^(A3|A2|A1|A0)$/.test(slug ?? '')) return { kind: 'spread', size: slug as SpreadSize };
@@ -61,7 +67,8 @@ export function readRoute(raw: string): Route {
 export function pathOf(route: Route): string {
   if (route.kind === 'face') return `/${route.face}${route.slug ? `/${encodeURIComponent(route.slug)}` : ''}`;
   if (route.kind === 'spread') return `/pliego/${route.size}`;
-  return { packet: '/', recto: '/abierta', verso: '/reverso', cv: '/cv', table: '/mesa' }[route.kind];
+  if (route.kind === 'verso') return route.section ? `/reverso/${route.section}` : '/reverso';
+  return { packet: '/', recto: '/abierta', cv: '/cv', table: '/mesa' }[route.kind];
 }
 
 /** An object brought close where you are: `?o=<kind>` on any route. The old

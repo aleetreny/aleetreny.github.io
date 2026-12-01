@@ -17,11 +17,11 @@ const MAX = 28;
 const box = boxes.world;
 
 type View = { k: number; x: number; y: number };
-type Drawing = { land: string; borders: string; graticule: string };
+export type Drawing = { land: string; borders: string; graticule: string };
 
 /** The world drawn finely once, in poster millimetres, for any zoom. */
 let drawing: Promise<Drawing> | undefined;
-function drawWorld() {
+export function drawWorld() {
   drawing ??= fetch(atlasUrl).then((response) => response.json()).then((atlas) => {
     const path = geoPath(makeWorldProjection().precision(0.04));
     const land = feature(atlas as never, atlas.objects.land as never);

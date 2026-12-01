@@ -19,11 +19,11 @@ function Caption({ entry, onRead }: { entry: Entry; onRead: FaceProps['onRead'] 
 
 /** How many photographs fill the bottom row of each face. The row always
  *  spans the full measure in equal 4:3 frames, so it reads as one band. */
-const PHOTO_ROW: Partial<Record<Plate['face'], number>> = { B2: 3, C1: 2, A3: 4, C3: 3, D3: 3, B4: 3 };
+export const PHOTO_ROW: Partial<Record<Plate['face'], number>> = { B2: 3, C1: 2, A3: 4, C3: 3, D3: 3, B4: 3 };
 /** Entries whose photographs read best small, first; others follow. The
  *  telescope's night sky, for one, is a black square at band size. */
-const PHOTO_FIRST: Partial<Record<Plate['face'], string[]>> = { B4: ['garden', 'genome', 'racket'] };
-const isPhotograph = (url: string) => /\.(jpe?g|webp|heic)(\?|$)/i.test(url);
+export const PHOTO_FIRST: Partial<Record<Plate['face'], string[]>> = { B4: ['garden', 'genome', 'racket'] };
+export const isPhotograph = (url: string) => /\.(jpe?g|webp|heic)(\?|$)/i.test(url);
 
 function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry[]; lang: Lang }) {
   const wanted = PHOTO_ROW[face];
@@ -52,7 +52,7 @@ function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry
 }
 
 /** One drawn mark per research work, in the lab's line style. */
-const RESEARCH_MARKS: Record<string, string> = {
+export const RESEARCH_MARKS: Record<string, string> = {
   // An optimiser's path that cuts the corner of the loss landscape.
   'investigacion-atajos': 'M3 21V3h18 M3 21 21 3 M7 21q2-9 14-14',
   // A spiral galaxy and the arrow of a rotation.
@@ -77,7 +77,7 @@ function ResearchGlyph({ slug }: { slug: string }) {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Months since year 0 for "Nov 2025 → Sep 2026" (the English sidecar). */
-function spanOf(entry: Entry) {
+export function spanOf(entry: Entry) {
   const match = tx(entry.source.metadata.when, 'en').match(/(\w{3})\w* (\d{4})\s*(?:→|-|–)\s*(\w{3})\w* (\d{4})/);
   if (!match) return undefined;
   const month = (name: string, year: string) => Number(year) * 12 + Math.max(0, MONTHS.indexOf(name));
@@ -186,7 +186,7 @@ const FIELDS: Record<string, string> = {
   ml: 'Machine learning', 'machine learning': 'Machine learning',
   'computer vision': 'Computer vision', 'computer visión': 'Computer vision',
 };
-const sentenceCase = (text: string) => {
+export const sentenceCase = (text: string) => {
   const known = FIELDS[text.trim().toLowerCase()];
   if (known) return known;
   return text === text.toUpperCase() ? text.charAt(0) + text.slice(1).toLowerCase() : text;
@@ -209,8 +209,8 @@ function Projects({ entries, onRead, lang }: CompositionProps) {
 // Results named in the corresponding dossier. A dash denotes an unspecified rank.
 // Placings as each dossier tells them. `rank` 1 is a win; no entry means the
 // dossier names no placing.
-type Result = { label: ReturnType<typeof bi>; rank: 1 | 2 | 3 | 'final' | 'other' };
-const results: Record<string, Result> = {
+export type CompetitionResult = { label: ReturnType<typeof bi>; rank: 1 | 2 | 3 | 'final' | 'other' };
+export const COMPETITION_RESULTS: Record<string, CompetitionResult> = {
   'le-chonk-mistral-vibe-hackathon': { label: bi('1.º · +70 equipos', '1st · 70+ teams'), rank: 1 },
   'g-research-quant-challenge': { label: bi('1.º · +50 equipos', '1st · 50+ teams'), rank: 1 },
   'google-deepmind-hackathon': { label: bi('1.º', '1st'), rank: 1 },
@@ -237,7 +237,7 @@ function Competitions({ entries, photo, onRead, lang }: CompositionProps) {
           <div className="hf-caption">
             <h3>
               <ReadTitle slug={entry.slug} onRead={onRead}>{entry.title}</ReadTitle>
-              {results[entry.slug] && <span className="hf-place" data-rank={results[entry.slug].rank}>{tx(results[entry.slug].label, lang)}</span>}
+              {COMPETITION_RESULTS[entry.slug] && <span className="hf-place" data-rank={COMPETITION_RESULTS[entry.slug].rank}>{tx(COMPETITION_RESULTS[entry.slug].label, lang)}</span>}
             </h3>
           </div>
         </th>
@@ -249,7 +249,7 @@ function Competitions({ entries, photo, onRead, lang }: CompositionProps) {
 }
 
 // The source gives spans for these placements, without a count of hours worked.
-const volunteeringSpans: Record<string, ReturnType<typeof bi>> = {
+export const volunteeringSpans: Record<string, ReturnType<typeof bi>> = {
   alda: bi('3 meses', '3 months'),
   eye2025: bi('1 semana', '1 week'),
   'small-vol': bi('2 semanas', '2 weeks'),
