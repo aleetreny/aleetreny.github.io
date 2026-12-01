@@ -34,3 +34,8 @@
 @media (prefers-reduced-motion: reduce) {
   .splitflap-cell b[data-turn] { animation: none; }
 }
+/* UV: the letters are printed in fluorescent ink. */
+.splitflap[data-uv] .splitflap-cell b {
+  color: var(--ink-lime, #daef37);
+  text-shadow: 0 0 calc(var(--mm, 4px) * 1.2) rgba(218, 239, 55, .55);
+}

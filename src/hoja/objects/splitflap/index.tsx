@@ -8,7 +8,7 @@
 
 import '../kit/object-style.css';
 import './splitflap.css';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
@@ -29,7 +29,14 @@ const AUTO = 6500;
 const NOISE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const blank = () => ROWS.map(({ cells }) => Array.from({ length: cells }, () => ' '));
 
-export default function SplitFlap({ lang, active, reducedMotion }: ObjectProps) {
+export default function SplitFlap({ lang, active, reducedMotion, table }: ObjectProps) {
+  // Under the UV lamp the board turns navy like the switch beside it, and
+  // its letters glow.
+  const subscribeLight = useCallback((onChange: () => void) => table.on('light', onChange), [table]);
+  const uv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
+  const plate = uv ? INK.navy : PAPER;
+  const edge = uv ? TINT.blueSoft : INK.navy;
+  const ink = uv ? INK.lime : INK.navy;
   const [index, setIndex] = useState(() => Math.floor(Math.random() * GREETINGS.length));
   const [shown, setShown] = useState<string[][]>(blank);
   const [turning, setTurning] = useState(false);
@@ -102,6 +109,7 @@ export default function SplitFlap({ lang, active, reducedMotion }: ObjectProps) 
   return (
     <div
       className="splitflap"
+      data-uv={uv ? '' : undefined}
       role="button"
       tabIndex={0}
       aria-label={label}
@@ -111,32 +119,32 @@ export default function SplitFlap({ lang, active, reducedMotion }: ObjectProps) 
       style={{ position: 'relative', width: W * MM, height: H * MM, cursor: 'pointer', userSelect: 'none', filter: BODY_SHADOW_FILTER }}
     >
       <svg viewBox={`0 0 ${W} ${H}`} width={W * MM} height={H * MM} aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'block' }}>
-        <rect x={0.125} y={0.125} width={W - 0.25} height={H - 0.25} rx={1.4} fill={PAPER} stroke={INK.navy} strokeWidth={0.25} />
-        <rect x={2.1} y={2.1} width={W - 4.2} height={H - 4.2} rx={0.9} fill="none" stroke={TINT.line} strokeWidth={0.25} />
-        <text x={WINDOW.x} y={10.6} fontFamily={FONT.code} fontSize={pt(6)} letterSpacing="0.06em" fill={INK.navy}>
+        <rect x={0.125} y={0.125} width={W - 0.25} height={H - 0.25} rx={1.4} fill={plate} stroke={edge} strokeWidth={0.25} />
+        <rect x={2.1} y={2.1} width={W - 4.2} height={H - 4.2} rx={0.9} fill="none" stroke={uv ? INK.blue : TINT.line} strokeWidth={0.25} />
+        <text x={WINDOW.x} y={10.6} fontFamily={FONT.code} fontSize={pt(6)} letterSpacing="0.06em" fill={ink}>
           {tx({ es: 'LLEGADAS', en: 'ARRIVALS' }, lang)}
         </text>
-        <circle cx={WINDOW.x + WINDOW.w - 1.4} cy={8.9} r={1.25} fill={turning ? INK.lime : PAPER} stroke={INK.navy} strokeWidth={0.25} />
-        <rect x={WINDOW.x} y={WINDOW.y} width={WINDOW.w} height={WINDOW.h} rx={0.9} fill={TINT.paperSoft} stroke={INK.navy} strokeWidth={0.25} />
+        <circle cx={WINDOW.x + WINDOW.w - 1.4} cy={8.9} r={1.25} fill={turning || uv ? INK.lime : PAPER} stroke={edge} strokeWidth={0.25} />
+        <rect x={WINDOW.x} y={WINDOW.y} width={WINDOW.w} height={WINDOW.h} rx={0.9} fill={uv ? '#0f1d45' : TINT.paperSoft} stroke={edge} strokeWidth={0.25} />
         <path d={`M${WINDOW.x + 2} 34.25H${WINDOW.x + WINDOW.w - 2}`} stroke={TINT.fieldLine} strokeWidth={0.2} />
         <path d={`M${WINDOW.x + 2} 49H${WINDOW.x + WINDOW.w - 2}`} stroke={TINT.fieldLine} strokeWidth={0.2} />
-        <text x={WINDOW.x + 2.2} y={57.4} fontFamily={FONT.code} fontSize={pt(5.5)} fill={INK.blue}>
+        <text x={WINDOW.x + 2.2} y={57.4} fontFamily={FONT.code} fontSize={pt(5.5)} fill={uv ? TINT.blueSoft : INK.blue}>
           {String(index + 1).padStart(2, '0')}/{GREETINGS.length}
         </text>
-        <text x={WINDOW.x + WINDOW.w - 2.2} y={57.6} textAnchor="end" fontFamily={`${FONT.text}, system-ui, sans-serif`} fontSize={4.2} fill={INK.navy}>
+        <text x={WINDOW.x + WINDOW.w - 2.2} y={57.6} textAnchor="end" fontFamily={`${FONT.text}, system-ui, sans-serif`} fontSize={4.2} fill={ink}>
           {greeting.native}
         </text>
         {/* The key: press it, or the board, for another language. */}
         <rect x={KEY.x} y={KEY.y + (pressed ? 0.5 : 0)} width={KEY.w} height={KEY.h} rx={1.2}
-          fill={pressed ? INK.lime : PAPER} stroke={INK.navy} strokeWidth={0.3} />
-        {!pressed && <path d={`M${KEY.x + 1} ${KEY.y + KEY.h + 0.5}H${KEY.x + KEY.w - 1}`} stroke={INK.navy} strokeWidth={0.5} strokeLinecap="round" />}
-        <text x={W / 2} y={KEY.y + (pressed ? 0.5 : 0) + 6.3} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(6)} letterSpacing="0.05em" fill={INK.navy}>
+          fill={pressed ? INK.lime : plate} stroke={edge} strokeWidth={0.3} />
+        {!pressed && <path d={`M${KEY.x + 1} ${KEY.y + KEY.h + 0.5}H${KEY.x + KEY.w - 1}`} stroke={edge} strokeWidth={0.5} strokeLinecap="round" />}
+        <text x={W / 2} y={KEY.y + (pressed ? 0.5 : 0) + 6.3} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(6)} letterSpacing="0.05em" fill={pressed ? INK.navy : ink}>
           {tx({ es: 'OTRO ↻', en: 'AGAIN ↻' }, lang)}
         </text>
-        <circle cx={9} cy={78} r={1.1} fill="none" stroke={INK.navy} strokeWidth={0.25} />
-        <path d="M8.2 78h1.6" stroke={INK.navy} strokeWidth={0.25} />
-        <circle cx={77} cy={78} r={1.1} fill="none" stroke={INK.navy} strokeWidth={0.25} />
-        <path d="M76.2 78h1.6" stroke={INK.navy} strokeWidth={0.25} />
+        <circle cx={9} cy={78} r={1.1} fill="none" stroke={edge} strokeWidth={0.25} />
+        <path d="M8.2 78h1.6" stroke={edge} strokeWidth={0.25} />
+        <circle cx={77} cy={78} r={1.1} fill="none" stroke={edge} strokeWidth={0.25} />
+        <path d="M76.2 78h1.6" stroke={edge} strokeWidth={0.25} />
       </svg>
       {ROWS.map((row, r) => {
         const span = row.cells * row.w + (row.cells - 1) * row.gap;
