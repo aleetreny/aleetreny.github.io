@@ -224,23 +224,8 @@ const results: Record<string, Result> = {
   'mvp-hidro': { label: bi('2.º', '2nd'), rank: 2 },
 };
 
-/** The honours, counted from the placings above. */
-function Honours({ lang }: { lang: Lang }) {
-  const values = Object.values(results);
-  const count = (rank: Result['rank']) => values.filter((result) => result.rank === rank).length;
-  const rows: [number, ReturnType<typeof bi>][] = [
-    [count(1), bi('primeros premios', 'first prizes')],
-    [count(2), bi('segundos puestos', 'second places')],
-    [count('final'), bi('finales', 'finals')],
-  ];
-  return <dl className="hf-honours" data-list-line>
-    {rows.map(([n, label]) => <div key={label.en}><dd>{n}</dd><dt>{tx(label, lang)}</dt></div>)}
-  </dl>;
-}
-
 function Competitions({ entries, photo, onRead, lang }: CompositionProps) {
   return <>
-    <Honours lang={lang} />
     <table className="hf-results">
       <thead>
         <tr><th scope="col">{tx(bi('Año', 'Year'), lang)}</th>

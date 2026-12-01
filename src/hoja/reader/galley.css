@@ -2,7 +2,7 @@
 .hg-galley {
   position: absolute;
   z-index: 7;
-  top: var(--galley-top, 24px);
+  top: var(--galley-top, 0px);
   right: var(--galley-right, 24px);
   bottom: 0;
   width: var(--galley-width, min(600px, 44vw));
@@ -23,8 +23,10 @@
   animation: hg-feed 440ms cubic-bezier(.16, .84, .24, 1) both;
 }
 
-/* Trim marks at the head of the strip: the galley is cut, not framed. */
+/* Trim marks at the head of the strip: the galley is cut, not framed.
+   The strip now runs from the very top of the screen, so they stay off. */
 .hg-paper::before, .hg-paper::after {
+  display: none;
   content: "";
   position: absolute;
   top: -14px;
