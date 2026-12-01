@@ -46,6 +46,7 @@ type DesktopMount = {
   ruler: HTMLElement | null;
   rulerLabel: HTMLElement | null;
   paper: DesktopDrawing;
+  hudProjection?: { live: Projection; plate: { x: number; y: number; scale: number } };
   previous?: { frame: SheetFrame; camera: string; light: Light; motion: boolean; debug: boolean };
 };
 
@@ -671,6 +672,7 @@ export class Scene {
       this.placeObjects(projection, moving || plate.enabled, moved);
     }
 
+    desk.hudProjection = { live, plate };
     if (!plate.enabled || now - this.lastHud >= 80) {
       this.paintHud(desk, live, plate);
       this.lastHud = now;
@@ -926,6 +928,18 @@ export class Scene {
 
   private bindInput(root: HTMLElement, select: (face: FaceId) => void, step: (direction: 1 | -1) => void) {
     let gesture: PointerGesture | undefined;
+    let cursorFrame = 0;
+    // When the desk is at rest, pointer travel only changes the HUD. Reuse
+    // the last projection instead of waking the camera and folding engine.
+    const updateCursor = () => {
+      if (this.raf || cursorFrame) return;
+      cursorFrame = requestAnimationFrame(() => {
+        cursorFrame = 0;
+        if (this.raf) return;
+        const desk = this.desk;
+        if (desk?.hudProjection) this.paintHud(desk, desk.hudProjection.live, desk.hudProjection.plate);
+      });
+    };
     const interactive = 'button, a, input, select, textarea, label, [contenteditable], [data-object], [data-native-scroll], [data-nodrag]';
     const at = (event: MouseEvent): Vec2 => ({ x: event.clientX, y: event.clientY });
     const nativeScroll = (target: Element | null) => {
@@ -966,13 +980,14 @@ export class Scene {
     const move = (event: PointerEvent) => {
       const point = at(event);
       this.pointer = point;
-      this.wake();
+      updateCursor();
       if (!gesture || event.pointerId !== gesture.pointer) return;
       const { start, kind, origin } = gesture;
       if (!gesture.dragging && Math.hypot(point.x - start.x, point.y - start.y) > 4) {
         gesture.dragging = true;
         this.dragging = kind;
         this.objectFramePending = true;
+        this.wake();
         root.setPointerCapture(event.pointerId);
         if (kind) root.toggleAttribute('data-dragging', true);
       }
@@ -981,6 +996,7 @@ export class Scene {
       const from = projection.table(start);
       const to = projection.table(point);
       this.positions.move(kind, { x: origin.x + to.x - from.x, y: origin.y + to.y - from.y });
+      this.wake();
       gesture.at = point;
     };
     const up = (event: PointerEvent) => {
@@ -998,7 +1014,7 @@ export class Scene {
       }
       this.wake();
     };
-    const leave = () => { this.pointer = undefined; this.wake(); };
+    const leave = () => { this.pointer = undefined; updateCursor(); };
     const objectKey = (event: KeyboardEvent) => {
       const kind = (event.target as HTMLElement).closest<HTMLElement>('[data-object-grab]')?.dataset.objectGrab;
       if (!kind) return;
@@ -1021,6 +1037,7 @@ export class Scene {
     root.addEventListener('keydown', objectKey);
     return () => {
       root.removeEventListener('wheel', wheel);
+      cancelAnimationFrame(cursorFrame);
       stopWheel();
       root.removeEventListener('pointerdown', down);
       root.removeEventListener('pointermove', move);
