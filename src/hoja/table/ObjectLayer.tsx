@@ -77,7 +77,7 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
       onPointerLeave={() => window.dispatchEvent(new CustomEvent('hoja-object-hover', { detail: null }))}
       onPointerDownCapture={intercept} onClickCapture={intercept}>
       <Tile {...tile} {...state} />
-      <ObjectTag kind={meta.kind} lang={lang} />
+      <ObjectTag kind={meta.kind} lang={lang} index={i + 1} size={meta.size} />
     </div>
   );
 }

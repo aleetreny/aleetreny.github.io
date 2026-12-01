@@ -1,10 +1,47 @@
 /* Night graffiti. Lime is the ink that fluoresces, so it is the marker;
    navy, the darkest of the three inks, is the outline every tag is sprayed
    over; ultramarine glows as the second colour. Nothing here is a pointer
-   target and nothing is laid out (or fetches a font) in daylight. */
+   target and nothing is laid out (or fetches a font) in daylight: every rule
+   that shows something is scoped to [data-light="uv"]. */
 
-.uvg, .uvg-object { display: none; }
+.uvg, .uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works { display: none; }
 
+/* ------------------------------------------------------------------ room */
+/* What the tube throws past the paper: a violet pool from the top and the
+   corners of the room falling away. One flat paint, no blend modes. */
+.hoja-app[data-light="uv"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% -4%, rgb(96 116 255 / .2), transparent 70%),
+    radial-gradient(130% 100% at 50% 50%, transparent 46%, rgb(4 8 24 / .62) 100%);
+  animation: uvg-strike 900ms steps(1) both;
+}
+/* The crew's sign, as on the original board: who is working, and that the
+   switch takes you back. Pinned to the window, never a pointer target. */
+.hoja-app[data-light="uv"]::after {
+  content: "EL TURNO DE NOCHE  ·  UV PARA VOLVER";
+  position: absolute;
+  left: 50%;
+  top: 30px;
+  z-index: 8;
+  translate: -50% 0;
+  pointer-events: none;
+  white-space: pre;
+  font: 700 12px/1 'IBM Plex Mono', var(--font-code), monospace;
+  letter-spacing: .42em;
+  color: rgb(218 239 55 / .82);
+  text-shadow: 0 0 10px rgb(218 239 55 / .6), 0 0 22px rgb(96 116 255 / .85);
+  animation: uvg-buzz 6s 1.2s steps(1) infinite, uvg-spray 900ms 300ms ease-out both;
+}
+:root:lang(en) .hoja-app[data-light="uv"]::after { content: "THE NIGHT SHIFT  ·  UV TO GO BACK"; }
+.hoja-app[data-light="uv"][data-phone]::after { top: 64px; font-size: 9px; letter-spacing: .3em; }
+.hoja-app[data-light="uv"][data-reading]::after { display: none; }
+
+/* ------------------------------------------------- marks on the paper */
 [data-light="uv"] .uvg {
   display: block;
   position: absolute;
@@ -17,13 +54,15 @@
   filter:
     drop-shadow(0 0 1.1px rgb(218 239 55 / .9))
     drop-shadow(0 0 var(--uvg-aura, 7px) rgb(96 116 255 / .55));
-  animation: uvg-spray 700ms 80ms ease-out both;
 }
 .hp-crop > .uvg, .hp-sheet > .uvg { --uvg-aura: 12px; inset: auto; }
 /* A culled face is only visibility: hidden and still carries its projected
-   transform, often edge-on; a filtered, animated layer inside it can paint
-   anyway, as a sliver of lime across the page in front. */
+   transform, often edge-on; a filtered layer inside it can paint anyway, as
+   a sliver of lime across the page in front. */
 [data-culled] :is(.uvg, p[data-uv-ink]) { display: none !important; }
+
+/* Each mark is sprayed in turn, quickly, as the tube warms up. */
+[data-light="uv"] .uvg [data-uvg-box] { animation: uvg-spray 380ms calc(120ms + var(--i, 0) * 45ms) ease-out both; }
 
 .uvg-under, .uvg-ink {
   fill: none;
@@ -39,10 +78,11 @@
 .uvg :is(.uvg-under, .uvg-ink) .d { stroke-dasharray: calc(var(--sw) * 1.6) calc(var(--sw) * 2.6); }
 .uvg [data-tone="ultra"] { --uvg-c: #7f98ff; }
 .uvg [data-tone="hot"] { --uvg-c: #f7ffd8; }
+/* Crossings-out and underlines are thinner and let the word show through. */
+.uvg [data-kind="strike"] .uvg-ink { opacity: .9; }
+.uvg [data-kind="strike"] .uvg-under { opacity: .45; }
 
 .uvg-tag {
-  font-family: 'Caveat', var(--font-display), cursive;
-  font-weight: 700;
   fill: var(--uvg-c, var(--ink-lime));
   stroke: var(--ink-navy);
   stroke-width: .15em;
@@ -50,22 +90,47 @@
   paint-order: stroke fill;
 }
 
-/* Several hands. The fonts live here and in the notes and object tags below. */
+/* Several hands. The fonts are the original board's night shift (IBM Plex
+   Mono for the crew's marks, Bricolage Grotesque for its signature), and
+   the markers somebody brought along for the corrections. */
+[data-hand="stencil"] { --uvg-font: 'IBM Plex Mono', var(--font-code), monospace; --uvg-weight: 700; }
+[data-hand="sign"] { --uvg-font: 'Bricolage Grotesque', 'Barlow Condensed', sans-serif; --uvg-weight: 800; }
 [data-hand="hand"] { --uvg-font: 'Caveat', var(--font-display), cursive; --uvg-weight: 700; }
 [data-hand="scrawl"] { --uvg-font: 'Covered By Your Grace', 'Caveat', cursive; --uvg-weight: 400; }
 [data-hand="spray"] { --uvg-font: 'Rubik Spray Paint', var(--font-display), sans-serif; --uvg-weight: 400; }
 [data-hand="tag"] { --uvg-font: 'Sedgwick Ave Display', 'Covered By Your Grace', cursive; --uvg-weight: 400; }
-[data-hand="stencil"] { --uvg-font: var(--font-code); --uvg-weight: 500; }
 .uvg-tag[data-hand] { font-family: var(--uvg-font); font-weight: var(--uvg-weight); }
 .uvg-tag[data-hand="spray"] { stroke-width: .1em; letter-spacing: .02em; }
 .uvg-tag[data-hand="scrawl"] { stroke-width: .17em; }
-/* The engineering marks, as on the original board's night shift: thin
-   mono capitals, spaced out, half lit. */
+.uvg-tag[data-hand="sign"] { letter-spacing: .12em; stroke-width: .12em; }
+/* The engineering marks, as on the original board's night shift: mono
+   capitals, spaced out, half lit. */
 .uvg-tag[data-hand="stencil"] {
-  text-transform: uppercase;
-  letter-spacing: .14em;
-  stroke-width: .13em;
+  letter-spacing: .08em;
+  stroke-width: .16em;
   fill: var(--uvg-c, #e8f59a);
+}
+
+/* -------------------------------------------- the printed page reacts */
+/* Optical brighteners: what is printed in lime is what glows. */
+[data-light="uv"] .hf-place[data-rank="1"] {
+  box-shadow: 0 0 calc(1.2 * var(--mm)) var(--ink-lime), 0 0 calc(4 * var(--mm)) rgb(218 239 55 / .55);
+}
+[data-light="uv"] .hf-playhead { filter: drop-shadow(0 0 calc(1 * var(--mm)) var(--ink-lime)) drop-shadow(0 0 calc(3 * var(--mm)) rgb(218 239 55 / .6)); }
+[data-light="uv"] .hf-envelope-stamp {
+  filter: drop-shadow(0 calc(.3 * var(--mm)) calc(.4 * var(--mm)) #17295955) drop-shadow(0 0 calc(2.4 * var(--mm)) rgb(218 239 55 / .75));
+}
+[data-light="uv"] .hf-cover-index button[aria-current] { box-shadow: 0 0 calc(4 * var(--mm)) rgb(218 239 55 / .6); }
+/* Photographs are paper too: framed in the glowing ink. */
+[data-light="uv"] .hf-photo-frame:not(.hf-photo-frame--logo) {
+  outline: calc(.35 * var(--mm)) solid rgb(127 152 255 / .85);
+  box-shadow: 0 0 calc(3 * var(--mm)) rgb(96 116 255 / .5);
+}
+/* The record plays at night. */
+[data-light="uv"] .hf-record-disc { animation: uvg-spin 1.8s linear infinite; }
+/* The pinned memories on the poster light up at the edges. */
+[data-light="uv"] .hp-callout {
+  box-shadow: 0 0 0 calc(.6 * var(--mm)) rgb(218 239 55 / .7), 0 0 calc(5 * var(--mm)) rgb(96 116 255 / .55);
 }
 
 /* The board's own invisible-ink notes, written with the same marker. */
@@ -92,12 +157,14 @@
   animation: uvg-spray 700ms 80ms ease-out both;
 }
 
-/* One line above each object on the table, sprayed on the cloth. */
+/* --------------------------------------------------------- the table */
+/* One line above each object, its bay and size in stencil under it, and
+   survey corners round it, as the original board's crew marked its bays. */
 [data-light="uv"] .uvg-object {
   display: block;
   position: absolute;
   left: calc(var(--mm) * 2);
-  bottom: calc(100% + var(--mm) * 2.5);
+  bottom: calc(100% + var(--mm) * 3.5);
   z-index: 2;
   pointer-events: none;
   white-space: nowrap;
@@ -110,19 +177,108 @@
 }
 [data-light="uv"] .uvg-object[data-hand="stencil"] {
   font-size: calc(var(--mm) * 4);
-  text-transform: uppercase;
-  letter-spacing: .16em;
+  letter-spacing: .12em;
   transform: none;
   color: #e8f59a;
 }
 [data-light="uv"] .uvg-object[data-hand="spray"] { font-size: calc(var(--mm) * 6.5); transform: rotate(-6deg); }
 [data-light="uv"] .uvg-object[data-hand="scrawl"] { transform: rotate(-2deg); }
-[data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) .uvg-object { display: none; }
 
-/* The galley is the same paper as the sheet, so it goes violet too, and
-   whoever reads a dossier to the end finds a note under it. */
+[data-light="uv"] .uvg-bay {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--mm) * 2.2);
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
+  font: 700 calc(var(--mm) * 2.6) / 1 'IBM Plex Mono', var(--font-code), monospace;
+  letter-spacing: .2em;
+  color: rgb(127 152 255 / .9);
+  text-shadow: 0 0 .5em rgb(96 116 255 / .8);
+  animation: uvg-spray 700ms 260ms ease-out both;
+}
+[data-light="uv"] .uvg-corners {
+  display: block;
+  position: absolute;
+  inset: calc(var(--mm) * -1.6);
+  z-index: 2;
+  pointer-events: none;
+  --l: calc(var(--mm) * 4);
+  --t: calc(var(--mm) * .5);
+  --c: rgb(218 239 55 / .85);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 calc(var(--mm) * .8) rgb(218 239 55 / .7));
+  animation: uvg-spray 500ms 100ms ease-out both;
+}
+/* The ones under repair: tape across and the crew's sign above. */
+[data-light="uv"] .uvg-tape {
+  display: block;
+  position: absolute;
+  left: calc(var(--mm) * -5);
+  right: calc(var(--mm) * -5);
+  top: 46%;
+  height: calc(var(--mm) * 4);
+  z-index: 3;
+  pointer-events: none;
+  rotate: -8deg;
+  opacity: .78;
+  background: repeating-linear-gradient(-45deg, var(--ink-lime) 0 calc(var(--mm) * 2.4), var(--ink-navy) 0 calc(var(--mm) * 4.8));
+  box-shadow: 0 0 calc(var(--mm) * 2) rgb(218 239 55 / .5);
+  animation: uvg-spray 500ms 420ms ease-out both;
+}
+[data-light="uv"] .uvg-works {
+  display: block;
+  position: absolute;
+  right: 0;
+  top: calc(var(--mm) * -12);
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: calc(var(--mm) * .8) calc(var(--mm) * 1.4);
+  border: calc(var(--mm) * .4) solid var(--ink-lime);
+  background: rgb(23 41 89 / .85);
+  font: 700 calc(var(--mm) * 2.6) / 1 'IBM Plex Mono', var(--font-code), monospace;
+  letter-spacing: .18em;
+  color: var(--ink-lime);
+  rotate: 3deg;
+  animation: uvg-spray 500ms 520ms ease-out both;
+}
+[data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) :is(.uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works) { display: none; }
+
+/* --------------------------------------------------------- the galley */
+/* The galley is the same paper as the sheet, so it goes violet too; the
+   crew stamps it, and whoever reads a dossier to the end finds a note. */
 .hg-uv-note { display: none; }
 [data-light="uv"] .hg-paper { --paper: #bdc8f3; }
+[data-light="uv"] .hg-head { position: relative; }
+[data-light="uv"] .hg-head::after {
+  content: "LEÍDO DE NOCHE";
+  position: absolute;
+  right: 0;
+  top: 2px;
+  pointer-events: none;
+  padding: 4px 8px;
+  border: 2px solid var(--ink-lime);
+  border-radius: 3px;
+  rotate: 7deg;
+  font: 700 11px / 1 'IBM Plex Mono', var(--font-code), monospace;
+  letter-spacing: .22em;
+  color: var(--ink-lime);
+  background: rgb(23 41 89 / .82);
+  box-shadow: 0 0 10px rgb(218 239 55 / .45);
+  animation: uvg-spray 600ms 200ms ease-out both;
+}
+[data-light="uv"] .hg-proof:lang(en) .hg-head::after { content: "READ AFTER DARK"; }
 [data-light="uv"] .hg-uv-note {
   display: block;
   margin: 30px 0 0;
@@ -141,7 +297,26 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* A tube striking: two false starts, then on. */
+@keyframes uvg-strike {
+  0% { opacity: 0; }
+  18% { opacity: .8; }
+  26% { opacity: .1; }
+  44% { opacity: 1; }
+  52% { opacity: .3; }
+  64%, 100% { opacity: 1; }
+}
+/* Now and then the sign buzzes. */
+@keyframes uvg-buzz {
+  0%, 91%, 93%, 95%, 100% { opacity: 1; }
+  92%, 94% { opacity: .35; }
+}
+@keyframes uvg-spin { to { rotate: 360deg; } }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-light="uv"] :is(.uvg, .uvg-object, .hf-face p[data-uv-ink], .hg-uv-note) { animation: none; }
+  [data-light="uv"] :is(.uvg [data-uvg-box], .uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works,
+    .hf-face p[data-uv-ink], .hg-uv-note, .hg-head, .hf-record-disc) { animation: none; }
+  .hoja-app[data-light="uv"]::before, .hoja-app[data-light="uv"]::after,
+  [data-light="uv"] .hg-head::after { animation: none; }
 }
+
