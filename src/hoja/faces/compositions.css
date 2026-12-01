@@ -455,6 +455,12 @@
   border: solid var(--ink-navy); border-width: 0 var(--hf-hair) var(--hf-hair) 0;
 }
 .hf-cabinet li:nth-child(n + 4) { grid-column: span 3; background: var(--tint-paper-soft); }
+/* The whole cell is the way in: its title's hit area covers it, and the
+   cell turns lime under the pointer. */
+.hf-cabinet li { position: relative; transition: background-color 140ms; }
+.hf-cabinet li .hf-read-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.hf-cabinet li .hf-read-title:is(:hover, :focus-visible) { background: none; }
+.hf-cabinet li:has(.hf-read-title:is(:hover, :focus-visible)) { background: var(--ink-lime); }
 .hf-cabinet-glyph { display: flex; align-items: center; color: var(--ink-blue); margin-bottom: calc(var(--hf-b) / 2); }
 .hf-cabinet-glyph svg { width: calc(3.5 * var(--hf-b)); height: calc(3.5 * var(--hf-b)); }
 
