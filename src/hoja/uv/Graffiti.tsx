@@ -42,7 +42,7 @@ function stream(text: string) {
 
 /** How each hand sits: its scale against the nominal size, its average glyph
  *  width in ems (to place drips), and how unsteady the letters are. */
-const HANDS: Record<Hand, { scale: number; width: number; wobble: number; lift: number }> = {
+export const HANDS: Record<Hand, { scale: number; width: number; wobble: number; lift: number }> = {
   stencil: { scale: 1.12, width: 0.62, wobble: 0, lift: 0 },
   sign: { scale: 1, width: 0.58, wobble: 2, lift: 0.02 },
   hand: { scale: 1.32, width: 0.4, wobble: 7, lift: 0.07 },

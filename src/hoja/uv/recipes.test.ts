@@ -4,13 +4,14 @@ import { LANGS } from '../i18n';
 import { RECTO_FACES } from '../sheet/ids';
 import { POSTER } from '../poster/plateGeometry';
 import { CALLOUTS } from '../poster/landscape';
+import { boxOverlap, fixedBounds } from './bounds';
 import { DOODLES } from './doodles';
 import { fixedPoints, onBox, resolve, targetsOf, type Piece } from './kinds';
 import { FACE_GRAFFITI, GALLEY_NOTE, GALLEY_STAMP_NOTE, NOTE_FACES, NOTE_SPOTS } from './recipes';
 import { POSTER_GRAFFITI } from './poster';
 import { OBJECT_TAGS, OBJECT_WORKS } from './table';
 
-const FACE = { w: 210, h: 297 };
+const FACE = { w: 210.25, h: 297.25 };
 const all = (): Piece[] => [...Object.values(FACE_GRAFFITI).flat(), ...POSTER_GRAFFITI];
 
 describe('UV graffiti', () => {
@@ -120,6 +121,85 @@ describe('UV graffiti', () => {
       expect(spot!.x).toBeGreaterThanOrEqual(10);
       expect(spot!.x + spot!.w).toBeLessThanOrEqual(200);
       expect(spot!.y).toBeGreaterThanOrEqual(26);
+    }
+  });
+
+  it('keeps every fixed mark bounding box (including text & drips) strictly inside its paper', () => {
+    const checkPaper = (box: { w: number; h: number }, pieces: readonly Piece[], pad: number) => {
+      for (const lang of LANGS) {
+        for (const piece of pieces) {
+          if (piece.kind === 'route' && piece.id.endsWith('-bay-frame')) continue;
+          const rect = fixedBounds(piece, lang);
+          if (!rect) continue;
+          expect(rect.x, `${piece.id} (${lang}) left=${rect.x.toFixed(1)}`).toBeGreaterThanOrEqual(pad);
+          expect(rect.y, `${piece.id} (${lang}) top=${rect.y.toFixed(1)}`).toBeGreaterThanOrEqual(pad);
+          expect(rect.r, `${piece.id} (${lang}) right=${rect.r.toFixed(1)}`).toBeLessThanOrEqual(box.w - pad);
+          expect(rect.b, `${piece.id} (${lang}) bottom=${rect.b.toFixed(1)}`).toBeLessThanOrEqual(box.h - pad);
+        }
+      }
+    };
+    for (const pieces of Object.values(FACE_GRAFFITI)) checkPaper(FACE, pieces, 0.5);
+    checkPaper(POSTER, POSTER_GRAFFITI, 2);
+  });
+
+  it('prevents fixed tags and doodles from colliding with each other', () => {
+    const checkCollisions = (pieces: readonly Piece[], tol: number) => {
+      for (const lang of LANGS) {
+        const placed = pieces
+          .filter((piece) => piece.kind === 'tag' || piece.kind === 'doodle')
+          .flatMap((piece) => {
+            const rect = fixedBounds(piece, lang);
+            return rect ? [{ piece, rect }] : [];
+          });
+        for (let i = 0; i < placed.length; i++) {
+          for (let j = i + 1; j < placed.length; j++) {
+            const { ox, oy } = boxOverlap(placed[i].rect, placed[j].rect);
+            const hits = ox > tol && oy > tol;
+            expect(hits, `${placed[i].piece.id} <-> ${placed[j].piece.id} (${lang}) overlap ${ox.toFixed(1)}×${oy.toFixed(1)}mm`).toBe(false);
+          }
+        }
+      }
+    };
+    for (const pieces of Object.values(FACE_GRAFFITI)) checkCollisions(pieces, 2);
+    checkCollisions(POSTER_GRAFFITI, 3);
+  });
+
+  it('keeps every poster card joke anchored inside a pinned card', () => {
+    const pinned = new Set(CALLOUTS.map(({ n }) => n));
+    for (const piece of POSTER_GRAFFITI) {
+      const match = piece.id.match(/^p-card-(\d+)-/);
+      if (!match) continue;
+      expect(pinned.has(Number(match[1])), `orphaned card joke ${piece.id}`).toBe(true);
+      if (piece.kind === 'gag') {
+        for (const spot of piece.spots) {
+          expect(spot.x, piece.id).toBeGreaterThanOrEqual(0.15);
+          expect(spot.x, piece.id).toBeLessThanOrEqual(0.85);
+          expect(spot.y, piece.id).toBeGreaterThanOrEqual(0.15);
+          expect(spot.y, piece.id).toBeLessThanOrEqual(0.85);
+          expect(spot.s, piece.id).toBeLessThanOrEqual(0.75);
+        }
+      }
+      if ((piece.kind === 'tag' || piece.kind === 'doodle') && 'on' in piece.at) {
+        const x = piece.at.x ?? 0.5;
+        const y = piece.at.y ?? 0.5;
+        expect(x, piece.id).toBeGreaterThanOrEqual(0.04);
+        expect(x, piece.id).toBeLessThanOrEqual(0.96);
+        expect(y, piece.id).toBeGreaterThanOrEqual(0.15);
+        expect(y, piece.id).toBeLessThanOrEqual(0.92);
+      }
+    }
+  });
+
+  it('keeps table object tags short enough to stay clear of neighbors', () => {
+    for (const [kind, text] of Object.entries(OBJECT_TAGS)) {
+      for (const lang of LANGS) {
+        expect([...text[lang]].length, `${kind} (${lang})`).toBeLessThanOrEqual(22);
+      }
+    }
+    for (const [kind, text] of Object.entries(OBJECT_WORKS)) {
+      for (const lang of LANGS) {
+        expect([...text[lang]].length, `${kind} works (${lang})`).toBeLessThanOrEqual(22);
+      }
     }
   });
 });
