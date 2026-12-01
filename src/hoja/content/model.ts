@@ -43,7 +43,10 @@ export const boardPhotos = (lang: Lang) => polaroids.map((photo) => ({
   ...photo, caption: tx(photo.caption, lang), hint: tx(photo.hint, lang), placeholder: tx(photo.placeholder, lang),
 }));
 
-export const publishedEntries = snapshotEntries.filter(({ status }) => status === 'published');
+/** Dossiers the sheet does not open. D4 is only the ways to reach him; its
+ *  dossier repeats them, so it stays on the board and off the sheet. */
+const OFF_SHEET = new Set(['contact']);
+export const publishedEntries = snapshotEntries.filter(({ status, slug }) => status === 'published' && !OFF_SHEET.has(slug));
 const entriesBySlug = new Map(publishedEntries.map((entry) => [entry.slug, entry]));
 const cardsById = new Map(cards.map((card) => [card.id, card]));
 export const entryBySlug = (slug: string) => entriesBySlug.get(slug);
