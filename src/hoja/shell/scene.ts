@@ -59,10 +59,8 @@ type Turnover = {
   repinned: boolean;
 };
 
-/** The loupe aims at this scale (px per mm), enough to read an object's labels. */
-const LOUPE_PX_PER_MM = 4.5;
-const LOUPE_MARGIN = 16;
-const LOUPE_TOP = 72;
+/** Room kept above the whole table for the row of tools (poster, loupe). */
+const TOOLS_TOP = 76;
 
 const CAMERA_AXES = ['x', 'y', 'z', 'logScale', 'pitch', 'lean'] as const;
 const TURNOVER_DURATION = 1.58;
@@ -163,9 +161,8 @@ export class Scene {
   private readingInset = 0;
   /** The verso blown up to the whole window: no chrome, no objects around it. */
   private immersive = false;
-  /** The loupe on the whole table: the object under the pointer grows in place. */
-  private loupe = false;
-  private magnified: string | undefined;
+  /** While the loupe is out, objects draw their canvases this much finer. */
+  private lensPower = 1;
   private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** The object brought close on /mesa/<kind>, and the room its card takes. */
   private exhibit: string | undefined;
@@ -365,16 +362,10 @@ export class Scene {
     this.wake();
   }
 
-  setLoupe(on: boolean) {
-    if (this.loupe === on) return;
-    this.loupe = on;
-    this.magnify(undefined);
-  }
-
-  private magnify(kind: string | undefined) {
-    const next = this.loupe ? kind : undefined;
-    if (this.magnified === next) return;
-    this.magnified = next;
+  /** The loupe shows the desk enlarged; objects render finer to match it. */
+  setLensPower(power: number) {
+    if (this.lensPower === power) return;
+    this.lensPower = power;
     this.objectFramePending = true;
     this.wake();
   }
@@ -460,11 +451,16 @@ export class Scene {
     const guide = this.turnoverCamera;
     guide.resize(this.camera.viewport);
     this.frameAround(TURNOVER_SWEEP, { margin: 20 }, 0, guide);
-    const wide = cameraPose(guide, true);
+    const sweepPose = cameraPose(guide, true);
     this.frameCamera(guide, true);
     const destination = cameraPose(guide, true);
     const recto = turnover.toVerso ? turnover.from : destination;
     const verso = turnover.toVerso ? destination : turnover.from;
+    // When one end already shows the whole table it has room for the turn:
+    // pull out only that far, so the zoom never overshoots and comes back.
+    const scaleAt = CAMERA_AXES.indexOf('logScale');
+    const widest = recto.axes[scaleAt] <= verso.axes[scaleAt] ? recto : verso;
+    const wide = widest.axes[scaleAt] < sweepPose.axes[scaleAt] + 0.1 ? widest : sweepPose;
     const elapsed = clamp(turnover.elapsed / TURNOVER_DURATION);
     const t = turnover.toVerso ? elapsed : 1 - elapsed;
     const pullOut = ease(t / 0.52);
@@ -516,6 +512,8 @@ export class Scene {
     // of the poster, or, in the full view, the poster alone.
     const back = this.route.kind === 'table' || this.route.kind === 'verso';
     const tabletop = back && !this.immersive && (!this.ending || this.ending === 'pull');
+    // The whole front, open, stands among its objects: two columns a side.
+    const openFront = this.route.kind === 'recto' && !this.ending;
     const above = arc ? Math.sin(arc.angle) : 0;
     const face = this.route.kind === 'face' && cellOf(this.route.face).side === 'recto' && !this.ending
       ? faceRect(this.route.face) : undefined;
@@ -526,21 +524,22 @@ export class Scene {
       : arc ? aheadOf(current, swept, arc.kind === 'turn' ? 1 : 0.85) : current;
     // A face is the subject: while the paper is still unfolding towards it,
     // keep the moving flap and the face in the same shot.
-    const frame = tabletop ? this.positions.frames.landscape : face ? (arc ? union(face, sweep) : face) : sweep;
+    const frame = tabletop ? this.positions.frames.landscape : openFront ? this.positions.frames.portrait
+      : face ? (arc ? union(face, sweep) : face) : sweep;
     this.frameAround(frame, {
       height: arc ? height * 0.58 : height / 2,
-      margin: tabletop ? 14 : face && !arc ? 18 : this.route.kind === 'packet' && !arc ? 32 : toPoster ? (this.immersive ? 2 : 14) : 16 + 26 * above,
+      margin: tabletop || openFront ? 14 : face && !arc ? 18 : this.route.kind === 'packet' && !arc ? 32 : toPoster ? (this.immersive ? 2 : 14) : 16 + 26 * above,
       zoom: 3.6,
       pitch: arc ? (toPoster ? 0.08 : 0.19) * above : 0,
       lean: arc ? (toPoster ? -0.10 : arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
-    }, this.readingInset, camera);
+    }, this.readingInset, camera, tabletop || openFront ? TOOLS_TOP : 0);
   }
 
   /** Frame `subject`, then step clear of any corner cluster it would run
    *  under. Corners only cost room when the subject actually reaches them. */
-  private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0, camera = this.camera) {
+  private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0, camera = this.camera, top = 0) {
     const base = this.immersive ? { top: 12, right: 12, bottom: 12, left: 12 } : this.baseInsets;
-    const insets = { ...base, right: right ? Math.max(base.right, right) : base.right };
+    const insets = { ...base, top: Math.max(base.top, top), right: right ? Math.max(base.right, right) : base.right };
     camera.insets = insets;
     camera.frame(subject, options);
     const corners = this.immersive ? [] : this.desk?.corners ?? [];
@@ -727,7 +726,7 @@ export class Scene {
 
     const flying = clamp(this.lift.value);
     const zoom = Math.max(0.25, Math.ceil(this.camera.pxPerMm * 4) / 4);
-    const settle = (this.route.kind === 'table' || this.route.kind === 'verso') && !this.ending;
+    const settle = (this.route.kind === 'table' || this.route.kind === 'verso' || this.route.kind === 'recto') && !this.ending;
     // On a turnover, prepare newly framed instruments in small batches
     // while the table plane is still transparent.
     const preparingTable = this.turnover && this.turnover.elapsed >= 0.58;
@@ -790,10 +789,8 @@ export class Scene {
       // brought close; the tile itself is the keyboard's way in.
       const inner = el.firstElementChild as HTMLElement | null;
       const pickable = el.hasAttribute('data-pickable');
-      const lens = this.magnified === meta.kind && !this.exhibit && inView;
       if (inner && pickable) {
-        // Under the loupe an object is read and used where it lies.
-        const nextInert = this.exhibit !== meta.kind && !lens;
+        const nextInert = this.exhibit !== meta.kind;
         if (inner.inert !== nextInert) inner.inert = nextInert;
       }
       if (this.exhibit === meta.kind && el.tabIndex === 0) el.tabIndex = -1;
@@ -818,34 +815,8 @@ export class Scene {
       const covered = !raised && Boolean(sheetBox && overlaps(screen, sheetBox)) && desk.paper.visible.some((face) =>
         overlaps(screen, face.bounds) && area(intersection(winding(shape), face.polygon)) > 1e-6);
       const visible = !covered;
-      const active = visible && !document.hidden && (!moving || raised || lens);
-      // The loupe grows the object to a readable size, kept inside the stage,
-      // and slides it in from the edge when it would run out of the window.
-      let factor = 1;
-      if (lens) {
-        // Clear of the tools row at the top and of the dock at the bottom.
-        const top = desk.stage.y + LOUPE_TOP;
-        const bottom = (desk.dock ? Math.min(desk.dock.y, desk.stage.y + desk.stage.h) : desk.stage.y + desk.stage.h) - LOUPE_MARGIN;
-        const left = desk.stage.x + LOUPE_MARGIN;
-        const rightEdge = desk.stage.x + desk.stage.w - LOUPE_MARGIN;
-        const room = Math.min((rightEdge - left) / painted.w, (bottom - top) / painted.h);
-        factor = Math.max(1, Math.min(LOUPE_PX_PER_MM / this.camera.pxPerMm, room));
-        // The figure scales about its own centre, not about the caption under it.
-        const cx = screen.x + screen.w / 2;
-        const cy = screen.y + screen.h / 2;
-        const x0 = cx + (painted.x - cx) * factor;
-        const x1 = cx + (painted.x + painted.w - cx) * factor;
-        const y0 = cy + (painted.y - cy) * factor;
-        const y1 = cy + (painted.y + painted.h - cy) * factor;
-        const sx = x0 < left ? left - x0 : x1 > rightEdge ? rightEdge - x1 : 0;
-        const sy = y0 < top ? top - y0 : y1 > bottom ? bottom - y1 : 0;
-        const local = MM / Math.max(1e-6, Math.hypot(right.x - origin.x, right.y - origin.y));
-        el.style.setProperty('--loupe', factor.toFixed(3));
-        el.style.setProperty('--loupe-x', `${(sx * local).toFixed(1)}px`);
-        el.style.setProperty('--loupe-y', `${(sy * local).toFixed(1)}px`);
-      }
-      el.toggleAttribute('data-magnified', lens);
-      const pxPerMm = lens ? Math.ceil(zoom * factor * 4) / 4 : moving ? currentActivity.pxPerMm : zoom;
+      const active = visible && !document.hidden && (!moving || raised);
+      const pxPerMm = moving ? currentActivity.pxPerMm : Math.ceil(zoom * this.lensPower * 4) / 4;
       if (currentActivity.pxPerMm !== pxPerMm || !currentActivity.visible) {
         el.style.setProperty('--object-grab-scale', String(MM / this.camera.pxPerMm));
       }
@@ -984,9 +955,6 @@ export class Scene {
     const move = (event: PointerEvent) => {
       const point = at(event);
       this.pointer = point;
-      if (this.loupe && !gesture?.dragging) {
-        this.magnify((event.target as Element).closest<HTMLElement>('[data-table-object]')?.dataset.tableObject);
-      }
       this.wake();
       if (!gesture || event.pointerId !== gesture.pointer) return;
       const { start, kind, origin } = gesture;
@@ -1019,7 +987,7 @@ export class Scene {
       }
       this.wake();
     };
-    const leave = () => { this.pointer = undefined; this.magnify(undefined); this.wake(); };
+    const leave = () => { this.pointer = undefined; this.wake(); };
     const objectKey = (event: KeyboardEvent) => {
       const kind = (event.target as HTMLElement).closest<HTMLElement>('[data-object-grab]')?.dataset.objectGrab;
       if (!kind) return;

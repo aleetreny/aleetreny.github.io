@@ -12,6 +12,7 @@ import { ObjectLayer } from '../table/ObjectLayer';
 import { CvView } from './CvView';
 import { Exhibit } from './Exhibit';
 import { Locator } from './Locator';
+import { LENS_POWER, Loupe } from './loupe';
 import { Paper, type ArtProps } from './Paper';
 import { PhoneShell } from '../phone/PhoneShell';
 import { phoneStep, phoneStopIndex } from '../phone/tour';
@@ -200,10 +201,24 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   // The loupe exists only on the whole table: the back at rest, objects on
   // every side, nothing brought close, nothing being read.
   const [loupe, setLoupe] = useState(false);
-  const loupeReady = (route.kind === 'verso' || route.kind === 'table') && displayed && !exhibit && !zoomed && !phone;
+  const loupeReady = (route.kind === 'verso' || route.kind === 'table' || route.kind === 'recto')
+    && displayed && !exhibit && !zoomed && !phone;
   if (loupe && !loupeReady) setLoupe(false);
   const magnifying = loupe && loupeReady;
-  useLayoutEffect(() => { scene.setLoupe(magnifying); }, [scene, magnifying]);
+  const lensRef = useRef<HTMLDivElement>(null);
+  const lensViewRef = useRef<HTMLDivElement>(null);
+  const lensStageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const lens = lensRef.current;
+    const lensView = lensViewRef.current;
+    const lensStage = lensStageRef.current;
+    const desk = lens?.closest('.hoja-app')?.querySelector<HTMLElement>('.hoja-desk');
+    if (!magnifying || !lens || !lensView || !lensStage || !desk) return;
+    scene.setLensPower(LENS_POWER);
+    const glass = new Loupe(desk, lens, lensView, lensStage);
+    glass.start();
+    return () => { glass.stop(); scene.setLensPower(1); };
+  }, [magnifying, ready, lang, light, scene]);
   useEffect(() => {
     const zoom = () => setImmersive(true);
     window.addEventListener('hoja-poster-zoom', zoom);
@@ -576,20 +591,23 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
-      {((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone && <div className="hoja-back-tools">
-        <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
+      {(((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone || loupeReady) && <div className="hoja-back-tools">
+        {((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
           title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
           <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}
-        </button>
+        </button>}
         {loupeReady && <button type="button" className="hoja-loupe" aria-pressed={magnifying} onClick={() => setLoupe(!magnifying)}
-          aria-label={es ? 'Lupa: agranda el objeto bajo el puntero' : 'Loupe: enlarges the object under the pointer'}
-          title={magnifying ? (es ? 'Quitar la lupa (Esc)' : 'Put the loupe away (Esc)') : (es ? 'Lupa: pasa por encima de un objeto para verlo grande' : 'Loupe: pass over an object to see it large')}>
+          aria-label={es ? 'Lupa: amplía lo que hay bajo el puntero' : 'Loupe: magnifies whatever is under the pointer'}
+          title={magnifying ? (es ? 'Quitar la lupa (Esc)' : 'Put the loupe away (Esc)') : (es ? 'Lupa: pásala por encima de lo que quieras ver grande' : 'Loupe: pass it over whatever you want to see large')}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="10" cy="10" r="6.5" /><path d="M15 15l6 6" />
           </svg>
           {es ? 'Lupa' : 'Loupe'}
         </button>}
       </div>}
+      <div ref={lensRef} className="hoja-lens" hidden aria-hidden="true">
+        <div className="hoja-lens-clip"><div ref={lensViewRef} className="hoja-lens-view"><div ref={lensStageRef} className="hoja-lens-stage" /></div></div>
+      </div>
       {zoomed && !galley && <button type="button" className="hoja-immersive-exit" onClick={() => setImmersive(false)}
         aria-label={es ? 'Salir de la vista ampliada' : 'Leave the full view'}>
         {es ? 'Salir' : 'Exit'} <span aria-hidden="true">✕</span>
