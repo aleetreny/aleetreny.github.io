@@ -36,23 +36,8 @@
 .hp-crop > *, .hp-sheet > * { position: absolute; }
 
 .hp-title { display: grid; align-content: start; }
-.hp-kicker { font: 500 calc(11 * var(--mm)) / 1 var(--font-code); letter-spacing: .04em; color: var(--ink-blue); text-transform: uppercase; }
-.hp-title h1 {
-  margin-top: calc(4 * var(--mm));
-  font: 700 calc(104 * var(--mm)) / .86 var(--font-display);
-  letter-spacing: -.03em;
-}
-.hp-subtitle { margin-top: calc(8 * var(--mm)); font: 600 calc(17 * var(--mm)) / 1.1 var(--font-text); color: var(--ink-navy); }
-
-.hp-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.25fr;
-  border-top: calc(1.4 * var(--mm)) solid var(--ink-navy);
-}
-.hp-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: calc(6 * var(--mm)) calc(6 * var(--mm)) 0 0; }
-.hp-stats > div + div { padding-left: calc(8 * var(--mm)); border-left: calc(.5 * var(--mm)) solid var(--tint-field-line); }
-.hp-stats dt { margin-top: calc(3 * var(--mm)); font: 600 calc(13 * var(--mm)) / 1 var(--font-text); color: var(--tint-muted); }
-.hp-stats dd { font: 700 calc(78 * var(--mm)) / .9 var(--font-display); letter-spacing: -.03em; color: var(--ink-blue); white-space: nowrap; }
+.hp-title h1 { font: 700 calc(80 * var(--mm)) / .86 var(--font-display); letter-spacing: -.03em; }
+.hp-lede { margin-top: calc(7 * var(--mm)); font: 400 calc(8.2 * var(--mm)) / 1.32 var(--font-text); color: var(--ink-navy); }
 
 .hp-map-title, .hp-index h2 {
   display: flex;
@@ -60,7 +45,7 @@
   gap: calc(4 * var(--mm));
   font: 700 calc(19 * var(--mm)) / 1 var(--font-display);
 }
-.hp-map-title { z-index: 1; align-items: end; height: auto !important; pointer-events: none; }
+.hp-map-title { z-index: 1; align-items: end; height: auto !important; pointer-events: none; font-size: calc(11 * var(--mm)) !important; }
 .hp-map-title code, .hp-index h2 code { font: 500 calc(11 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
 
 /* Stamps: a disc for each, numbered nowhere, named on hover. */
@@ -93,36 +78,53 @@
 }
 .hp-mark:hover .hp-mark-label, .hp-mark:focus-visible .hp-mark-label { opacity: 1; scale: calc(1 / 1.35); transform-origin: left center; }
 
-/* The country index; hovering a country lights its stamps on both maps. */
-/* The latest trips: one row of photographs, each opening its stamp. */
-.hp-recent { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(6 * var(--mm)); border-top: calc(1.4 * var(--mm)) solid var(--ink-navy); padding-top: calc(6 * var(--mm)); }
-.hp-recent h2 { display: flex; gap: calc(3 * var(--mm)); align-items: baseline; font: 700 calc(19 * var(--mm)) / 1 var(--font-display); }
-.hp-recent h2 code { font: 500 calc(11 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
-.hp-recent ol { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(8 * var(--mm)); min-height: 0; }
-.hp-recent li { min-width: 0; min-height: 0; }
-.hp-crop .hp-recent button, .hp-sheet .hp-recent button { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: calc(2.5 * var(--mm)); width: 100%; height: 100%; min-width: 0; text-align: left; }
-.hp-recent img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--tint-paper-soft); }
-.hp-recent button:is(:hover, :focus-visible) img { outline: calc(1.2 * var(--mm)) solid var(--ink-lime); }
-.hp-recent button > span { min-width: 0; display: flex; justify-content: space-between; gap: calc(2 * var(--mm)); font: 500 calc(9.5 * var(--mm)) / 1.1 var(--font-text); }
-.hp-recent button > span > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hp-recent button code { flex: none; font: 500 calc(9 * var(--mm)) / 1.1 var(--font-code); color: var(--ink-blue); }
-.hp-index { display: grid; grid-template-rows: auto 1fr; gap: calc(7 * var(--mm)); border-top: calc(1.4 * var(--mm)) solid var(--ink-navy); padding-top: calc(6 * var(--mm)); }
-.hp-index-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(10 * var(--mm)); }
-.hp-index ol { list-style: none; display: grid; align-content: start; }
-.hp-index li { border-bottom: calc(.35 * var(--mm)) solid var(--tint-field-line); }
-.hp-index li button {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: calc(3 * var(--mm));
-  width: 100%;
-  padding: calc(2.4 * var(--mm)) 0;
-  text-align: left;
+/* Memories pinned to the map: a print with a white border, his words under
+   it, a navy thread to the disc. */
+.hp-leaders { z-index: 1; overflow: visible; pointer-events: none; fill: none; }
+.hp-leaders path { stroke: var(--ink-navy); stroke-width: .5; }
+.hp-leaders circle { stroke: var(--ink-lime); stroke-width: 2; }
+.hp-crop .hp-callout, .hp-sheet .hp-callout {
+  z-index: 3; display: flex; flex-direction: column; align-items: stretch;
+  padding: calc(2 * var(--mm)); background: var(--paper); text-align: left;
+  box-shadow: 0 calc(.6 * var(--mm)) calc(1.2 * var(--mm)) #17295933, 0 calc(6 * var(--mm)) calc(14 * var(--mm)) calc(-6 * var(--mm)) #17295966;
+  transition: rotate 160ms, scale 160ms;
 }
-.hp-index li span { font: 600 calc(13.5 * var(--mm)) / 1 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hp-index li small { flex: none; font: 500 calc(9.5 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
-.hp-index li button:hover, .hp-index li button:focus-visible { background: var(--ink-lime); }
+.hp-callout img { display: block; align-self: center; object-fit: contain; background: var(--tint-paper-soft); }
+.hp-callout b { display: flex; justify-content: space-between; align-items: baseline; gap: calc(2 * var(--mm)); margin-top: calc(2 * var(--mm)); font: 700 calc(6.2 * var(--mm)) / 1.1 var(--font-display); }
+.hp-callout b span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hp-callout b code { flex: none; font: 500 calc(4.3 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
+.hp-callout i { margin-top: calc(1 * var(--mm)); font: italic 400 calc(4.6 * var(--mm)) / 1.25 var(--font-text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hp-callout:is(:hover, :focus-visible) { rotate: 0deg !important; scale: 1.04; outline: calc(1 * var(--mm)) solid var(--ink-lime); }
 
+/* The film: every photograph, oldest first, three rows of twenty. */
+.hp-film h2 { display: flex; gap: calc(4 * var(--mm)); align-items: baseline; font: 700 calc(14 * var(--mm)) / 1 var(--font-display); }
+.hp-film h2 code { font: 500 calc(6 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
+.hp-film ol {
+  position: absolute; left: 0; right: 0; bottom: 0; list-style: none;
+  background: var(--ink-navy);
+}
+.hp-film ol::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(2 * var(--mm)); height: calc(2.4 * var(--mm));
+  background: repeating-linear-gradient(90deg, #ffffff8c 0 calc(3 * var(--mm)), transparent calc(3 * var(--mm)) calc(8 * var(--mm)));
+}
+.hp-film li { position: absolute; }
+.hp-film li code { position: absolute; bottom: calc(100% + 1.4 * var(--mm)); left: 0; font: 500 calc(4 * var(--mm)) / 1 var(--font-code); color: var(--ink-lime); }
+.hp-crop .hp-film button, .hp-sheet .hp-film button { display: block; width: 100%; height: 100%; }
+.hp-film img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hp-film button:is(:hover, :focus-visible) img { outline: calc(1 * var(--mm)) solid var(--ink-lime); }
+
+/* The sixty in order, by year, in two columns. */
+.hp-index { display: grid; grid-template-rows: auto 1fr; gap: calc(5 * var(--mm)); }
+.hp-index h2 { font: 700 calc(11 * var(--mm)) / 1 var(--font-display); }
+.hp-index-columns { columns: 2; column-gap: calc(9 * var(--mm)); }
+.hp-index-columns > section + section { margin-top: calc(3 * var(--mm)); }
+.hp-index h3 { margin: 0; padding-bottom: calc(1 * var(--mm)); border-bottom: calc(.4 * var(--mm)) solid var(--ink-navy); font: 700 calc(9 * var(--mm)) / 1 var(--font-display); break-after: avoid; }
+.hp-index ol { list-style: none; margin: 0; padding: 0; }
+.hp-index li { border-bottom: calc(.3 * var(--mm)) solid var(--tint-paper-soft); break-inside: avoid; }
+.hp-index li button { display: flex; align-items: center; gap: calc(2.4 * var(--mm)); width: 100%; height: calc(10.4 * var(--mm)); text-align: left; }
+.hp-index li code { flex: none; width: calc(7 * var(--mm)); font: 500 calc(4 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
+.hp-index li span { min-width: 0; font: 400 calc(5.2 * var(--mm)) / 1 var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-index li button:is(:hover, :focus-visible) { background: var(--ink-lime); }
 
 /* Under the lamp the discs glow lime; a navy ring keeps each one legible. */
 /* The same paper as the recto under the lamp: the white goes violet. */

@@ -5,18 +5,18 @@ export type Box = { x: number; y: number; w: number; h: number };
 
 export const POSTER = { w: SHEET.h, h: SHEET.w } as const;
 const MARGIN = 28;
-const GUTTER = 32;
-const LEFT_W = 616;
-const RIGHT_X = MARGIN + LEFT_W + GUTTER;
+const EUROPE_W = 800;
+const RIGHT_X = MARGIN + EUROPE_W + 32;
 const RIGHT_W = POSTER.w - MARGIN - RIGHT_X;
 
+/** Europe takes most of the poster; a film of every photograph runs under it.
+ *  The right column holds the title, the world and the sixty in order. */
 export const boxes = {
-  title: { x: MARGIN, y: 26, w: LEFT_W, h: 140 },
-  europe: { x: MARGIN, y: 200, w: LEFT_W, h: 466 },
-  recent: { x: MARGIN, y: 690, w: LEFT_W, h: POSTER.h - 26 - 690 },
-  stats: { x: RIGHT_X, y: 26, w: RIGHT_W, h: 140 },
-  world: { x: RIGHT_X, y: 200, w: RIGHT_W, h: 222 },
-  index: { x: RIGHT_X, y: 446, w: RIGHT_W, h: POSTER.h - 26 - 446 },
+  europe: { x: MARGIN, y: 26, w: EUROPE_W, h: Math.round(EUROPE_W * 466 / 616 * 10) / 10 },
+  film: { x: MARGIN, y: 652, w: EUROPE_W, h: POSTER.h - 26 - 652 },
+  title: { x: RIGHT_X, y: 26, w: RIGHT_W, h: 144 },
+  world: { x: RIGHT_X, y: 200, w: RIGHT_W, h: Math.round(RIGHT_W * 222 / 485 * 10) / 10 },
+  index: { x: RIGHT_X, y: 368, w: RIGHT_W, h: POSTER.h - 26 - 368 },
 } satisfies Record<string, Box>;
 
 // Europe: Lambert conformal conic, standard parallels 40° and 64°, fitted

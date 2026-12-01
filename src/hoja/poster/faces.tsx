@@ -3,10 +3,10 @@ import type { FaceDef, FaceProps } from '../faces/types';
 import { tx, type Lang } from '../i18n';
 import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET, mm } from '../tokens';
-import { imageSource } from '../content/model';
+import { imageAspect, imageSource } from '../content/model';
 import {
-  boxes, countryIndex, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, recentStamps, stampMarks, years,
-  type Box, type PlaceMark,
+  boxes, CALLOUT, CALLOUTS, chapters, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks,
+  type Box, type PlaceMark, type StampMark,
 } from './landscape';
 import { preparePosterPlate } from './plate';
 import { PosterGraffiti } from '../uv/Graffiti';
@@ -39,32 +39,70 @@ function Mark({ mark, at, size, crop, lang, onRead, kind }: {
   </button>;
 }
 
+const placeName = (mark: StampMark, lang: Lang) => tx(mark.stamp.city, lang) || tx(mark.stamp.place, lang);
+const shortName = (mark: StampMark, lang: Lang) => placeName(mark, lang).split(/,| y | and /)[0].trim();
+
+/** A memory pinned to its place on the Europe map: the photograph, whole,
+ *  with what he said at the time, and a thread to the stamp's disc. */
+function Callout({ mark, x, y, crop, lang, onRead }: {
+  mark: StampMark; x: number; y: number; crop: Box; lang: Lang; onRead: Read;
+}) {
+  const aspect = imageAspect(mark.stamp.assetUrl);
+  const photo = { w: Math.min(CALLOUT.w - 4, CALLOUT.photo * aspect), h: Math.min(CALLOUT.photo, (CALLOUT.w - 4) / aspect) };
+  const card = { x: boxes.europe.x + x, y: boxes.europe.y + y, w: Math.max(photo.w + 4, 58), h: photo.h + 25 };
+  const tilt = ((mark.n * 37) % 5 - 2) * 0.6;
+  const note = tx(mark.stamp.note, lang).trim();
+  return <button type="button" className="hp-callout" style={{ ...place(card, crop), rotate: `${tilt}deg` }}
+    onClick={() => onRead(mark.slug)} aria-label={`${placeName(mark, lang)} · ${mark.stamp.year}`}>
+    <img alt="" src={imageSource(mark.stamp.assetUrl, 'small')} loading="lazy" decoding="async"
+      style={{ width: mm(photo.w), height: mm(photo.h) }} />
+    <b><span>{shortName(mark, lang)}</span><code>{mark.stamp.year}</code></b>
+    {note && <i>«{note}»</i>}
+  </button>;
+}
+
+/** The threads from each card to its disc, drawn under both. */
+function Leaders({ crop }: { crop: Box }) {
+  const lines = CALLOUTS.flatMap(({ n, x, y }) => {
+    const mark = stampMarks.find((m) => m.n === n);
+    if (!mark?.europe) return [];
+    const aspect = imageAspect(mark.stamp.assetUrl);
+    const w = Math.max(Math.min(CALLOUT.w - 4, CALLOUT.photo * aspect) + 4, 58);
+    const h = Math.min(CALLOUT.photo, (CALLOUT.w - 4) / aspect) + 25;
+    const left = boxes.europe.x + x;
+    const top = boxes.europe.y + y;
+    const to = mark.europe;
+    const from = { x: Math.max(left, Math.min(to.x, left + w)), y: Math.max(top, Math.min(to.y, top + h)) };
+    return [{ n, from, to }];
+  });
+  const box = boxes.europe;
+  if (!overlaps(box, crop)) return null;
+  return <svg className="hp-leaders" style={place(box, crop)} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} aria-hidden="true">
+    {lines.map(({ n, from, to }) => <g key={n}>
+      <path d={`M${from.x} ${from.y}L${to.x} ${to.y}`} />
+      <circle cx={to.x} cy={to.y} r={MARK.europe * .82} />
+    </g>)}
+  </svg>;
+}
+
 /** The whole poster in its own millimetres, or only what falls in `crop`. */
 export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }: { lang: Lang; onRead: Read; crop?: Box }) {
   const shows = (box: Box) => overlaps(box, crop);
-  const index = countryIndex(lang);
-  const countries = index.length;
-  const columns = 3;
-  const perColumn = Math.ceil(countries / columns);
+  const film = { cols: 20, gap: 1.6, pad: 6, top: 22 };
+  const frameW = (boxes.film.w - 2 * film.pad - (film.cols - 1) * film.gap) / film.cols;
+  const frameH = frameW * 0.75;
+  const rowStep = frameH + 11;
   return <>
     {shows(boxes.title) && <header className="hp-title" style={place(boxes.title, crop)}>
-      <p className="hp-kicker">{tx(posterText.kicker, lang)}</p>
       <h1>{tx(posterText.title, lang)}</h1>
-      <p className="hp-subtitle">{tx(posterText.subtitle, lang)}</p>
+      <p className="hp-lede">{tx(posterText.lede, lang)}</p>
     </header>}
 
-    {shows(boxes.stats) && <dl className="hp-stats" style={place(boxes.stats, crop)}>
-      <div><dt>{tx(posterText.stamps, lang)}</dt><dd>{stampMarks.length}</dd></div>
-      <div><dt>{tx(posterText.countries, lang)}</dt><dd>{countries}</dd></div>
-      <div><dt>{tx(posterText.years, lang)}</dt><dd>{years.replace(/^20(\d\d)–20(\d\d)$/, '’$1–’$2')}</dd></div>
-    </dl>}
+    {shows(boxes.world) && <h2 className="hp-map-title" style={place({ ...boxes.world, y: boxes.world.y - 22, h: 20 }, crop)}>
+      <span>{tx(posterText.world, lang)}</span>
+    </h2>}
 
-    {shows(boxes.europe) && <h2 className="hp-map-title" style={place({ ...boxes.europe, y: boxes.europe.y - 24, h: 22 }, crop)}>
-      <span>{tx(posterText.europe, lang)}</span><code>{placeMarks.filter(({ europe }) => europe).length}</code>
-    </h2>}
-    {shows(boxes.world) && <h2 className="hp-map-title" style={place({ ...boxes.world, y: boxes.world.y - 24, h: 22 }, crop)}>
-      <span>{tx(posterText.world, lang)}</span><code>{placeMarks.length}</code>
-    </h2>}
+    <Leaders crop={crop} />
 
     {placeMarks.map((mark) => <span key={mark.key} className="hp-mark-group">
       {mark.europe && shows(markBox(mark.europe, 40)) &&
@@ -73,15 +111,23 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
         <Mark mark={mark} at={mark.world} size={MARK.world} crop={crop} lang={lang} onRead={onRead} kind="world" />}
     </span>)}
 
-    {shows(boxes.recent) && <section className="hp-recent" style={place(boxes.recent, crop)}>
-      <h2>{tx(posterText.recent, lang)} <code>{recentStamps.length}</code></h2>
-      <ol>
-        {recentStamps.map(({ slug, stamp }) => {
-          const city = tx(stamp.city, lang) || tx(stamp.place, lang);
-          return <li key={slug}>
-            <button type="button" onClick={() => onRead(slug)} aria-label={`${city} · ${stamp.year}`}>
-              <img alt="" src={imageSource(stamp.assetUrl, 'small')} loading="lazy" decoding="async" />
-              <span><span>{city}</span><code>{stamp.year}</code></span>
+    {CALLOUTS.map(({ n, x, y }) => {
+      const mark = stampMarks.find((m) => m.n === n);
+      if (!mark || !shows({ x: boxes.europe.x + x, y: boxes.europe.y + y, w: CALLOUT.w, h: CALLOUT.photo + 25 })) return null;
+      return <Callout key={n} mark={mark} x={x} y={y} crop={crop} lang={lang} onRead={onRead} />;
+    })}
+
+    {shows(boxes.film) && <section className="hp-film" style={place(boxes.film, crop)}>
+      <h2>{tx(posterText.film, lang)} <code>{tx(posterText.filmNote, lang)}</code></h2>
+      <ol style={{ height: mm(boxes.film.h - film.top) }}>
+        {stampMarks.map((mark, i) => {
+          const row = Math.floor(i / film.cols);
+          const col = i % film.cols;
+          const opens = chapters.find(({ marks }) => marks[0] === mark);
+          return <li key={mark.slug} style={{ left: mm(film.pad + col * (frameW + film.gap)), top: mm(9 + row * rowStep), width: mm(frameW), height: mm(frameH) }}>
+            {opens && <code>{opens.year}</code>}
+            <button type="button" onClick={() => onRead(mark.slug)} aria-label={`${placeName(mark, lang)} · ${mark.stamp.year}`}>
+              <img alt="" src={imageSource(mark.stamp.assetUrl, 'small')} loading="lazy" decoding="async" />
             </button>
           </li>;
         })}
@@ -89,15 +135,16 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
     </section>}
 
     {shows(boxes.index) && <section className="hp-index" style={place(boxes.index, crop)}>
-      <h2>{tx(posterText.index, lang)} <code>{countries}</code></h2>
+      <h2>{tx(posterText.index, lang)}</h2>
       <div className="hp-index-columns">
-        {Array.from({ length: columns }, (_, c) => <ol key={c}>
-          {index.slice(c * perColumn, (c + 1) * perColumn).map((line) => <li key={line.name} data-country={line.code}>
-            <button type="button" onClick={() => onRead(line.slugs[0])}>
-              <span>{line.name}</span><small>{line.count > 1 ? `×${line.count} · ` : ''}{line.years}</small>
+        {chapters.map(({ year, marks }) => <section key={year}>
+          <h3>{year}</h3>
+          <ol>{marks.map((mark) => <li key={mark.slug}>
+            <button type="button" onClick={() => onRead(mark.slug)}>
+              <code>{String(mark.n).padStart(2, '0')}</code><span>{placeName(mark, lang)}</span>
             </button>
-          </li>)}
-        </ol>)}
+          </li>)}</ol>
+        </section>)}
       </div>
     </section>}
 

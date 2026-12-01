@@ -5,7 +5,7 @@ import { SHEET } from '../tokens';
 import { anchors, stamps } from './data';
 import { VERSO_FACE_DEFS } from './faces';
 import {
-  boxes, countryIndex, cropOf, europeProjection, MARK, overlaps, POSTER, POSTER_SLUGS, stampMarks,
+  boxes, CALLOUTS, chapters, cropOf, europeProjection, MARK, overlaps, POSTER, POSTER_SLUGS, stampMarks,
   worldProjection, type Box,
 } from './landscape';
 
@@ -69,11 +69,20 @@ describe('the landscape verso', () => {
     }
   });
 
-  it('lists every stamp once in the country index', () => {
-    for (const lang of ['es', 'en'] as const) {
-      expect(countryIndex(lang).reduce((sum, { count }) => sum + count, 0)).toBe(60);
-    }
+  it('lists every stamp once, oldest first, in the chapters', () => {
+    const listed = chapters.flatMap(({ marks }) => marks);
+    expect(listed).toHaveLength(60);
+    expect(listed.map(({ n }) => n)).toEqual(listed.map((_, i) => i + 1));
+    expect(chapters.map(({ year }) => year)).toEqual([...chapters.map(({ year }) => year)].sort());
     expect(new Set(POSTER_SLUGS).size).toBe(POSTER_SLUGS.length);
     expect(VERSO_FACE_DEFS.E1.entries).toEqual(POSTER_SLUGS);
+  });
+
+  it('pins each memory inside the Europe map to a European stamp', () => {
+    for (const { n, x, y } of CALLOUTS) {
+      const mark = stampMarks.find((m) => m.n === n);
+      expect(mark?.europe, `stamp ${n}`).toBeDefined();
+      expect(x >= 0 && y >= 0 && x <= boxes.europe.w - 30 && y <= boxes.europe.h - 60, `stamp ${n}`).toBe(true);
+    }
   });
 });

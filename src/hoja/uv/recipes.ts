@@ -11,7 +11,8 @@
 
 import { bi, type Bi } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
-import { europeProjection, worldProjection } from '../poster/plateGeometry';
+import { boxes, europeProjection, worldProjection } from '../poster/plateGeometry';
+import { CALLOUTS } from '../poster/landscape';
 import type { DoodleName } from './doodles';
 
 export type At = readonly [number, number];
@@ -278,6 +279,15 @@ const at = (projection: typeof europeProjection, lon: number, lat: number): At =
 };
 /** Málaga on the Europe map; the house sits out in the Atlantic, west of it. */
 const MALAGA = at(europeProjection, -4.42, 36.72);
+/** A memory card's top-left corner on the poster, by stamp number. */
+const card = (n: number): [number, number] => {
+  const pin = CALLOUTS.find((callout) => callout.n === n);
+  return pin ? [boxes.europe.x + pin.x, boxes.europe.y + pin.y] : [0, 0];
+};
+const NORTHERN_LIGHTS = card(58);
+const FJORDS = card(59);
+/** The film's last frame (stamp 60, Abu Dhabi): three rows of twenty. */
+const LAST_FRAME: [number, number] = [boxes.film.x + boxes.film.w - 46, boxes.film.y + boxes.film.h - 36];
 /** The southern ocean at the foot of the world map, below Africa. */
 const SOUTH = at(worldProjection, 40, -50);
 
@@ -289,14 +299,14 @@ export const POSTER_GRAFFITI: readonly Piece[] = [
     why: 'Home.' },
   { id: 'p-home-arrow', kind: 'arrow', from: [MALAGA[0] - 60, MALAGA[1] - 4], to: [MALAGA[0] - 6, MALAGA[1]], bend: -8,
     why: 'From the house to Málaga.' },
-  { id: 'p-togo', kind: 'tag', at: [914, 60], size: 14, rot: -9, font: 'scrawl', text: bi('faltan', 'to go:'),
-    why: '43 countries of 195.' },
-  { id: 'p-togo-n', kind: 'tag', at: [911, 100], size: 32, rot: -9, font: 'spray', drip: true, text: bi('152', '152'),
+  { id: 'p-togo', kind: 'tag', at: [boxes.world.x + 178, boxes.world.y + boxes.world.h + 20], size: 11, rot: -6, font: 'scrawl', text: bi('faltan', 'to go:'),
+    why: '43 countries of 195, under the world map.' },
+  { id: 'p-togo-n', kind: 'tag', at: [boxes.world.x + 222, boxes.world.y + boxes.world.h + 24], size: 22, rot: -6, font: 'spray', drip: true, text: bi('152', '152'),
     why: '195 − 43.' },
   { id: 'p-stamp', kind: 'doodle', doodle: 'stamp', at: [566, 88], w: 76, rot: -14,
     why: 'A neon passport stamp on a page of passport stamps.' },
-  { id: 'p-ufo', kind: 'doodle', doodle: 'ufo', at: [284, 744], w: 36, soft: true,
-    why: 'The northern-lights photograph (Helsinki, Rovaniemi): that is not an aurora.' },
+  { id: 'p-ufo', kind: 'doodle', doodle: 'ufo', at: [NORTHERN_LIGHTS[0] + 29, NORTHERN_LIGHTS[1] + 14], w: 22, soft: true,
+    why: 'The northern-lights photograph pinned over Lapland: that is not an aurora.' },
   { id: 'p-penguin', kind: 'doodle', doodle: 'penguin', at: [SOUTH[0] - 24, SOUTH[1] - 2], w: 20,
     why: 'Antarctica, the one continent without a stamp (and not even on the map).' },
   { id: 'p-penguin-tag', kind: 'tag', at: [SOUTH[0] - 8, SOUTH[1] + 6], size: 14, rot: -4, font: 'hand', text: bi('¿la Antártida?', 'Antarctica?'),
@@ -304,10 +314,10 @@ export const POSTER_GRAFFITI: readonly Piece[] = [
   { id: 'p-home-coords', kind: 'tag', at: [MALAGA[0] - 76, MALAGA[1] + 46], size: 6, anchor: 'middle', rot: -6, font: 'stencil',
     text: bi('36°43′N 4°25′W', '36°43′N 4°25′W'),
     why: 'Málaga’s coordinates, as the night crew would mark a bay.' },
-  { id: 'p-rain', kind: 'doodle', doodle: 'cloud', at: [204, 738], w: 26, soft: true,
-    why: 'Bergen, the rainiest city in Europe: a rain cloud over the fjord photograph.' },
-  { id: 'p-heat', kind: 'tag', at: [118, 734], size: 12, anchor: 'end', rot: -6, soft: true, font: 'hand', text: bi('45 °C', '45 °C'),
-    why: 'Abu Dhabi in the photograph: hot.' },
+  { id: 'p-rain', kind: 'doodle', doodle: 'cloud', at: [FJORDS[0] + 18, FJORDS[1] + 8], w: 20, soft: true,
+    why: 'Bergen, the rainiest city in Europe: a rain cloud over the pinned fjord photograph.' },
+  { id: 'p-heat', kind: 'tag', at: [LAST_FRAME[0] + 30, LAST_FRAME[1] - 1], size: 9, anchor: 'middle', rot: -6, soft: true, font: 'hand', text: bi('45 °C', '45 °C'),
+    why: 'Abu Dhabi, the last frame of the film: hot.' },
   { id: 'p-sign', kind: 'tag', at: [1160, 834], size: 22, anchor: 'end', font: 'tag', drip: true, text: bi('A·T', 'A·T'),
     why: 'The author’s tag on the poster.' },
 ];

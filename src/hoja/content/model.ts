@@ -131,6 +131,12 @@ type ImageVariants = { w: number; h: number; small?: string; large?: string };
 const images = imageManifest as Record<string, ImageVariants>;
 /** A local, resized copy of a stored image (scripts/hoja/images.mjs), or the
  *  original when none has been made yet. */
+/** Width over height of a stored image, so it can be shown whole. */
+export function imageAspect(url: string) {
+  const variants = images[url];
+  return variants?.w && variants?.h ? variants.w / variants.h : 4 / 3;
+}
+
 export function imageSource(url: string, size: 'small' | 'large' = 'small') {
   const variants = images[url];
   const path = variants?.[size] ?? variants?.large ?? variants?.small;

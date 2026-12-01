@@ -14,7 +14,7 @@
 import type { GeoProjection } from 'd3-geo';
 import { cellOf, type VersoFaceId } from '../sheet/ids';
 import { SHEET } from '../tokens';
-import { bi, tx, type Bi, type Lang } from '../i18n';
+import { bi, type Bi } from '../i18n';
 import { anchors, stamps, type LonLat } from './data';
 import { PLACES } from './places';
 
@@ -56,7 +56,7 @@ export const stampMarks: StampMark[] = byDate.flatMap((stamp, i) => {
   return [{ stamp, slug: `stamp:${stamp.id}`, n: i + 1, europe, world }];
 });
 
-export const MARK = { europe: 6.4, world: 4.2 };
+export const MARK = { europe: 6.4, world: 2.6 };
 
 /** One disc per place named on a stamp; a place visited on several trips is
  *  one disc that lists every year. */
@@ -93,42 +93,39 @@ export const placeMarks: PlaceMark[] = (() => {
   return [...marks.values()];
 })();
 
-export type CountryLine = { name: string; code: string; count: number; years: string; slugs: string[] };
-export function countryIndex(lang: Lang): CountryLine[] {
-  const groups = new Map<string, StampMark[]>();
-  for (const mark of stampMarks) {
-    const key = tx(mark.stamp.place, lang);
-    groups.set(key, [...(groups.get(key) ?? []), mark]);
-  }
-  return [...groups].map(([name, marks]) => {
-    const years = [...new Set(marks.map(({ stamp }) => stamp.year))].sort();
-    return {
-      name, code: marks[0].stamp.code, count: marks.length, slugs: marks.map(({ slug }) => slug),
-      years: years.length > 1 ? `${years[0]}–${years.at(-1)!.slice(2)}` : years[0],
-    };
-  }).sort((a, b) => a.name.localeCompare(b.name, lang));
-}
-
-/** The latest trips, newest first: one row of photographs under Europe. */
-export const RECENT = 6;
-export const recentStamps = stampMarks.filter(({ stamp }) => stamp.assetUrl).slice(-RECENT).reverse();
-
-export const years = (() => {
-  const all = stamps.map(({ year }) => year).sort();
-  return `${all[0]}–${all.at(-1)}`;
+/** Years in order, each with its stamps oldest first: the chapters. */
+export const chapters = (() => {
+  const byYear = new Map<string, StampMark[]>();
+  for (const mark of stampMarks) byYear.set(mark.stamp.year, [...(byYear.get(mark.stamp.year) ?? []), mark]);
+  return [...byYear].map(([year, marks]) => ({ year, marks }));
 })();
+
+/** Memories pinned to the Europe map, by stamp number (oldest is 1), at a
+ *  spot in open sea or empty land, in millimetres from the map's top-left
+ *  corner. The card's photograph is shown whole, at most `PHOTO` tall. */
+export const CALLOUT = { w: 84, photo: 58 };
+export const CALLOUTS: readonly { n: number; x: number; y: number }[] = [
+  { n: 35, x: 10, y: 12 },   // Iceland
+  { n: 59, x: 300, y: 10 },  // Bergen and the fjords
+  { n: 58, x: 600, y: 12 },  // Helsinki, Rovaniemi and Levi
+  { n: 39, x: 700, y: 168 }, // Georgia, in the empty east
+  { n: 9, x: 150, y: 175 },  // London
+  { n: 11, x: 120, y: 330 }, // Strasbourg and Colmar
+  { n: 13, x: 16, y: 452 },  // the Azores
+  { n: 1, x: 252, y: 500 },  // Sardinia
+  { n: 36, x: 700, y: 470 }, // Cyprus
+];
 
 export const POSTER_SLUGS = stampMarks.map(({ slug }) => slug);
 
 export const posterText = {
-  kicker: bi('Cara B · Reverso', 'Side B · Verso'),
   title: bi('Lo demás', 'The rest'),
-  subtitle: bi('Sellos de pasaporte', 'Passport stamps'),
-  europe: bi('Europa', 'Europe'),
+  lede: bi(
+    'Viajar es una manera preciosa de conocer tu versión más genuina: tanta experiencia rara aleja cualquier máscara. Y las fotos son justo la inmortalización de ese momento de transparencia; puedes llegar a conocer muy bien a una persona solo con esto :)',
+    'Travelling is a beautiful way to meet your most genuine self: so much strange experience strips away any mask. And the photos are exactly that moment of transparency, kept for good; you can get to know a person very well from these alone :)',
+  ),
   world: bi('El mundo', 'The world'),
-  index: bi('Países', 'Countries'),
-  recent: bi('Últimos viajes', 'Latest trips'),
-  stamps: bi('sellos', 'stamps'),
-  countries: bi('países', 'countries'),
-  years: bi('años', 'years'),
+  index: bi('Los 60, en orden', 'All 60, in order'),
+  film: bi('La película', 'The film'),
+  filmNote: bi('60 fotos, del primer sello al último', '60 photos, from the first stamp to the last'),
 } satisfies Record<string, Bi>;
