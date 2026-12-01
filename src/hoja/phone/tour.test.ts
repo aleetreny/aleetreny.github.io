@@ -3,11 +3,12 @@ import { pathOf, readRoute } from '../shell/routes';
 import { PHONE_RECTO_STOPS, PHONE_TOUR, PHONE_VERSO_STOPS, phoneStep, phoneStopIndex } from './tour';
 
 describe('phone tour', () => {
-  it('follows the exact 16-face unfolding tour order followed by the 2 verso screens', () => {
+  it('leads with work and studies, keeps the scholarships after the core, then the 2 verso screens', () => {
     expect(PHONE_RECTO_STOPS.map((stop) => stop.face)).toEqual([
-      'A1', 'B1', 'A2', 'B2', 'C1', 'D1', 'C2', 'D2',
-      'A3', 'B3', 'C3', 'D3', 'A4', 'B4', 'C4', 'D4',
+      'A1', 'B1', 'B2', 'C1', 'D1', 'D2', 'C2', 'A3',
+      'A2', 'B3', 'D3', 'A4', 'C3', 'B4', 'C4', 'D4',
     ]);
+    expect(new Set(PHONE_RECTO_STOPS.map((stop) => stop.face)).size).toBe(16);
     expect(PHONE_VERSO_STOPS.map((stop) => stop.path)).toEqual([
       '/reverso', '/reverso/mapa',
     ]);
@@ -26,8 +27,8 @@ describe('phone tour', () => {
     expect(phoneStopIndex(readRoute('/'))).toBe(0);
     expect(phoneStopIndex(readRoute('#/A1'))).toBe(0);
     expect(phoneStopIndex(readRoute('#/B1'))).toBe(1);
-    expect(phoneStopIndex(readRoute('#/A2'))).toBe(2);
-    expect(phoneStopIndex(readRoute('#/B2/siemens'))).toBe(3);
+    expect(phoneStopIndex(readRoute('#/A2'))).toBe(8);
+    expect(phoneStopIndex(readRoute('#/B2/siemens'))).toBe(2);
     expect(phoneStopIndex(readRoute('#/B3/diary'))).toBe(9);
     expect(phoneStopIndex(readRoute('#/D4'))).toBe(15);
     expect(phoneStopIndex(readRoute('#/reverso'))).toBe(16);

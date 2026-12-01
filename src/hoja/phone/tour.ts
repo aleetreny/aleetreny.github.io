@@ -23,9 +23,17 @@ export type PhoneVersoStop = {
 
 export type PhoneStop = PhoneRectoStop | PhoneVersoStop;
 
-/** The 16 front faces in exact unfolding tour order:
- *  A1, B1, A2, B2, C1, D1, C2, D2, A3, B3, C3, D3, A4, B4, C4, D4. */
-export const PHONE_RECTO_STOPS: readonly PhoneRectoStop[] = RECTO_PLATES.map((plate) => ({
+/** The 16 front faces in the order a reader on a phone should meet them.
+ *  The sheet's unfolding order puts the scholarships third; on a phone there
+ *  is no paper to unfold, so the tour leads with the CV's core (work, studies,
+ *  research, projects, lab), then the results (competitions, scholarships,
+ *  the company), then mobility and languages, and the personal side last. */
+export const PHONE_FACE_ORDER: readonly RectoFaceId[] = [
+  'A1', 'B1', 'B2', 'C1', 'D1', 'D2', 'C2', 'A3',
+  'A2', 'B3', 'D3', 'A4', 'C3', 'B4', 'C4', 'D4',
+];
+
+export const PHONE_RECTO_STOPS: readonly PhoneRectoStop[] = PHONE_FACE_ORDER.map((face) => RECTO_PLATES.find((plate) => plate.face === face)!).map((plate) => ({
   id: plate.face,
   group: 'recto',
   face: plate.face,
