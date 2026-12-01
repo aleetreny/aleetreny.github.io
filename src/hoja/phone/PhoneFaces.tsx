@@ -95,7 +95,7 @@ function PageHeader({
       <h1>{plateTitle}</h1>
       {card && (
         <div className="pm-face-intro">
-          {cardTitle && cardTitle.toLowerCase() !== plateTitle.toLowerCase() && <h2>{cardTitle}</h2>}
+          {cardTitle && !cardTitle.toLowerCase().startsWith(plateTitle.toLowerCase()) && <h2>{cardTitle}</h2>}
           {subtitle && <p>{subtitle}</p>}
         </div>
       )}
@@ -421,22 +421,22 @@ function studyPos(month: string, year: string) {
 function PhoneStudies({ entries, onRead, photo }: {
   entries: Entry[]; onRead: (slug: string) => void; photo: ReactNode;
 }) {
-  const ordered = [...entries].reverse();
   return (
     <>
       <div className="pm-year-legend" aria-hidden="true">
         <span>2020</span><span>2022</span><span>2024</span><span>2026</span><span>2027</span>
       </div>
       <ol className="pm-card-stack">
-        {ordered.map((entry, idx) => {
+        {entries.map((entry) => {
           const dates = tx(entry.source.metadata.when, 'en').match(/(\w{3}) (\d{4})\s*→\s*(\w{3}) (\d{4})/);
           const start = dates ? studyPos(dates[1], dates[2]) : 0;
           const span = dates ? Math.max(8, studyPos(dates[3], dates[4]) - start) : 25;
+          const current = entry.slug === 'ucl';
           return (
             <li key={entry.slug}>
               <button type="button" className="pm-entry-card" onClick={() => onRead(entry.slug)}>
                 <div className="pm-study-bar" aria-hidden="true">
-                  <span style={{ left: `${start}%`, width: `${span}%` }} data-current={idx === 0 ? '' : undefined} />
+                  <span style={{ left: `${start}%`, width: `${span}%` }} data-current={current ? '' : undefined} />
                 </div>
                 <div className="pm-entry-top">
                   <span className="pm-meta-line">{entry.when}</span>
@@ -893,10 +893,10 @@ function PhoneContact({ plate, lang }: { plate: Plate; lang: Lang }) {
         </div>
 
         {mail && (
-          <div className="pm-mail-row">
+          <div className="pm-mail-block">
             <a className="pm-envelope-mail" href={mail} rel="noreferrer">{mailText}</a>
             <button type="button" className="pm-copy-btn" onClick={copyMail}>
-              {copied ? tx(bi('¡Copiado!', 'Copied!'), lang) : tx(bi('Copiar', 'Copy'), lang)}
+              {copied ? tx(bi('¡Correo copiado!', 'Email copied!'), lang) : tx(bi('Copiar correo', 'Copy email'), lang)}
             </button>
           </div>
         )}
@@ -918,7 +918,7 @@ function PhoneContact({ plate, lang }: { plate: Plate; lang: Lang }) {
       <section className="pm-colophon">
         <h3>{tx(bi('Colofón', 'Colophon'), lang)}</h3>
         <dl>
-          <div><dt>{tx(bi('Papel', 'Paper'), lang)}</dt><dd><code>A0</code> · 1 m² · {SHEET.grammage} g/m²</dd></div>
+          <div><dt>{tx(bi('Papel', 'Paper'), lang)}</dt><dd><span><code>A0</code> · 1 m² · {SHEET.grammage} g/m²</span></dd></div>
           <div><dt>{tx(bi('Impresión', 'Print'), lang)}</dt><dd>{tx(bi('Tres tintas, dos caras', 'Three inks, two sides'), lang)}</dd></div>
           <div><dt>{tx(bi('Tipos', 'Type'), lang)}</dt><dd>Barlow / Barlow Condensed / JetBrains Mono</dd></div>
           <div>

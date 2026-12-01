@@ -84,7 +84,7 @@ export function phoneStopIndex(
 ): number {
   if (route.kind === 'packet' || route.kind === 'recto') return 0;
   if (route.kind === 'cv') return options.fallbackIndex ?? 0;
-  if (route.kind === 'table') return versoStopIndex(options.fallbackVerso);
+  if (route.kind === 'table') return versoStopIndex();
   if (route.kind === 'verso') return versoStopIndex(route.section);
   if (route.kind === 'spread') {
     const target = SPREAD_FACE[route.size];
