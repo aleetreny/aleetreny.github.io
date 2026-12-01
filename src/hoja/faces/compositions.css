@@ -455,12 +455,23 @@
   border: solid var(--ink-navy); border-width: 0 var(--hf-hair) var(--hf-hair) 0;
 }
 .hf-cabinet li:nth-child(n + 4) { grid-column: span 3; background: var(--tint-paper-soft); }
-/* B4 and C2 · The whole cell is the way in: its title's hit area covers it,
-   and the cell turns lime under the pointer. */
-:is(.hf-cabinet, .hf-specimen-grid) li { position: relative; transition: background-color 140ms; }
-:is(.hf-cabinet, .hf-specimen-grid) li .hf-read-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-:is(.hf-cabinet, .hf-specimen-grid) li .hf-read-title:is(:hover, :focus-visible) { background: none; }
-:is(.hf-cabinet, .hf-specimen-grid) li:has(.hf-read-title:is(:hover, :focus-visible)) { background: var(--ink-lime); }
+/* Every entry on every page · The whole box is the way in: its title's hit
+   area covers it, and the box turns lime under the pointer. Table rows light
+   their cells too, so a tinted cell cannot keep its own ground. */
+:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li,
+  .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-market article > [data-list-line]:first-child) { position: relative; }
+:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+  .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child),
+:is(.hf-parts, .hf-results, .hf-ledger) tbody tr > * { transition: background-color 140ms; }
+:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+  .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child)
+  .hf-read-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+  .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child)
+  .hf-read-title:is(:hover, :focus-visible) { background: none; }
+:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+  .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child):has(.hf-read-title:is(:hover, :focus-visible)),
+:is(.hf-parts, .hf-results, .hf-ledger) tbody tr:has(.hf-read-title:is(:hover, :focus-visible)) > * { background: var(--ink-lime); }
 .hf-cabinet-glyph { display: flex; align-items: center; color: var(--ink-blue); margin-bottom: calc(var(--hf-b) / 2); }
 .hf-cabinet-glyph svg { width: calc(3.5 * var(--hf-b)); height: calc(3.5 * var(--hf-b)); }
 
