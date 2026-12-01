@@ -168,6 +168,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const urlPath = useRef(path);
   const returnPath = useRef('/');
   const galleyWidth = Math.min(GALLEY_MAX, Math.round(width * 0.44));
+  const galleyPort = useCallback((el: HTMLDivElement | null) => scene.setGalleyPort(el), [scene]);
 
   const visit = useCallback((face: FaceId | undefined) => {
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
@@ -485,7 +486,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       </aside>
 
       {reading && selected && (
-        <div className="hoja-galley-port" style={{ '--galley-width': `${galleyWidth}px` } as CSSProperties}>
+        <div className="hoja-galley-port" ref={phone ? undefined : galleyPort} style={{ '--galley-width': `${galleyWidth}px` } as CSSProperties}>
           <Galley slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={readFrom} />
         </div>
       )}

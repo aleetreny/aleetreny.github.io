@@ -117,6 +117,8 @@ export class Scene {
   private phoneView: Rect | undefined;
   /** Right-hand share of the viewport held by the galley while reading. */
   private readingInset = 0;
+  private galleyPort: HTMLElement | null = null;
+  private galleyAnchor = '';
   private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** The object brought close on /mesa/<kind>, and the room its card takes. */
   private exhibit: string | undefined;
@@ -293,6 +295,27 @@ export class Scene {
   }
 
   /** The reading galley holds the right of the viewport; frame beside it. */
+  /** The reader is fed out of the page's right edge: publish where that edge
+   *  will settle on screen, so the strip can unfold from it. */
+  setGalleyPort(el: HTMLElement | null) {
+    this.galleyPort = el;
+    this.galleyAnchor = '';
+    this.wake();
+  }
+
+  private anchorGalley(face: Rect) {
+    const port = this.galleyPort;
+    if (!port) return;
+    const target = this.camera.projection(true);
+    const page = bounds(rectQuad(face).map((p) => target.project(vec(p.x, p.y))));
+    const value = `${Math.round(page.x + page.w)} ${Math.round(page.y)} ${Math.round(page.h)}`;
+    if (value === this.galleyAnchor) return;
+    this.galleyAnchor = value;
+    port.style.setProperty('--page-right', `${Math.round(page.x + page.w)}px`);
+    port.style.setProperty('--page-top', `${Math.round(page.y)}px`);
+    port.style.setProperty('--page-height', `${Math.round(page.h)}px`);
+  }
+
   setReadingInset(px: number) {
     if (this.readingInset === px) return;
     this.readingInset = px;
@@ -412,6 +435,7 @@ export class Scene {
       pitch: arc ? (toPoster ? 0.08 : 0.19) * above : 0,
       lean: arc ? (toPoster ? -0.10 : arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
     }, this.readingInset);
+    if (face && this.readingInset && !arc) this.anchorGalley(face);
   }
 
   /** Frame `subject`, then step clear of any corner cluster it would run
