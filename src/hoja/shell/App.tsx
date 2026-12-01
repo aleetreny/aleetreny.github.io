@@ -186,7 +186,8 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const galley = open ?? (phone ? null : kept);
   // The verso can be blown up to the whole window: no chrome, no objects.
   const [immersive, setImmersive] = useState(false);
-  const onVerso = route.kind === 'verso' || (route.kind === 'face' && cellOf(route.face).side === 'verso');
+  // The back of the sheet: the poster alone, the table around it, or a stamp being read.
+  const onVerso = route.kind === 'verso' || route.kind === 'table' || (route.kind === 'face' && cellOf(route.face).side === 'verso');
   if (immersive && !onVerso) setImmersive(false);
   const zoomed = immersive && onVerso && !phone;
   useLayoutEffect(() => { scene.setImmersive(zoomed); }, [scene, zoomed]);
@@ -449,9 +450,6 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           onClick={() => go('/cv')}>
           CV <small>PDF</small>
         </button>
-        <button type="button" className="hoja-control" aria-current={tablePath ? 'page' : undefined} onClick={() => go('/mesa')}>
-          {es ? 'Mesa' : 'Table'}
-        </button>
         <button type="button" className="hoja-control hoja-uv" aria-pressed={light === 'uv'}
           title={es ? 'Luz ultravioleta: tinta invisible' : 'Ultraviolet light: invisible ink'}
           aria-label={es ? 'Luz ultravioleta' : 'Ultraviolet light'}
@@ -516,7 +514,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
-      {onVerso && route.kind === 'verso' && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
+      {(route.kind === 'verso' || (tablePath && !exhibit)) && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
         title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
         <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}
       </button>}

@@ -401,11 +401,12 @@ export class Scene {
       });
       return;
     }
-    const tabletop = this.route.kind === 'table' && (!this.ending || this.ending === 'pull');
+    // In the full view the table is cleared: the camera frames the poster alone.
+    const tabletop = this.route.kind === 'table' && !this.immersive && (!this.ending || this.ending === 'pull');
     const above = arc ? Math.sin(arc.angle) : 0;
     const face = this.route.kind === 'face' && cellOf(this.route.face).side === 'recto' && !this.ending
       ? faceRect(this.route.face) : undefined;
-    const toPoster = this.route.kind === 'verso' && !this.ending;
+    const toPoster = (this.route.kind === 'verso' || (this.immersive && this.route.kind === 'table')) && !this.ending;
     const swept = arc ? union(this.sheet.sweptBounds, current) : current;
     const sweep = toPoster
       ? (arc?.kind === 'turn' ? LANDSCAPE : union(current, LANDSCAPE))
