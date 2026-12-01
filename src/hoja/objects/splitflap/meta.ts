@@ -10,8 +10,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Como los paneles de llegadas de los aeropuertos: unas paletas que giran letra a letra. Aquí solo anuncian una cosa: hola, en uno de casi cincuenta idiomas, al azar.',
-      en: 'Like the arrivals boards at airports: little flaps that turn letter by letter. This one only announces one thing: hello, in one of nearly fifty languages, at random.',
+      es: 'Como los paneles de llegadas de los aeropuertos: unas paletas que giran letra a letra. Aquí solo anuncian una cosa: hola, en uno de más de cien idiomas, al azar.',
+      en: 'Like the arrivals boards at airports: little flaps that turn letter by letter. This one only announces one thing: hello, in one of over a hundred languages, at random.',
     },
     how: {
       es: 'Empieza en español. Pulsa el panel o la tecla y girará hasta otro idioma al azar.',

@@ -13,6 +13,7 @@ import { bi, type Bi } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 import { boxes, europeProjection, worldProjection } from '../poster/plateGeometry';
 import { CALLOUTS } from '../poster/landscape';
+import { GREETINGS } from '../objects/splitflap/greetings';
 import type { DoodleName } from './doodles';
 
 export type At = readonly [number, number];
@@ -66,8 +67,8 @@ export const FACE_GRAFFITI: Record<RectoFaceId, readonly Piece[]> = {
       why: 'Points off the page at the UV switch lying left of the cover.' },
     { id: 'a1-switch-arrow', kind: 'arrow', from: [11, 120], to: [1, 113], bend: -3,
       why: 'Arrow to the UV switch.' },
-    { id: 'a1-press', kind: 'tag', at: [204, 141], size: 5, anchor: 'end', font: 'scrawl', text: bi('hola ×47 →', 'hello ×47 →'),
-      why: 'Points at the split-flap board right of the cover, which says hello in 47 languages.' },
+    { id: 'a1-press', kind: 'tag', at: [204, 141], size: 5, anchor: 'end', font: 'scrawl', text: bi(`hola ×${GREETINGS.length} →`, `hello ×${GREETINGS.length} →`),
+      why: 'Points at the split-flap board right of the cover, which says hello in every language it can spell.' },
     { id: 'a1-press-arrow', kind: 'arrow', from: [184, 132], to: [209, 124], bend: -4,
       why: 'Arrow to the do-not-press button.' },
     { id: 'a1-here', kind: 'tag', at: [12, 153], size: 4.6, font: 'hand', tone: 'hot', text: bi('estás aquí ↓', 'you are here ↓'),
