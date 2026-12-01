@@ -119,12 +119,14 @@ function PodcastSleeve({ card, spotify, photo, lang, onRead }: {
           <p className="hf-spotlight-blurb">{tx(card.blurb, lang)}</p>
         </div>
       </div>
-      <svg className="hf-wave" viewBox="-1 -3 175 26" preserveAspectRatio="none" aria-hidden="true" data-list-line>
-        <path d="M0 11H173" stroke={TINT.line} strokeWidth=".3" />
-        {WAVE.map((h, i) => <rect key={i} x={i * 2} y={11 - h / 2} width=".9" height={h} fill={i < PLAYHEAD ? INK.blue : TINT.blueSoft} />)}
-        <path d={`M${PLAYHEAD * 2 - .55} -1V22`} stroke={INK.navy} strokeWidth=".6" />
-        <circle cx={PLAYHEAD * 2 - .55} cy="-1" r="1.6" fill={INK.lime} stroke={INK.navy} strokeWidth=".4" />
-      </svg>
+      <div className="hf-wave" data-list-line style={{ '--playhead': `${((PLAYHEAD * 2 - .55 + 1) / 175) * 100}%` } as CSSProperties}>
+        <svg viewBox="-1 -3 175 26" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 11H173" stroke={TINT.line} strokeWidth=".3" />
+          {WAVE.map((h, i) => <rect key={i} x={i * 2} y={11 - h / 2} width=".9" height={h} fill={i < PLAYHEAD ? INK.blue : TINT.blueSoft} />)}
+        </svg>
+        {/* The playhead sits outside the stretched drawing, so its knob stays round. */}
+        <i className="hf-playhead" aria-hidden="true" />
+      </div>
       {listens && <dl className="hf-metrics hf-podcast-metrics" data-list-line>
         <div><dt>{tx(bi('escuchas por episodio', 'listens per episode'), lang)}</dt><dd>{listens.split('/')[0].trim()}</dd></div>
         <div><dt>{tx(bi('la nota de quienes lo escucharon', 'what listeners gave it'), lang)}</dt><dd className="hf-stars">{stars}</dd></div>

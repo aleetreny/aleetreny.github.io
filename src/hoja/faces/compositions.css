@@ -504,7 +504,17 @@
   white-space: pre-line; letter-spacing: -.015em;
 }
 .hf-sleeve .hf-spotlight-blurb { margin-top: var(--hf-b); font-size: var(--hf-pt-110); line-height: var(--hf-b); }
-.hf-wave { display: block; width: 100%; height: calc(3.5 * var(--hf-b)); margin-top: calc(2 * var(--hf-b)); overflow: visible; }
+.hf-wave { position: relative; height: calc(3.5 * var(--hf-b)); margin-top: calc(2 * var(--hf-b)); }
+.hf-wave svg { display: block; width: 100%; height: 100%; }
+.hf-playhead {
+  position: absolute; left: var(--playhead); top: calc(-.4 * var(--hf-b)); bottom: calc(-.1 * var(--hf-b));
+  width: calc(.45 * var(--mm)); margin-left: calc(-.225 * var(--mm)); background: var(--ink-navy);
+}
+.hf-playhead::before {
+  content: ""; position: absolute; left: 50%; top: 0;
+  width: calc(2.4 * var(--mm)); height: calc(2.4 * var(--mm)); transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--ink-lime); box-shadow: inset 0 0 0 calc(.3 * var(--mm)) var(--ink-navy);
+}
 .hf-podcast-metrics { margin-top: calc(2 * var(--hf-b)); }
 .hf-podcast-metrics > div { padding-left: 0; }
 .hf-podcast-metrics > div:nth-child(even) { padding-left: var(--hf-gutter); }
