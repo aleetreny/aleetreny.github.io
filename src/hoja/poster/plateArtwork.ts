@@ -1,6 +1,5 @@
 import { geoGraticule, geoPath, type GeoProjection } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
-import atlasUrl from 'world-atlas/countries-50m.json?url';
 import { INK } from '../tokens';
 import { boxes, europeProjection, POSTER, worldProjection, type Box } from './plateGeometry';
 
@@ -8,7 +7,7 @@ const rect = ({ x, y, w, h }: Box) => `x="${x}" y="${y}" width="${w}" height="${
 const LAND = '#e3e9f8';
 const SEA = '#ffffff';
 
-function map(projection: GeoProjection, box: Box, land: object, borders: object, step: number, detail: number) {
+function map(id: string, projection: GeoProjection, box: Box, land: object, borders: object, step: number, detail: number) {
   const path = geoPath(projection.precision(detail));
   const graticule = geoGraticule().step([step, step]).extentMinor([[-180, -80], [180, 85]]);
   const bordersPath = path(borders);
@@ -16,8 +15,9 @@ function map(projection: GeoProjection, box: Box, land: object, borders: object,
     <rect ${rect(box)} fill="${SEA}" />
     <path d="${path(graticule())}" fill="none" stroke="${INK.blue}" stroke-width=".35" opacity=".22" />
     <path d="${path(land)}" fill="${LAND}" stroke="${INK.navy}" stroke-width=".45" stroke-linejoin="round" />
-    <path d="${bordersPath}" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" />
-    <path d="${bordersPath}" fill="none" stroke="${INK.navy}" stroke-width=".3" opacity=".35" />
+    <defs><path id="${id}" d="${bordersPath}" /></defs>
+    <use href="#${id}" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" />
+    <use href="#${id}" fill="none" stroke="${INK.navy}" stroke-width=".3" opacity=".35" />
     <rect ${rect(box)} fill="none" stroke="${INK.navy}" stroke-width=".6" />`;
 }
 
@@ -31,18 +31,16 @@ function europeOnWorld() {
   return `<path d="${path({ type: 'Polygon', coordinates: [ring.reverse()] })}" fill="${INK.blue}" fill-opacity=".06" stroke="${INK.blue}" stroke-width=".8" stroke-dasharray="3 2" />`;
 }
 
-async function buildPlate() {
-  const response = await fetch(atlasUrl);
-  if (!response.ok) throw new Error('Poster atlas unavailable');
-  const atlas = await response.json() as { objects: { land: object; countries: object } };
+export type PosterAtlas = { objects: { land: object; countries: object } };
+
+/** The downloadable map artwork is generated offline from the same
+ *  projections that place stamps and the world explorer. */
+export function buildPosterSvg(atlas: PosterAtlas, density = 4) {
   const land = feature(atlas as never, atlas.objects.land as never);
   const borders = mesh(atlas as never, atlas.objects.countries as never, (a, b) => a !== b);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${POSTER.w} ${POSTER.h}" width="${POSTER.w * 4}" height="${POSTER.h * 4}">
-    ${map(europeProjection, boxes.europe, land, borders, 10, 0.4)}
-    ${map(worldProjection, boxes.world, land, borders, 30, 0.8)}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${POSTER.w} ${POSTER.h}" width="${POSTER.w * density}" height="${POSTER.h * density}">
+    ${map('europe-borders', europeProjection, boxes.europe, land, borders, 10, 0.4)}
+    ${map('world-borders', worldProjection, boxes.world, land, borders, 30, 0.8)}
     ${europeOnWorld()}
   </svg>`;
-  return svg;
 }
-
-void buildPlate().then((svg) => self.postMessage({ svg }), () => self.postMessage({ error: true }));

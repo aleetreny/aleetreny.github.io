@@ -7,6 +7,7 @@ import { clamp, Spring } from '../engine/spring';
 import type { Lang } from '../i18n';
 import { shadowOffset } from '../objects/kit/shadow';
 import type { RegisteredObject } from '../objects/registry';
+import { warmPosterPlates } from '../poster/warmPlates';
 import { cellOf, type FaceId } from '../sheet/ids';
 import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
 import { EXHIBIT } from '../table/exhibit';
@@ -256,6 +257,7 @@ export class Scene {
         objectOpacity: Number(this.desk?.objects.style.opacity || 1), repinned: false,
       } : undefined;
       this.ending = showEnding && !this.turnover && isRecto(previous) && !phone && !reduced ? 'open' : undefined;
+      if (this.turnover || this.ending) warmPosterPlates(this.desk?.app);
       this.dwell = 0;
       this.sheet.setTarget(this.ending ? open('recto') : this.targetFor(route, phone));
     }

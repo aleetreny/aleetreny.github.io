@@ -847,6 +847,9 @@
 .hoja-lens-stage * { will-change: auto !important; animation: none !important; transition: none !important; }
 .hoja-lens-stage .hoja-desk { view-transition-name: none; }
 .hoja-lens-stage [data-culled] { content-visibility: hidden; }
+/* Keep the print typeset. Toggling content visibility here rebuilds
+   layout on every crossing and changes the index's column balancing. */
+.hoja-lens-stage [data-outside-loupe] { visibility: hidden; }
 .hoja-lens-stage .hoja-poster-overlay[data-moving] .hp-sheet { background-image: var(--hoja-poster-plate, none); }
 .hoja-lens-stage canvas[data-hoja-debug]:not([data-on]) { visibility: hidden; }
 .hoja-lens::before {

@@ -16,6 +16,11 @@ type Print = {
   mirror?: Mirror;
   parked?: boolean;
 };
+// The sections keep their layout. Isolate paintable pieces inside the film
+// and index as well, so the loupe doesn't promote the whole contact sheet.
+const POSTER_PARTS = '.hp-title, .hp-map-title, .hp-world-open, .hp-leaders, .hp-mark, .hp-callout, .hp-film, .hp-film li, .hp-index, .hp-index-columns > section';
+
+type PosterPart = { image: Element; box: DOMRect; shown?: boolean };
 type Photo = { image: HTMLImageElement; box?: DOMRect };
 type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: () => void; x?: number; y?: number };
 
@@ -54,6 +59,8 @@ class Mirror {
   readonly image: HTMLElement;
   readonly photos = new Map<HTMLImageElement, Photo>();
   private photosDirty = true;
+  private posterParts?: PosterPart[];
+  private posterDirty = true;
   readonly canvases = new Map<HTMLCanvasElement, () => void>();
   private readonly nodes = new WeakMap<Node, Node>();
   private readonly observer = new MutationObserver((records) => {
@@ -126,8 +133,31 @@ class Mirror {
     for (const source of removed) {
       if (!this.source.contains(source)) this.forget(source);
     }
-    if (parents.size) this.syncScroll();
+    if (parents.size) {
+      this.syncScroll();
+      this.posterDirty = true;
+      this.wake();
+    }
     if (parents.size || attributes.size) this.photosDirty = true;
+  }
+
+  posterChanges(pointer: Point, reach: number, geometryChanged: boolean, changes: PosterPart[]) {
+    if (!this.source.hasAttribute('data-poster-overlay')) return;
+    if (this.posterDirty || geometryChanged) {
+      this.posterDirty = false;
+      this.posterParts = Array.from(this.source.querySelectorAll(POSTER_PARTS)).flatMap(source => {
+        const image = this.nodes.get(source);
+        return image instanceof Element ? [{ image, box: source.getBoundingClientRect() }] : [];
+      });
+    }
+    for (const part of this.posterParts ?? []) {
+      // Extra ink for shadows, tilt and hints that extend outside the box.
+      // Hysteresis keeps an edge from repeatedly cycling on mouse jitter.
+      const shown = inside(part.box, pointer, reach + 15 + (part.shown ? 16 : 0));
+      if (shown === part.shown) continue;
+      part.shown = shown;
+      changes.push(part);
+    }
   }
 
   photoUpgrades(pointer: Point, reach: number, geometryChanged: boolean, upgrades: [HTMLImageElement, string][]) {
@@ -142,11 +172,13 @@ class Mirror {
       const box = photo.box;
       if (!box.width || !inside(box, pointer, reach)) continue;
       const density = LENS_POWER * window.devicePixelRatio;
-      // Small film frames already contain the needed samples. Larger
-      // prints benefit from the finer source even when the smaller one
-      // barely covers the glass, especially for faces and hair.
-      if (source.closest('.hp-film') && source.naturalWidth >= box.width * density && source.naturalHeight >= box.height * density) continue;
-      upgrades.push([image, src.replace(/-s\.(webp|jpe?g)(?=\?|$)/, '-l.$1')]);
+      const high = src.replace(/-film\.webp(?=\?|$)/, '-s.webp');
+      // Under the glass use the existing full print for a film thumbnail.
+      // A film frame whose source is already the full print seldom needs
+      // the postcard variant.
+      if (high === src && source.closest('.hp-film')
+        && source.naturalWidth >= box.width * density && source.naturalHeight >= box.height * density) continue;
+      upgrades.push([image, high === src ? src.replace(/-s\.(webp|jpe?g)(?=\?|$)/, '-l.$1') : high]);
     }
   }
 
@@ -165,7 +197,7 @@ class Mirror {
   private link(source: Node, image: Node) {
     this.nodes.set(source, image);
     if (source instanceof Element && image instanceof Element) prepareElement(source, image);
-    if (source instanceof HTMLImageElement && image instanceof HTMLImageElement && /-s\.(webp|jpe?g)(?=\?|$)/.test(source.getAttribute('src') ?? '')) {
+    if (source instanceof HTMLImageElement && image instanceof HTMLImageElement && /-(?:s|film)\.(webp|jpe?g)(?=\?|$)/.test(source.getAttribute('src') ?? '')) {
       this.photos.set(source, { image });
     }
     if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
@@ -386,11 +418,16 @@ export class Loupe {
       if (source.classList.contains('hoja-table-ink')) return !!source.childElementCount;
       return inside(box, pointer, reach + EDGE + (print.mirror && !print.parked ? EDGE : 0));
     });
-    // Read near-print images before moving or inserting any cloned nodes.
+    // Measure the near print before inserting or moving its paintable nodes.
     const photos: [HTMLImageElement, string][] = [];
-    this.prints.forEach(({ mirror }, i) => {
-      if (wanted[i]) mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged, photos);
+    const posterChanges: PosterPart[] = [];
+    this.prints.forEach((print, i) => {
+      if (!wanted[i]) return;
+      if (print.source.hasAttribute('data-poster-overlay')) print.mirror ??= new Mirror(print.source, this.schedule);
+      print.mirror?.posterChanges(pointer, reach, geometryChanged, posterChanges);
+      print.mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged, photos);
     });
+    for (const part of posterChanges) part.image.toggleAttribute('data-outside-loupe', !part.shown);
     for (const [image, large] of photos) {
       image.loading = 'eager';
       image.setAttribute('src', large);
@@ -403,7 +440,7 @@ export class Loupe {
         if (print.mirror && print.source.hasAttribute('data-poster-overlay')) {
           // The poster is the largest print and gets crossed repeatedly. Its
           // DOM stays warm while its hidden paint surface can be discarded.
-          print.mirror.image.hidden = true;
+          if (!print.parked) print.mirror.image.hidden = true;
           print.mirror.flush();
           print.parked = true;
         } else {
@@ -412,14 +449,14 @@ export class Loupe {
         }
         return;
       }
-      if (print.mirror) {
+      if (print.mirror?.image.isConnected) {
         if (print.parked) {
           print.mirror.image.hidden = false;
           print.parked = false;
         }
         print.mirror.flush();
       } else {
-        print.mirror = new Mirror(print.source, this.schedule);
+        print.mirror ??= new Mirror(print.source, this.schedule);
         print.slot.after(print.mirror.image);
         print.mirror.seed();
         if (print.mirror.photos.size) this.schedule();

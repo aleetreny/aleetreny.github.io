@@ -49,7 +49,7 @@ Pushing `main` deploys through `.github/workflows/deploy-pages.yml`. GitHub Page
 | `engine/` | Paper physics, folds and the camera. |
 | `content/` | `imposition.ts` says which content goes on which face. `model.ts` handles labels, fixes and images. `snapshot/*.json` holds the published content. |
 | `faces/` | The front pages. `Plates.tsx` has the cover, guide, scholarships, spotlight, record/podcast, languages and envelope/contact pages. `SectionCompositions.tsx` has the section pages (work ruler, studies, research, lab, projects, competitions, volunteering, mobility, Off the CV). `compositions.css` holds their layout and the **arrival animations** at the end of the file. |
-| `poster/` | The back. `plateGeometry.ts` has the boxes and projections. `landscape.ts` has the stamps, chapters, the pinned `CALLOUTS` and the texts. `faces.tsx` draws the poster. `WorldExplorer.tsx` is the large world map. `plate.worker.ts` builds the vector map plate. |
+| `poster/` | The back. `plateGeometry.ts` has the boxes and projections. `landscape.ts` has the stamps, chapters, the pinned `CALLOUTS` and the texts. `faces.tsx` draws the poster. `WorldExplorer.tsx` is the large world map. `plateArtwork.ts` supplies vector geometry to the poster print generator. |
 | `reader/` | The galley: dossiers in a full-height strip on the right. |
 | `objects/<kind>/` | One folder per object: `meta.ts` (name, caption, info, size, dims) and `index.tsx`. The registry finds them by glob. |
 | `uv/` | The UV night mode (graffiti). Recipes per page in `recipes.ts`, verso marks in `poster.ts`, table tags in `table.ts`. Marks are measured against real DOM elements at runtime (`measure.ts`). |
@@ -60,7 +60,7 @@ Pushing `main` deploys through `.github/workflows/deploy-pages.yml`. GitHub Page
 
 The front-page content comes from the production board, frozen in `src/hoja/content/snapshot/` (`entries.json`, `settings.json`, `images.json`). The v2 sources in `content/source/*.mjs` are still the editable source.
 - **After editing a source:** run `pnpm content:build`. If a change has to reach v3, update the snapshot too. `scripts/hoja/snapshot-live.mjs` re-copies the snapshot from production.
-- **Images:** they are local WebP files in `public/hoja/img/<sha1(url)[:16]>-{s,l}.webp`, listed in `images.json` (`scripts/hoja/images.mjs`).
+- **Images:** they are local WebP files in `public/hoja/img/<sha1(url)[:16]>-{s,l}.webp`, listed in `images.json` (`scripts/hoja/images.mjs`). Run `node scripts/hoja/poster-prints.mjs` after refreshing the poster photographs or editing its geography. It regenerates the film thumbnails and the desktop map plates.
 - **Language:** the owner writes in casual Spain Spanish; the English must match it. Programme names he only says in English stay in English.
 
 ## The owner's standing decisions

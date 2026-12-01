@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { FaceDef, FaceProps } from '../faces/types';
 import { tx, type Lang } from '../i18n';
 import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
@@ -8,12 +8,18 @@ import {
   boxes, CALLOUT, CALLOUTS, chapters, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks,
   type Box, type PlaceMark, type StampMark,
 } from './landscape';
-import { preparePosterPlate } from './plate';
+import filmPhotos from './assets/film.json';
 import { PosterGraffiti } from '../uv/Graffiti';
 import { WorldExplorer } from './WorldExplorer';
 import './poster.css';
 
 type Read = (slug: string | null) => void;
+
+const filmFiles = new Set(filmPhotos);
+function filmPhoto(url: string) {
+  const small = imageSource(url, 'small');
+  return filmFiles.has(small.split('/').at(-1) ?? '') ? small.replace(/-s\.webp$/, '-film.webp') : small;
+}
 
 const place = ({ x, y, w, h }: Box, crop: Box): CSSProperties =>
   ({ left: mm(x - crop.x), top: mm(y - crop.y), width: mm(w), height: mm(h) });
@@ -133,7 +139,7 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
           return <li key={mark.slug} style={{ left: mm(film.pad + col * (frameW + film.gap)), top: mm(9 + row * rowStep), width: mm(frameW), height: mm(frameH) }}>
             {opens && <code>{opens.year}</code>}
             <button type="button" onClick={() => onRead(mark.slug)} aria-label={`${placeName(mark, lang)} · ${mark.stamp.year}`}>
-              <img alt="" src={imageSource(mark.stamp.assetUrl, 'small')} loading="lazy" decoding="async" />
+              <img alt="" src={filmPhoto(mark.stamp.assetUrl)} loading="lazy" decoding="async" />
             </button>
           </li>;
         })}
@@ -162,7 +168,6 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
  *  it reads upright once the sheet has been turned over and laid landscape. */
 function PosterFace({ id, lang, onRead }: FaceProps) {
   const crop = cropOf(id as VersoFaceId);
-  useEffect(() => { void preparePosterPlate().catch(() => undefined); }, []);
   return <section className="hp-face" lang={lang} aria-label={`${tx(posterText.title, lang)} · ${id}`}>
     <div className="hp-crop" style={{
       width: mm(crop.w), height: mm(crop.h),
@@ -177,7 +182,6 @@ function PosterFace({ id, lang, onRead }: FaceProps) {
 
 /** The unbroken print on the back of the open sheet. */
 export function PosterSheet({ lang, onRead }: { lang: Lang; onRead: Read }) {
-  useEffect(() => { void preparePosterPlate().catch(() => undefined); }, []);
   return <div className="hp-sheet" style={{ width: mm(POSTER.w), height: mm(POSTER.h) }}>
     <PosterArtwork lang={lang} onRead={onRead} />
   </div>;
