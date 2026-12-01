@@ -3,8 +3,8 @@ import { COMPANIONS } from '../shell/companions';
 import { OBJECTS, objectByKind } from './registry';
 
 describe('object exhibit cards', () => {
-  it('covers all 35 tabletop objects', () => {
-    expect(OBJECTS).toHaveLength(35);
+  it('covers all 43 tabletop objects', () => {
+    expect(OBJECTS).toHaveLength(43);
   });
 
   it.each(OBJECTS.map(({ meta }) => [meta.kind, meta.info] as const))('%s has concise bilingual copy', (_kind, info) => {
