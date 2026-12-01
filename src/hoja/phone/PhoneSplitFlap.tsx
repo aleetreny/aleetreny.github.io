@@ -7,8 +7,8 @@ const TICK = 52;
 const NOISE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const SPANISH = 0;
 
-/** Touch-native split-flap greetings board for the phone cover (A1).
- *  Starts on HOLA and spins left-to-right to another of the 107 languages on tap. */
+/** Minimal flat split-flap greetings board for the cover (A1).
+ *  Starts on HOLA and spins to another greeting on tap. */
 export function PhoneSplitFlap({ lang, light, reduced }: { lang: Lang; light: Light; reduced: boolean }) {
   const [index, setIndex] = useState(SPANISH);
   const [shown, setShown] = useState<string[][]>(() => [
@@ -86,13 +86,6 @@ export function PhoneSplitFlap({ lang, light, reduced }: { lang: Lang; light: Li
       onClick={flip}
       aria-label={label}
     >
-      <span className="pm-flap-head">
-        <span className="pm-flap-kicker">{tx(bi('LLEGADAS', 'ARRIVALS'), lang)}</span>
-        <span className="pm-flap-count">
-          <code>{String(index + 1).padStart(2, '0')}/{GREETINGS.length}</code>
-          <i className="pm-flap-led" aria-hidden="true" />
-        </span>
-      </span>
       <span className="pm-flap-window" aria-live="polite">
         <span className="pm-flap-row pm-flap-row--word">
           {rows[0].map((ch, i) => (
@@ -111,7 +104,7 @@ export function PhoneSplitFlap({ lang, light, reduced }: { lang: Lang; light: Li
       </span>
       <span className="pm-flap-foot">
         <span className="pm-flap-native">{greeting.native}</span>
-        <span className="pm-flap-cta">{tx(bi('OTRO ↻', 'AGAIN ↻'), lang)}</span>
+        <span className="pm-flap-cta">{tx(bi('Otro saludo ↻', 'Another ↻'), lang)}</span>
       </span>
     </button>
   );

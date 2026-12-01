@@ -1,7 +1,7 @@
 import { RECTO_PLATES } from '../content/imposition';
 import { bi, type Bi } from '../i18n';
 import { cellOf, type RectoFaceId } from '../sheet/ids';
-import { TOUR, type Route, type VersoSection } from '../shell/routes';
+import type { Route, VersoSection } from '../shell/routes';
 
 export type PhoneRectoStop = {
   id: string;
@@ -16,14 +16,12 @@ export type PhoneVersoStop = {
   id: string;
   group: 'verso';
   section?: VersoSection;
-  code: 'R1' | 'R2' | 'R3';
+  code: 'R1' | 'R2';
   path: string;
   title: Bi;
 };
 
 export type PhoneStop = PhoneRectoStop | PhoneVersoStop;
-
-const tourLabel = new Map(TOUR.map((item) => [item.face, item.label]));
 
 /** The 16 front faces in exact unfolding tour order:
  *  A1, B1, A2, B2, C1, D1, C2, D2, A3, B3, C3, D3, A4, B4, C4, D4. */
@@ -33,10 +31,11 @@ export const PHONE_RECTO_STOPS: readonly PhoneRectoStop[] = RECTO_PLATES.map((pl
   face: plate.face,
   code: plate.face,
   path: plate.face === 'A1' ? '/' : `/${plate.face}`,
-  title: plate.face === 'A1' ? plate.title : (tourLabel.get(plate.face) ?? plate.title),
+  title: plate.title,
 }));
 
-/** The back «Lo demás», adapted as three phone-native chapters at the end of the tour. */
+/** The back «Lo demás», distilled into two fixed mobile screens:
+ *  R1 (lede + 6-photo contact sheet) and R2 (world map). */
 export const PHONE_VERSO_STOPS: readonly PhoneVersoStop[] = [
   {
     id: 'verso-postales',
@@ -54,14 +53,6 @@ export const PHONE_VERSO_STOPS: readonly PhoneVersoStop[] = [
     path: '/reverso/mapa',
     title: bi('El mundo', 'The world'),
   },
-  {
-    id: 'verso-archivo',
-    group: 'verso',
-    section: 'archivo',
-    code: 'R3',
-    path: '/reverso/archivo',
-    title: bi('Los 60, en orden', 'All 60, in order'),
-  },
 ];
 
 export const PHONE_TOUR: readonly PhoneStop[] = [...PHONE_RECTO_STOPS, ...PHONE_VERSO_STOPS];
@@ -70,13 +61,11 @@ const SPREAD_FACE = { A3: 'B1', A2: 'B2', A1: 'C1', A0: 'A3' } as const;
 
 export function versoStopIndex(section?: VersoSection): number {
   const base = PHONE_RECTO_STOPS.length;
-  if (section === 'mapa') return base + 1;
-  if (section === 'archivo') return base + 2;
-  return base;
+  return section === 'mapa' ? base + 1 : base;
 }
 
-/** Resolve any app route to its stop index in PHONE_TOUR (0..18).
- *  `fallbackVerso` keeps the visitor on whichever back chapter they opened a stamp from.
+/** Resolve any app route to its stop index in PHONE_TOUR (0..17).
+ *  `fallbackVerso` keeps the visitor on whichever back screen they opened a stamp from.
  *  `fallbackIndex` keeps the underlying stop while the CV dialog is open. */
 export function phoneStopIndex(
   route: Route,

@@ -22,15 +22,6 @@ export type PhoneShellProps = {
   onToggleUv: () => void;
 };
 
-function FolioMark() {
-  return (
-    <svg className="pm-brand-icon" aria-hidden="true" viewBox="0 0 30 34" fill="none">
-      <path d="M3 1.5h17L27.5 9v23.5H3z M20 1.5V9h7.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M9 15h13m-13 5h13m-13 5h6" stroke="currentColor" strokeWidth="1.3" />
-    </svg>
-  );
-}
-
 function NavArrow({ back = false }: { back?: boolean }) {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none">
@@ -53,7 +44,6 @@ export function PhoneShell({
   const [indexOpen, setIndexOpen] = useState(false);
   const [lastIndex, setLastIndex] = useState(0);
   const [lastVerso, setLastVerso] = useState<VersoSection | undefined>(undefined);
-  const [visitedIds, setVisitedIds] = useState<Set<string>>(() => new Set([PHONE_TOUR[0].id]));
   const [transition, setTransition] = useState<{ index: number; dir: 1 | -1 | 0 }>({ index: 0, dir: 0 });
   const [dragX, setDragX] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -66,7 +56,6 @@ export function PhoneShell({
 
   if (route.kind === 'verso' && route.section !== lastVerso) setLastVerso(route.section);
   if (route.kind !== 'cv' && stopIndex !== lastIndex) setLastIndex(stopIndex);
-  if (!visitedIds.has(stop.id)) setVisitedIds(new Set([...visitedIds, stop.id]));
   if (transition.index !== stopIndex) {
     setTransition({ index: stopIndex, dir: stopIndex > transition.index ? 1 : -1 });
   }
@@ -84,7 +73,7 @@ export function PhoneShell({
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1 || indexOpen || reading) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('[data-phone-hscroll], [data-no-swipe], input, textarea, select')) return;
+    if (target?.closest('[data-no-swipe], input, textarea, select')) return;
     const touch = event.touches[0];
     gestureRef.current = { x0: touch.clientX, y0: touch.clientY, t0: performance.now(), dx: 0, locked: null };
   };
@@ -102,8 +91,8 @@ export function PhoneShell({
     if (gesture.locked !== 'x') return;
     gesture.dx = dx;
     const blocked = (dx > 0 && !prevStop) || (dx < 0 && !nextStop);
-    const damped = blocked ? dx * 0.22 : dx * 0.45;
-    setDragX(Math.max(-96, Math.min(96, damped)));
+    const damped = blocked ? dx * 0.2 : dx * 0.42;
+    setDragX(Math.max(-88, Math.min(88, damped)));
   };
 
   const endGesture = () => {
@@ -124,6 +113,7 @@ export function PhoneShell({
   };
 
   const es = lang === 'es';
+  const nextLang: Lang = es ? 'en' : 'es';
   const progress = (stopIndex + 1) / PHONE_TOUR.length;
   const inert = reading || indexOpen || route.kind === 'cv';
 
@@ -136,14 +126,13 @@ export function PhoneShell({
           onClick={() => navigate('/')}
           aria-label={es ? 'Ir a la portada' : 'Go to cover'}
         >
-          <FolioMark />
-          <span>Alejandro Treny Ortega</span>
+          Alejandro Treny Ortega
         </button>
 
         <div className="pm-head-actions">
           <button
             type="button"
-            className="pm-top-btn pm-top-cv"
+            className="pm-head-btn pm-head-cv"
             aria-current={route.kind === 'cv' ? 'page' : undefined}
             onClick={() => navigate('/cv')}
           >
@@ -151,27 +140,24 @@ export function PhoneShell({
           </button>
           <button
             type="button"
-            className="pm-top-btn pm-top-uv"
+            className="pm-head-btn pm-head-uv"
             aria-pressed={light === 'uv'}
             aria-label={es ? 'Luz ultravioleta' : 'Ultraviolet light'}
             onClick={onToggleUv}
           >
             UV
           </button>
-          <div className="pm-lang" role="group" aria-label={es ? 'Idioma' : 'Language'}>
-            {(['es', 'en'] as const).map((code) => (
-              <button
-                key={code}
-                type="button"
-                lang={code}
-                aria-label={LANG_NAMES[code]}
-                aria-pressed={code === lang}
-                onClick={() => onSetLang(code)}
-              >
-                {code.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            className="pm-head-btn pm-head-lang"
+            lang={nextLang}
+            aria-label={es ? `Cambiar a ${LANG_NAMES.en}` : `Switch to ${LANG_NAMES.es}`}
+            onClick={() => onSetLang(nextLang)}
+          >
+            <span data-active={es ? '' : undefined}>ES</span>
+            <i aria-hidden="true">/</i>
+            <span data-active={!es ? '' : undefined}>EN</span>
+          </button>
         </div>
       </header>
 
@@ -187,7 +173,7 @@ export function PhoneShell({
       >
         <div
           key={stop.id}
-          className="pm-page-frame"
+          className="pm-screen"
           data-dir={reduced ? undefined : direction > 0 ? 'next' : direction < 0 ? 'prev' : undefined}
           data-dragging={dragX !== 0 ? '' : undefined}
           style={dragX !== 0 ? ({ transform: `translate3d(${dragX}px, 0, 0)` } as CSSProperties) : undefined}
@@ -210,7 +196,6 @@ export function PhoneShell({
               lang={lang}
               light={light}
               onReadStamp={onReadStamp}
-              onGo={navigate}
             />
           )}
         </div>
@@ -223,7 +208,7 @@ export function PhoneShell({
 
         <button
           type="button"
-          className="pm-foot-prev"
+          className="pm-foot-step pm-foot-prev"
           disabled={!prevStop}
           onClick={() => prevStop && navigate(prevStop.path)}
           aria-label={prevStop
@@ -235,7 +220,7 @@ export function PhoneShell({
 
         <button
           type="button"
-          className="pm-foot-center"
+          className="pm-foot-index"
           onClick={() => setIndexOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={indexOpen}
@@ -245,23 +230,19 @@ export function PhoneShell({
         >
           <span className="pm-foot-meta">
             <code>{String(stopIndex + 1).padStart(2, '0')}/{PHONE_TOUR.length} · {stop.code}</code>
-            <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" fill="none">
-              <path d="M2 3.5h10M2 7h10M2 10.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-            </svg>
           </span>
           <strong>{tx(stop.title, lang)}</strong>
         </button>
 
         <button
           type="button"
-          className="pm-foot-next"
+          className="pm-foot-step pm-foot-next"
           disabled={!nextStop}
           onClick={() => nextStop && navigate(nextStop.path)}
           aria-label={nextStop
             ? `${es ? 'Siguiente' : 'Next'}: ${tx(nextStop.title, lang)}`
             : (es ? 'Fin del recorrido' : 'End of tour')}
         >
-          <span>{stopIndex === 0 ? (es ? 'Empezar' : 'Start') : nextStop ? (es ? 'Siguiente' : 'Next') : (es ? 'Fin' : 'End')}</span>
           <NavArrow />
         </button>
       </nav>
@@ -269,7 +250,6 @@ export function PhoneShell({
       <PhoneIndex
         open={indexOpen}
         currentIndex={stopIndex}
-        visitedIds={visitedIds}
         lang={lang}
         light={light}
         onSelect={navigate}
