@@ -115,9 +115,10 @@
 .hp-film button:is(:hover, :focus-visible) img { outline: calc(1 * var(--mm)) solid var(--ink-lime); }
 
 /* The sixty in order, by year, in two columns. */
-.hp-index { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); gap: calc(5 * var(--mm)); }
+.hp-index { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); gap: calc(10 * var(--mm)); }
 .hp-index h2 { font: 700 calc(11 * var(--mm)) / 1 var(--font-display); }
-.hp-index-columns { columns: 2; column-gap: calc(9 * var(--mm)); }
+.hp-index-columns { min-width: 0; columns: 2; column-gap: calc(9 * var(--mm)); }
+.hp-index-columns li, .hp-index-columns button { min-width: 0; max-width: 100%; overflow: hidden; }
 .hp-index-columns > section + section { margin-top: calc(4 * var(--mm)); }
 .hp-index h3 { margin: 0; padding-bottom: calc(1.4 * var(--mm)); border-bottom: calc(.4 * var(--mm)) solid var(--ink-navy); font: 700 calc(11 * var(--mm)) / 1 var(--font-display); break-after: avoid; }
 .hp-index ol { list-style: none; margin: 0; padding: 0; }
