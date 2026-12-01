@@ -53,7 +53,6 @@ type CameraPose = ReturnType<typeof cameraPose>;
 type Turnover = {
   from: CameraPose;
   toVerso: boolean;
-  table: boolean;
   elapsed: number;
   lead: number;
   objectOpacity: number;
@@ -244,7 +243,7 @@ export class Scene {
       this.inspection = undefined;
       this.tourEnding = route.kind === 'table' && showEnding && (forward || this.tourEnding);
       this.turnover = from ? {
-        from, toVerso: forward, table: route.kind === 'table' || previous.kind === 'table',
+        from, toVerso: forward,
         elapsed: 0, lead: motion?.kind === 'turn' && motion.travel > 0 && motion.travel < 1 ? 0 : 0.33,
         objectOpacity: Number(this.desk?.objects.style.opacity || 1), repinned: false,
       } : undefined;
@@ -448,22 +447,18 @@ export class Scene {
     const t = turnover.toVerso ? elapsed : 1 - elapsed;
     const pullOut = ease(t / 0.52);
     const intoPoster = ease((t - 0.40) / 0.60);
-    // On the tour, pass through the poster framing before the whole table
-    // comes into view. Both the approach and the pull back share this curve.
-    const posterWeight = turnover.table ? ease((t - 0.53) / 0.28) * (1 - ease((t - 0.78) / 0.22)) : 0;
-    if (posterWeight) this.frameAround(LANDSCAPE, { margin: 14 }, 0, guide);
-    const poster = posterWeight ? cameraPose(guide, true) : destination;
-    const blend = (a: number, b: number, c: number, d: number) =>
-      mix(mix(mix(a, b, pullOut), c, intoPoster), d, posterWeight);
+    // To and from the table the camera goes straight to the whole table,
+    // objects on every side, without stopping at the poster framing first.
+    const blend = (a: number, b: number, c: number) => mix(mix(a, b, pullOut), c, intoPoster);
 
     const arc = this.sheet.movement;
     const tilt = arc?.kind === 'turn' ? Math.sin(arc.angle) ** 2 : 0;
     for (const [i, axis] of CAMERA_AXES.entries()) {
       const accent = axis === 'pitch' ? 0.09 * tilt : axis === 'lean' ? -0.11 * tilt
         : axis === 'z' ? this.sheet.frame.height * 0.35 * tilt : 0;
-      this.camera[axis].set(blend(recto.axes[i], wide.axes[i], verso.axes[i], poster.axes[i]) + accent);
+      this.camera[axis].set(blend(recto.axes[i], wide.axes[i], verso.axes[i]) + accent);
     }
-    const inset = (side: keyof Insets) => blend(recto.insets[side], wide.insets[side], verso.insets[side], poster.insets[side]);
+    const inset = (side: keyof Insets) => blend(recto.insets[side], wide.insets[side], verso.insets[side]);
     this.camera.insets = { top: inset('top'), right: inset('right'), bottom: inset('bottom'), left: inset('left') };
   }
 
