@@ -13,15 +13,16 @@ import { CvView } from './CvView';
 import { Exhibit } from './Exhibit';
 import { Locator } from './Locator';
 import { Paper, type ArtProps } from './Paper';
-import { Phone } from './Phone';
+import { PhoneShell } from '../phone/PhoneShell';
+import { phoneStep, phoneStopIndex } from '../phone/tour';
 import { Scene } from './scene';
 import { COMPANIONS } from './companions';
 import {
-  facePath, initialLanguage, LANG_NAMES, locationOf, pathOf, readObject, readRoute, routeFace, titleOf, TOUR, TOUR_LABELS, type Route,
+  facePath, initialLanguage, LANG_NAMES, locationOf, pathOf, readObject, readRoute, routeFace, titleOf, TOUR, type Route,
 } from './routes';
 import './shell.css';
 
-const PHONE = '(width < 720px)';
+const PHONE = '(max-width: 720px), ((pointer: coarse) and (max-height: 500px))';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
 function faceForSlug(slug: string, preferred?: FaceId) {
@@ -130,7 +131,6 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const [scene] = useState(() => new Scene(objects, readRoute(navigation.path), Boolean(lab)));
   const [lang, setLang] = useState(initialLanguage);
   const [visited, setVisited] = useState(() => new Set<FaceId>(['A1', routeFace(readRoute(navigation.path)) ?? 'A1']));
-  const [mobileFace, setMobileFace] = useState<FaceId>();
   const [weightless, setWeightless] = useState(false);
   const [answer, setAnswer] = useState(false);
   // An object under the pointer is named in the dock, never over the table.
@@ -159,7 +159,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const exhibitSet = companions && route.kind !== 'table'
     ? objects.filter(({ meta }) => companions.includes(meta.kind))
     : objects;
-  const active = reading ? selected : phone ? mobileFace ?? selected : selected;
+  const active = selected;
   const side = route.kind === 'table' || route.kind === 'verso' || (selected && cellOf(selected).side === 'verso') ? 'verso' : 'recto';
   const stop = tourIndex(route);
   const lastStop = stop === TOUR.length - 1;
@@ -171,6 +171,12 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const tablePath = route.kind === 'table';
   const urlPath = useRef(path);
   const returnPath = useRef('/');
+  const phoneDossierParent = useRef<string | null>(null);
+  const phoneVersoReturn = useRef<string>('/reverso');
+  const phoneCvFromInApp = useRef(false);
+  useEffect(() => {
+    if (route.kind === 'verso') phoneVersoReturn.current = pathOf(route);
+  }, [route]);
   const galleyWidth = Math.min(GALLEY_MAX, Math.round(width * 0.44));
   // The strip stays on screen a moment after the dossier closes, long enough
   // to slide back under its page. Kept in state while reading, derived from it.
@@ -200,21 +206,21 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const visit = useCallback((face: FaceId | undefined) => {
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
   }, []);
-  const onMobileFace = useCallback((face: FaceId | undefined) => {
-    setMobileFace(face);
-    visit(face);
-  }, [visit]);
 
-  const go = useCallback((value: string, showEnding = false) => {
+  const go = useCallback((value: string, showEnding = false, replace = false) => {
     const next = locationOf(value);
     const current = fromLocation(lab);
     if (next === current && !showEnding) {
       scene.reframe();
       return;
     }
-    if (readRoute(next).kind === 'cv' && readRoute(current).kind !== 'cv') returnPath.current = current;
+    if (readRoute(next).kind === 'cv' && readRoute(current).kind !== 'cv') {
+      returnPath.current = current;
+      phoneCvFromInApp.current = true;
+    }
     urlPath.current = next;
-    history.pushState({ hojaEnding: showEnding }, '', toHash(next, lab));
+    if (replace) history.replaceState({ hojaEnding: showEnding }, '', toHash(next, lab));
+    else history.pushState({ hojaEnding: showEnding }, '', toHash(next, lab));
     setNavigation({ path: next, ending: showEnding });
     visit(routeFace(readRoute(next)));
   }, [lab, scene, visit]);
@@ -224,9 +230,12 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       const next = fromLocation(lab);
       if (next === urlPath.current) return;
       urlPath.current = next;
+      const parsed = readRoute(next);
+      if (parsed.kind !== 'face' || !parsed.slug) phoneDossierParent.current = null;
+      if (parsed.kind !== 'cv') phoneCvFromInApp.current = false;
       const showEnding = Boolean(history.state?.hojaEnding);
       setNavigation((current) => current.path === next ? current : { path: next, ending: showEnding });
-      visit(routeFace(readRoute(next)));
+      visit(routeFace(parsed));
     };
     window.addEventListener('hashchange', update);
     window.addEventListener('popstate', update);
@@ -338,6 +347,20 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       return;
     }
     if (target?.closest('input, textarea, select, [contenteditable], [data-object], [data-object-grab], .engine-controls')) return;
+    if (phone) {
+      if (route.kind === 'cv' || reading) return;
+      const idx = phoneStopIndex(route);
+      if (key === 'arrowleft') {
+        const prev = phoneStep(idx, -1);
+        if (prev) go(prev.path);
+      } else if (key === 'arrowright') {
+        const fwd = phoneStep(idx, 1);
+        if (fwd) go(fwd.path);
+      } else if (key === 'c') go('/cv');
+      else return;
+      event.preventDefault();
+      return;
+    }
     const scrolling = target?.closest('[data-native-scroll]');
     if (key === 'escape') close();
     else if (route.kind === 'cv') return;
@@ -404,27 +427,53 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   );
 
   if (phone) {
+    const phoneOpenDossier = (face: FaceId, slug: string) => {
+      phoneDossierParent.current = fromLocation(lab);
+      go(facePath(faceForSlug(slug, face) ?? face, slug));
+    };
+    const phoneReadFrom = (slug: string | null) => {
+      if (slug) {
+        const targetFace = faceForSlug(slug, selected) ?? selected;
+        if (targetFace) go(facePath(targetFace, slug), false, true);
+        return;
+      }
+      if (phoneDossierParent.current !== null) {
+        phoneDossierParent.current = null;
+        history.back();
+        return;
+      }
+      if (selected && cellOf(selected).side === 'verso') go(phoneVersoReturn.current);
+      else if (selected) go(facePath(selected));
+      else go('/');
+    };
+    const phoneCloseCv = () => {
+      if (phoneCvFromInApp.current) {
+        phoneCvFromInApp.current = false;
+        history.back();
+        return;
+      }
+      closeCv();
+    };
     return (
-      <main className="hoja-app" data-light={light} data-route={route.kind} data-weightless={weightless ? '' : undefined}
+      <main className="hoja-app" data-light={light} data-route={route.kind}
         data-reading={reading ? '' : undefined} data-phone="">
         <CvPrint lang={lang} />
-        <Phone scene={scene} art={art} route={route} reduced={reduced} ending={ending} lang={lang}
-          onActive={onMobileFace} close={close} foldCv={() => go('/cv')} />
-        <header className="hoja-phone-head" inert={!!reading}>
-          <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}>
-            <FolioIcon /><span><strong>Alejandro Treny Ortega</strong></span>
-          </a>
-          <button type="button" className="hoja-control hoja-cv" onClick={() => go('/cv')}>CV</button>
-          {languages}
-        </header>
-        <footer className="hoja-phone-foot" inert={!!reading}>
-          <button type="button" className="hoja-control" aria-label={tx(TOUR_LABELS.backLabel, lang)}
-            disabled={route.kind === 'packet'} onClick={previous}><Arrow back /></button>
-          <p><span>{caption.kicker}</span><strong>{caption.title}</strong></p>
-          <button type="button" className="hoja-control hoja-primary" disabled={tablePath} onClick={next} aria-label={es ? 'Siguiente' : 'Next'}><Arrow /></button>
-        </footer>
-        {reading && selected && <Galley phone slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={readFrom} />}
-        {route.kind === 'cv' && <CvView lang={lang} close={closeCv} />}
+        <PhoneShell
+          route={route}
+          lang={lang}
+          light={light}
+          reduced={reduced}
+          reading={Boolean(reading)}
+          onGo={(target) => go(target)}
+          onRead={(face, slug) => phoneOpenDossier(face, slug)}
+          onReadStamp={(slug) => phoneOpenDossier('E1', slug)}
+          onSetLang={setLang}
+          onToggleUv={() => scene.table.setLight(light === 'day' ? 'uv' : 'day')}
+        />
+        {reading && selected && (
+          <Galley phone slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={phoneReadFrom} />
+        )}
+        {route.kind === 'cv' && <CvView lang={lang} close={phoneCloseCv} />}
       </main>
     );
   }

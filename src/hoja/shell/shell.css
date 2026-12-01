@@ -705,11 +705,38 @@
   .hoja-phone-foot p { display: grid; gap: 3px; margin: 0; text-align: center; min-width: 0; }
   .hoja-phone-foot span { font: 500 10px/1 var(--font-code); letter-spacing: .06em; text-transform: uppercase; color: var(--desk-note); }
   .hoja-phone-foot strong { font: 600 16px/1.1 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hcv-pages { flex-direction: column; align-items: center; padding-inline: 12px; }
+  .hcv-pages { flex-direction: column; align-items: center; padding-inline: 12px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   .hcv-page img { height: auto; width: 100%; }
-  .hcv-bar { flex-wrap: wrap; }
+  .hcv-bar { flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top)) 14px 10px; }
   .hcv-bar p { width: 100%; justify-content: center; margin: 0 0 4px; }
+  .hcv-bar .hoja-control { min-height: 44px; }
+  .hcv-close { width: 44px; }
 }
+
+.hoja-app[data-phone] .hcv {
+  z-index: 28;
+  background: var(--table);
+}
+.hoja-app[data-phone][data-light="uv"] .hcv {
+  background: #080e22;
+}
+.hoja-app[data-phone][data-light="uv"] .hcv-bar p { color: #eef2ff; }
+.hoja-app[data-phone][data-light="uv"] .hcv-bar p code { color: var(--ink-lime); }
+.hoja-app[data-phone][data-light="uv"] .hcv-bar p small { color: #b4c2e6; }
+.hoja-app[data-phone] .hcv-bar {
+  flex-wrap: wrap;
+  padding: calc(12px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+}
+.hoja-app[data-phone] .hcv-bar p { width: 100%; justify-content: center; margin: 0 0 4px; }
+.hoja-app[data-phone] .hcv-bar .hoja-control { min-height: 44px; }
+.hoja-app[data-phone] .hcv-close { width: 44px; }
+.hoja-app[data-phone] .hcv-pages {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 6px max(12px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.hoja-app[data-phone] .hcv-page img { height: auto; width: 100%; max-width: 680px; }
 
 @media (prefers-reduced-motion: reduce) {
   .phone-pleat { transform: none !important; }

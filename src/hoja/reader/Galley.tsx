@@ -83,9 +83,9 @@ function Block({ block, lang, onRead, lede = false }: { block: ContentBlock; lan
   }
 }
 
-/** The millimetre rule on the strip's edge. Every tick is a real 5 mm of the
- *  galley's length at its printed scale; the blue run is what has been read. */
-function Rule({ strip }: { strip: React.RefObject<HTMLDivElement | null> }) {
+/** The millimetre rule on the strip's edge (desktop), or a flush horizontal
+ *  reading bar under the sticky header on phone. */
+function Rule({ strip, horizontal = false }: { strip: React.RefObject<HTMLDivElement | null>; horizontal?: boolean }) {
   const [state, setState] = useState({ read: 0, length: 1 });
   useLayoutEffect(() => {
     const element = strip.current;
@@ -109,6 +109,11 @@ function Rule({ strip }: { strip: React.RefObject<HTMLDivElement | null> }) {
       cancelAnimationFrame(frame);
     };
   }, [strip]);
+  if (horizontal) {
+    return <div className="hg-phone-progress" aria-hidden="true">
+      <i style={{ transform: `scaleX(${state.read})` }} />
+    </div>;
+  }
   return <div className="hg-rule" aria-hidden="true" style={{ '--read': state.read } as React.CSSProperties}>
     <i />
   </div>;
@@ -135,7 +140,9 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
   }, [slug]);
   const poster = !entry && /^(stamp|photo):/.test(slug);
   if (!entry && !poster) return null;
-  return <aside className="hg-galley" data-phone={phone ? '' : undefined} aria-labelledby={titleId}
+  const siblingIndex = siblings.indexOf(slug);
+  return <aside className="hg-galley" data-phone={phone ? '' : undefined} role={phone ? 'dialog' : undefined}
+    aria-modal={phone ? true : undefined} aria-labelledby={titleId}
     onKeyDown={(event) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       event.preventDefault();
@@ -143,16 +150,40 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
       onRead(null);
     }}>
     <div className="hg-paper" key={slug}>
-      <Rule strip={strip} />
+      {phone ? (
+        <header className="hg-phone-bar">
+          <button type="button" className="hg-phone-back" onClick={() => onRead(null)}>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none">
+              <path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" />
+            </svg>
+            <span>{tx(bi('Volver', 'Back'), lang)}</span>
+          </button>
+          <code className="hg-phone-pos">
+            {entry ? face : tx(bi('Sello', 'Stamp'), lang)}
+            {siblingIndex >= 0 ? ` · ${String(siblingIndex + 1).padStart(2, '0')}/${String(siblings.length).padStart(2, '0')}` : ''}
+          </code>
+          <button type="button" className="hg-phone-x" onClick={() => onRead(null)}
+            aria-label={tx(bi('Cerrar la lectura', 'Close reading'), lang)}>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M3 3l10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+          </button>
+          <Rule strip={strip} horizontal />
+        </header>
+      ) : (
+        <Rule strip={strip} />
+      )}
       <div className="hg-strip" ref={strip} tabIndex={-1} data-native-scroll>
         {entry
           ? <Proof entry={entry} siblings={siblings} face={face} lang={lang} onRead={onRead} titleId={titleId} />
           : <PosterProof slug={slug} siblings={siblings} lang={lang} onRead={onRead} titleId={titleId} />}
       </div>
-      <button type="button" className="hg-close" onClick={() => onRead(null)}
-        aria-label={tx(bi('Cerrar la lectura', 'Close reading'), lang)}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.5" /></svg>
-      </button>
+      {!phone && (
+        <button type="button" className="hg-close" onClick={() => onRead(null)}
+          aria-label={tx(bi('Cerrar la lectura', 'Close reading'), lang)}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.5" /></svg>
+        </button>
+      )}
     </div>
   </aside>;
 }
