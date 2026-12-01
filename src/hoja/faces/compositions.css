@@ -347,10 +347,10 @@
 .hf-results thead th:last-child { width: calc(2 * var(--hf-col)); text-align: right; }
 .hf-results tbody tr { border-bottom: var(--hf-hair) solid var(--tint-field-line); }
 .hf-results tbody :is(th, td) { padding-block: calc(var(--hf-b) / 4.5); vertical-align: baseline; }
-.hf-results .hf-caption h3 { font-size: var(--hf-pt-110); line-height: var(--hf-b); }
-.hf-results .hf-caption p { font-size: var(--hf-pt-75); line-height: calc(var(--hf-b) * .8); }
-.hf-results .hf-year { font: 500 var(--hf-pt-90) / var(--hf-b) var(--font-code); color: var(--ink-blue); }
-.hf-results td:last-child { font-size: var(--hf-pt-90); text-align: right; color: var(--tint-muted); }
+.hf-results .hf-caption h3 { font-size: var(--hf-pt-140); line-height: calc(1.1 * var(--hf-b)); }
+.hf-results .hf-caption p { font-size: var(--hf-pt-90); line-height: calc(var(--hf-b) * .9); }
+.hf-results .hf-year { font: 500 var(--hf-pt-110) / calc(1.1 * var(--hf-b)) var(--font-code); color: var(--ink-blue); }
+.hf-results td:last-child { font-size: var(--hf-pt-110); text-align: right; color: var(--tint-muted); }
 .hf-place {
   display: inline-block; margin-left: var(--hf-gutter); padding: 0 calc(var(--mm) * 1.2);
   font: 700 var(--hf-pt-75) / calc(var(--hf-b) * .8) var(--font-text); letter-spacing: .04em; text-transform: uppercase;

@@ -65,8 +65,8 @@
 .hf-numeral strong { font: 700 var(--hf-pt-360) / .78 var(--font-display); letter-spacing: -.02em; }
 .hf-numeral span { font: 500 var(--hf-pt-90) / 1 var(--font-code); color: var(--tint-muted); }
 .hf-head .hf-intro { position: static; margin-top: calc(var(--hf-b) / 2); max-width: calc(10 * var(--hf-col)); }
-.hf-intro h3 { font: 700 var(--hf-pt-140) / var(--hf-b) var(--font-display); }
-.hf-intro p { margin-top: calc(var(--hf-b) / 4); font-size: var(--hf-pt-90); line-height: var(--hf-b); }
+.hf-intro h3 { font: 700 var(--hf-pt-180) / calc(1.25 * var(--hf-b)) var(--font-display); }
+.hf-intro p { margin-top: calc(var(--hf-b) / 4); font-size: var(--hf-pt-110); line-height: calc(1.05 * var(--hf-b)); }
 
 .hf-foot {
   bottom: calc(3 * var(--hf-b));

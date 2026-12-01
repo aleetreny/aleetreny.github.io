@@ -32,17 +32,28 @@ export function PlateNumber({ order }: { order: number }) {
   </div>;
 }
 
+/** Plates with no board card of their own still get a heading in the same
+ *  voice as the sections. */
+const PLATE_INTROS: Partial<Record<Plate['face'], { title: ReturnType<typeof bi>; subtitle: ReturnType<typeof bi> }>> = {
+  A2: {
+    title: bi('Becas para el máster', 'Master’s scholarships'),
+    subtitle: bi('Dos fundaciones han apostado por mí para hacer el máster fuera.', 'Two foundations have backed me to do my master’s abroad.'),
+  },
+};
+
 /** Running head: key, title and, on a section, the card's own introduction,
  *  all in one flow so nothing can sit on top of anything else. */
 export function PlateHead({ plate, lang }: { plate: Plate; lang: Lang }) {
   const Symbol = SECTION_MARKS[plate.face];
   const [card] = plate.kind === 'section' ? cardsOnPlate(plate) : [];
-  const subtitle = card && tx(card.subtitle, lang).trim();
+  const own = PLATE_INTROS[plate.face];
+  const heading = card ? tx(card.title, lang) : own && tx(own.title, lang);
+  const subtitle = card ? tx(card.subtitle, lang).trim() : own && tx(own.subtitle, lang);
   return <header className="hf-head">
     <div className="hf-heading-key"><Symbol size={12} /><code>{plate.face}</code></div>
     <h2>{tx(plate.title, lang)}</h2>
-    {card && <div className="hf-intro" data-board-card={card.id}>
-      <h3>{tx(card.title, lang)}</h3>
+    {heading && <div className="hf-intro" data-board-card={card?.id}>
+      <h3>{heading}</h3>
       {subtitle && <p>{subtitle}</p>}
     </div>}
   </header>;
