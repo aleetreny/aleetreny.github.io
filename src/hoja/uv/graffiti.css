@@ -23,23 +23,22 @@
 /* The crew's sign, as on the original board: who is working, and that the
    switch takes you back. Pinned to the window, never a pointer target. */
 .hoja-app[data-light="uv"]::after {
-  content: "EL TURNO DE NOCHE  ·  UV PARA VOLVER";
+  content: "EL TURNO DE NOCHE  ·  UV PARA SALIR";
   position: absolute;
   left: 50%;
-  top: 30px;
+  top: 10px;
   z-index: 8;
   translate: -50% 0;
   pointer-events: none;
   white-space: pre;
-  font: 700 12px/1 'IBM Plex Mono', var(--font-code), monospace;
-  letter-spacing: .42em;
+  font: 700 11px/1 'IBM Plex Mono', var(--font-code), monospace;
+  letter-spacing: .32em;
   color: rgb(218 239 55 / .82);
   text-shadow: 0 0 10px rgb(218 239 55 / .6), 0 0 22px rgb(96 116 255 / .85);
   animation: uvg-buzz 6s 1.2s steps(1) infinite, uvg-spray 900ms 300ms ease-out both;
 }
-:root:lang(en) .hoja-app[data-light="uv"]::after { content: "THE NIGHT SHIFT  ·  UV TO GO BACK"; }
-.hoja-app[data-light="uv"][data-phone]::after { top: 64px; font-size: 9px; letter-spacing: .3em; }
-.hoja-app[data-light="uv"]:is([data-reading], [data-immersive])::after { display: none; }
+:root:lang(en) .hoja-app[data-light="uv"]::after { content: "THE NIGHT SHIFT  ·  UV TO EXIT"; }
+.hoja-app[data-light="uv"]:is([data-phone], [data-reading], [data-immersive], [data-route="verso"], [data-route="table"])::after { display: none; }
 
 /* ------------------------------------------------- marks on the paper */
 [data-light="uv"] .uvg {
@@ -163,37 +162,39 @@
 [data-light="uv"] .uvg-object {
   display: block;
   position: absolute;
-  left: calc(var(--mm) * 2);
-  bottom: calc(100% + var(--mm) * 3.5);
+  left: 50%;
+  bottom: calc(100% + var(--mm) * 2.8);
   z-index: 2;
   pointer-events: none;
   white-space: nowrap;
-  transform: rotate(-4deg);
-  transform-origin: 0 100%;
-  font: var(--uvg-weight, 700) calc(var(--mm) * 7) / 1 var(--uvg-font, 'Caveat'), cursive;
+  translate: -50% 0;
+  transform: rotate(-3deg);
+  transform-origin: 50% 100%;
+  font: var(--uvg-weight, 700) calc(var(--mm) * 5.6) / 1 var(--uvg-font, 'Caveat'), cursive;
   color: var(--ink-lime);
   text-shadow: 0 0 .25em rgb(218 239 55 / .8), 0 0 .8em rgb(96 116 255 / .7);
   animation: uvg-spray 700ms 160ms ease-out both;
 }
 [data-light="uv"] .uvg-object[data-hand="stencil"] {
-  font-size: calc(var(--mm) * 4);
-  letter-spacing: .12em;
+  font-size: calc(var(--mm) * 3.5);
+  letter-spacing: .1em;
   transform: none;
   color: #e8f59a;
 }
-[data-light="uv"] .uvg-object[data-hand="spray"] { font-size: calc(var(--mm) * 6.5); transform: rotate(-6deg); }
+[data-light="uv"] .uvg-object[data-hand="spray"] { font-size: calc(var(--mm) * 5.2); transform: rotate(-4deg); }
 [data-light="uv"] .uvg-object[data-hand="scrawl"] { transform: rotate(-2deg); }
 
 [data-light="uv"] .uvg-bay {
   display: block;
   position: absolute;
-  left: 0;
-  top: calc(100% + var(--mm) * 2.2);
+  left: 50%;
+  top: calc(100% + var(--mm) * 2);
   z-index: 2;
   pointer-events: none;
   white-space: nowrap;
-  font: 700 calc(var(--mm) * 2.6) / 1 'IBM Plex Mono', var(--font-code), monospace;
-  letter-spacing: .2em;
+  translate: -50% 0;
+  font: 700 calc(var(--mm) * 2.2) / 1 'IBM Plex Mono', var(--font-code), monospace;
+  letter-spacing: .14em;
   color: rgb(127 152 255 / .9);
   text-shadow: 0 0 .5em rgb(96 116 255 / .8);
   animation: uvg-spray 700ms 260ms ease-out both;
@@ -220,12 +221,12 @@
   filter: drop-shadow(0 0 calc(var(--mm) * .8) rgb(218 239 55 / .7));
   animation: uvg-spray 500ms 100ms ease-out both;
 }
-/* The ones under repair: tape across and the crew's sign above. */
+/* The ones under repair: tape across and the crew's sign pinned over it. */
 [data-light="uv"] .uvg-tape {
   display: block;
   position: absolute;
-  left: calc(var(--mm) * -5);
-  right: calc(var(--mm) * -5);
+  left: calc(var(--mm) * -2.5);
+  right: calc(var(--mm) * -2.5);
   top: 46%;
   height: calc(var(--mm) * 4);
   z-index: 3;
@@ -239,18 +240,21 @@
 [data-light="uv"] .uvg-works {
   display: block;
   position: absolute;
-  right: 0;
-  top: calc(var(--mm) * -12);
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
   z-index: 3;
   pointer-events: none;
-  white-space: nowrap;
+  max-width: calc(100% - var(--mm) * 4);
+  white-space: normal;
+  text-align: center;
   padding: calc(var(--mm) * .8) calc(var(--mm) * 1.4);
   border: calc(var(--mm) * .4) solid var(--ink-lime);
-  background: rgb(23 41 89 / .85);
-  font: 700 calc(var(--mm) * 2.6) / 1 'IBM Plex Mono', var(--font-code), monospace;
-  letter-spacing: .18em;
+  background: rgb(23 41 89 / .92);
+  font: 700 calc(var(--mm) * 2.2) / 1.15 'IBM Plex Mono', var(--font-code), monospace;
+  letter-spacing: .12em;
   color: var(--ink-lime);
-  rotate: 3deg;
+  rotate: -3deg;
   animation: uvg-spray 500ms 520ms ease-out both;
 }
 [data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) :is(.uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works) { display: none; }
@@ -270,21 +274,28 @@
   padding: 4px 8px;
   border: 2px solid var(--ink-lime);
   border-radius: 3px;
-  rotate: 7deg;
+  rotate: 6deg;
   font: 700 11px / 1 'IBM Plex Mono', var(--font-code), monospace;
-  letter-spacing: .22em;
+  letter-spacing: .2em;
   color: var(--ink-lime);
-  background: rgb(23 41 89 / .82);
+  background: rgb(23 41 89 / .86);
   box-shadow: 0 0 10px rgb(218 239 55 / .45);
   animation: uvg-spray 600ms 200ms ease-out both;
 }
 [data-light="uv"] .hg-proof:lang(en) .hg-head::after { content: "READ AFTER DARK"; }
+[data-light="uv"] .hg-galley[data-phone] .hg-head::after {
+  top: 4px;
+  padding: 3px 6px;
+  rotate: 3deg;
+  font-size: 9px;
+  letter-spacing: .14em;
+}
 [data-light="uv"] .hg-uv-note {
   display: block;
   margin: 30px 0 0;
   text-align: right;
-  transform: rotate(-2.5deg);
-  font: 700 25px / 1.1 'Caveat', var(--font-display), cursive;
+  transform: rotate(-2deg);
+  font: 700 23px / 1.15 'Caveat', var(--font-display), cursive;
   color: var(--ink-lime);
   text-shadow:
     1px 1px 0 var(--ink-navy), -1px 1px 0 var(--ink-navy), 1px -1px 0 var(--ink-navy), -1px -1px 0 var(--ink-navy),
