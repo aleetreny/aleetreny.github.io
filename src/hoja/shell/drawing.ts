@@ -30,7 +30,7 @@ function polygon(path: Path2D | CanvasRenderingContext2D, quad: Quad<Vec3>) {
 
 function paintDesk(
   ctx: CanvasRenderingContext2D, soft: CanvasRenderingContext2D, frame: SheetFrame,
-  camera: Projection, viewport: Viewport, light: Light, flatHinges: boolean,
+  camera: Projection, viewport: Viewport, light: Light, flatHinges: boolean, liftedShadows = true,
 ) {
   const nearer = new Path2D();
   const farther = new Path2D();
@@ -56,11 +56,15 @@ function paintDesk(
     }
   }
   const uv = light === 'uv';
-  if (hasFarther || hasNearer) {
+  // On the turnover the paper casts no shadow: the resting shade fades out as
+  // the sheet leaves the table and back in as it lands.
+  const lift = Math.max(...frame.panels.map(({ centre }) => centre.z));
+  const shade = liftedShadows ? 1 : Math.max(0, 1 - lift / 12);
+  if (shade > 0 && (hasFarther || hasNearer)) {
     soft.clearRect(0, 0, viewport.w, viewport.h);
     const softBlur = (path: Path2D, radius: number, alpha: number) => {
       soft.filter = `blur(${(radius * SOFT_SHADOW_SCALE).toFixed(2)}px)`;
-      soft.fillStyle = uv ? `rgba(0,0,0,${alpha * 2})` : `rgba(23,41,89,${alpha})`;
+      soft.fillStyle = uv ? `rgba(0,0,0,${alpha * 2 * shade})` : `rgba(23,41,89,${alpha * shade})`;
       soft.fill(path);
     };
     if (hasFarther) softBlur(farther, 18, 0.095);
@@ -68,10 +72,10 @@ function paintDesk(
     soft.filter = 'none';
     ctx.drawImage(soft.canvas, 0, 0, viewport.w, viewport.h);
   }
-  if (hasContact) {
+  if (shade > 0 && hasContact) {
     const dpr = ctx.getTransform().a;
     ctx.filter = `blur(${(1.9 * dpr).toFixed(2)}px)`;
-    ctx.fillStyle = uv ? 'rgba(0,0,0,0.42)' : 'rgba(23,41,89,0.21)';
+    ctx.fillStyle = uv ? `rgba(0,0,0,${0.42 * shade})` : `rgba(23,41,89,${0.21 * shade})`;
     ctx.fill(contact);
     ctx.filter = 'none';
   }
@@ -206,10 +210,10 @@ export class DesktopDrawing {
     this.softShadow.setTransform(SOFT_SHADOW_SCALE, 0, 0, SOFT_SHADOW_SCALE, 0, 0);
   }
 
-  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId) {
+  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId, liftedShadows = true) {
     const flatHinges = frame.hinges.every(({ angle }) => Math.abs(angle) < 0.09);
     this.desk.clearRect(0, 0, viewport.w, viewport.h);
-    paintDesk(this.desk, this.softShadow, frame, camera, viewport, light, flatHinges);
+    paintDesk(this.desk, this.softShadow, frame, camera, viewport, light, flatHinges, liftedShadows);
     // An exposed fraction of a CSS pixel is caliper, painted on the desk
     // canvas. It does not need a full DOM surface raster behind the packet.
     const faces = visibleFaces(frame.surfaces, camera, { x: 0, y: 0, ...viewport }, 0.36);
