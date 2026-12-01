@@ -10,6 +10,7 @@ import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import { useInstrumentActivity } from '../petri/useInstrumentActivity';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import {
@@ -161,6 +162,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
       ctx.stroke();
 
       ctx.restore();
+      canvasPainted(canvas);
     },
     [harmonics, harmonicsCount, pxPerMm, samples, synthCurve],
   );

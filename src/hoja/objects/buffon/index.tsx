@@ -4,6 +4,7 @@ import { mulberry32 } from '../../../lib/world/rng';
 import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import { PLANK_BANDS, PLANK_OFFSET, PLANK_SPACING, dropNeedle, estimatePi, type Needle } from './model';
@@ -99,6 +100,7 @@ export default function BuffonNeedle({ lang, pxPerMm }: ObjectProps) {
     ctx.strokeStyle = INK.navy;
     ctx.lineWidth = 0.25;
     ctx.strokeRect(0.125, 0.125, BOARD_W - 0.25, BOARD_H - 0.25);
+    canvasPainted(canvas);
   }, [exp.needles, pxPerMm]);
 
   useEffect(() => {

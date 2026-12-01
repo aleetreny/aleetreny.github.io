@@ -4,6 +4,7 @@ import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
 import { useInstrumentActivity } from '../petri/useInstrumentActivity';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import {
@@ -223,6 +224,7 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
       ctx.strokeStyle = isUv ? TINT.blueSoft : INK.navy;
       ctx.lineWidth = 0.25;
       ctx.strokeRect(0.125, 0.125, VIEW_W - 0.25, VIEW_H - 0.25);
+      canvasPainted(canvas);
     },
     [disruption, fragments, isUv, moonR, particles, pxPerMm, tiltDeg],
   );

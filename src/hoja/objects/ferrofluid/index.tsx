@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, LIGHT, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { advance, createSites, PITCH, WAVELENGTH_MM, type Magnet } from './model';
 
@@ -107,12 +108,14 @@ export default function Ferrofluid({ active, lang, pxPerMm, reducedMotion }: Obj
         const y = site.y + (magnet ? (magnet.y - site.y) * lean : 0);
         ctx.drawImage(image, toPixel(x) - image.width / 2, toPixel(y) - image.height / 2);
       }
-      if (!magnet) return;
-      ctx.beginPath();
-      ctx.arc(toPixel(magnet.x), toPixel(magnet.y), 3.05 * density, 0, Math.PI * 2);
-      ctx.strokeStyle = INK.lime;
-      ctx.lineWidth = 0.25 * density;
-      ctx.stroke();
+      if (magnet) {
+        ctx.beginPath();
+        ctx.arc(toPixel(magnet.x), toPixel(magnet.y), 3.05 * density, 0, Math.PI * 2);
+        ctx.strokeStyle = INK.lime;
+        ctx.lineWidth = 0.25 * density;
+        ctx.stroke();
+      }
+      canvasPainted(el);
     };
     let id = 0;
     let visible = false;

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import { makeBed, MODES, vibrate } from './model';
@@ -59,6 +60,7 @@ export default function ChladniPlate({ lang, active: enabled, pxPerMm, reducedMo
     }
     performance.measure('hoja:s2:chladni', { start });
     performance.clearMeasures('hoja:s2:chladni');
+    canvasPainted(el);
   }, []);
 
   useEffect(() => { draw(); }, [draw, resolution]);

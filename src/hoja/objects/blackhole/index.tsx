@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Po
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card } from '../kit/Card';
+import { canvasPainted, registerCanvasRedraw } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { PHOTON_SPHERE_RS, SHADOW_RS } from './deflection';
 import { createLens, RS, WIDTH } from './lens';
@@ -26,10 +27,17 @@ export default function BlackHoleCard({ lang, active, pxPerMm, reducedMotion, ta
     const primary = front.current, backup = fallback.current;
     if (!primary || !backup) return;
     const lens = drawing.current ??= createLens(primary, backup);
-    const start = performance.now();
-    lens.paint(point, uv);
-    performance.measure('hoja:s2:blackhole', { start });
-    performance.clearMeasures('hoja:s2:blackhole');
+    const paint = () => {
+      const start = performance.now();
+      lens.paint(point, uv);
+      canvasPainted(lens.gpu ? primary : backup);
+      performance.measure('hoja:s2:blackhole', { start });
+      performance.clearMeasures('hoja:s2:blackhole');
+    };
+    paint();
+    // The default WebGL drawing buffer expires after composition. Render
+    // the current state again when the optical view first needs its pixels.
+    if (lens.gpu) return registerCanvasRedraw(primary, paint);
   }, [point, uv, pixelSize, fallbackSize]);
 
   useEffect(() => {

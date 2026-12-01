@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { inkTones } from './ink';
 import { advance, createField, INITIAL_REGIME, inoculate, N, REGIMES } from './model';
@@ -53,6 +54,7 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'low'; // bilinear
       ctx.drawImage(source, 0, 0, el.width, el.height);
+      canvasPainted(el);
     }
     draw();
     if (!active || reducedMotion || !running) return;

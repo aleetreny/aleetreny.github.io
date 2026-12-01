@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import { tx } from '../../i18n';
 import { INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card } from '../kit/Card';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { cellIndex, findGlider, generation, PATTERNS, SIZE, stamp, wrap, type Cell } from './model';
 import { meta } from './meta';
@@ -88,6 +89,7 @@ export default function LifeCard({ lang, active: enabled, pxPerMm, reducedMotion
       ? p : { ticks, count, detected: Boolean(glider) });
     performance.measure('hoja:s2:life', { start });
     performance.clearMeasures('hoja:s2:life');
+    canvasPainted(el);
   }, [cursor, focus, pattern]);
 
   const step = useCallback(() => {

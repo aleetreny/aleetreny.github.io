@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { mulberry32 } from '../../../lib/world/rng';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import {
   BULB_BOT_Y,
@@ -349,6 +350,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
           }
         }
       }
+      canvasPainted(canvas);
     },
     [pxPerMm],
   );

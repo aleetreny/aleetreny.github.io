@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import { LYAPUNOV, trajectories } from './model';
@@ -106,6 +107,7 @@ export default function LorenzCup({ lang, active: enabled, pxPerMm, reducedMotio
     }
     performance.measure('hoja:s2:lorenz', { start: begin });
     performance.clearMeasures('hoja:s2:lorenz');
+    canvasPainted(el);
   }, []);
 
   useEffect(() => {

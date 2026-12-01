@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import { restingHeights } from './initial-bed';
@@ -67,6 +68,7 @@ export default function Dunes({ lang, active, pxPerMm, reducedMotion }: ObjectPr
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'low';
       ctx.drawImage(small, 0, 0, el.width, el.height);
+      canvasPainted(el);
     };
     draw();
     if (!active || !running || reducedMotion) return;

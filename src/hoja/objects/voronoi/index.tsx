@@ -4,6 +4,7 @@ import { mulberry32 } from '../../../lib/world/rng';
 import { tx } from '../../i18n';
 import { INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { centroid, delaunay, voronoi, type Point } from './geometry';
 import { meta } from './meta';
@@ -89,6 +90,7 @@ export default function VoronoiCard({ lang, pxPerMm, active }: ObjectProps) {
     ctx.strokeRect(0.125, 0.125, W - 0.25, H - 0.25);
     performance.measure('hoja:s2:voronoi', { start });
     performance.clearMeasures('hoja:s2:voronoi');
+    canvasPainted(el);
   }, [seeds, selected, dual]);
 
   useEffect(draw, [draw, ratio]);

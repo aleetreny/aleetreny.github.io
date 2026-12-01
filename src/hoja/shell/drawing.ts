@@ -7,6 +7,7 @@ import type { SheetFrame } from '../engine/sheet';
 import { faceId, type FaceId } from '../sheet/ids';
 import type { Light } from '../table/types';
 import { INK, MM, SHEET } from '../tokens';
+import { canvasPainted } from '../objects/kit/canvasPaint';
 import { CREASE_SIDES, paperPrints } from './Paper';
 import { placePopUps } from './PaperPopUps';
 
@@ -214,6 +215,7 @@ export class DesktopDrawing {
     const flatHinges = frame.hinges.every(({ angle }) => Math.abs(angle) < 0.09);
     this.desk.clearRect(0, 0, viewport.w, viewport.h);
     paintDesk(this.desk, this.softShadow, frame, camera, viewport, light, flatHinges, liftedShadows);
+    canvasPainted(this.desk.canvas);
     // An exposed fraction of a CSS pixel is caliper, painted on the desk
     // canvas. It does not need a full DOM surface raster behind the packet.
     const faces = visibleFaces(frame.surfaces, camera, { x: 0, y: 0, ...viewport }, 0.36);
@@ -288,7 +290,10 @@ export class DesktopDrawing {
     placePopUps(this.popUps, frame, camera, faces, reduced);
     if (debug || this.debug.canvas.dataset.on !== undefined) this.debug.clearRect(0, 0, viewport.w, viewport.h);
     this.debug.canvas.toggleAttribute('data-on', debug);
-    if (debug) this.drawDebug(frame, camera, light);
+    if (debug) {
+      this.drawDebug(frame, camera, light);
+      canvasPainted(this.debug.canvas);
+    }
   }
 
   /** H1 holds the poster's top-left crop: its quad gives the whole plate's

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { inkTones } from '../petri/ink';
 import { advance, AGENTS, CENTRE, createCulture, GRID, placeFood, RADIUS } from './model';
@@ -57,6 +58,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
         ctx.strokeStyle = INK.navy;
         ctx.stroke();
       }
+      canvasPainted(el);
     };
     draw();
     if (!active || reducedMotion || !revision) return;

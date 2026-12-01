@@ -5,6 +5,7 @@ import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
 import { useInstrumentActivity } from '../petri/useInstrumentActivity';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import { BINS, ROWS, binomialPmf, empiricalStats, gaussianDensity, sampleBeadPath } from './model';
@@ -193,6 +194,7 @@ export default function GaltonBoard({ lang, active: enabled, pxPerMm, reducedMot
       ctx.lineWidth = 0.24;
       ctx.stroke();
     }
+    canvasPainted(canvas);
   }, [bias, pmf, pxPerMm]);
 
   useEffect(() => {

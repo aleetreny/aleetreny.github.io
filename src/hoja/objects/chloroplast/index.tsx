@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { CELLS, FIELD, NOMINAL_LAMP, streamline, streamingSpeed, trackLength, WALL } from './model';
 
@@ -115,6 +116,7 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
       vignette.addColorStop(1, `rgba(23, 41, 89, ${edgeShade.toFixed(3)})`);
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, FIELD, FIELD);
+      canvasPainted(el);
     };
     drawRef.current = draw;
     draw();

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { tx, type Lang } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import {
   LCD_H,
@@ -297,6 +298,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
     canvas.dataset.exhibitCanvasFont = String(LCD_PRINT_MM * pxW / LCD_W);
     ctx.setTransform(pxW / LCD_W, 0, 0, pxH / LCD_H, 0, 0);
     drawLcd(ctx, gameRef.current, readInput(), bestRef.current, lang, isUv, reducedMotion);
+    canvasPainted(canvas);
   }, [isUv, lang, pxPerMm, readInput, reducedMotion]);
 
   const startRun = useCallback(() => {

@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER, TABLE_SHADOW } from '../kit/shadow';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { CONSTELLATIONS, STARS, type Star } from './catalogue';
 import {
@@ -472,6 +473,7 @@ export default function Telescope({ lang, active, reducedMotion, table, pxPerMm 
       ctx.fillStyle = isUv ? TINT.blueSoft : INK.navy;
       for (const c of cardinals) ctx.fillText(c.label, c.x, c.y);
     }
+    canvasPainted(canvas);
   }, [centerAlt, centerAz, fovDeg, isOpen, isUv, jd, lang, lst, mode, selectedStar, skyData, pxPerMm]);
 
   const endDrag = useRef<(() => void) | undefined>(undefined);

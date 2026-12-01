@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { Card, cardLayout } from '../kit/Card';
+import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import {
   SPECIMENS,
@@ -347,6 +348,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
     canvas.dataset.exhibitCanvasFont = String(CELL_LABEL_MM * pxW / FIG_W);
     ctx.setTransform(pxW / FIG_W, 0, 0, pxH / FIG_H, 0, 0);
     drawTray(ctx, cellsRef.current, selectedRef.current, isUvRef.current);
+    canvasPainted(canvas);
   }, [pxPerMm]);
 
   const syncHud = useCallback(() => {
