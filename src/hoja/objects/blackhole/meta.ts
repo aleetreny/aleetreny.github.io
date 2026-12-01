@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Lente de Schwarzschild', en: 'Schwarzschild lens' },
   caption: {
-    es: 'Mueve la sombra sobre una cuadrícula de estrellas. La luz UV revela el disco.',
-    en: 'Move the shadow over a star grid. UV light reveals the disk.',
+    es: 'Un agujero negro dobla la luz como una lupa gigante. Prueba con la luz UV.',
+    en: 'A black hole bends starlight like a giant lens. Try it under UV light.',
   },
   info: {
     what: {
-      es: 'La lente gravitatoria de Schwarzschild muestra cómo la gravedad de un agujero negro desvía la luz de las estrellas de fondo.',
-      en: 'A Schwarzschild gravitational lens shows how a black hole bends light from the stars behind it.',
+      es: 'Un agujero negro pesa tanto que curva la luz que pasa cerca, como el pie de una copa sobre un mantel a cuadros. Aquí ves cómo deforma las estrellas que hay detrás.',
+      en: 'A black hole is so heavy it bends passing light, like a wine-glass stem over a checked tablecloth. Here you can watch it warp the stars behind it.',
     },
     how: {
-      es: 'Mueve la lente con el puntero o las flechas, céntrala con Inicio y enciende la luz UV para ver el disco.',
-      en: 'Move the lens with the pointer or arrows, centre it with Home and switch on UV light to see the disc.',
+      es: 'Mueve la sombra con el ratón o las flechas, céntrala con Inicio y enciende la luz UV para revelar el disco brillante.',
+      en: 'Move the shadow with your pointer or arrows, centre it with Home, and switch on UV light to reveal the glowing disc.',
     },
   },
   size: { w: 105, h: 148 },

@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'descent',
   cluster: 'S3',
   name: bi('Carrera de descenso', 'Descent race'),
-  caption: bi('Elige un punto de partida para cuatro optimizadores.', 'Choose a starting point for four optimisers.'),
+  caption: bi('Cuatro corredores buscan el punto más bajo de un valle a ciegas.', 'Four runners race to the bottom of a foggy valley.'),
   info: {
     what: {
-      es: 'Cuatro métodos de optimización bajan por el mismo mapa de pérdida. Sus trayectorias muestran qué cambia al añadir momento o decaimiento de pesos.',
-      en: 'Four optimisation methods descend the same loss surface. Their paths show what changes when you add momentum or weight decay.',
+      es: 'Entrenar una IA se parece a bajar una montaña con niebla buscando el valle más hondo. Aquí cuatro estrategias bajan juntas: unas cogen carrerilla y otras se quedan atrapadas.',
+      en: 'Training an AI is like walking down a foggy mountain looking for the lowest valley. Here four methods race together: some build momentum while others get stuck in a trap.',
     },
     how: {
-      es: 'Marca la salida en el mapa, ajusta el paso y el decaimiento y pulsa Correr. Prueba el giro de 45° y vuelve a correr.',
-      en: 'Pick a start on the map, set the step size and decay, and press Race. Try the 45° rotation and race again.',
+      es: 'Toca el mapa para elegir la salida, ajusta los deslizadores y pulsa Correr. Prueba a girar el valle 45°.',
+      en: 'Click the map to pick a start, tweak the sliders and press Race. Try rotating the valley 45° too.',
     },
   },
   size,

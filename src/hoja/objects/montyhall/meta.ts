@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'montyhall',
   cluster: 'S3',
   name: bi('Tres puertas', 'Three doors'),
-  caption: bi('Elige una puerta, luego quédate o cambia.', 'Pick a door, then stay or switch.'),
+  caption: bi('Un concurso con truco: ¿te quedas con tu puerta o cambias?', 'A sneaky game show: stick with your door or switch?'),
   info: {
     what: {
-      es: 'En el problema de Monty Hall eliges una de tres puertas y el anfitrión abre otra con una cabra. Cambiar de puerta gana dos de cada tres veces a la larga.',
-      en: 'In the Monty Hall problem you pick one of three doors and the host reveals a goat behind another. Switching wins two times out of three in the long run.',
+      es: 'Eliges una puerta buscando el coche y el presentador abre otra con cabra. Aunque parezca 50/50, cambiar gana dos de cada tres veces: ¡a mí también me costó creérmelo!',
+      en: 'You pick a door hoping for a car, and the host opens another showing a goat. It feels 50/50, yet switching wins two times out of three — it took me a while to believe it too!',
     },
     how: {
-      es: 'Elige una puerta y quédate o cambia. Pulsa Simular para probar muchas partidas y usa n para comparar probabilidades.',
-      en: 'Pick a door and stay or switch. Use Simulate to run many games and the n selector to compare other door counts.',
+      es: 'Elige una puerta y decide si cambias. Pulsa Simular para jugar mil de golpe y prueba con más puertas en n.',
+      en: 'Pick a door and decide whether to switch. Hit Simulate to play hundreds at once, or try more doors with n.',
     },
   },
   size,

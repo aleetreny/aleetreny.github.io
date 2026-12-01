@@ -4,15 +4,15 @@ export const meta: ObjectMeta = {
   kind: 'chloroplast',
   cluster: 'S1',
   name: { es: 'Portaobjetos de elodea', en: 'Elodea slide' },
-  caption: { es: 'Abre el ocular y ajusta la lámpara. Velocidad ilustrativa.', en: 'Open the eyepiece and adjust the lamp. Illustrative streaming speed.' },
+  caption: { es: 'Asómate al microscopio y sube la lámpara para ver correr la hoja por dentro.', en: 'Peek through the eyepiece and turn up the lamp to see the leaf come alive.' },
   info: {
     what: {
-      es: 'El ocular simula la corriente de citoplasma que arrastra los cloroplastos por las células de elodea. El efecto de la lámpara es ilustrativo.',
-      en: 'The eyepiece simulates the cytoplasmic flow that carries chloroplasts around Elodea cells. The effect of the lamp is illustrative.',
+      es: 'Esta hoja de agua parece quieta, pero por dentro es una autopista: las células mueven sus granitos de clorofila en círculo para repartir la luz. Más lámpara, más rápido corren.',
+      en: 'This water-plant leaf looks still, but inside it is a racetrack: tiny green packets circle each cell to catch the light. Turn up the lamp and they brighten and speed up.',
     },
     how: {
-      es: 'Abre el ocular, ajusta la lámpara con el deslizador y, si ves Avanzar, púlsalo para mover los cloroplastos.',
-      en: 'Open the eyepiece, adjust the lamp with the slider and, if Step is visible, press it to move the chloroplasts.',
+      es: 'Pulsa el cristal de la hoja para abrir el ocular y mueve el deslizador de la lámpara. Si ves Avanzar, púlsalo.',
+      en: 'Click the coverslip on the slide to open the eyepiece and drag the lamp slider. If Step appears, press it.',
     },
   },
   size: { w: 75, h: 25 },

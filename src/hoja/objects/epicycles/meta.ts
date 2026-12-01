@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Epiciclos de Fourier', en: 'Fourier epicycles' },
   caption: {
-    es: 'Dibuja un bucle o cambia de figura y ajusta los armónicos K.',
-    en: 'Draw a closed loop or switch shapes and vary harmonics K.',
+    es: 'Dibuja lo que quieras y deja que unos círculos girando lo calquen.',
+    en: 'Sketch any loop and watch spinning circles trace it back.',
   },
   info: {
     what: {
-      es: 'Un disco armónico de Fourier: descompone las muestras de un contorno en círculos que giran a frecuencias enteras. Cuantos más armónicos, más energía recupera.',
-      en: 'A Fourier harmonic plate: it decomposes samples of a closed curve into circles rotating at integer frequencies. More harmonics recover more of the signal energy.',
+      es: 'Cualquier dibujo cerrado, por raro que sea, se puede trazar encadenando ruedas que giran unas sobre otras, como un reloj mecánico. Cuantas más ruedas añadas, mejor clava la forma.',
+      en: 'Any closed doodle, no matter how quirky, can be drawn by chaining spinning wheels on top of each other like clockwork. The more wheels you add, the closer they trace it.',
     },
     how: {
-      es: 'Dibuja un bucle cerrado dentro del círculo o cambia de figura, ajusta el número de armónicos K y pulsa Pausa.',
-      en: 'Draw a closed loop inside the circle or switch shapes, slide the harmonic count K and toggle Play/Pause.',
+      es: 'Dibuja un trazo cerrado dentro del disco o cambia de figura, sube el número de ruedas K y pulsa Pausa.',
+      en: 'Sketch a closed loop inside the dial or switch shapes, slide the wheel count K up and down, and press Pause.',
     },
   },
   size: { w: 120, h: 120 },

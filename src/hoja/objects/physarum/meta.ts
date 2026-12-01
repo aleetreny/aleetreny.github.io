@@ -4,15 +4,15 @@ export const meta: ObjectMeta = {
   kind: 'physarum',
   cluster: 'S1',
   name: { es: 'Cultivo de Physarum', en: 'Physarum culture' },
-  caption: { es: 'Añade alimento al modelo de agentes inspirado en Jones.', en: 'Add food to the Jones-inspired agent model.' },
+  caption: { es: 'Un moho sin cerebro que diseña rutas como un ingeniero de metro.', en: 'A brainless slime mould that designs routes like a metro map.' },
   info: {
     what: {
-      es: 'Un modelo de las redes de transporte de Physarum polycephalum. Los agentes siguen rastros y conectan los puntos donde encuentran alimento.',
-      en: 'A model of the transport networks of Physarum polycephalum. Agents follow trails and connect the places where they find food.',
+      es: 'El Physarum polycephalum es un moho sin neuronas capaz de conectar comida por el camino más eficiente —hasta recreó el metro de Tokio—. Aquí miles de agentes hacen lo mismo.',
+      en: 'Physarum polycephalum is a brainless slime mould that links food with tidy shortcuts — it even mimicked Tokyo’s rail network. Here thousands of agents do the same.',
     },
     how: {
-      es: 'Pulsa el cultivo para dejar alimento, o apunta con las flechas y pulsa Intro. Observa por dónde crece la red.',
-      en: 'Click the culture to drop food, or aim with the arrows and press Enter. Watch where the network grows.',
+      es: 'Pulsa cualquier punto del plato (o apunta con las flechas e Intro) para dejar comida y ver crecer la red.',
+      en: 'Click anywhere in the dish (or aim with arrows and Enter) to drop food and watch the network connect it.',
     },
   },
   size: { w: 60, h: 60 },

@@ -8,17 +8,17 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Lámina de Nautilus', en: 'Nautilus specimen plate' },
   caption: {
-    es: 'Espiral logarítmica en A6 · pulsa para abrir la sección sagital',
-    en: 'Logarithmic spiral on A6 · click to open sagittal cross-section',
+    es: 'Abre la concha por la mitad y compara su espiral con la famosa áurea.',
+    en: 'Slice the shell open and compare its spiral with the golden one.',
   },
   info: {
     what: {
-      es: 'Espiral logarítmica r(θ) = a·e^(bθ) de ángulo constante. La lámina compara una razón de vuelta ilustrativa de Nautilus W = 3,1 con la áurea W ≈ 6,85.',
-      en: 'The shell model uses a constant-angle logarithmic spiral r(θ) = a·e^(bθ). Compare an illustrative Nautilus whorl ratio W = 3.1 with the golden spiral’s W ≈ 6.85.',
+      es: 'Mucha gente dice que el Nautilus sigue la espiral áurea, pero en realidad se enrolla bastante más cerrado. Aquí puedes abrir su concha por dentro y compararlas cara a cara.',
+      en: 'People often say the Nautilus follows the golden spiral, but it actually coils much tighter. Slice the shell open here to compare them side by side.',
     },
     how: {
-      es: 'Pulsa la concha para abrir la sección sagital, cambia entre Nautilus, Ammonite y Áurea y prueba la luz UV.',
-      en: 'Click the shell to open its sagittal section, compare Nautilus, Ammonite and Golden ratios and try UV light.',
+      es: 'Pulsa la concha o el botón Sección para ver el interior, cambia de especie abajo y pruébala con luz UV.',
+      en: 'Click the shell or the Section button to peek inside, switch species below, and try it under UV light.',
     },
   },
   size: { w, h },

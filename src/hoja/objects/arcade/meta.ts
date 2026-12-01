@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Consola orbital SONDA-06', en: 'SONDA-06 orbital handheld' },
   caption: {
-    es: 'Sonda en gravedad newtoniana · recoge muestras para combustible',
-    en: 'Probe in Newtonian gravity · collect samples for fuel',
+    es: 'Pilota una nave entre planetas y recoge muestras para seguir volando.',
+    en: 'Steer a tiny probe between planets and grab samples for fuel.',
   },
   info: {
     what: {
-      es: 'En SONDA-06 pilotas una sonda en un campo de gravedad newtoniana. Recoger muestras te devuelve combustible.',
-      en: 'In SONDA-06 you pilot a probe through a Newtonian gravity field. Collecting samples replenishes your fuel.',
+      es: 'Me encanta jugar con la gravedad: aquí los planetas tiran de tu nave como imanes invisibles. Cada muestra azul que recoges te rellena el depósito para seguir orbitando.',
+      en: 'I love playing with gravity: here planets pull your little probe like invisible magnets. Every blue sample you pick up tops up your fuel tank so you can keep orbiting.',
     },
     how: {
-      es: 'Pulsa START, dirige el empuje con la cruceta, la pantalla o las flechas y frena con Espacio. Pulsa P para pausar.',
-      en: 'Press START, steer with the pad, screen or arrows, and brake with Space. Press P to pause.',
+      es: 'Pulsa START y dirige los motores con la cruceta, la pantalla o las flechas. Frena con Espacio y pausa con P.',
+      en: 'Hit START and steer your thrusters with the pad, screen or arrows. Brake with Space and pause with P.',
     },
   },
   size: { w: 74, h: 120 },

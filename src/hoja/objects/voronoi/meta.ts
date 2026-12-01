@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Teselación de Voronoi', en: 'Voronoi tessellation' },
   caption: {
-    es: 'Coloca semillas, arrástralas y aplica un paso de Lloyd.',
-    en: 'Place and drag seeds, then apply a Lloyd step.',
+    es: 'Reparte el mapa por cercanía, como las manchas de una jirafa.',
+    en: 'Split the map by nearest neighbour, like giraffe spots.',
   },
   info: {
     what: {
-      es: 'Un diagrama de Voronoi asigna cada punto del plano a la semilla más cercana. La triangulación de Delaunay conecta las semillas vecinas.',
-      en: 'A Voronoi diagram assigns each point in the plane to its nearest site. A Delaunay triangulation connects neighbouring sites.',
+      es: 'Imagina varios pueblos y que cada casa pertenezca al que le quede más cerca: las fronteras forman este mosaico, igual que las manchas de una jirafa o las alas de una libélula.',
+      en: 'Imagine a few towns where every spot belongs to the closest one: the borders make this mosaic, just like giraffe patches or dragonfly wings.',
     },
     how: {
-      es: 'Pulsa para añadir semillas o arrástralas. Pulsa Dual para ver las conexiones y Lloyd +1 para centrarlas en sus celdas.',
-      en: 'Click to add sites or drag them. Press Dual to show the connections and Lloyd +1 to move the sites to their cell centres.',
+      es: 'Pulsa para añadir puntos o arrástralos. Prueba Dual para unir vecinos y Lloyd +1 para repartirlos mejor.',
+      en: 'Click to add points or drag them around. Toggle Dual to link neighbours and press Lloyd +1 to even them out.',
     },
   },
   size: { w: 74, h: 105 },

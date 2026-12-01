@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Taza de Lorenz', en: 'Lorenz cup' },
   caption: {
-    es: 'Sigue dos trayectorias que parten a una milésima de distancia.',
-    en: 'Follow two trajectories that start one thousandth apart.',
+    es: 'El efecto mariposa dentro de una taza de café.',
+    en: 'The butterfly effect swirling inside a coffee cup.',
   },
   info: {
     what: {
-      es: 'Dos trayectorias del sistema de Lorenz empiezan a una milésima de distancia. La gráfica muestra cómo crece esa pequeña diferencia.',
-      en: 'Two trajectories in the Lorenz system start one thousandth apart. The graph shows how that small difference grows.',
+      es: 'Dos gotas empiezan casi pegadas, a una milésima de distancia, girando en la misma taza. Al principio van juntas, pero enseguida se separan por completo: eso es el caos.',
+      en: 'Two specks start almost touching, one thousandth apart, swirling in the same cup. At first they travel together, then suddenly split apart completely: that is chaos.',
     },
     how: {
-      es: 'Pulsa el botón de la taza para seguir las dos trayectorias y mira cómo cambia la distancia entre ellas.',
-      en: 'Press the button on the cup to follow both trajectories and watch the distance between them change.',
+      es: 'Pulsa Reproducir en la taza para ver las dos rutas separarse y sigue la distancia en la gráfica de abajo.',
+      en: 'Press Play on the cup to watch both paths drift apart and track the gap on the chart underneath.',
     },
   },
   size: { w: 120, h: 120 },

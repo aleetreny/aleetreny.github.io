@@ -8,17 +8,17 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Pliego de herbario', en: 'Herbarium specimen' },
   caption: {
-    es: 'Flor prensada en A6 · pulsa para desplegar la flor viva',
-    en: 'Pressed flower on A6 sheet · click to unpress into bloom',
+    es: 'Una jara inventada de Málaga que vuelve a abrirse al tocarla.',
+    en: 'An invented Málaga rockrose that opens back up when you touch it.',
   },
   info: {
     what: {
-      es: 'Un pliego de herbario con un ejemplar ficticio de jara de Málaga. La flor recupera el volumen que perdería al prensarse.',
-      en: 'A herbarium sheet with a fictional rockrose specimen from Málaga. The flower regains the volume it would lose in a press.',
+      es: 'Me inventé una flor de herbario recogida en Málaga, mi ciudad, como las láminas antiguas de museo. Aunque esté prensada entre papeles, al tocarla recupera su volumen.',
+      en: 'I invented a herbarium flower from Málaga, my hometown, styled like an old museum plate. Even though it is pressed flat, one tap lets it spring back into bloom.',
     },
     how: {
-      es: 'Pulsa el pliego o Intro para desplegar la flor y vuelve a pulsar para prensarla.',
-      en: 'Click the sheet or press Enter to open the bloom, then press again to flatten it.',
+      es: 'Pulsa la lámina o dale a Intro para desplegar la flor, vuelve a pulsar para prensarla y pruébala con luz UV.',
+      en: 'Click the sheet or press Enter to open the flower, click again to press it flat, and try it under UV light.',
     },
   },
   size: { w, h },

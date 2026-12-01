@@ -8,17 +8,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Anillos de Saturno', en: 'Saturn’s rings' },
   caption: {
-    es: 'Rotación kepleriana y límite de Roche · arrastra la luna al interior.',
-    en: 'Keplerian rotation & Roche limit · pull the moonlet inside.',
+    es: 'Acerca una luna a Saturno hasta que su gravedad la haga añicos.',
+    en: 'Pull a moonlet toward Saturn until gravity tears it into a ring.',
   },
   info: {
     what: {
-      es: 'Los anillos giran con ω ∝ r⁻³/². Mimas resuena 2:1 cerca del borde interior de la división de Cassini. El modelo ilustra la disgregación de una luna helada sin cohesión.',
-      en: 'The rings rotate with ω ∝ r⁻³/². Mimas’s 2:1 resonance lies near the inner edge of the Cassini Division. The model shows how tides can disrupt a strengthless icy moonlet.',
+      es: 'Si una luna de hielo se acerca demasiado a Saturno (el límite de Roche), la gravedad tira más fuerte del lado cercano que del lejano y la deshace en mil trozos, como un anillo.',
+      en: 'If an icy moon drifts too close to Saturn (past the Roche limit), gravity pulls harder on its near side than its far side, ripping it into a sparkling ring of fragments.',
     },
     how: {
-      es: 'Acerca la luna con el deslizador r/Rₛ para cruzar el límite de Roche, cambia la inclinación y prueba la luz UV.',
-      en: 'Slide the moonlet radius r/Rₛ across the Roche limit, tilt the viewing plane and try UV light.',
+      es: 'Mueve el deslizador r hacia la izquierda para cruzar la línea azul, inclina la vista y prueba la luz UV.',
+      en: 'Drag the r slider left across the dashed blue limit, tilt the viewing angle, and try it under UV light.',
     },
   },
   size: { w, h },

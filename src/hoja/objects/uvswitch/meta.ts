@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Interruptor UV', en: 'UV switch' },
   caption: {
-    es: 'Placa europea 86 × 86 mm · 365 nm, cambia la luz de la mesa',
-    en: 'European 86 × 86 mm plate · 365 nm, switches table light',
+    es: 'Un interruptor de luz ultravioleta que saca a la luz secretos en la mesa.',
+    en: 'A 365 nm UV light switch that reveals hidden ink across the table.',
   },
   info: {
     what: {
-      es: 'Un interruptor de luz ultravioleta de 365 nm. Con él aparecen detalles impresos en tinta UV en la mesa.',
-      en: 'A 365 nm ultraviolet light switch. It reveals details printed in UV ink around the table.',
+      es: 'Un interruptor de pared de los de toda la vida, pero conectado a una lámpara ultravioleta de 365 nm. Enciéndelo y verás aparecer tinta oculta repartida por la hoja y los objetos.',
+      en: 'An ordinary wall switch wired to a 365 nm ultraviolet lamp. Flip it on and hidden UV ink starts glowing across the sheet and several objects on the table.',
     },
     how: {
-      es: 'Pulsa o arrastra el balancín para alternar entre la luz UV y la luz de día.',
-      en: 'Press or drag the rocker to switch between UV light and daylight.',
+      es: 'Pulsa o arrastra el interruptor arriba y abajo para cambiar entre luz de día y luz UV.',
+      en: 'Click or drag the rocker up and down to switch between daylight and UV light.',
     },
   },
   size: { w: 86, h: 86 },

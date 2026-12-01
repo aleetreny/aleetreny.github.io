@@ -12,15 +12,15 @@ export const meta: ObjectMeta = {
   kind: 'coin',
   cluster: 'S3',
   name: bi('Moneda de ensayo', 'Trial coin'),
-  caption: bi('Lanza la moneda y observa cómo cambia la estimación.', 'Flip the coin and see how the estimate changes.'),
+  caption: bi('Una moneda algo trucada: lánzala y descubre hacia qué lado se inclina.', 'A slightly rigged coin: flip it and figure out which way it leans.'),
   info: {
     what: {
-      es: 'Una moneda con sesgo y un registro bayesiano. La tarjeta muestra la distribución posterior para la probabilidad de sacar A a partir de la octava tirada.',
-      en: 'A biased coin and a Bayesian record. From the eighth toss onward, the card shows the posterior distribution for the chance of landing on A.',
+      es: 'Esta moneda tiene truco, pero no te digo cuánto. Con cada lanzamiento la tarjeta afina su apuesta sobre la cara A, como cuando pruebas algo varias veces hasta pillarle el truco.',
+      en: 'This coin is secretly loaded, though I will not say by how much. Each toss sharpens the card’s guess for side A, just like trying something until you spot the pattern.',
     },
     how: {
-      es: 'Lanza la moneda al menos ocho veces y mira cómo cambian la estimación y su intervalo con cada tirada.',
-      en: 'Toss the coin at least eight times and watch the estimate and its interval change with each toss.',
+      es: 'Pulsa la moneda al menos ocho veces y verás aparecer la estimación y cómo se estrecha con cada tirada.',
+      en: 'Click the coin at least eight times to see the guess appear and narrow down with every toss.',
     },
   },
   size,

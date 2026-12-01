@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Juego de la vida', en: 'Game of Life' },
   caption: {
-    es: 'Dibuja células y observa las generaciones sobre un toro.',
-    en: 'Draw cells and watch generations evolve on a torus.',
+    es: 'Dibuja unos puntitos y míralos cobrar vida solos en la cuadrícula.',
+    en: 'Draw a few dots and watch them come alive on their own.',
   },
   info: {
     what: {
-      es: 'El juego de la vida de Conway. Cada célula nace, sobrevive o muere según cuántas vecinas vivas tiene, y los bordes están conectados.',
-      en: 'Conway’s Game of Life. Each cell is born, survives or dies according to its live neighbours, and the edges wrap around.',
+      es: 'El clásico juego de Conway: tú solo pones puntos y tres reglas tontas deciden quién nace o muere según sus vecinos. Sin dirigir nada, aparecen naves que cruzan la pantalla.',
+      en: 'Conway’s classic: you just place dots, and three tiny rules decide who is born or dies from their neighbours. Nobody steers them, yet little gliders start cruising across.',
     },
     how: {
-      es: 'Dibuja células o coloca un patrón, pulsa Iniciar o +1 paso para ver cómo cambia y Vaciar para empezar de cero.',
-      en: 'Draw cells or place a pattern, press Run or +1 step to see it evolve, and Clear to start again.',
+      es: 'Dibuja en la cuadrícula o elige una figura abajo, pulsa Iniciar o +1 paso y dale a Vaciar para limpiar.',
+      en: 'Draw on the grid or pick a preset shape below, press Run or +1 step, and hit Clear to wipe the board.',
     },
   },
   size: { w: 74, h: 105 },

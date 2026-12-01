@@ -4,15 +4,15 @@ export const meta: ObjectMeta = {
   kind: 'dilemma',
   cluster: 'T2',
   name: { es: 'Dilema iterado', en: 'Iterated dilemma' },
-  caption: { es: 'Dos palancas · juega rondas contra estrategias de Axelrod', en: 'Two levers · play rounds against Axelrod strategies' },
+  caption: { es: '¿Colaboras o traicionas? Juega varias rondas contra cuatro personalidades.', en: 'Cooperate or betray? Play round after round against four personalities.' },
   info: {
     what: {
-      es: 'Traicionar mejora tu pago en una ronda aislada. Al repetir el juego, cooperar puede sumar más puntos según el rival y la duración.',
-      en: 'Defecting improves your payoff in an isolated round. In repeated play, cooperation can yield more points depending on the opponent and the match length.',
+      es: 'En una sola jugada, hacer trampa siempre da más puntos. Pero si te vuelves a cruzar con la misma persona, la confianza suele ganar. Aquí lo pruebas con dos palancas de verdad.',
+      en: 'In a single round, betraying always pays more. Play the same person again and again, though, and trust starts paying off. Test it yourself with two chunky levers.',
     },
     how: {
-      es: 'Cambia de rival en la placa superior, tira de cooperar o traicionar varias rondas seguidas y compara puntos en la cinta.',
-      en: 'Switch rival on the top nameplate, pull cooperate or betray over several rounds and compare scores on the tape.',
+      es: 'Tira de Cooperar o Traicionar varias veces, mira el marcador en la cinta y cambia de rival arriba.',
+      en: 'Pull Cooperate or Betray for a few rounds, watch the paper tape keep score, and switch rivals at the top.',
     },
   },
   size: { w: 92, h: 68 },

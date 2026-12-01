@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'braess',
   cluster: 'S3',
   name: bi('Paradoja de Braess', 'Braess’s paradox'),
-  caption: bi('Abre el atajo gratuito y comprueba cómo se ralentiza toda la red.', 'Open the zero-cost shortcut and watch the whole network slow down.'),
+  caption: bi('Abre una carretera gratis y verás cómo el atasco empeora para todos.', 'Open a free shortcut and watch traffic get slower for everyone.'),
   info: {
     what: {
-      es: 'Con 4000 viajeros que eligen su ruta, el atajo gratuito eleva el viaje de 65 a 80 min. Con rutas coordinadas, 500 usan el atajo y la media baja a 64,69 min.',
-      en: 'With 4,000 commuters choosing their own routes, a free shortcut raises travel time from 65 to 80 min. Coordinating 500 commuters onto the shortcut lowers the mean to 64.69 min.',
+      es: 'Mi paradoja favorita de tráfico: si abres un atajo gratis, los 4000 coches se lanzan por él y el viaje sube de 65 a 80 min. Si solo pasan 500, baja a 64,69 min.',
+      en: 'My favourite traffic paradox: open a free shortcut, all 4,000 drivers pile in, and trips jump from 65 to 80 min. Coordinate just 500 onto it and the mean drops to 64.69 min.',
     },
     how: {
-      es: 'Abre o cierra el atajo A→B, alterna entre equilibrio egoísta y óptimo social y varía el coste c del enlace.',
-      en: 'Toggle the A→B shortcut, switch between selfish Nash and social optimum and slide the bridge cost c.',
+      es: 'Abre o cierra el atajo A→B, cambia entre ir cada uno a lo suyo o coordinados, y sube los minutos del puente.',
+      en: 'Open or close shortcut A→B, switch between selfish drivers and coordinated ones, and slide the bridge time.',
     },
   },
   size,

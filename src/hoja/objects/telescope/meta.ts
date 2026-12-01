@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Catalejo · Cielo de Málaga', en: 'Spyglass · Málaga sky' },
   caption: {
-    es: 'Ocular astronómico con el cielo real sobre Málaga ahora mismo',
-    en: 'Astronomical eyepiece showing the live sky over Málaga right now',
+    es: 'Mira por el catalejo para ver qué estrellas hay hoy sobre Málaga.',
+    en: 'Look through the spyglass to see the real sky over Málaga right now.',
   },
   info: {
     what: {
-      es: 'Un catalejo que calcula qué estrellas se ven desde Málaga según la hora. Puedes mirar el cielo de ahora o adelantar y atrasar el reloj.',
-      en: 'A spyglass that calculates which stars are visible from Málaga at a given time. See the sky now or move the clock forward and back.',
+      es: 'Como soy de Málaga, quise poner un catalejo que calcule en directo qué estrellas y constelaciones tienes encima de la ciudad ahora mismo, aunque sea de día y no se vean.',
+      en: 'Since I am from Málaga, I built a spyglass that works out which stars and constellations are right over the city at this exact minute, even in broad daylight.',
     },
     how: {
-      es: 'Abre el ocular, arrastra o usa las flechas para apuntar y pulsa una estrella. Usa Z para cambiar de vista y +/− para la hora.',
-      en: 'Open the eyepiece, drag or use the arrows to aim, and click a star. Use Z to change view and +/− to change the time.',
+      es: 'Pulsa el catalejo para abrir el ocular, arrastra para mirar alrededor, toca una estrella y juega con +1h o −1h.',
+      en: 'Click the spyglass to open the eyepiece, drag to pan around, tap any star, and step time with +1h or −1h.',
     },
   },
   size: { w: 160, h: 32 },

@@ -4,15 +4,15 @@ export const meta: ObjectMeta = {
   kind: 'donotpress',
   cluster: 'T2',
   name: { es: 'No pulsar', en: 'Do not press' },
-  caption: { es: 'Levanta la tapa; cinco pulsaciones crecientes', en: 'Lift the lid; five escalating presses' },
+  caption: { es: 'Pone bien claro que no lo pulses. A ver cuánto aguantas.', en: 'It clearly says do not press. Let’s see how long you last.' },
   info: {
     what: {
-      es: 'Un botón bajo una tapa transparente. Cada una de las cinco pulsaciones provoca un efecto distinto.',
-      en: 'A button under a transparent cover. Each of its five presses produces a different effect.',
+      es: 'Puse un botón de emergencia con tapa de plástico y un cartel enorme de «NO PULSAR» justo porque sé que nadie se resiste. Si insistes cinco veces, pasan cosas.',
+      en: 'I put an emergency button under a clear safety lid with a huge "DO NOT PRESS" sign because I know nobody can resist. Push your luck five times and see what happens.',
     },
     how: {
-      es: 'Levanta la tapa y pulsa el botón azul hasta cinco veces. Pulsa la tapa de nuevo para cerrarla.',
-      en: 'Lift the lid and press the blue button up to five times. Press the lid again to close it.',
+      es: 'Levanta la tapa transparente y pulsa el botón azul hasta cinco veces. Vuelve a tocar la tapa para cerrarla.',
+      en: 'Flip up the clear cover and press the blue button up to five times. Click the cover again to shut it.',
     },
   },
   size: { w: 80, h: 80 },

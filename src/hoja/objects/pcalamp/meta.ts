@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'pcalamp',
   cluster: 'S3',
   name: bi('Lámpara PCA', 'PCA lamp'),
-  caption: bi('Gira la nube y mide su proyección.', 'Turn the cloud and measure its projection.'),
+  caption: bi('Gira la nube de puntos hasta que su sombra cuente lo máximo posible.', 'Turn the point cloud until its shadow reveals the most detail.'),
   info: {
     what: {
-      es: 'Una nube de puntos proyecta una sombra sobre una recta. La primera componente del PCA es la dirección que conserva más varianza.',
-      en: 'A cloud of points casts a shadow on a line. The first PCA component is the direction that preserves the most variance.',
+      es: 'Si alumbras una nube de puntos desde arriba, su sombra en el suelo aplasta parte de la forma. Buscar el ángulo con la sombra más estirada es, en el fondo, todo lo que hace PCA.',
+      en: 'Shine a lamp over a 3D cloud of dots and its flat shadow squashes some detail away. Finding the angle with the widest shadow is basically all PCA does.',
     },
     how: {
-      es: 'Gira la nube arrastrando o con las flechas y pulsa PCA para alinearla con la dirección de mayor varianza.',
-      en: 'Drag or use the arrows to rotate the cloud, then press PCA to align it with the direction of greatest variance.',
+      es: 'Arrastra la nube (o usa las flechas) para girarla y pulsa PCA para encontrar al instante el mejor ángulo.',
+      en: 'Drag the cloud (or use the arrows) to spin it, then press PCA to snap straight to the best angle.',
     },
   },
   size,

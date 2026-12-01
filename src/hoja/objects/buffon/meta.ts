@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'buffon',
   cluster: 'S3',
   name: bi('Aguja de Buffon', 'Buffon’s needle'),
-  caption: bi('Lanza agujas sobre líneas paralelas para estimar π.', 'Drop needles onto parallel lines to estimate π.'),
+  caption: bi('Tira palillos al suelo de tarima y calcula π solo contando cruces.', 'Drop sticks onto wooden floorboards and estimate π just by counting.'),
   info: {
     what: {
-      es: 'El experimento de la aguja de Buffon: al lanzar agujas sobre rayas paralelas, la proporción que cruza una línea vale 2L/(πt) y permite estimar π por pura geometría.',
-      en: 'Buffon’s needle experiment: dropping needles across parallel lines yields crossings with probability 2L/(πt), estimating π purely from geometry.',
+      es: 'Me flipa este truco del siglo XVIII: tiras agujas sobre un suelo de tablas paralelas y, contando cuántas pisan una raya, acabas sacando el número π sin usar ningún círculo.',
+      en: 'I love this 18th-century trick: drop needles onto parallel floorboards and count how many cross a crack. With enough drops, out pops π — without a single circle in sight.',
     },
     how: {
-      es: 'Pulsa +1 o +50 para lanzar agujas, ajusta la relación L/t y observa cómo la curva de estimación converge a π.',
-      en: 'Press +1 or +50 to drop needles, adjust the ratio L/t and watch the estimate trace converge to π.',
+      es: 'Pulsa +1 o +50 para soltar agujas, cambia su largo con el deslizador y mira cómo la gráfica se acerca a π.',
+      en: 'Press +1 or +50 to drop needles, adjust their length with the slider, and watch the curve creep toward π.',
     },
   },
   size,

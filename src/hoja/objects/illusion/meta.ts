@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'illusion',
   cluster: 'T3',
   name: bi('Banco perceptivo', 'Perceptual bench'),
-  caption: bi('Líneas paralelas y luminancia idéntica verificables.', 'Strictly parallel lines and equal luminance you can verify.'),
+  caption: bi('Dos trucos visuales en los que tus ojos te juran algo que no es.', 'Two visual tricks where your eyes swear something false is true.'),
   info: {
     what: {
-      es: 'Dos efectos de percepción visual: en el muro del café líneas perfectamente paralelas parecen inclinadas; en contraste simultáneo dos tonos idénticos parecen distintos.',
-      en: 'Two visual perception effects: in the Café Wall illusion strictly parallel lines look wedged; in simultaneous contrast two identical shades look different.',
+      es: 'Me encanta recordar que ver no es fotografiar: aquí unas rayas totalmente rectas parecen torcidas, y dos cuadrados del mismo color exacto parecen distinto tono según su fondo.',
+      en: 'I love this reminder that seeing is not a camera: perfectly straight lines look tilted here, and two squares of the exact same blue look different depending on their background.',
     },
     how: {
-      es: 'Alterna entre Café Wall y Contraste, mueve el desfase y pulsa Verificar o Puente para romper la ilusión.',
-      en: 'Switch between Café Wall and Contrast, slide the phase and press Verify or Bridge to break the illusion.',
+      es: 'Cambia entre Café Wall y Contraste, mueve los ladrillos con el deslizador y pulsa Verificar o Puente.',
+      en: 'Switch between Café Wall and Contrast, slide the bricks, and press Verify or Bridge to break the spell.',
     },
   },
   size,

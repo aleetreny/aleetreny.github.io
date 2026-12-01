@@ -8,17 +8,17 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Semillero botánico', en: 'Botanical seed tray' },
   caption: {
-    es: 'Riega cada celda: sistemas-L y filotaxis en ángulo áureo',
-    en: 'Click to water: L-systems and golden-angle phyllotaxis',
+    es: 'Riega las seis macetas y míralas crecer con reglas sencillas.',
+    en: 'Water the six pots and watch simple rules grow whole plants.',
   },
   info: {
     what: {
-      es: 'Un semillero con seis plantas simuladas. Se ramifican con sistemas L y algunas colocan hojas o semillas siguiendo el ángulo áureo.',
-      en: 'A tray of six simulated plants. They branch using L-systems, and some arrange leaves or seeds at the golden angle.',
+      es: 'Seis plantitas virtuales que crecen con dos trucos que usa la naturaleza: repetir la misma rama una y otra vez, y girar cada hoja un ángulo exacto para que ninguna tape a otra.',
+      en: 'Six little virtual plants grown with two tricks nature loves: repeating the same branch over and over, and turning each new leaf by an exact angle so none shades the rest.',
     },
     how: {
-      es: 'Pulsa una celda para regarla, o usa las flechas e Intro. Pulsa W para regarlas todas y R para volver a sembrar.',
-      en: 'Click a cell to water it, or use the arrows and Enter. Press W to water all cells and R to resow.',
+      es: 'Pulsa una maceta para regarla (o usa las flechas e Intro). Pulsa W para regarlas todas y R para resembrar.',
+      en: 'Click a pot to water it (or use the arrows and Enter). Press W to water them all and R to plant fresh seeds.',
     },
   },
   size: { w, h },

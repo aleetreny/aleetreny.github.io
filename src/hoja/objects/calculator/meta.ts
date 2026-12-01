@@ -4,15 +4,15 @@ export const meta: ObjectMeta = {
   kind: 'calculator',
   cluster: 'T2',
   name: { es: 'Calculadora de bolsillo', en: 'Pocket calculator' },
-  caption: { es: 'Aritmética real, pantalla LCD con luz lima', en: 'Real arithmetic, seven-segment LCD with lime backlight' },
+  caption: { es: 'Calculadora de las de siempre, con luz lima y un secreto en base 13.', en: 'An everyday pocket calculator with a lime backlight and a base-13 secret.' },
   info: {
     what: {
-      es: 'Una calculadora de bolsillo con pantalla de siete segmentos. También puedes hacer las cuentas en base trece.',
-      en: 'A pocket calculator with a seven-segment display. You can also do arithmetic in base thirteen.',
+      es: 'Quise tener una calculadora de verdad encima de la mesa, como las Braun clásicas. Y le escondí un guiño: si cuentas en base trece, 6 por 9 da exactamente 42.',
+      en: 'I wanted a real calculator on the desk, like the classic Braun ones. With a hidden joke inside: switch to base thirteen and 6 times 9 comes out to 42.',
     },
     how: {
-      es: 'Haz cuentas con las teclas o el teclado, pulsa B para cambiar de base y usa el interruptor o L para encender la pantalla.',
-      en: 'Use the keys or your keyboard to calculate, press B to switch base and use the switch or L to light the display.',
+      es: 'Teclea en la pantalla o con tu teclado, pulsa B para pasar a base 13 y dale al interruptor o a L para la luz.',
+      en: 'Tap the keys or use your keyboard, press B to switch to base 13, and flip the switch or press L for the light.',
     },
   },
   size: { w: 70, h: 120 },

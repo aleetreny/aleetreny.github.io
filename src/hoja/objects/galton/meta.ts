@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'galton',
   cluster: 'S3',
   name: bi('Tablero de Galton', 'Galton board'),
-  caption: bi('Suelta bolas por los clavos y ve emerger la campana.', 'Drop beads through the pins and watch the bell curve emerge.'),
+  caption: bi('Suelta bolitas entre clavos y mira cómo forman siempre una campana.', 'Drop beads through pins and watch them pile up into a bell.'),
   info: {
     what: {
-      es: 'Diez filas de rebotes independientes. El histograma converge a la binomial. La curva normal la aproxima mejor con p cerca de 0,5.',
-      en: 'Ten rows of independent rebounds. The histogram converges to the binomial law. The normal curve approximates it best when p is near 0.5.',
+      es: 'Cada bola baja chocando con diez filas de clavos: izquierda o derecha, al azar. Una sola es impredecible, pero si sueltas muchas, casi siempre acaban formando la misma campana.',
+      en: 'Each bead bounces past ten rows of pins, going left or right at random. One bead is unpredictable, yet drop a handful and they almost always stack into the same bell shape.',
     },
     how: {
-      es: 'Pulsa +25 para soltar bolas, inclina el sesgo p con el deslizador para desplazar la campana y pulsa ↺ para vaciar.',
-      en: 'Press +25 to drop beads, slide bias p to skew the bell curve and press ↺ to clear the bins.',
+      es: 'Pulsa +25 para soltar bolas, inclina la balanza con el deslizador para mover la campana y pulsa ↺ para vaciar.',
+      en: 'Press +25 to drop beads, slide the tilt to shift the bell left or right, and hit ↺ to empty the bins.',
     },
   },
   size,

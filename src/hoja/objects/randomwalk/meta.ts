@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'randomwalk',
   cluster: 'S3',
   name: bi('Paseo aleatorio', 'Random walk'),
-  caption: bi('Dibuja trayectorias y compara sus extremos.', 'Draw paths and compare their endpoints.'),
+  caption: bi('Da pasos al azar arriba o abajo y mira dónde acaban muchos paseos.', 'Take random steps up or down and see where dozens of walks land.'),
   info: {
     what: {
-      es: 'Un paseo aleatorio con deriva. Puedes comparar una trayectoria con el histograma de dónde acaban muchas caminatas.',
-      en: 'A random walk with drift. You can compare a single path with a histogram of where many walks end up.',
+      es: 'Imagina andar lanzando una moneda en cada paso para subir o bajar, con un poco de viento a favor. Cada ruta es un garabato distinto, pero el conjunto forma una campana limpia.',
+      en: 'Picture flipping a coin at every step to go up or down, with a gentle breeze nudging you. Each walk is a wild scribble, yet dozens together stack into a tidy bell.',
     },
     how: {
-      es: 'Ajusta la deriva μ y la dispersión σ, pulsa Dibujar para ver una trayectoria y Reiniciar +32 para sumar otras al histograma.',
-      en: 'Adjust drift μ and spread σ, press Draw to see a path, and Reset +32 to add more walks to the histogram.',
+      es: 'Mueve el empuje μ y el tamaño del paso σ, pulsa Dibujar para ver una ruta y Reiniciar +32 para sumar muchas.',
+      en: 'Slide the nudge μ and step size σ, press Draw to trace one walk, and Reset +32 to pile dozens onto the chart.',
     },
   },
   size,

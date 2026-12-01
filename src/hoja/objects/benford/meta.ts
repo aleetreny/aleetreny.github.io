@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'benford',
   cluster: 'S3',
   name: bi('Ley de Benford', 'Benford’s law'),
-  caption: bi('Primer dígito: 30,1 % unos frente a 4,6 % nueves.', 'Leading digits: 30.1% ones versus 4.6% nines.'),
+  caption: bi('En cifras reales casi siempre gana el 1; si alguien inventa números, canta.', 'In real-life numbers, 1 leads far more often than 9; made-up ones stand out.'),
   info: {
     what: {
-      es: 'La ley de Benford predice que, en ciertos datos, el primer dígito es 1 el 30,1 % de las veces y 9 el 4,6 %. Una desviación puede motivar una revisión.',
-      en: 'In data that follow Benford’s law, the leading digit is 1 about 30.1% of the time and 9 about 4.6%. A deviation can flag a sample for further review.',
+      es: 'Parece mentira, pero en facturas, ríos o poblaciones el 1 sale primero el 30,1 % de las veces y el 9 solo el 4,6 %. Si alguien falsea datos a ojo, la trampa salta a la vista.',
+      en: 'It sounds crazy, but in real bills, rivers or populations, 1 leads 30.1% of the time and 9 just 4.6%. Make numbers up by hand and the mismatch gives it away.',
     },
     how: {
-      es: 'Cambia de conjunto de datos o pulsa cualquier barra para alterar ese dígito y ver cómo cambia el estadístico χ².',
-      en: 'Switch datasets or click any digit bar to tamper with its count and see how the χ² statistic changes.',
+      es: 'Cambia de tabla abajo o pulsa cualquier barra para inflar ese número y ver cuándo salta la alarma.',
+      en: 'Switch datasets below or click any bar to pad that digit and watch the anomaly alarm go off.',
     },
   },
   size,

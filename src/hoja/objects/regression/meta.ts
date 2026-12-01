@@ -8,15 +8,15 @@ export const meta: ObjectMeta = {
   kind: 'regression',
   cluster: 'S3',
   name: bi('Regresión robusta', 'Robust regression'),
-  caption: bi('Arrastra un punto y compara las dos rectas.', 'Drag a point and compare the two fits.'),
+  caption: bi('Arrastra un solo punto y mira qué recta aguanta el tirón.', 'Drag a single dot and see which line holds its nerve.'),
   info: {
     what: {
-      es: 'Dos rectas ajustadas a los mismos datos, una por mínimos cuadrados y otra por Theil–Sen. Un solo punto basta para ver cuánto cambia cada una.',
-      en: 'Two lines fit the same data, one by least squares and one by Theil–Sen. Moving a single point can show how much each fit changes.',
+      es: 'Si trazas una recta para resumir datos, el método clásico (MCO) se vuelve loco por culpa de un solo dato raro. La línea discontinua (Theil–Sen) ignora el susto y aguanta firme.',
+      en: 'When you fit a line to data, the classic method (OLS) gets yanked off course by a single weird point. The dashed line (Theil–Sen) shrugs off the outlier and stays steady.',
     },
     how: {
-      es: 'Arrastra un punto o selecciónalo y muévelo con las flechas. Compara las rectas y pulsa Reiniciar para recuperar los datos.',
-      en: 'Drag a point or select it and use the arrow keys. Compare the lines and press Reset to restore the original data.',
+      es: 'Arrastra el punto amarillo bien lejos (o muévelo con las flechas), compara ambas rectas y pulsa Reiniciar.',
+      en: 'Drag the lime dot far away (or nudge it with the arrows), compare both lines, and press Reset to restore it.',
     },
   },
   size,
