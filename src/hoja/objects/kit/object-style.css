@@ -10,6 +10,17 @@
   outline-offset: var(--mm);
 }
 
+/* Inside mm-viewBox SVGs, CSS px are SVG user units (1px = 1mm). Suppress the
+   browser's default 5px focus ring on mouse clicks and keep keyboard focus crisp. */
+figure[data-object] svg :focus:not(:focus-visible) {
+  outline: none;
+}
+
+figure[data-object] svg :focus-visible:not(.s3-fit-point) {
+  outline: 0.3px solid var(--ink-blue);
+  outline-offset: 0.4px;
+}
+
 .hoja-printed-tab {
   appearance: none;
   padding: calc(var(--mm) * 0.35) calc(var(--mm) * 2);

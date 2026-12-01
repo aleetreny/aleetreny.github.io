@@ -38,6 +38,7 @@
   accent-color: currentColor;
 }
 
+.s3-fit-point:focus,
 .s3-fit-point:focus-visible {
   outline: none;
 }
