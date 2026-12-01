@@ -725,7 +725,7 @@ export class Scene {
     if (desk.ink.style.transform !== plane) desk.ink.style.transform = plane;
 
     const flying = clamp(this.lift.value);
-    const zoom = Math.max(0.25, Math.ceil(this.camera.pxPerMm * 4) / 4);
+    const zoom = Math.max(0.25, Math.ceil(this.camera.pxPerMm * this.lensPower * 4) / 4);
     const settle = (this.route.kind === 'table' || this.route.kind === 'verso' || this.route.kind === 'recto') && !this.ending;
     // On a turnover, prepare newly framed instruments in small batches
     // while the table plane is still transparent.
@@ -816,7 +816,7 @@ export class Scene {
         overlaps(screen, face.bounds) && area(intersection(winding(shape), face.polygon)) > 1e-6);
       const visible = !covered;
       const active = visible && !document.hidden && (!moving || raised);
-      const pxPerMm = moving ? currentActivity.pxPerMm : Math.ceil(zoom * this.lensPower * 4) / 4;
+      const pxPerMm = moving ? currentActivity.pxPerMm : zoom;
       if (currentActivity.pxPerMm !== pxPerMm || !currentActivity.visible) {
         el.style.setProperty('--object-grab-scale', String(MM / this.camera.pxPerMm));
       }

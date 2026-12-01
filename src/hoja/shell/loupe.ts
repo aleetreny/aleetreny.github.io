@@ -1,174 +1,257 @@
-// The loupe: the pointer becomes a round lens, and whatever lies under it,
-// the poster, the pages or the objects, shows larger inside the circle.
-//
-// A browser will not hand its own pixels to a canvas, so the lens holds a
-// copy of the desk instead: the same DOM, cloned once at rest and drawn at
-// POWER times its size. Type and drawings stay sharp because they are type
-// and drawings. The live canvases inside the objects are copied across frame
-// by frame while they are under the glass, and the object under the pointer
-// is re-cloned now and then so a pressed button or a turned paddle shows.
+// The glass is a second view of the live desk. Keep one print at optical
+// scale, then slide it behind the lens with two compositor translations.
+export const LENS_POWER = 4.5;
 
-const RADIUS = 130;
-export const LENS_POWER = 3;
-const POWER = LENS_POWER;
-const REFRESH_MS = 350;
+type CanvasPair = {
+  source: HTMLCanvasElement;
+  image: HTMLCanvasElement;
+  box?: DOMRect;
+};
 
-/** In the copy, photographs use their large file: the lens shows them big. */
-function sharpen(root: HTMLElement) {
-  for (const img of root.querySelectorAll('img')) {
-    const src = img.getAttribute('src');
-    if (src && /-s\.(webp|jpe?g)(\?|$)/.test(src)) img.setAttribute('src', src.replace(/-s\.(webp|jpe?g)/, '-l.$1'));
-    img.loading = 'eager';
-  }
-}
-
-type Pair = { from: HTMLCanvasElement; to: HTMLCanvasElement; box: DOMRect };
-
-function copy(from: HTMLCanvasElement, to: HTMLCanvasElement) {
-  try {
-    if (to.width !== from.width) to.width = from.width;
-    if (to.height !== from.height) to.height = from.height;
-    const ctx = to.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, to.width, to.height);
-    ctx.drawImage(from, 0, 0);
-  } catch {
-    // A canvas handed to a worker or a GPU context can refuse; it stays blank.
-  }
-}
-
-function pairCanvases(from: ParentNode, to: ParentNode): Pair[] {
-  const a = [...from.querySelectorAll('canvas')];
-  const b = [...to.querySelectorAll('canvas')];
-  return a.slice(0, b.length).map((canvas, i) => ({ from: canvas, to: b[i], box: canvas.getBoundingClientRect() }));
+function copyCanvas({ source, image }: CanvasPair) {
+  if (!source.width || !source.height) return;
+  if (image.width !== source.width) image.width = source.width;
+  if (image.height !== source.height) image.height = source.height;
+  const ctx = image.getContext('2d');
+  if (!ctx) return;
+  ctx.globalCompositeOperation = 'copy';
+  ctx.drawImage(source, 0, 0);
 }
 
 export class Loupe {
-  private clone: HTMLElement | undefined;
-  private pairs: Pair[] = [];
-  private pointer: { x: number; y: number; over: boolean; kind?: string } = { x: 0, y: 0, over: false };
-  private raf = 0;
-  private refreshed = 0;
+  private readonly nodes = new WeakMap<Node, Node>();
+  private readonly canvases = new Map<HTMLCanvasElement, CanvasPair>();
+  private readonly observer = new MutationObserver((records) => this.update(records));
+  private readonly sizes = new ResizeObserver(() => {
+    this.measureCanvases = true;
+    this.scheduleCanvasPaint();
+  });
+  private readonly moveEvent = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
   private origin = { x: 0, y: 0 };
-
-  private settle = 0;
+  private radius = 0;
+  private pointer = { x: 0, y: 0 };
+  private raf = 0;
+  private measureCanvases = true;
+  private copyBackdrop = true;
 
   constructor(
     private readonly desk: HTMLElement,
     private readonly lens: HTMLElement,
-    /** Moves with the pointer: a translation only, so the compositor does it. */
     private readonly view: HTMLElement,
-    /** Holds the copy at a fixed scale, so it is rastered sharp once. */
     private readonly stage: HTMLElement,
   ) {}
 
   start() {
-    this.stage.style.transform = `scale(${POWER})`;
-    this.rebuild();
-    // The objects redraw their canvases finer for the lens; copy them again.
-    this.settle = window.setTimeout(this.rebuild, 450);
-    window.addEventListener('pointermove', this.move, { passive: true });
+    this.measure();
+    this.stage.style.transform = `scale(${LENS_POWER})`;
+    this.stage.replaceChildren(this.clone(this.desk));
+    this.observer.observe(this.desk, { attributes: true, childList: true, characterData: true, subtree: true });
+    if (this.desk.parentElement) this.observer.observe(this.desk.parentElement, { attributeFilter: ['data-light'] });
+    this.desk.addEventListener('scroll', this.scroll, { capture: true, passive: true });
+    this.desk.addEventListener('input', this.input);
+    window.addEventListener(this.moveEvent, this.move, { passive: true });
     window.addEventListener('pointerdown', this.move, { passive: true });
     document.addEventListener('pointerleave', this.hide);
-    window.addEventListener('resize', this.rebuild);
+    window.addEventListener('blur', this.hide);
+    window.addEventListener('resize', this.measure);
   }
 
   stop() {
-    window.removeEventListener('pointermove', this.move);
+    this.observer.disconnect();
+    this.sizes.disconnect();
+    this.desk.removeEventListener('scroll', this.scroll, true);
+    this.desk.removeEventListener('input', this.input);
+    window.removeEventListener(this.moveEvent, this.move);
     window.removeEventListener('pointerdown', this.move);
     document.removeEventListener('pointerleave', this.hide);
-    window.removeEventListener('resize', this.rebuild);
-    window.clearTimeout(this.settle);
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    this.clone?.remove();
-    this.clone = undefined;
-    this.pairs = [];
-    this.lens.hidden = true;
+    window.removeEventListener('blur', this.hide);
+    window.removeEventListener('resize', this.measure);
+    this.hide();
+    this.stage.replaceChildren();
+    this.canvases.clear();
   }
 
-  /** Take a fresh copy of the desk, as it stands now. */
-  rebuild = () => {
-    this.clone?.remove();
-    const clone = this.desk.cloneNode(true) as HTMLElement;
-    clone.removeAttribute('aria-label');
-    clone.setAttribute('aria-hidden', 'true');
-    clone.inert = true;
-    for (const node of clone.querySelectorAll('[id]')) node.removeAttribute('id');
-    sharpen(clone);
-    const box = this.desk.getBoundingClientRect();
-    this.origin = { x: box.x, y: box.y };
-    this.stage.style.width = `${box.width}px`;
-    this.stage.style.height = `${box.height}px`;
-    this.stage.replaceChildren(clone);
-    this.clone = clone;
-    this.pairs = pairCanvases(this.desk, clone);
-    for (const pair of this.pairs) copy(pair.from, pair.to);
-    this.refreshed = performance.now();
-    this.paint();
+  private clone(source: Node): Node {
+    const image = source.cloneNode(false);
+    this.nodes.set(source, image);
+    if (source instanceof Element && image instanceof Element) {
+      for (const { name, value } of source.attributes) this.setAttribute(source, image, name, value);
+    }
+    if (image instanceof HTMLImageElement) image.loading = 'eager';
+    if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
+      this.canvases.set(source, { source, image });
+      this.sizes.observe(source);
+      this.measureCanvases = true;
+      this.copyBackdrop = true;
+    }
+    for (const child of source.childNodes) image.appendChild(this.clone(child));
+    return image;
+  }
+
+  private setAttribute(source: Element, image: Element, name: string, value: string | null) {
+    // Give the copied SVG masks, patterns and clips their own IDs. Leave
+    // navigation hashes and the live scene's definitions alone.
+    if (name === 'loading') return;
+    if (value === null || name === 'autofocus') {
+      image.removeAttribute(name);
+      return;
+    }
+    if (name === 'id') value = `hoja-lens-${value}`;
+    else if (image instanceof SVGElement && name === 'href' && value.startsWith('#')) value = `#hoja-lens-${value.slice(1)}`;
+    else if (name === 'src' && source instanceof HTMLImageElement) value = this.photoSource(source, value);
+    else if (value.includes('url(#')) value = value.replaceAll('url(#', 'url(#hoja-lens-');
+    if (image.getAttribute(name) !== value) image.setAttribute(name, value);
+  }
+
+  private photoSource(source: HTMLImageElement, src: string) {
+    const large = src.replace(/-s\.(webp|jpe?g)(?=\?|$)/, '-l.$1');
+    if (src === large || source.closest('[data-culled]')) return src;
+    // Film prints often already have enough pixels for the glass. Reuse
+    // their decoded table images when they cover the lens's device pixels.
+    if (source.closest('.hp-film') && source.naturalWidth && source.naturalHeight) {
+      const { width, height } = source.getBoundingClientRect();
+      const density = LENS_POWER * window.devicePixelRatio;
+      if (width * density <= source.naturalWidth && height * density <= source.naturalHeight) return src;
+    }
+    return large;
+  }
+
+  private update(records: MutationRecord[]) {
+    const changedParents = new Set<Node>();
+    const removed: Node[] = [];
+    for (const record of records) {
+      const { target } = record;
+      if (target === this.desk.parentElement) this.copyBackdrop = true;
+      const image = this.nodes.get(target);
+      if (!image) continue;
+      if (record.type === 'attributes' && target instanceof Element && image instanceof Element) {
+        const name = record.attributeName!;
+        // Setting a backing dimension clears a canvas. Resize it with its
+        // pixels in the canvas pass.
+        if (target instanceof HTMLCanvasElement && (name === 'width' || name === 'height')) continue;
+        this.setAttribute(target, image, name, target.getAttribute(name));
+        if (target.matches('.hoja-scene-plate, .hoja-object, .hoja-paper-face, .hoja-poster-overlay')) {
+          this.measureCanvases = true;
+          if (!target.matches('.hoja-object')) this.copyBackdrop = true;
+        }
+      } else if (record.type === 'characterData') {
+        image.nodeValue = target.nodeValue;
+      } else if (record.type === 'childList') {
+        changedParents.add(target);
+        removed.push(...record.removedNodes);
+      }
+    }
+    // Reconcile the final order once per changed parent. An existing node
+    // can move between parents or change position within one React commit.
+    for (const source of changedParents) {
+      if (!this.desk.contains(source)) continue;
+      const image = this.nodes.get(source)!;
+      let next = image.firstChild;
+      for (const child of source.childNodes) {
+        const match = this.nodes.get(child) ?? this.clone(child);
+        if (match === next) next = next.nextSibling;
+        else image.insertBefore(match, next);
+      }
+      while (next) {
+        const stale = next;
+        next = next.nextSibling;
+        image.removeChild(stale);
+      }
+    }
+    for (const source of removed) {
+      if (!this.desk.contains(source)) this.forget(source);
+    }
+    if (this.measureCanvases || this.copyBackdrop) this.scheduleCanvasPaint();
+  }
+
+  private forget(source: Node) {
+    this.nodes.delete(source);
+    if (source instanceof HTMLCanvasElement) {
+      this.sizes.unobserve(source);
+      this.canvases.delete(source);
+    }
+    for (const child of source.childNodes) this.forget(child);
+  }
+
+  private scroll = ({ target }: Event) => {
+    if (!(target instanceof Element)) return;
+    const image = this.nodes.get(target);
+    if (!(image instanceof Element)) return;
+    image.scrollTop = target.scrollTop;
+    image.scrollLeft = target.scrollLeft;
+    this.measureCanvases = true;
+    this.scheduleCanvasPaint();
   };
 
-  private move = (event: PointerEvent) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const over = Boolean(target && this.desk.contains(target));
-    this.pointer = {
-      x: event.clientX, y: event.clientY, over,
-      kind: target?.closest<HTMLElement>('[data-table-object]')?.dataset.tableObject,
-    };
-    this.schedule();
+  private input = ({ target }: Event) => {
+    if (!(target instanceof HTMLInputElement)) return;
+    const image = this.nodes.get(target);
+    if (!(image instanceof HTMLInputElement)) return;
+    image.value = target.value;
+    image.checked = target.checked;
   };
+
+  private measure = () => {
+    const { x, y, width, height } = this.desk.getBoundingClientRect();
+    this.origin = { x, y };
+    this.radius = parseFloat(getComputedStyle(this.lens).width) / 2;
+    this.stage.style.width = `${width}px`;
+    this.stage.style.height = `${height}px`;
+    this.measureCanvases = true;
+    this.copyBackdrop = true;
+    if (!this.lens.hidden) this.position();
+    this.scheduleCanvasPaint();
+  };
+
+  private move = (event: Event) => {
+    if (!(event instanceof PointerEvent) || event.pointerType === 'touch') return;
+    if (!(event.target instanceof Node) || !this.desk.contains(event.target)) {
+      this.hide();
+      return;
+    }
+    this.pointer = { x: event.clientX, y: event.clientY };
+    if (this.lens.hidden) this.lens.hidden = false;
+    this.position();
+    this.scheduleCanvasPaint();
+  };
+
+  private position() {
+    const { x, y } = this.pointer;
+    const radius = this.radius;
+    this.lens.style.transform = `translate3d(${x - radius}px, ${y - radius}px, 0)`;
+    this.view.style.transform = `translate3d(${radius - (x - this.origin.x) * LENS_POWER}px, ${radius - (y - this.origin.y) * LENS_POWER}px, 0)`;
+  }
 
   private hide = () => {
-    this.pointer = { ...this.pointer, over: false };
-    this.schedule();
-  };
-
-  private schedule() {
-    if (!this.raf) this.raf = requestAnimationFrame(this.frame);
-  }
-
-  private frame = () => {
+    if (!this.lens.hidden) this.lens.hidden = true;
+    cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.paint();
-    if (this.pointer.over) this.raf = requestAnimationFrame(this.frame);
   };
 
-  /** Re-clone the object under the glass, so what it shows stays current. */
-  private refreshObject(kind: string) {
-    const clone = this.clone;
-    const live = this.desk.querySelector<HTMLElement>(`[data-table-object="${kind}"]`);
-    const old = clone?.querySelector<HTMLElement>(`[data-table-object="${kind}"]`);
-    if (!clone || !live || !old) return;
-    const fresh = live.cloneNode(true) as HTMLElement;
-    for (const node of fresh.querySelectorAll('[id]')) node.removeAttribute('id');
-    sharpen(fresh);
-    old.replaceWith(fresh);
-    const stale = new Set(old.querySelectorAll('canvas'));
-    this.pairs = [...this.pairs.filter(({ to }) => !stale.has(to)), ...pairCanvases(live, fresh)];
+  private scheduleCanvasPaint() {
+    if (!this.lens.hidden && !this.raf) this.raf = requestAnimationFrame(this.paintCanvases);
   }
 
-  private paint() {
-    const { x, y, over, kind } = this.pointer;
-    this.lens.hidden = !over || !this.clone;
-    if (this.lens.hidden) return;
-    const now = performance.now();
-    if (now - this.refreshed > REFRESH_MS) {
-      this.refreshed = now;
-      if (kind) this.refreshObject(kind);
-      for (const pair of this.pairs) pair.box = pair.from.getBoundingClientRect();
-    }
-    // Only the canvases under the glass are worth copying this frame.
-    const reach = RADIUS / POWER + 2;
-    for (const pair of this.pairs) {
+  private paintCanvases = () => {
+    this.raf = 0;
+    let live = false;
+    const { x, y } = this.pointer;
+    const reach = this.radius / LENS_POWER + 2;
+    const measure = this.measureCanvases;
+    this.measureCanvases = false;
+    for (const pair of this.canvases.values()) {
+      const { source } = pair;
+      if (source.hasAttribute('data-hoja-shadow') || source.hasAttribute('data-hoja-debug')) {
+        if (this.copyBackdrop && (!source.hasAttribute('data-hoja-debug') || source.hasAttribute('data-on'))) copyCanvas(pair);
+        continue;
+      }
+      if (measure) pair.box = source.getBoundingClientRect();
       const { box } = pair;
-      if (box.right < x - reach || box.left > x + reach || box.bottom < y - reach || box.top > y + reach) continue;
-      copy(pair.from, pair.to);
+      if (!box?.width || !box.height || box.right < x - reach || box.left > x + reach || box.bottom < y - reach || box.top > y + reach) continue;
+      copyCanvas(pair);
+      live = true;
     }
-    const px = x - this.origin.x;
-    const py = y - this.origin.y;
-    this.lens.style.transform = `translate3d(${x - RADIUS}px, ${y - RADIUS}px, 0)`;
-    this.view.style.transform = `translate3d(${RADIUS - px * POWER}px, ${RADIUS - py * POWER}px, 0)`;
-  }
+    this.copyBackdrop = false;
+    if (live) this.scheduleCanvasPaint();
+  };
 }
-
-export const LOUPE_RADIUS = RADIUS;

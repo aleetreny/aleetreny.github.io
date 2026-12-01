@@ -823,13 +823,13 @@
 
 /* ------------------------------------------------------------ the loupe
    The pointer becomes a round lens: whatever is under it, poster, pages or
-   objects, shows three times larger inside the circle. Clicks go through it.
+   objects, shows 4.5 times larger inside the circle. Clicks go through it.
    The lime handle is only drawn; Esc or the button puts the loupe away. */
-.hoja-app[data-loupe] .hoja-desk,
-.hoja-app[data-loupe] .hoja-desk * { cursor: none !important; }
+.hoja-app[data-loupe] > .hoja-desk,
+.hoja-app[data-loupe] > .hoja-desk * { cursor: none !important; }
 .hoja-lens {
   position: fixed; z-index: 30; left: 0; top: 0;
-  width: 260px; height: 260px; border-radius: 50%;
+  width: 280px; height: 280px; border-radius: 50%;
   pointer-events: none; will-change: transform;
   box-shadow: 0 0 0 4px var(--ink-lime), 0 0 0 5.5px var(--ink-navy), 0 18px 40px -12px #17295999;
 }
@@ -838,12 +838,17 @@
   /* The handle, down and to the right, as a hand would hold it. */
   content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 14px;
   border-radius: 7px; background: var(--ink-lime); border: 1.5px solid var(--ink-navy);
-  transform-origin: 0 50%; transform: rotate(45deg) translateX(136px);
+  transform-origin: 0 50%; transform: rotate(45deg) translateX(146px);
 }
 .hoja-lens-view { position: absolute; left: 0; top: 0; will-change: transform; }
 .hoja-lens-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-/* The copy is never animated: no layer of it may be rastered at 1x and stretched. */
-.hoja-lens-stage * { will-change: auto !important; animation-play-state: paused !important; transition: none !important; }
+/* Raster the copy at its optical scale and use the vector map even during a
+   live camera glide, when the original puts up its lower-density bitmap. */
+.hoja-lens-stage * { will-change: auto !important; animation: none !important; transition: none !important; }
+.hoja-lens-stage .hoja-desk { view-transition-name: none; }
+.hoja-lens-stage [data-culled] { content-visibility: hidden; }
+.hoja-lens-stage .hoja-poster-overlay[data-moving] .hp-sheet { background-image: var(--hoja-poster-plate, none); }
+.hoja-lens-stage canvas[data-hoja-debug]:not([data-on]) { visibility: hidden; }
 .hoja-lens::before {
   content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 1;
   background: radial-gradient(circle at 50% 50%, transparent 0 3px, #172959 3px 4.5px, transparent 4.5px);

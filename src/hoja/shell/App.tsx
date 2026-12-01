@@ -212,13 +212,13 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     const lens = lensRef.current;
     const lensView = lensViewRef.current;
     const lensStage = lensStageRef.current;
-    const desk = lens?.closest('.hoja-app')?.querySelector<HTMLElement>('.hoja-desk');
+    const desk = lens?.closest('.hoja-app')?.querySelector<HTMLElement>(':scope > .hoja-desk');
     if (!magnifying || !lens || !lensView || !lensStage || !desk) return;
     scene.setLensPower(LENS_POWER);
     const glass = new Loupe(desk, lens, lensView, lensStage);
     glass.start();
     return () => { glass.stop(); scene.setLensPower(1); };
-  }, [magnifying, ready, lang, light, scene]);
+  }, [magnifying, scene]);
   useEffect(() => {
     const zoom = () => setImmersive(true);
     window.addEventListener('hoja-poster-zoom', zoom);
@@ -605,7 +605,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           {es ? 'Lupa' : 'Loupe'}
         </button>}
       </div>}
-      <div ref={lensRef} className="hoja-lens" hidden aria-hidden="true">
+      <div ref={lensRef} className="hoja-lens" hidden inert aria-hidden="true">
         <div className="hoja-lens-clip"><div ref={lensViewRef} className="hoja-lens-view"><div ref={lensStageRef} className="hoja-lens-stage" /></div></div>
       </div>
       {zoomed && !galley && <button type="button" className="hoja-immersive-exit" onClick={() => setImmersive(false)}
