@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Screenshot a page of the hoja site with the locally cached Chromium.
 //
-//   node scripts/hoja/shoot.mjs --url http://localhost:5201/hoja/#/lab/objects \
+//   node scripts/hoja/shoot.mjs --url http://localhost:5201/#/lab/objects \
 //     --out /abs/path/shot.png [--w 1440] [--h 900] [--dpr 2] [--wait 1200] \
 //     [--eval "window.__sheet.go('C2')"] [--then 1500] [--full]
 //

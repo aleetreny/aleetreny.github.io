@@ -1,7 +1,7 @@
 {
   "name": "aleetreny-portfolio",
   "private": true,
-  "version": "2.0.1",
+  "version": "3.0.0",
   "type": "module",
   "packageManager": "pnpm@11.9.0",
   "engines": {
@@ -9,7 +9,8 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "hoja": "vite --open /hoja/",
+    "hoja": "vite --open /",
+    "v2": "vite --open /v2/",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",

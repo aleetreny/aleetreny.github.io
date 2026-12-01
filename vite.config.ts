@@ -8,9 +8,11 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
     rollupOptions: {
-      // The first portfolio at /, the second ("Una hoja") at /hoja/.
+      // v3 "Una hoja" at /, the v2 dashboard archived at /v2/, and /hoja/
+      // (its address before v3) redirecting to /.
       input: {
         main: 'index.html',
+        v2: 'v2/index.html',
         hoja: 'hoja/index.html',
       },
     },

@@ -3,56 +3,50 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="El archivo interactivo de Alejandro Treny: estadística aplicada, investigación, IA, datos urbanos y producto." />
-    <meta name="theme-color" content="#171510" />
+    <title>Alejandro Treny Ortega</title>
+    <meta name="description" content="Alejandro Treny Ortega: estadística, datos e IA. Un metro cuadrado de papel, plegado en A4." />
+    <meta name="theme-color" content="#f5f6f4" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
-    <meta property="og:title" content="Alejandro Treny — Portfolio" />
-    <meta property="og:description" content="Investigación, IA, datos urbanos y productos en un tablero de archivo interactivo." />
+    <meta property="og:title" content="Alejandro Treny Ortega" />
+    <meta property="og:description" content="Estadística, datos e IA. Un metro cuadrado de papel, plegado en A4." />
     <meta property="og:url" content="https://aleetreny.github.io/" />
-    <meta property="og:image" content="https://aleetreny.github.io/og.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Portfolio de Alejandro Treny: números con contexto." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Alejandro Treny — Portfolio" />
-    <meta name="twitter:description" content="Investigación, IA, datos urbanos y productos en un tablero de archivo interactivo." />
-    <meta name="twitter:image" content="https://aleetreny.github.io/og.jpg" />
+    <meta name="twitter:card" content="summary" />
     <link rel="canonical" href="https://aleetreny.github.io/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/src/hoja/folio.svg" />
+    <style>
+      body { margin: 0; background: #f5f6f4; }
+      #hoja-loading { position: fixed; inset: 0; display: grid; place-items: center; color: #0c4aea; }
+      #root:not(:empty) + #hoja-loading { display: none; }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!--
-      The type is loaded out of the way of the first paint.
-
-      A plain <link rel="stylesheet"> to fonts.googleapis.com blocks rendering
-      on a third-party round trip: nothing at all is drawn until it answers.
-      `media="print"` makes the browser fetch it at normal priority without
-      counting it as render-blocking, and the onload flips it back to `all` the
-      moment it lands. With `display=swap` already on the request, the board
-      paints in the fallback stack and the faces swap in as they arrive.
-    -->
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,500&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600;700&family=Covered+By+Your+Grace&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=IBM+Plex+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,500&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600;700&family=Covered+By+Your+Grace&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=IBM+Plex+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
         rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,500&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600;700&family=Covered+By+Your+Grace&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=IBM+Plex+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap"
       />
     </noscript>
-    <title>Alejandro Treny — Portfolio</title>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="hoja-loading" role="status" aria-label="Cargando · Loading">
+      <svg width="31" height="35" viewBox="0 0 30 34" fill="none" aria-hidden="true">
+        <path d="M3 1.5h17L27.5 9v23.5H3z M20 1.5V9h7.5 M9 15h13m-13 5h13m-13 5h6"
+          stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <script type="module" src="/src/hoja/main.tsx"></script>
   </body>
 </html>

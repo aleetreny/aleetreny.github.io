@@ -217,7 +217,7 @@ person. The old board ended in clutter; this one ends in a tidy table.
 ## 3. Code layout and ownership
 
 ```
-hoja/index.html                  the page (Vite multi-page input "hoja")
+index.html                       the page, at the site root since v3 (hoja/index.html only redirects)
 src/hoja/main.tsx                router: #/lab/<name> → labs, else the shell
 src/hoja/tokens.ts               THE contract (inks, mm, sheet, type, light, springs)
 src/hoja/styles/base.css         CSS mirror of the tokens
