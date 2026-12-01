@@ -85,6 +85,15 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
   const offscreenRef = useRef<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; img: ImageData } | null>(null);
   const frameCountRef = useRef(0);
 
+  const evapRef = useRef(evap);
+  const ensureColony = useCallback(() => {
+    if (!colonyRef.current) {
+      colonyRef.current = createColony();
+      colonyRef.current.evap = evapRef.current;
+    }
+    return colonyRef.current;
+  }, []);
+
   useEffect(() => {
     uvRef.current = isUv;
   }, [isUv]);
@@ -92,16 +101,9 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
     toolRef.current = tool;
   }, [tool]);
   useEffect(() => {
+    evapRef.current = evap;
     if (colonyRef.current) colonyRef.current.evap = evap;
   }, [evap]);
-
-  const ensureColony = () => {
-    if (!colonyRef.current) {
-      colonyRef.current = createColony();
-      colonyRef.current.evap = evap;
-    }
-    return colonyRef.current;
-  };
 
   const label = (es: string, en: string) => tx(bi(es, en), lang);
 
@@ -295,7 +297,7 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
     }
 
     canvasPainted(canvas);
-  }, [pxPerMm]);
+  }, [ensureColony, pxPerMm]);
 
   useEffect(() => {
     draw();
@@ -313,7 +315,7 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [active, draw, reducedMotion]);
+  }, [active, draw, ensureColony, reducedMotion]);
 
   const applyToolAt = (e: PointerEvent<HTMLCanvasElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
