@@ -240,7 +240,11 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
           {tx(meta.name, lang)}
         </text>
         <text x={60} y={110.5} fill={TINT.muted} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.75)}>
-          {`K ${String(harmonicsCount).padStart(2, '0')} · ${(energy * 100).toFixed(1)}% · ${shapeName}`}
+          {`K ${String(harmonicsCount).padStart(2, '0')} · ${
+            harmonicsCount < harmonics.length && energy >= 0.9995 && energy < 0.999999
+              ? `${(energy * 100).toFixed(2)}%`
+              : `${(energy * 100).toFixed(1)}%`
+          } · ${shapeName}`}
         </text>
       </svg>
 

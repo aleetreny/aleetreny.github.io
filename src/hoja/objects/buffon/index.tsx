@@ -153,7 +153,11 @@ export default function BuffonNeedle({ lang, pxPerMm }: ObjectProps) {
       code="S3·10"
       title={meta.name}
       lang={lang}
-      legend={label(`π̂ = 2(L/t)N/C · L/t = ${ratio.toFixed(2)}`, `π̂ = 2(L/t)N/C · L/t = ${ratio.toFixed(2)}`)}
+      legend={
+        <span style={{ fontFamily: FONT.code }}>
+          π̂ = 2(L/t)N/C · L/t = {ratio.toFixed(2)}
+        </span>
+      }
     >
       <div
         style={{ width: w * MM, height: h * MM, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}

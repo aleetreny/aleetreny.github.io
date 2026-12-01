@@ -380,7 +380,12 @@ export default function Telescope({ lang, active, reducedMotion, table, pxPerMm 
       if (showLabel) {
         ctx.font = `500 ${OCULAR_PRINT}px ${FONT.code}`;
         ctx.fillStyle = entry.star.id === focusId ? (isUv ? PAPER : INK.navy) : labelInk;
-        drawLabel(ctx, entry.star.name, sx, sy, r + 3.5);
+        const gap = entry.star.id === focusId
+          ? r + 7
+          : mag < 0.9
+            ? Math.max(r * 2.4 + 2, r + 4.5)
+            : r + 4;
+        drawLabel(ctx, entry.star.name, sx, sy, gap);
       }
     }
 

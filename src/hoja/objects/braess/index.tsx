@@ -191,7 +191,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
                   <rect x={3.2} y={yNow} width={11.6} height={52 - yNow} fill={sol.paradox ? INK.lime : TINT.blueSoft} />
                   <line x1={1.0} y1={yBase} x2={17.0} y2={yBase} stroke={INK.navy} strokeWidth={0.32} strokeDasharray="1.1 0.8" />
                   <text x={9} y={56.5} textAnchor="middle" fontWeight={600} fill={INK.navy}>
-                    {sol.avgTime.toFixed(0)}m
+                    {Math.abs(sol.avgTime - Math.round(sol.avgTime)) > 0.05 ? `${sol.avgTime.toFixed(1)}m` : `${sol.avgTime.toFixed(0)}m`}
                   </text>
                 </>
               );

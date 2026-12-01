@@ -678,6 +678,9 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
                   fontFamily={FONT.code}
                   fontSize={pt(7.5)}
                   fill={TINT.muted}
+                  stroke={PAPER}
+                  strokeWidth={0.9}
+                  paintOrder="stroke"
                 >
                   {tick.label}
                 </text>
@@ -792,7 +795,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
               fontFamily={FONT.code}
               fontSize={pt(7.5)}
               fontWeight={500}
-              fill={INK.navy}
+              fill={reversing ? INK.lime : INK.navy}
             >
               {reversing ? 'S ↓ ?' : formattedSec}
             </text>

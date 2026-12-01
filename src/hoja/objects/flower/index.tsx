@@ -404,8 +404,8 @@ export default function Flower({ lang, active, reducedMotion, table }: ObjectPro
             <rect x={0} y={0} width={5} height={1.3} fill={isUv ? TINT.blueSoft : INK.navy} />
             <rect x={5} y={0} width={5} height={1.3} fill={PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
             <rect x={0} y={0} width={10} height={1.3} fill="none" stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.2} />
-            <text x={0} y={4.2} fontFamily={FONT.code} fontSize={pt(9.25)} fill={isUv ? TINT.blueSoft : TINT.muted}>0</text>
-            <text x={10} y={4.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(9.25)} fill={isUv ? TINT.blueSoft : TINT.muted}>10 mm</text>
+            <text x={0} y={4.6} fontFamily={FONT.code} fontSize={pt(7.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>0</text>
+            <text x={10} y={4.6} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(7.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>10 mm</text>
           </g>
 
           {/* ---- Formal Herbarium Specimen Label (bottom-right, 55 × 29 mm) ---- */}

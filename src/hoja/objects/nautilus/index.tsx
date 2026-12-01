@@ -59,9 +59,16 @@ export default function NautilusPlate({ lang, table }: ObjectProps) {
           <span>
             W {morph.whorlRate.toFixed(2)} · α {geom.alphaDeg.toFixed(1)}°
           </span>
-          <span className="hoja-printed-tab" style={{ fontSize: pt(9.5) * MM }}>
+          <button
+            type="button"
+            className="hoja-printed-tab"
+            aria-pressed={sectionOpen}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setSectionOpen((v) => !v)}
+            style={{ fontSize: pt(9.5) * MM }}
+          >
             {sectionOpen ? label('SECCIÓN', 'SECTION') : label('EXTERIOR', 'EXTERIOR')}
-          </span>
+          </button>
         </div>
       }
     >
@@ -243,7 +250,7 @@ export default function NautilusPlate({ lang, table }: ObjectProps) {
               {`W ${morph.whorlRate.toFixed(2)} · b ${geom.b.toFixed(3)}`}
             </text>
             <text x={3.2} y={23.2} fontFamily={FONT.code} fontSize={pt(9.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>
-              {`Vₖ₊₁/Vₖ ${geom.volumeRatio.toFixed(2)} · ${geom.septa.length} cám.`}
+              {`Vₖ₊₁/Vₖ ${geom.volumeRatio.toFixed(2)} · ${geom.septa.length} ${label('cám.', 'ch.')}`}
             </text>
           </g>
         </svg>

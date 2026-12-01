@@ -53,10 +53,11 @@ export default function BenfordLaw({ lang }: ObjectProps) {
       code="S3·08"
       title={meta.name}
       lang={lang}
-      legend={label(
-        'P(d) = log₁₀(1 + 1/d) · pulsa una barra para manipular datos.',
-        'P(d) = log₁₀(1 + 1/d) · click a bar to tamper with counts.',
-      )}
+      legend={
+        <span>
+          P(d) = log<sub>10</sub>(1 + 1/d) · {label('pulsa una barra para manipular datos.', 'click a bar to tamper with counts.')}
+        </span>
+      }
     >
       <div
         style={{ width: w * MM, height: h * MM, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}

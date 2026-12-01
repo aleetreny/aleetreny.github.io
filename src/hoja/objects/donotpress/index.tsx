@@ -562,7 +562,7 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
             </g>
           </g>
 
-          {/* Bottom 4-lamp escalation receipt bar */}
+          {/* Bottom 5-lamp escalation receipt bar */}
           <g>
             <rect
               x={14}
@@ -574,15 +574,15 @@ export default function DoNotPress({ lang, active, reducedMotion, table }: Objec
               stroke={INK.navy}
               strokeWidth={0.25}
             />
-            {[0, 1, 2, 3].map((i) => {
+            {[0, 1, 2, 3, 4].map((i) => {
               const lit = i < stage;
               return (
                 <circle
                   key={i}
-                  cx={19.5 + i * 6.5}
+                  cx={18.2 + i * 5.4}
                   cy={65.5}
-                  r={1.35}
-                  fill={lit ? (i === Math.min(3, stage - 1) && stage !== 4 && !uv ? INK.lime : INK.blue) : PAPER}
+                  r={1.3}
+                  fill={lit ? (i === stage - 1 && stage !== 4 && !uv ? INK.lime : INK.blue) : PAPER}
                   stroke={INK.navy}
                   strokeWidth={0.25}
                 />
