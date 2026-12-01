@@ -2,6 +2,7 @@ import { memo, startTransition, useEffect, useState } from 'react';
 import { ObjectFrame } from '../objects/kit/ObjectFrame';
 import type { RegisteredObject } from '../objects/registry';
 import { tx, type Lang } from '../i18n';
+import { ObjectTag } from '../uv/Graffiti';
 import type { LiveTable, PlacedSplat } from './services';
 
 type State = { visible: boolean; active: boolean; pxPerMm: number };
@@ -76,6 +77,7 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
       onPointerLeave={() => window.dispatchEvent(new CustomEvent('hoja-object-hover', { detail: null }))}
       onPointerDownCapture={intercept} onClickCapture={intercept}>
       <Tile {...tile} {...state} />
+      <ObjectTag kind={meta.kind} lang={lang} />
     </div>
   );
 }
