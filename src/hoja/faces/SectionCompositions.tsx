@@ -70,7 +70,7 @@ const RESEARCH_MARKS: Record<string, string> = {
 function ResearchGlyph({ slug }: { slug: string }) {
   const path = RESEARCH_MARKS[slug] ?? 'M4 4h16v16H4z';
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d={path} />
+    <path d={path} pathLength={1} />
   </svg>;
 }
 
@@ -280,12 +280,12 @@ function Mobility({ entries, photo, onRead, lang }: CompositionProps) {
   return <>
     <figure className="hf-route">
       <svg viewBox="0 0 184 61" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M6 54H184" />
+        <path d="M6 54H184" pathLength={1} />
         {routes.map((entry, i) => {
           const x = (i + .5) * 46;
           return <g key={entry.slug}>
-            <path d={`M6 54C6 ${5 + i * 3} ${x} ${2 + i * 3} ${x} 54`} />
-            <circle cx={x} cy="54" r="1.5" />
+            <path d={`M6 54C6 ${5 + i * 3} ${x} ${2 + i * 3} ${x} 54`} pathLength={1} style={{ '--i': i } as CSSProperties} />
+            <circle cx={x} cy="54" r="1.5" style={{ '--i': i } as CSSProperties} />
           </g>;
         })}
         <circle cx="6" cy="54" r="2.4" />

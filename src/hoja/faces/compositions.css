@@ -487,7 +487,7 @@
     radial-gradient(circle, transparent 0 33%, #ffffff14 34% 35%, transparent 36% 60%, #ffffff10 61% 62%, transparent 63%),
     repeating-radial-gradient(circle, #1f3168 0 .35%, var(--ink-navy) .35% 1.1%);
   box-shadow: 0 calc(.4 * var(--mm)) calc(1.4 * var(--mm)) #17295955;
-  transform: translateX(46%) rotate(0deg);
+  transform: translateX(37%) rotate(0deg);
   transition: transform 1100ms cubic-bezier(.2, .7, .2, 1);
 }
 .hf-record-disc i {
@@ -496,7 +496,7 @@
 }
 /* Resting in the sleeve until the page is the one being looked at. */
 .hf-face:not([data-state="focus"], [data-state="reading"]) .hf-record-disc { transform: translateX(12%) rotate(-40deg); }
-.hf-record:hover .hf-record-disc { transform: translateX(52%) rotate(30deg); }
+.hf-record:hover .hf-record-disc { transform: translateX(41%) rotate(30deg); }
 @media (prefers-reduced-motion: reduce) { .hf-record-disc { transition: none; } }
 .hf-record-copy {
   position: absolute; top: 0; right: 0; height: 100%;
@@ -611,3 +611,82 @@
 /* A3 · Honours above the board; wins in lime */
 .hf-place[data-rank="1"] { background: var(--ink-lime); color: var(--ink-navy); }
 .hf-place[data-rank="other"] { background: none; color: var(--ink-blue); border: var(--hf-hair) solid var(--ink-blue); }
+
+/* ------------------------------------------------------------------ arrival
+   When a page becomes the one being looked at, its pieces settle into place,
+   one after another (--i). At rest, on the open sheet, everything is already
+   where it belongs: these only run on arrival. Not on A1, B1 and A2, which
+   arrive while the paper is still unfolding. */
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(1) { --i: 0; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(2) { --i: 1; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(3) { --i: 2; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(4) { --i: 3; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(5) { --i: 4; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(6) { --i: 5; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(7) { --i: 6; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(8) { --i: 7; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(9) { --i: 8; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(10) { --i: 9; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(11) { --i: 10; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(12) { --i: 11; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(13) { --i: 12; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(14) { --i: 13; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(15) { --i: 14; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(16) { --i: 15; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(17) { --i: 16; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(18) { --i: 17; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(19) { --i: 18; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(20) { --i: 19; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(21) { --i: 20; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(22) { --i: 21; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(23) { --i: 22; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(24) { --i: 23; }
+:is(.hf-ruler-jobs, .hf-study-spans, .hf-bibliography, .hf-specimen-grid, .hf-parts tbody, .hf-results tbody, .hf-metrics, .hf-ledger tbody, .hf-route-labels, .hf-languages ul, .hf-cabinet ol) > :nth-child(25) { --i: 24; }
+:root { --hf-arrive: cubic-bezier(.2, .75, .2, 1); }
+.hf-face:is([data-state="focus"], [data-state="reading"]) {
+  --hf-delay: calc(240ms + var(--i, 0) * 70ms);
+}
+@keyframes hf-grow-y { from { transform: scaleY(0); } }
+@keyframes hf-grow-x { from { transform: scaleX(0); } }
+@keyframes hf-draw { from { stroke-dashoffset: 1; } }
+@keyframes hf-rise { from { opacity: 0; transform: translateY(35%); } }
+@keyframes hf-slide { from { opacity: 0; transform: translateX(-4%); } }
+@keyframes hf-pop { from { opacity: 0; transform: scale(.4) rotate(-12deg); } }
+@keyframes hf-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-9deg); } 70% { opacity: 1; transform: scale(.94) rotate(1deg); } }
+@keyframes hf-stamp-land { 0% { opacity: 0; transform: translate(-40%, -60%) rotate(-28deg) scale(1.5); } 75% { opacity: 1; transform: rotate(4deg) scale(.97); } }
+
+/* B2 · each job's bar grows up from its start date */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ruler-bar { transform-origin: 50% 100%; animation: hf-grow-y 900ms var(--hf-delay) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ruler-label { animation: hf-slide 600ms calc(var(--hf-delay) + 200ms) var(--hf-arrive) both; }
+/* C1 · each degree runs along the years */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-study-track i { transform-origin: 0 50%; animation: hf-grow-x 1000ms var(--hf-delay) var(--hf-arrive) both; }
+/* D1 · the research marks are drawn */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-bibliography svg path { stroke-dasharray: 1; animation: hf-draw 1400ms var(--hf-delay) ease-in-out both; }
+/* C2 · the specimens come out of the drawer */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-specimen-grid .hf-specimen-glyph svg { animation: hf-pop 700ms var(--hf-delay) var(--hf-arrive) both; }
+/* D2 · the parts list is filled in row by row */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-parts tbody tr { animation: hf-slide 600ms var(--hf-delay) var(--hf-arrive) both; }
+/* A3 · every placing is stamped on */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-results .hf-place { display: inline-block; animation: hf-stamp 520ms calc(var(--hf-delay) + 120ms) var(--hf-arrive) both; }
+/* B3 · the numbers rise into their cells */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-market .hf-metrics dd { animation: hf-rise 800ms var(--hf-delay) var(--hf-arrive) both; }
+/* C3 · the time given is stamped next to each place */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ledger .hf-ledger-time { animation: hf-stamp 520ms calc(var(--hf-delay) + 120ms) var(--hf-arrive) both; }
+/* D3 · the routes fly out of Málaga */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-route path { stroke-dasharray: 1; animation: hf-draw 1300ms calc(240ms + var(--i, 0) * 160ms) ease-in-out both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-route circle { transform-box: fill-box; transform-origin: center; animation: hf-pop 500ms calc(1100ms + var(--i, 0) * 160ms) var(--hf-arrive) both; }
+/* A4 · each level fills from the left */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i[data-filled] { transform-origin: 0 50%; animation: hf-grow-x 420ms var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(1) { animation-delay: calc(var(--hf-delay) + 0ms); }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(2) { animation-delay: calc(var(--hf-delay) + 110ms); }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(3) { animation-delay: calc(var(--hf-delay) + 220ms); }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(4) { animation-delay: calc(var(--hf-delay) + 330ms); }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(5) { animation-delay: calc(var(--hf-delay) + 440ms); }
+/* B4 · the pictograms tumble into their cells */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-cabinet-glyph svg { animation: hf-pop 700ms var(--hf-delay) var(--hf-arrive) both; }
+/* D4 · the stamp is stuck on the envelope */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-envelope-stamp { animation: hf-stamp-land 700ms 380ms var(--hf-arrive) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-face:is([data-state="focus"], [data-state="reading"]) * { animation: none !important; }
+}
