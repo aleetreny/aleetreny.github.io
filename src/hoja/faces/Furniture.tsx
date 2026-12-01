@@ -35,9 +35,29 @@ export function PlateNumber({ order }: { order: number }) {
 /** Plates with no board card of their own still get a heading in the same
  *  voice as the sections. */
 const PLATE_INTROS: Partial<Record<Plate['face'], { title: ReturnType<typeof bi>; subtitle: ReturnType<typeof bi> }>> = {
+  B1: {
+    title: bi('Instrucciones de uso', 'Instructions for use'),
+    subtitle: bi('Seis cosillas para no perderse por el papel.', 'Six little things so you don’t get lost in the paper.'),
+  },
   A2: {
     title: bi('Becas para el máster', 'Master’s scholarships'),
     subtitle: bi('Dos fundaciones han apostado por mí para hacer el máster fuera.', 'Two foundations have backed me to do my master’s abroad.'),
+  },
+  B3: {
+    title: bi('Mi propio proyecto', 'My own project'),
+    subtitle: bi('Cuando ves un problema de cerca, toca intentar arreglarlo.', 'When you see a problem up close, you have to try and fix it.'),
+  },
+  A4: {
+    title: bi('Cómo me comunico', 'How I get by'),
+    subtitle: bi('Entre la familia y los viajes, algo se pega.', 'Between family and travelling, some of it rubs off.'),
+  },
+  C4: {
+    title: bi('Mi podcast', 'My podcast'),
+    subtitle: bi('Un verano entero hablando de filosofía y tecnología.', 'A whole summer talking philosophy and technology.'),
+  },
+  D4: {
+    title: bi('Hablemos', 'Let’s talk'),
+    subtitle: bi('Escríbeme, que contesto.', 'Drop me a line, I do reply.'),
   },
 };
 

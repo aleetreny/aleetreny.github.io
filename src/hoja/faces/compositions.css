@@ -173,7 +173,6 @@
 }
 
 /* A2 · Two letters of award, the sum above them */
-[data-recto="A2"] .hf-head h2 { font-size: var(--hf-pt-800); line-height: calc(6 * var(--hf-b)); }
 .hf-scholarships { display: flex; flex-direction: column; gap: var(--hf-b); }
 .hf-scholarship-total {
   display: flex; justify-content: space-between; align-items: baseline;
@@ -215,7 +214,6 @@
 .hf-letter .hf-entry-meta { margin-top: auto; padding-top: var(--hf-b); border-top: var(--hf-hair) solid var(--tint-field-line); }
 
 /* B2 · A time ruler: bars as long as the jobs, side by side when parallel */
-[data-recto="B2"] .hf-head h2 { font-size: var(--hf-pt-800); line-height: calc(6 * var(--hf-b)); }
 .hf-ruler { position: relative; flex: 0 0 calc(26 * var(--hf-b)); margin-top: var(--hf-b); }
 .hf-ruler-scale { position: absolute; inset: 0 auto 0 0; width: calc(2 * var(--hf-col)); border-right: var(--hf-hair) solid var(--ink-navy); }
 .hf-ruler-scale i { position: absolute; right: 0; width: calc(var(--mm) * 1.5); border-top: var(--hf-hair) solid var(--tint-muted); }
@@ -247,9 +245,6 @@
 
 /* C1 · Dimensioned time scale */
 [data-recto="C1"] { --hf-body-top: calc(20 * var(--hf-b)); --hf-intro-y: calc(12.5 * var(--hf-b)); }
-[data-recto="C1"] .hf-head h2 {
-  font-size: var(--hf-pt-800); line-height: calc(6 * var(--hf-b)); margin-top: var(--hf-b);
-}
 .hf-year-scale {
   display: grid; grid-template-columns: repeat(8, 1fr);
   border-bottom: var(--hf-hair) solid var(--ink-blue);
@@ -358,7 +353,6 @@
 }
 
 /* B3 · Frulogy market report */
-[data-recto="B3"] .hf-head h2 { font-size: var(--hf-pt-360); margin-top: calc(3 * var(--hf-b)); }
 .hf-market article {
   height: 100%; display: flex; flex-direction: column; gap: var(--hf-b);
 }
@@ -411,7 +405,6 @@
 [data-recto="D3"] .hf-section-photo { margin-top: var(--hf-b); }
 
 /* A4 · Precisely subdivided level gauges */
-[data-recto="A4"] .hf-head h2 { font-size: var(--hf-pt-800); line-height: calc(6 * var(--hf-b)); }
 .hf-languages { display: flex; flex-direction: column; }
 .hf-languages h3, .hf-contact h3 { font: 700 var(--hf-pt-360) / calc(4 * var(--hf-b)) var(--font-display); }
 .hf-languages ul { list-style: none; display: grid; flex: 1; padding-top: var(--hf-b); }
@@ -477,7 +470,6 @@
 
 /* C4 · The record. The cover is the published podcast artwork; the vinyl
    slides out from behind it when the page comes into focus. */
-[data-recto="C4"] .hf-head h2 { font-size: var(--hf-pt-360); }
 .hf-sleeve { display: flex; flex-direction: column; }
 .hf-sleeve article { flex: 1; display: flex; flex-direction: column; }
 .hf-record {
@@ -576,7 +568,7 @@
 
 /* B1 · How to read this sheet. No section intro above it, so the body rises
    to sit under the title. */
-[data-recto="B1"] { --hf-body-top: calc(12 * var(--hf-b)); }
+[data-recto="B1"] { --hf-body-top: calc(16 * var(--hf-b)); }
 .hf-guide { display: flex; flex-direction: column; gap: calc(1.5 * var(--hf-b)); }
 .hf-guide-intro { display: grid; gap: calc(var(--hf-b) / 2); }
 .hf-guide-lede { max-width: calc(11 * var(--hf-col)); font: 500 var(--hf-pt-140) / calc(1.5 * var(--hf-b)) var(--font-text); }
