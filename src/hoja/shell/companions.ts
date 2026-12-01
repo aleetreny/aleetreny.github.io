@@ -5,7 +5,7 @@
 import type { RectoFaceId } from '../sheet/ids';
 
 export const COMPANIONS: Partial<Record<RectoFaceId, readonly [string, string]>> = {
-  A1: ['uvswitch', 'donotpress'],   // 86×86 & 80×80 mm — room switches (UV & 0-G)
+  A1: ['uvswitch', 'splitflap'],    // 86×86 & 86×86 mm — the room's light and its hello
   B2: ['simpson', 'benford'],       // 105×74 & 105×74 mm — analytics paradox & forensic finance
   C1: ['regression', 'pcalamp'],    // 105×74 & 105×74 mm — robust econometrics & PCA
   D1: ['descent', 'braess'],        // 148×105 & 148×105 mm — optimisers & network policy paradox

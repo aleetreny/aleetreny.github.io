@@ -19,7 +19,7 @@ export function ownerIdentity(card: Card, lang: Lang) {
 export function CoverPlate({ lang, onGo }: PlateProps) {
   const hero = cardById('hero')!;
   return <div className="hf-cover" data-board-card={hero.id}>
-    <div className="hf-cover-mast"><span>{tx(bi('Hola', 'Hello'), lang)}</span><p className="hf-cover-folio" aria-hidden="true"><strong>01</strong><small>/16</small></p></div>
+    <div className="hf-cover-mast"><span>{tx(bi('Carta de presentación', 'Cover letter'), lang)}</span><p className="hf-cover-folio" aria-hidden="true"><strong>01</strong><small>/16</small></p></div>
     <h1>{tx(hero.name, lang)}</h1>
     <p className="hf-identity">{ownerIdentity(hero, lang)}</p>
     {hero.intro && <p className="hf-cover-intro">{tx(hero.intro, lang)}</p>}
