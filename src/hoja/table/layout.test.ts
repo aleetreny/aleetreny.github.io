@@ -24,7 +24,16 @@ describe('the tabletop', () => {
       for (const earlier of placed.slice(0, i)) expect(overlaps(earlier.rect, rect, 10 - 1e-7)).toBe(false);
       used.add(rect.x + rect.w < 0 ? 'left' : rect.x > SHEET.w ? 'right' : rect.y < 0 ? 'top' : 'bottom');
     });
-    expect(used.size).toBe(4);
+    // Around the tall recto: two columns a side, nothing above or below.
+    expect([...used].sort()).toEqual(['left', 'right']);
+    const lying = { x: 0, y: 0, w: SHEET.h, h: SHEET.w };
+    const around = knoll(samples, lying);
+    const sides = new Set(around.map(({ rect }) => rect.x + rect.w < 0 ? 'left' : rect.x > lying.w ? 'right' : rect.y < 0 ? 'top' : 'bottom'));
+    expect(sides.size).toBe(4);
+    around.forEach(({ rect }, i) => {
+      expect(overlaps(lying, rect, 40 - 1e-7)).toBe(false);
+      for (const earlier of around.slice(0, i)) expect(overlaps(earlier.rect, rect, 10 - 1e-7)).toBe(false);
+    });
   });
 
   it('snaps a dropped object and restores its original pose on a spring', () => {

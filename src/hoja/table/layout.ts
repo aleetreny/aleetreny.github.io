@@ -16,9 +16,17 @@ type Rail = { axis: 'x' | 'y'; length: number; far: boolean; span: number; mass:
 
 export const PORTRAIT: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 
-/** Knoll the objects on four rails around the open sheet `paper`. */
-export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT): Placement[] {
-  const rails: Rail[] = [
+/** Knoll the objects around the open sheet `paper`. Around the landscape
+ *  poster they sit on four rails, one per side. Around the tall recto they sit
+ *  in columns only, two on each side, so the whole set stays in view beside
+ *  the page instead of running off above and below it. */
+export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT, columns = paper.h > paper.w): Placement[] {
+  const rails: Rail[] = columns ? [
+    { axis: 'y', length: paper.h, far: false, span: 0, mass: 0, items: [] },
+    { axis: 'y', length: paper.h, far: true, span: 0, mass: 0, items: [] },
+    { axis: 'y', length: paper.h, far: false, span: 0, mass: 0, items: [] },
+    { axis: 'y', length: paper.h, far: true, span: 0, mass: 0, items: [] },
+  ] : [
     { axis: 'x', length: paper.w, far: false, span: 0, mass: 0, items: [] },
     { axis: 'x', length: paper.w, far: true, span: 0, mass: 0, items: [] },
     { axis: 'y', length: paper.h, far: false, span: 0, mass: 0, items: [] },
@@ -34,21 +42,33 @@ export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT): Pla
     rail.mass += meta.size.w * meta.size.h;
   }
 
-  const [top, bottom, left, right] = rails;
-  const edgeBleed = Math.max(0, (Math.max(left.span, right.span) - paper.h) / 2);
-  return [top, bottom, left, right].flatMap((rail) => {
+  const wide = (rail: Rail) => Math.max(0, ...rail.items.map(({ size }) => Math.max(40, size.w)));
+  const [first, second, third, fourth] = rails;
+  // Columns: the inner pair hugs the page, the outer pair stands beyond it.
+  const inner = columns ? { near: first, far: second } : undefined;
+  const sides = columns ? [first, second, third, fourth] : [third, fourth];
+  const edgeBleed = Math.max(0, (Math.max(...sides.map(({ span }) => span)) - paper.h) / 2);
+  return rails.flatMap((rail) => {
     let along = snap((rail.axis === 'x' ? paper.x : paper.y) + (rail.length - rail.span + gap) / 2);
+    // A row only needs to stand clear of the columns when it is long enough
+    // to reach past the page corners; otherwise it sits as close as they do.
+    const reach = rail.axis === 'x' && (rail.span - gap - rail.length) / 2 > clear - gap;
+    const bleed = reach ? edgeBleed : 0;
+    const outer = Boolean(inner) && rail !== inner!.near && rail !== inner!.far;
+    // The outer column stands as far from the inner one as the inner one
+    // stands from the page, so both sides read as two even columns.
+    const offset = outer ? wide(rail.far ? inner!.far : inner!.near) + clear : 0;
     return rail.items.map((meta) => {
       const { w, h } = meta.size;
       if (rail.axis === 'x') {
         const x = along;
         along += ceil(Math.max(40, w) + gap);
-        const y = rail.far ? ceil(paper.y + paper.h + clear + edgeBleed) : floor(paper.y - clear - edgeBleed - h - caption);
+        const y = rail.far ? ceil(paper.y + paper.h + clear + bleed) : floor(paper.y - clear - bleed - h - caption);
         return { meta, rect: { x, y, w, h } };
       }
       const y = along;
       along += ceil(h + caption + gap);
-      const x = rail.far ? ceil(paper.x + paper.w + clear) : floor(paper.x - clear - Math.max(40, w));
+      const x = rail.far ? ceil(paper.x + paper.w + clear + offset) : floor(paper.x - clear - offset - Math.max(40, w));
       return { meta, rect: { x, y, w, h } };
     });
   });
