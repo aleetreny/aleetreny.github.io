@@ -19,6 +19,7 @@ type Print = {
 // The sections keep their layout. Isolate paintable pieces inside the film
 // and index as well, so the loupe doesn't promote the whole contact sheet.
 const POSTER_PARTS = '.hp-title, .hp-map-title, .hp-world-open, .hp-leaders, .hp-mark, .hp-callout, .hp-film, .hp-film li, .hp-index, .hp-index-columns > section';
+const POSTER_PAINT_MARGIN = 16;
 
 type PosterPart = { image: Element; box: DOMRect; shown?: boolean };
 type Photo = { image: HTMLImageElement; box?: DOMRect };
@@ -26,6 +27,10 @@ type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: (
 
 function inside(box: DOMRect, { x, y }: Point, reach: number) {
   return box.right >= x - reach && box.left <= x + reach && box.bottom >= y - reach && box.top <= y + reach;
+}
+
+function coversGlass(box: DOMRect, { x, y }: Point, reach: number) {
+  return x - reach > box.left && x + reach < box.right && y - reach > box.top && y + reach < box.bottom;
 }
 
 function syncAttribute(source: Element, image: Element, name: string) {
@@ -61,6 +66,7 @@ class Mirror {
   private photosDirty = true;
   private posterParts?: PosterPart[];
   private posterDirty = true;
+  private posterCentre?: Point;
   readonly canvases = new Map<HTMLCanvasElement, () => void>();
   private readonly nodes = new WeakMap<Node, Node>();
   private readonly observer = new MutationObserver((records) => {
@@ -143,7 +149,12 @@ class Mirror {
 
   posterChanges(pointer: Point, reach: number, geometryChanged: boolean, changes: PosterPart[]) {
     if (!this.source.hasAttribute('data-poster-overlay')) return;
-    if (this.posterDirty || geometryChanged) {
+    const measure = this.posterDirty || geometryChanged;
+    const centre = this.posterCentre;
+    if (!measure && centre && Math.abs(centre.x - pointer.x) < POSTER_PAINT_MARGIN
+      && Math.abs(centre.y - pointer.y) < POSTER_PAINT_MARGIN) return;
+    this.posterCentre = pointer;
+    if (measure) {
       this.posterDirty = false;
       this.posterParts = Array.from(this.source.querySelectorAll(POSTER_PARTS)).flatMap(source => {
         const image = this.nodes.get(source);
@@ -153,7 +164,7 @@ class Mirror {
     for (const part of this.posterParts ?? []) {
       // Extra ink for shadows, tilt and hints that extend outside the box.
       // Hysteresis keeps an edge from repeatedly cycling on mouse jitter.
-      const shown = inside(part.box, pointer, reach + 15 + (part.shown ? 16 : 0));
+      const shown = inside(part.box, pointer, reach + 15 + POSTER_PAINT_MARGIN + (part.shown ? 16 : 0));
       if (shown === part.shown) continue;
       part.shown = shown;
       changes.push(part);
@@ -277,6 +288,8 @@ export class Loupe {
   private pointer: Point | undefined;
   private dirty = true;
   private raf = 0;
+  private poster?: Print;
+  private flatPoster?: DOMRect;
 
   constructor(
     private readonly desk: HTMLElement,
@@ -310,13 +323,17 @@ export class Loupe {
     for (const patch of this.patches) { patch.unobserve(); release(patch.image); }
     this.patches.length = 0;
     this.prints.length = 0;
+    this.poster = undefined;
+    this.flatPoster = undefined;
   }
 
   private build(source: HTMLElement): Node {
     this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat'] });
     if (source.matches(PRINTS)) {
       const slot = document.createComment('');
-      this.prints.push({ source, slot });
+      const print = { source, slot };
+      this.prints.push(print);
+      if (source.hasAttribute('data-poster-overlay')) this.poster = print;
       this.sizes.observe(source);
       return slot;
     }
@@ -410,6 +427,11 @@ export class Loupe {
         const { source } = print;
         print.box = source.matches('[data-offscreen], [data-culled], [hidden]') ? undefined : source.getBoundingClientRect();
       }
+      this.flatPoster = undefined;
+      if (this.poster?.box) {
+        const transform = new DOMMatrixReadOnly(this.poster.source.style.transform || undefined);
+        if (transform.is2D && transform.b === 0 && transform.c === 0) this.flatPoster = this.poster.box;
+      }
     }
 
     const wanted = this.prints.map(print => {
@@ -466,7 +488,14 @@ export class Loupe {
     });
 
     this.raster(objects);
-    for (const patch of this.patches) this.paintPatch(patch, pointer, reach);
+    // The full opaque print covers the desk shadow in the glass. Leave the
+    // canvas backing alone until the aperture reaches the edge of the paper.
+    const shadowCovered = this.flatPoster && !this.poster?.source.hasAttribute('data-moving')
+      && coversGlass(this.flatPoster, pointer, reach + 1);
+    for (const patch of this.patches) {
+      if (shadowCovered && patch.source.hasAttribute('data-hoja-shadow')) continue;
+      this.paintPatch(patch, pointer, reach);
+    }
   };
 
   private paintPatch(patch: Patch, { x, y }: Point, reach: number) {

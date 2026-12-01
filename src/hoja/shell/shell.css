@@ -850,7 +850,17 @@
 /* Keep the print typeset. Toggling content visibility here rebuilds
    layout on every crossing and changes the index's column balancing. */
 .hoja-lens-stage [data-outside-loupe] { visibility: hidden; }
-.hoja-lens-stage .hoja-poster-overlay[data-moving] .hp-sheet { background-image: var(--hoja-poster-plate, none); }
+.hoja-lens-stage .hoja-poster-overlay .hp-sheet { background-image: none; }
+/* The geographical plate stays still in print coordinates. Keep it on its
+   own layer so crossing a caption does not invalidate the coastlines. */
+.hoja-lens-stage .hoja-poster-overlay .hp-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--hoja-poster-plate, none) center / 100% 100% no-repeat;
+  will-change: transform;
+  pointer-events: none;
+}
 .hoja-lens-stage canvas[data-hoja-debug]:not([data-on]) { visibility: hidden; }
 .hoja-lens::before {
   content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 1;
