@@ -102,13 +102,13 @@ export const chapters = (() => {
 
 /** Memories pinned to the Europe map, by stamp number (oldest is 1), at a
  *  spot in open sea or empty land, in millimetres from the map's top-left
- *  corner. The card's photograph is shown whole, at most `PHOTO` tall. */
-export const CALLOUT = { w: 84, photo: 58 };
+ *  corner. Every card is the same print: the photograph fills its frame. */
+export const CALLOUT = { w: 88, photo: 56, caption: 32 };
 export const CALLOUTS: readonly { n: number; x: number; y: number }[] = [
   { n: 35, x: 10, y: 12 },   // Iceland
   { n: 59, x: 300, y: 10 },  // Bergen and the fjords
   { n: 58, x: 600, y: 12 },  // Helsinki, Rovaniemi and Levi
-  { n: 39, x: 700, y: 168 }, // Georgia, in the empty east
+  { n: 15, x: 690, y: 170 }, // Vilnius and Kaunas, in the empty east
   { n: 9, x: 150, y: 175 },  // London
   { n: 11, x: 120, y: 330 }, // Strasbourg and Colmar
   { n: 13, x: 16, y: 452 },  // the Azores
@@ -126,6 +126,7 @@ export const posterText = {
   ),
   world: bi('El mundo', 'The world'),
   explore: bi('Explorar el mapa', 'Explore the map'),
+  zoom: bi('Ver el póster a pantalla completa', 'See the poster full screen'),
   index: bi('Los 60, en orden', 'All 60, in order'),
   film: bi('La película', 'The film'),
   filmNote: bi('60 fotos, del primer sello al último', '60 photos, from the first stamp to the last'),

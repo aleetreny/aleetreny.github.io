@@ -3,7 +3,7 @@ import type { FaceDef, FaceProps } from '../faces/types';
 import { tx, type Lang } from '../i18n';
 import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET, mm } from '../tokens';
-import { imageAspect, imageSource } from '../content/model';
+import { imageSource } from '../content/model';
 import {
   boxes, CALLOUT, CALLOUTS, chapters, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks,
   type Box, type PlaceMark, type StampMark,
@@ -43,20 +43,20 @@ function Mark({ mark, at, size, crop, lang, onRead, kind }: {
 const placeName = (mark: StampMark, lang: Lang) => tx(mark.stamp.city, lang) || tx(mark.stamp.place, lang);
 const shortName = (mark: StampMark, lang: Lang) => placeName(mark, lang).split(/,| y | and /)[0].trim();
 
-/** A memory pinned to its place on the Europe map: the photograph, whole,
- *  with what he said at the time, and a thread to the stamp's disc. */
+const cardBox = (x: number, y: number): Box =>
+  ({ x: boxes.europe.x + x, y: boxes.europe.y + y, w: CALLOUT.w, h: CALLOUT.photo + CALLOUT.caption });
+
+/** A memory pinned to its place on the Europe map: a print of the photograph,
+ *  what he said at the time, and a thread to the stamp's disc. */
 function Callout({ mark, x, y, crop, lang, onRead }: {
   mark: StampMark; x: number; y: number; crop: Box; lang: Lang; onRead: Read;
 }) {
-  const aspect = imageAspect(mark.stamp.assetUrl);
-  const photo = { w: Math.min(CALLOUT.w - 4, CALLOUT.photo * aspect), h: Math.min(CALLOUT.photo, (CALLOUT.w - 4) / aspect) };
-  const card = { x: boxes.europe.x + x, y: boxes.europe.y + y, w: Math.max(photo.w + 4, 58), h: photo.h + 25 };
   const tilt = ((mark.n * 37) % 5 - 2) * 0.6;
   const note = tx(mark.stamp.note, lang).trim();
-  return <button type="button" className="hp-callout" style={{ ...place(card, crop), rotate: `${tilt}deg` }}
+  return <button type="button" className="hp-callout" style={{ ...place(cardBox(x, y), crop), rotate: `${tilt}deg` }}
     onClick={() => onRead(mark.slug)} aria-label={`${placeName(mark, lang)} · ${mark.stamp.year}`}>
     <img alt="" src={imageSource(mark.stamp.assetUrl, 'small')} loading="lazy" decoding="async"
-      style={{ width: mm(photo.w), height: mm(photo.h) }} />
+      style={{ height: mm(CALLOUT.photo - 4) }} />
     <b><span>{shortName(mark, lang)}</span><code>{mark.stamp.year}</code></b>
     {note && <i>«{note}»</i>}
   </button>;
@@ -67,13 +67,9 @@ function Leaders({ crop }: { crop: Box }) {
   const lines = CALLOUTS.flatMap(({ n, x, y }) => {
     const mark = stampMarks.find((m) => m.n === n);
     if (!mark?.europe) return [];
-    const aspect = imageAspect(mark.stamp.assetUrl);
-    const w = Math.max(Math.min(CALLOUT.w - 4, CALLOUT.photo * aspect) + 4, 58);
-    const h = Math.min(CALLOUT.photo, (CALLOUT.w - 4) / aspect) + 25;
-    const left = boxes.europe.x + x;
-    const top = boxes.europe.y + y;
+    const card = cardBox(x, y);
     const to = mark.europe;
-    const from = { x: Math.max(left, Math.min(to.x, left + w)), y: Math.max(top, Math.min(to.y, top + h)) };
+    const from = { x: Math.max(card.x, Math.min(to.x, card.x + card.w)), y: Math.max(card.y, Math.min(to.y, card.y + card.h)) };
     return [{ n, from, to }];
   });
   const box = boxes.europe;
@@ -110,6 +106,8 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
     </button>}
     {exploring && <WorldExplorer lang={lang} onRead={(slug) => onRead(slug)} onClose={() => setExploring(false)} />}
 
+    {shows(boxes.europe) && <button type="button" className="hp-map-zoom" style={place(boxes.europe, crop)} data-nodrag
+      onClick={() => window.dispatchEvent(new CustomEvent('hoja-poster-zoom'))} aria-label={tx(posterText.zoom, lang)} />}
     <Leaders crop={crop} />
 
     {placeMarks.map((mark) => <span key={mark.key} className="hp-mark-group">
@@ -121,7 +119,7 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
 
     {CALLOUTS.map(({ n, x, y }) => {
       const mark = stampMarks.find((m) => m.n === n);
-      if (!mark || !shows({ x: boxes.europe.x + x, y: boxes.europe.y + y, w: CALLOUT.w, h: CALLOUT.photo + 25 })) return null;
+      if (!mark || !shows(cardBox(x, y))) return null;
       return <Callout key={n} mark={mark} x={x} y={y} crop={crop} lang={lang} onRead={onRead} />;
     })}
 

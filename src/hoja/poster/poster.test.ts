@@ -82,7 +82,7 @@ describe('the landscape verso', () => {
     for (const { n, x, y } of CALLOUTS) {
       const mark = stampMarks.find((m) => m.n === n);
       expect(mark?.europe, `stamp ${n}`).toBeDefined();
-      expect(x >= 0 && y >= 0 && x <= boxes.europe.w - 30 && y <= boxes.europe.h - 60, `stamp ${n}`).toBe(true);
+      expect(x >= 0 && y >= 0 && x + 88 <= boxes.europe.w && y + 88 <= boxes.europe.h, `stamp ${n}`).toBe(true);
     }
   });
 });

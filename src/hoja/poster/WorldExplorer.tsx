@@ -13,7 +13,7 @@ import { tx, bi, type Lang } from '../i18n';
 import { boxes, placeMarks, type PlaceMark } from './landscape';
 
 const MIN = 1;
-const MAX = 10;
+const MAX = 28;
 const box = boxes.world;
 
 type View = { k: number; x: number; y: number };
@@ -149,7 +149,6 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
   };
 
   const shown = clamp(view);
-  const showNames = view.k >= 4;
   const plate: CSSProperties = {
     width: box.w * scale,
     height: box.h * scale,
@@ -162,8 +161,8 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
       <div className="hp-explorer-panel">
         <header>
           <h2>{tx(bi('El mundo', 'The world'), lang)} <code>{placeMarks.length}</code></h2>
-          <p>{tx(bi('Rueda o pellizca para acercar · arrastra para moverte · pulsa un punto para ver su sello',
-            'Scroll or pinch to zoom · drag to move · press a disc to see its stamp'), lang)}</p>
+          <p>{tx(bi('Rueda o pellizca para acercar · arrastra para moverte · pasa por un punto para ver dónde es y púlsalo para ver su sello',
+            'Scroll or pinch to zoom · drag to move · hover a disc to see where it is, press it to see its stamp'), lang)}</p>
           <div className="hp-explorer-zoom">
             <button type="button" onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.6)} aria-label={tx(bi('Alejar', 'Zoom out'), lang)}>−</button>
             <button type="button" onClick={() => setView({ k: 1, x: 0, y: 0 })} aria-label={tx(bi('Ver entero', 'Show all'), lang)}>⤢</button>
@@ -172,8 +171,7 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
           </div>
         </header>
         <div className="hp-explorer-frame" ref={frame} onWheel={onWheel}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
-          data-names={showNames ? '' : undefined}>
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           {size.w > 0 && <div className="hp-explorer-plate" style={plate}>
             {world && <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} width="100%" height="100%" aria-hidden="true">
               <path className="hp-explorer-graticule" d={world.graticule} vectorEffect="non-scaling-stroke" />
