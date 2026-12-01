@@ -486,16 +486,14 @@
 }
 
 .pm-flap-row {
-  display: grid;
+  display: flex;
+  justify-content: center;
   gap: 2px;
   width: 100%;
 }
-.pm-flap-row--word {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-}
-.pm-flap-row--lang {
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-}
+/* Each word gets as many paddles as letters, centred: the board stays symmetric. */
+.pm-flap-row--word > * { flex: 0 0 calc((100% - 8 * 2px) / 9); }
+.pm-flap-row--lang > * { flex: 0 0 calc((100% - 10 * 2px) / 11); }
 
 .pm-flap-cell {
   position: relative;
