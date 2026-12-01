@@ -42,27 +42,29 @@ function label(mark: PlaceMark, lang: Lang) {
 export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (slug: string) => void; onClose: () => void }) {
   const frame = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
+  const [view, setView] = useState<View>({ k: 1, x: NaN, y: NaN });
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; k: number } | null>(null);
   const [world, setWorld] = useState<Drawing | null>(null);
   useEffect(() => { let live = true; void drawWorld().then((d) => { if (live) setWorld(d); }); return () => { live = false; }; }, []);
 
-  // The map fills the frame's width at k = 1.
-  const base = size.w / box.w;
+  // At k = 1 the map covers the whole frame, so nothing floats in white.
+  const base = Math.max(size.w / box.w, size.h / box.h);
   const scale = base * view.k;
   const clamp = useCallback((next: View): View => {
     const k = Math.min(MAX, Math.max(MIN, next.k));
     const w = box.w * base * k;
     const h = box.h * base * k;
     // Smaller than the frame: centred. Larger: no white beyond its edges.
-    const x = w <= size.w ? (size.w - w) / 2 : Math.min(0, Math.max(size.w - w, next.x));
-    const y = h <= size.h ? (size.h - h) / 2 : Math.min(0, Math.max(size.h - h, next.y));
+    // NaN asks for the centre: the opening view and "whole world".
+    const x = w <= size.w || Number.isNaN(next.x) ? (size.w - w) / 2 : Math.min(0, Math.max(size.w - w, next.x));
+    const y = h <= size.h || Number.isNaN(next.y) ? (size.h - h) / 2 : Math.min(0, Math.max(size.h - h, next.y));
     return { k, x, y };
   }, [base, size]);
 
-  const zoomAt = useCallback((px: number, py: number, factor: number) => setView((current) => {
+  const zoomAt = useCallback((px: number, py: number, factor: number) => setView((stored) => {
+    const current = clamp(stored);
     const k = Math.min(MAX, Math.max(MIN, current.k * factor));
     const ratio = k / current.k;
     return clamp({ k, x: px - (px - current.x) * ratio, y: py - (py - current.y) * ratio });
@@ -90,7 +92,7 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
       if (event.key === 'Escape') onClose();
       else if (event.key === '+' || event.key === '=') zoomAt(size.w / 2, size.h / 2, 1.5);
       else if (event.key === '-') zoomAt(size.w / 2, size.h / 2, 1 / 1.5);
-      else if (moves[event.key]) setView((current) => clamp({ ...current, x: current.x + moves[event.key][0], y: current.y + moves[event.key][1] }));
+      else if (moves[event.key]) setView((stored) => { const current = clamp(stored); return clamp({ ...current, x: current.x + moves[event.key][0], y: current.y + moves[event.key][1] }); });
       else if (event.key !== 'Enter' && event.key !== ' ') return;
       if (event.key !== 'Enter' && event.key !== ' ') event.preventDefault();
     };
@@ -140,7 +142,7 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
     start.x = event.clientX;
     start.y = event.clientY;
     start.moved ||= Math.abs(dx) + Math.abs(dy) > 2;
-    setView((current) => clamp({ ...current, x: current.x + dx, y: current.y + dy }));
+    setView((stored) => { const current = clamp(stored); return clamp({ ...current, x: current.x + dx, y: current.y + dy }); });
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId);
@@ -165,7 +167,8 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
             'Scroll or pinch to zoom · drag to move · hover a disc to see where it is, press it to see its stamp'), lang)}</p>
           <div className="hp-explorer-zoom">
             <button type="button" onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.6)} aria-label={tx(bi('Alejar', 'Zoom out'), lang)}>−</button>
-            <button type="button" onClick={() => setView({ k: 1, x: 0, y: 0 })} aria-label={tx(bi('Ver entero', 'Show all'), lang)}>⤢</button>
+            <button type="button" className="hp-explorer-reset" onClick={() => setView({ k: 1, x: NaN, y: NaN })}
+              title={tx(bi('Volver a ver el mundo entero', 'Back to the whole world'), lang)}>{tx(bi('Mundo entero', 'Whole world'), lang)}</button>
             <button type="button" onClick={() => zoomAt(size.w / 2, size.h / 2, 1.6)} aria-label={tx(bi('Acercar', 'Zoom in'), lang)}>+</button>
             <button type="button" className="hp-explorer-close" onClick={onClose} aria-label={tx(bi('Cerrar', 'Close'), lang)}>×</button>
           </div>

@@ -778,7 +778,16 @@
 .hoja-app[data-immersive] :is(.hoja-corner-tl, .hoja-corner-tr, .hoja-dock, .hoja-index, .hoja-hud) { opacity: 0; pointer-events: none; }
 .hoja-object { transition: opacity 260ms ease; }
 .hoja-app[data-immersive] .hoja-object { opacity: 0; pointer-events: none; }
-.hoja-control.hoja-zoom small { font-size: 1.05em; margin-left: .2em; }
+.hoja-zoom {
+  position: absolute; z-index: 12; top: 18px; left: 50%; translate: -50% 0;
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
+  border: 1px solid var(--ink-navy); border-radius: 999px; background: var(--ink-lime);
+  font: 600 14px/1 var(--font-text); color: var(--ink-navy); cursor: pointer;
+  box-shadow: 0 8px 22px -12px rgba(23, 41, 89, .6);
+  animation: hoja-exit-in 260ms 400ms ease-out both;
+}
+.hoja-zoom span { font-size: 16px; }
+.hoja-zoom:is(:hover, :focus-visible) { background: var(--ink-navy); color: var(--paper); }
 .hoja-immersive-exit {
   position: absolute; z-index: 12; top: 14px; right: 14px;
   display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;

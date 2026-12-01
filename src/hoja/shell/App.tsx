@@ -445,10 +445,6 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       </header>
 
       <nav className="hoja-corner hoja-corner-tr" aria-label={es ? 'Acciones' : 'Actions'}>
-        {route.kind === 'verso' && <button type="button" className="hoja-control hoja-zoom" onClick={() => setImmersive(true)}
-          title={es ? 'Ver el póster a pantalla completa' : 'See the poster full screen'}>
-          {es ? 'Acercar' : 'Zoom in'} <small>⤢</small>
-        </button>}
         <button type="button" className="hoja-control hoja-cv" aria-current={route.kind === 'cv' ? 'page' : undefined}
           onClick={() => go('/cv')}>
           CV <small>PDF</small>
@@ -456,7 +452,6 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         <button type="button" className="hoja-control" aria-current={tablePath ? 'page' : undefined} onClick={() => go('/mesa')}>
           {es ? 'Mesa' : 'Table'}
         </button>
-        {tablePath && <button type="button" className="hoja-control" onClick={scene.tidy}>{es ? 'Ordenar' : 'Tidy'}</button>}
         <button type="button" className="hoja-control hoja-uv" aria-pressed={light === 'uv'}
           title={es ? 'Luz ultravioleta: tinta invisible' : 'Ultraviolet light: invisible ink'}
           aria-label={es ? 'Luz ultravioleta' : 'Ultraviolet light'}
@@ -521,6 +516,10 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
+      {onVerso && route.kind === 'verso' && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
+        title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
+        <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}
+      </button>}
       {zoomed && !galley && <button type="button" className="hoja-immersive-exit" onClick={() => setImmersive(false)}
         aria-label={es ? 'Salir de la vista ampliada' : 'Leave the full view'}>
         {es ? 'Salir' : 'Exit'} <span aria-hidden="true">✕</span>
