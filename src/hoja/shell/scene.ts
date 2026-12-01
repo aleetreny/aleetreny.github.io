@@ -962,16 +962,26 @@ export class Scene {
   private bindInput(root: HTMLElement, select: (face: FaceId) => void, step: (direction: 1 | -1) => void) {
     let gesture: PointerGesture | undefined;
     let cursorFrame = 0;
+    let hudPaintedAt = -Infinity;
     // When the desk is at rest, pointer travel only changes the HUD. Reuse
     // the last projection instead of waking the camera and folding engine.
+    const paintCursor = (now: number) => {
+      cursorFrame = 0;
+      if (this.raf) return;
+      const desk = this.desk;
+      if (!desk?.hudProjection) return;
+      // The face readout needs hit-testing and can change the DOM text. Pace
+      // those updates separately while the glass keeps following raw input.
+      if (desk.app?.hasAttribute('data-loupe') && now - hudPaintedAt < 1000 / 30 - 1) {
+        cursorFrame = requestAnimationFrame(paintCursor);
+        return;
+      }
+      hudPaintedAt = now;
+      this.paintHud(desk, desk.hudProjection.live, desk.hudProjection.plate);
+    };
     const updateCursor = () => {
       if (this.raf || cursorFrame) return;
-      cursorFrame = requestAnimationFrame(() => {
-        cursorFrame = 0;
-        if (this.raf) return;
-        const desk = this.desk;
-        if (desk?.hudProjection) this.paintHud(desk, desk.hudProjection.live, desk.hudProjection.plate);
-      });
+      cursorFrame = requestAnimationFrame(paintCursor);
     };
     const interactive = 'button, a, input, select, textarea, label, [contenteditable], [data-object], [data-native-scroll], [data-nodrag]';
     const at = (event: MouseEvent): Vec2 => ({ x: event.clientX, y: event.clientY });
