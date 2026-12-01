@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { RECTO_FACES } from '../sheet/ids';
 import { Arrow, Podcast as PodcastMark } from '../pictograms';
 import { INK, SHEET, TINT } from '../tokens';
-import { ContactLinks, EntryPhoto, ReadTitle } from './Furniture';
+import { ContactLinks, ReadTitle } from './Furniture';
 import type { FaceProps } from './types';
 
 type PlateProps = FaceProps & { plate: Plate };
@@ -90,14 +90,65 @@ export function ScholarshipsPlate({ plate, lang, onRead }: PlateProps) {
   </div>;
 }
 
+/** The episode's waveform: a fixed pattern, drawn once, so the sleeve looks
+ *  the same on every visit. The playhead stands a little past halfway. */
+const WAVE = Array.from({ length: 87 }, (_, i) => {
+  const envelope = 0.35 + 0.65 * Math.abs(Math.sin(i / 5.5) * Math.cos(i / 14.5));
+  const grain = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+  return 2 + Math.abs(grain) * 17 * envelope;
+});
+const PLAYHEAD = 50;
+
+/** C4 · The podcast as a record: the sleeve with the vinyl slipping out of
+ *  it, the episode's waveform, and two numbers. */
+function PodcastSleeve({ card, spotify, photo, lang, onRead }: {
+  card: Card; spotify: Card; photo: { url: string; alt?: string } | undefined; lang: Lang; onRead: FaceProps['onRead'];
+}) {
+  const track = spotify.spotifyUrl?.replace(/^spotify:track:(\w+)$/, 'https://open.spotify.com/track/$1');
+  const [listens, stars] = Array.isArray(card.footer) ? card.footer.map((value) => tx(value, lang)) : [];
+  return <div className="hf-plate-body hf-spotlight hf-sleeve">
+    <article data-board-card={card.id}>
+      <div className="hf-record" data-list-line>
+        {photo && <>
+          <span className="hf-record-disc" aria-hidden="true"><i /></span>
+          <img className="hf-record-cover" src={photo.url} alt={photo.alt || tx(card.title, lang)} decoding="async" />
+        </>}
+        <div className="hf-record-copy">
+          <p className="hf-record-kicker">{tx(bi('Filosofía · Tecnología', 'Philosophy · Technology'), lang)}</p>
+          <h3><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h3>
+          <p className="hf-spotlight-blurb">{tx(card.blurb, lang)}</p>
+        </div>
+      </div>
+      <svg className="hf-wave" viewBox="-1 -3 175 26" preserveAspectRatio="none" aria-hidden="true" data-list-line>
+        <path d="M0 11H173" stroke={TINT.line} strokeWidth=".3" />
+        {WAVE.map((h, i) => <rect key={i} x={i * 2} y={11 - h / 2} width=".9" height={h} fill={i < PLAYHEAD ? INK.blue : TINT.blueSoft} />)}
+        <path d={`M${PLAYHEAD * 2 - .55} -1V22`} stroke={INK.navy} strokeWidth=".6" />
+        <circle cx={PLAYHEAD * 2 - .55} cy="-1" r="1.6" fill={INK.lime} stroke={INK.navy} strokeWidth=".4" />
+      </svg>
+      {listens && <dl className="hf-metrics hf-podcast-metrics" data-list-line>
+        <div><dt>{tx(bi('escuchas por episodio', 'listens per episode'), lang)}</dt><dd>{listens.split('/')[0].trim()}</dd></div>
+        <div><dt>{tx(bi('la nota de quienes lo escucharon', 'what listeners gave it'), lang)}</dt><dd className="hf-stars">{stars}</dd></div>
+      </dl>}
+    </article>
+    {track && <a className="hf-track" href={track} target="_blank" rel="noreferrer" data-nodrag
+      data-board-card={spotify.id} data-list-line>
+      <PodcastMark size={9} /> {tx(bi('Escuchar la pista en Spotify', 'Listen to the track on Spotify'), lang)}
+      <Arrow size={6} />
+    </a>}
+  </div>;
+}
+
 export function SpotlightPlate({ plate, lang, onRead }: PlateProps) {
   const [card, spotify] = cardsOnPlate(plate);
   const entry = card.open && entryBySlug(card.open);
   const image = entry && entry.blocks.find(({ type }) => type === 'image');
   const original = image && photoOf(image, lang);
+  if (spotify) {
+    const cover = original ? { ...original, url: imageSource(original.url, 'large') } : undefined;
+    return <PodcastSleeve card={card} spotify={spotify} photo={cover} lang={lang} onRead={onRead} />;
+  }
   const photo = original && { ...original, url: imageSource(original.url, 'small') };
-  const track = spotify?.spotifyUrl?.replace(/^spotify:track:(\w+)$/, 'https://open.spotify.com/track/$1');
-  return <div className={spotify ? "hf-plate-body hf-spotlight hf-sleeve" : "hf-plate-body hf-spotlight hf-market"}>
+  return <div className="hf-plate-body hf-spotlight hf-market">
     <article data-board-card={card.id}>
       <div data-list-line>
         <h3><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h3>
@@ -106,23 +157,13 @@ export function SpotlightPlate({ plate, lang, onRead }: PlateProps) {
       {card.grid && <dl className="hf-metrics" data-list-line>
         {card.grid.map(([value, label], i) => <div key={i}><dt>{tx(label, lang)}</dt><dd>{tx(value, lang)}</dd></div>)}
       </dl>}
-      {Array.isArray(card.footer) && <p className="hf-spotlight-meta" data-list-line>
-        {card.footer.slice(0, -1).map((value) => tx(value, lang)).join(' · ')}
-      </p>}
-      {photo && (spotify
-        ? <div className="hf-spotlight-photo" data-list-line><EntryPhoto photo={photo} lang={lang} /></div>
-        : <div className="hf-photo-row hf-market-band" style={{ '--n': 2 } as CSSProperties} data-list-line>
-          <figure><span className="hf-photo-frame hf-photo-frame--logo"><img src={photo.url} alt={photo.alt || tx(card.title, lang)} /></span>
-            <figcaption>{tx(card.title, lang)}</figcaption></figure>
-          <figure><span className="hf-photo-frame"><img src={`${import.meta.env.BASE_URL}hoja/img/frulogy-avocado-s.jpg`} alt="" loading="lazy" decoding="async" /></span>
-            <figcaption>{tx(bi('Aguacate hass', 'Hass avocado'), lang)}</figcaption></figure>
-        </div>)}
+      {photo && <div className="hf-photo-row hf-market-band" style={{ '--n': 2 } as CSSProperties} data-list-line>
+        <figure><span className="hf-photo-frame hf-photo-frame--logo"><img src={photo.url} alt={photo.alt || tx(card.title, lang)} /></span>
+          <figcaption>{tx(card.title, lang)}</figcaption></figure>
+        <figure><span className="hf-photo-frame"><img src={`${import.meta.env.BASE_URL}hoja/img/frulogy-avocado-s.jpg`} alt="" loading="lazy" decoding="async" /></span>
+          <figcaption>{tx(bi('Aguacate hass', 'Hass avocado'), lang)}</figcaption></figure>
+      </div>}
     </article>
-    {track && <a className="hf-track" href={track} target="_blank" rel="noreferrer" data-nodrag
-      data-board-card={spotify.id} data-list-line>
-      <PodcastMark size={9} /> {tx(bi('Escuchar la pista en Spotify', 'Listen to the track on Spotify'), lang)}
-      <Arrow size={6} />
-    </a>}
   </div>;
 }
 

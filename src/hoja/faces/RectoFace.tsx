@@ -26,7 +26,7 @@ export function RectoFace({ plate, entries, order, ...props }: FaceProps & {
   const note = marginalia[NOTE_FACES.indexOf(plate.face)];
   // While a dossier is out on the galley, its title stays marked on the face.
   return <div className="hf-face" style={faceGrid} lang={lang} data-recto={plate.face} data-light={light}
-    data-reading-entry={open}>
+    data-state={state} data-reading-entry={open}>
     <div className="hf-list-layer">
       <CreaseGraphics face={plate.face} />
       <PlateNumber order={order} />
