@@ -1,0 +1,45 @@
+[data-object="barometer"] :focus-visible {
+  outline: calc(var(--mm) * 0.25) solid var(--ink-blue);
+  outline-offset: var(--mm);
+}
+
+.baro-tab {
+  appearance: none;
+  border: calc(var(--mm) * 0.25) solid var(--ink-navy);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink-navy);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  min-height: calc(var(--mm) * 6.0);
+  padding: 0 calc(var(--mm) * 1.0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.baro-tab:hover {
+  border-color: var(--ink-blue);
+  color: var(--ink-blue);
+}
+
+.baro-tab[aria-pressed="true"] {
+  border-color: var(--ink-blue);
+  background: var(--tint-selected-soft);
+  color: var(--ink-blue);
+}
+
+.baro-tab[data-uv] {
+  background: var(--ink-navy);
+  border-color: var(--tint-blue-soft);
+  color: var(--paper);
+}
+
+.baro-tab[data-uv][aria-pressed="true"] {
+  background: var(--ink-blue);
+  color: var(--paper);
+}
