@@ -33,13 +33,18 @@ function paintDesk(
   ctx: CanvasRenderingContext2D, soft: CanvasRenderingContext2D, frame: SheetFrame,
   camera: Projection, viewport: Viewport, light: Light, flatHinges: boolean, liftedShadows = true,
 ) {
+  const uv = light === 'uv';
+  // On the turnover the paper casts no shadow: the resting shade fades out as
+  // the sheet leaves the table and back in as it lands.
+  const lift = Math.max(...frame.panels.map(({ centre }) => centre.z));
+  const shade = liftedShadows ? 1 : Math.max(0, 1 - lift / 12);
   const nearer = new Path2D();
   const farther = new Path2D();
   const contact = new Path2D();
   let hasNearer = false;
   let hasFarther = false;
   let hasContact = false;
-  for (const panel of frame.panels) {
+  for (const panel of shade > 0 ? frame.panels : []) {
     const cast = panel.top.map((p) => {
       const shadow = castShadow(p);
       return camera.project(vec(shadow.x + 0.7, shadow.y + 0.9));
@@ -56,11 +61,6 @@ function paintDesk(
       hasContact = true;
     }
   }
-  const uv = light === 'uv';
-  // On the turnover the paper casts no shadow: the resting shade fades out as
-  // the sheet leaves the table and back in as it lands.
-  const lift = Math.max(...frame.panels.map(({ centre }) => centre.z));
-  const shade = liftedShadows ? 1 : Math.max(0, 1 - lift / 12);
   if (shade > 0 && (hasFarther || hasNearer)) {
     soft.clearRect(0, 0, viewport.w, viewport.h);
     const softBlur = (path: Path2D, radius: number, alpha: number) => {

@@ -60,6 +60,7 @@ type Turnover = {
   lead: number;
   objectOpacity: number;
   repinned: boolean;
+  framing?: { sweep: CameraPose; destination: CameraPose; settled: boolean };
 };
 
 /** Room kept above the whole table for the row of tools (poster, loupe). */
@@ -68,6 +69,7 @@ const TOOLS_TOP = 76;
 const CAMERA_AXES = ['x', 'y', 'z', 'logScale', 'pitch', 'lean'] as const;
 const TURNOVER_DURATION = 1.58;
 const COMPANION_FADE_OUT = 0.24;
+const TABLE_WARM_AT = 0.58;
 // Leave room for antialiasing fine diagram strokes at the optical scale.
 const LENS_RASTER_POWER = LENS_POWER * 1.25;
 const FULL_RECTO: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
@@ -357,6 +359,7 @@ export class Scene {
   setExhibitInset(px: number) {
     if (this.exhibitInset === px) return;
     this.exhibitInset = px;
+    if (this.turnover) this.turnover.framing = undefined;
     this.wake();
   }
 
@@ -364,6 +367,7 @@ export class Scene {
   setImmersive(on: boolean) {
     if (this.immersive === on) return;
     this.immersive = on;
+    if (this.turnover) this.turnover.framing = undefined;
     this.wake();
   }
 
@@ -386,6 +390,7 @@ export class Scene {
   setReadingInset(px: number) {
     if (this.readingInset === px) return;
     this.readingInset = px;
+    if (this.turnover) this.turnover.framing = undefined;
     this.wake();
   }
 
@@ -461,12 +466,16 @@ export class Scene {
   }
 
   private frameTurnover(turnover: Turnover) {
-    const guide = this.turnoverCamera;
-    guide.resize(this.camera.viewport);
-    this.frameAround(TURNOVER_SWEEP, { margin: 20 }, 0, guide);
-    const sweepPose = cameraPose(guide, true);
-    this.frameCamera(guide, true);
-    const destination = cameraPose(guide, true);
+    const settled = this.sheet.settled;
+    if (turnover.framing?.settled !== settled) {
+      const guide = this.turnoverCamera;
+      guide.resize(this.camera.viewport);
+      this.frameAround(TURNOVER_SWEEP, { margin: 20 }, 0, guide);
+      const sweep = cameraPose(guide, true);
+      this.frameCamera(guide, true);
+      turnover.framing = { sweep, destination: cameraPose(guide, true), settled };
+    }
+    const { sweep: sweepPose, destination } = turnover.framing;
     const recto = turnover.toVerso ? turnover.from : destination;
     const verso = turnover.toVerso ? destination : turnover.from;
     // When one end already shows the whole table it has room for the turn:
@@ -667,7 +676,12 @@ export class Scene {
       desk.previous = { frame: pose, camera: cameraKey, light, motion, debug: this.debug };
     }
 
-    if (desk.previous !== previous || floating || this.objectFramePending) {
+    // Nothing is drawn in the middle of the object fade. Resume framing
+    // before revealing the table, so new instruments still warm in batches.
+    const betweenObjectViews = turnover && this.turnover && turnover.elapsed >= COMPANION_FADE_OUT && turnover.elapsed < TABLE_WARM_AT;
+    if (betweenObjectViews) {
+      this.objectFramePending = true;
+    } else if (desk.previous !== previous || floating || this.objectFramePending) {
       this.objectFramePending = false;
       this.placeObjects(projection, moving || plate.enabled);
     } else if (moved?.size) {
@@ -744,7 +758,7 @@ export class Scene {
     const settle = (this.route.kind === 'table' || this.route.kind === 'verso' || this.route.kind === 'recto') && !this.ending;
     // On a turnover, prepare newly framed instruments in small batches
     // while the table plane is still transparent.
-    const preparingTable = this.turnover && this.turnover.elapsed >= 0.58;
+    const preparingTable = this.turnover && this.turnover.elapsed >= TABLE_WARM_AT;
     const sheetBusy = !this.sheet.settled && !preparingTable;
     // Pace newly-revealed table objects across a few frames so Blink never
     // lays out and paints 15–34 off-screen instruments in a single frame.
@@ -862,6 +876,7 @@ export class Scene {
     this.phoneView = undefined;
     this.objectFramePending = true;
     const resize = () => {
+      if (this.turnover) this.turnover.framing = undefined;
       const { w, h, insets, stage, corners, dock } = chrome.measure();
       if (!w || !h) return;
       desk.stage = stage;
