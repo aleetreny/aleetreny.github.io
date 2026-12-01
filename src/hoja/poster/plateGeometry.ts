@@ -31,7 +31,10 @@ export const europeProjection: GeoProjection = geoConicConformal()
   .clipExtent(inner(boxes.europe, 0));
 
 const worldExtent = { type: 'MultiPoint' as const, coordinates: [[-112, -57], [148, -57], [-112, 71], [148, 71]] };
-export const worldProjection: GeoProjection = geoNaturalEarth1()
+/** A fresh world projection in poster millimetres; the explorer draws its
+ *  own, finer one from it. */
+export const makeWorldProjection = (): GeoProjection => geoNaturalEarth1()
   .rotate([-18, 0])
   .fitExtent(inner(boxes.world, 8), worldExtent)
   .clipExtent(inner(boxes.world, 0));
+export const worldProjection: GeoProjection = makeWorldProjection();

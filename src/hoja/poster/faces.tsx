@@ -10,6 +10,7 @@ import {
 } from './landscape';
 import { preparePosterPlate } from './plate';
 import { PosterGraffiti } from '../uv/Graffiti';
+import { WorldExplorer } from './WorldExplorer';
 import './poster.css';
 
 type Read = (slug: string | null) => void;
@@ -88,6 +89,7 @@ function Leaders({ crop }: { crop: Box }) {
 /** The whole poster in its own millimetres, or only what falls in `crop`. */
 export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }: { lang: Lang; onRead: Read; crop?: Box }) {
   const shows = (box: Box) => overlaps(box, crop);
+  const [exploring, setExploring] = useState(false);
   const film = { cols: 20, gap: 1.6, pad: 6, top: 22 };
   const frameW = (boxes.film.w - 2 * film.pad - (film.cols - 1) * film.gap) / film.cols;
   const frameH = frameW * 0.75;
@@ -101,6 +103,12 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
     {shows(boxes.world) && <h2 className="hp-map-title" style={place({ ...boxes.world, y: boxes.world.y - 22, h: 20 }, crop)}>
       <span>{tx(posterText.world, lang)}</span>
     </h2>}
+
+    {shows(boxes.world) && <button type="button" className="hp-world-open" style={place(boxes.world, crop)}
+      onClick={() => setExploring(true)} aria-label={tx(posterText.explore, lang)}>
+      <span>{tx(posterText.explore, lang)} ⤢</span>
+    </button>}
+    {exploring && <WorldExplorer lang={lang} onRead={(slug) => onRead(slug)} onClose={() => setExploring(false)} />}
 
     <Leaders crop={crop} />
 

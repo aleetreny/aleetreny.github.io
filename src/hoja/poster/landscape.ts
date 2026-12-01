@@ -125,6 +125,7 @@ export const posterText = {
     'Travelling is a beautiful way to meet your most genuine self: so much strange experience strips away any mask. And the photos are exactly that moment of transparency, kept for good; you can get to know a person very well from these alone :)',
   ),
   world: bi('El mundo', 'The world'),
+  explore: bi('Explorar el mapa', 'Explore the map'),
   index: bi('Los 60, en orden', 'All 60, in order'),
   film: bi('La película', 'The film'),
   filmNote: bi('60 fotos, del primer sello al último', '60 photos, from the first stamp to the last'),
