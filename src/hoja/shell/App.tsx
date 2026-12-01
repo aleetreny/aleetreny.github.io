@@ -286,6 +286,11 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     scene.configure(readRoute(path), ending, phone, reduced, readObject(path));
   }, [scene, path, ending, phone, reduced]);
 
+  const openFront = side === 'recto' && (route.kind === 'recto' || route.kind === 'face');
+  useEffect(() => {
+    if (openFront && displayed && !phone && !reduced) return scene.prepareTurn();
+  }, [scene, openFront, displayed, phone, reduced]);
+
   useEffect(() => {
     if (phone || !companions) return;
     for (const kind of companions) preloadObject(kind);

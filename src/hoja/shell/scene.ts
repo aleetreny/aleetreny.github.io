@@ -234,6 +234,20 @@ export class Scene {
     for (const fn of this.watchers) fn();
   }
 
+  /** Prepare the back after the front has had time to paint. */
+  prepareTurn() {
+    let idle: number | undefined;
+    const warm = () => warmPosterPlates(this.desk?.app);
+    const delay = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(warm, { timeout: 400 });
+      else warm();
+    }, 900);
+    return () => {
+      window.clearTimeout(delay);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
+  }
+
   configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string) {
     const previous = this.route;
     const forward = (route.kind === 'verso' || (route.kind === 'table' && showEnding)) && isRecto(previous);
