@@ -17,6 +17,7 @@ import { createTable, type SplatSurface } from '../table/services';
 import type { Light, Rect, Vec2 } from '../table/types';
 import { MM, SHEET, SPRING, TABLE_GRID } from '../tokens';
 import { DesktopDrawing, flatMatrix } from './drawing';
+import { LENS_POWER } from './loupe';
 import { aheadOf, readChrome } from './framing';
 import { configuration, faceLabel, pathOf, routeFace, titleOf, type Route } from './routes';
 
@@ -65,6 +66,8 @@ const TOOLS_TOP = 76;
 const CAMERA_AXES = ['x', 'y', 'z', 'logScale', 'pitch', 'lean'] as const;
 const TURNOVER_DURATION = 1.58;
 const COMPANION_FADE_OUT = 0.24;
+// Leave room for antialiasing fine diagram strokes at the optical scale.
+const LENS_RASTER_POWER = LENS_POWER * 1.25;
 const FULL_RECTO: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 // Leave room for the diagonal of the paper as it rotates out of portrait.
 const TURNOVER_SWEEP: Rect = { x: SHEET.w / 2 - 655, y: SHEET.h / 2 - 655, w: 1310, h: 1310 };
@@ -161,8 +164,7 @@ export class Scene {
   private readingInset = 0;
   /** The verso blown up to the whole window: no chrome, no objects around it. */
   private immersive = false;
-  /** While the loupe is out, objects draw their canvases this much finer. */
-  private lensPower = 1;
+  private lensObjects: ReadonlySet<string> = new Set();
   private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** The object brought close on /mesa/<kind>, and the room its card takes. */
   private exhibit: string | undefined;
@@ -362,12 +364,20 @@ export class Scene {
     this.wake();
   }
 
-  /** The loupe shows the desk enlarged; objects render finer to match it. */
-  setLensPower(power: number) {
-    if (this.lensPower === power) return;
-    this.lensPower = power;
-    this.objectFramePending = true;
-    this.wake();
+  /** Refine only instruments near the glass without reprojecting the table. */
+  setLensObjects = (objects: ReadonlySet<string>) => {
+    const update = (kind: string, power: number) => {
+      const activity = this.activities.get(kind)!;
+      const state = activity.get();
+      activity.set({ ...state, pxPerMm: this.canvasScale(power) });
+    };
+    for (const kind of this.lensObjects) if (!objects.has(kind)) update(kind, 1);
+    for (const kind of objects) if (!this.lensObjects.has(kind)) update(kind, LENS_RASTER_POWER);
+    this.lensObjects = objects;
+  };
+
+  private canvasScale(power: number) {
+    return Math.max(0.25, Math.ceil(this.camera.pxPerMm * power * 4) / 4);
   }
 
   setReadingInset(px: number) {
@@ -725,7 +735,8 @@ export class Scene {
     if (desk.ink.style.transform !== plane) desk.ink.style.transform = plane;
 
     const flying = clamp(this.lift.value);
-    const zoom = Math.max(0.25, Math.ceil(this.camera.pxPerMm * this.lensPower * 4) / 4);
+    const zoom = this.canvasScale(1);
+    const grabScale = String(MM / this.camera.pxPerMm);
     const settle = (this.route.kind === 'table' || this.route.kind === 'verso' || this.route.kind === 'recto') && !this.ending;
     // On a turnover, prepare newly framed instruments in small batches
     // while the table plane is still transparent.
@@ -816,9 +827,9 @@ export class Scene {
         overlaps(screen, face.bounds) && area(intersection(winding(shape), face.polygon)) > 1e-6);
       const visible = !covered;
       const active = visible && !document.hidden && (!moving || raised);
-      const pxPerMm = moving ? currentActivity.pxPerMm : zoom;
-      if (currentActivity.pxPerMm !== pxPerMm || !currentActivity.visible) {
-        el.style.setProperty('--object-grab-scale', String(MM / this.camera.pxPerMm));
+      const pxPerMm = moving ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom;
+      if (!currentActivity.visible || (!moving && el.style.getPropertyValue('--object-grab-scale') !== grabScale)) {
+        el.style.setProperty('--object-grab-scale', grabScale);
       }
       activity.set({ active, visible, pxPerMm });
     }

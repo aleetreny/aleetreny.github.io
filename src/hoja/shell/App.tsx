@@ -12,7 +12,7 @@ import { ObjectLayer } from '../table/ObjectLayer';
 import { CvView } from './CvView';
 import { Exhibit } from './Exhibit';
 import { Locator } from './Locator';
-import { LENS_POWER, Loupe } from './loupe';
+import { Loupe } from './loupe';
 import { Paper, type ArtProps } from './Paper';
 import { PhoneShell } from '../phone/PhoneShell';
 import { phoneStep, phoneStopIndex } from '../phone/tour';
@@ -214,10 +214,9 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     const lensStage = lensStageRef.current;
     const desk = lens?.closest('.hoja-app')?.querySelector<HTMLElement>(':scope > .hoja-desk');
     if (!magnifying || !lens || !lensView || !lensStage || !desk) return;
-    scene.setLensPower(LENS_POWER);
-    const glass = new Loupe(desk, lens, lensView, lensStage);
+    const glass = new Loupe(desk, lens, lensView, lensStage, scene.setLensObjects);
     glass.start();
-    return () => { glass.stop(); scene.setLensPower(1); };
+    return () => glass.stop();
   }, [magnifying, scene]);
   useEffect(() => {
     const zoom = () => setImmersive(true);

@@ -1,150 +1,115 @@
-// The glass is a second view of the live desk. Keep one print at optical
-// scale, then slide it behind the lens with two compositor translations.
+// A second, optically scaled view of the desk. Only the prints that intersect
+// the glass have a copy, and only those copies subscribe to live artwork.
+import { observeCanvasPaint } from '../objects/kit/canvasPaint';
+
 export const LENS_POWER = 4.5;
+const PRINTS = '[data-table-object], [data-sheet-face], [data-poster-overlay], [data-pop-up], .hoja-table-ink';
+// A little off-glass room prewarms the next print and prevents it from
+// cycling in and out when the pointer rests on an edge.
+const EDGE = 12;
 
-type CanvasPair = {
-  source: HTMLCanvasElement;
-  image: HTMLCanvasElement;
+type Point = { x: number; y: number };
+type Print = {
+  source: HTMLElement;
+  slot: Comment;
   box?: DOMRect;
+  mirror?: Mirror;
+  parked?: boolean;
 };
+type Photo = { image: HTMLImageElement; box?: DOMRect };
+type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: () => void; x?: number; y?: number };
 
-function copyCanvas({ source, image }: CanvasPair) {
-  if (!source.width || !source.height) return;
-  if (image.width !== source.width) image.width = source.width;
-  if (image.height !== source.height) image.height = source.height;
-  const ctx = image.getContext('2d');
-  if (!ctx) return;
-  ctx.globalCompositeOperation = 'copy';
-  ctx.drawImage(source, 0, 0);
+function inside(box: DOMRect, { x, y }: Point, reach: number) {
+  return box.right >= x - reach && box.left <= x + reach && box.bottom >= y - reach && box.top <= y + reach;
 }
 
-export class Loupe {
+function syncAttribute(source: Element, image: Element, name: string) {
+  let value = source.getAttribute(name);
+  if (source instanceof HTMLCanvasElement && (name === 'width' || name === 'height')) return;
+  if (value === null || name === 'autofocus') {
+    image.removeAttribute(name);
+    return;
+  }
+  // Namespace the SVG masks/patterns and HTML IDs without altering links
+  // into the site's navigation.
+  if (name === 'id') value = `hoja-lens-${value}`;
+  else if (image instanceof SVGElement && /^(?:xlink:)?href$/.test(name) && value.startsWith('#')) value = `#hoja-lens-${value.slice(1)}`;
+  else if (value.includes('url(#')) value = value.replaceAll('url(#', 'url(#hoja-lens-');
+  if (image.getAttribute(name) !== value) image.setAttribute(name, value);
+}
+
+function prepareElement(source: Element, image: Element) {
+  if (image.hasAttribute('autofocus')) image.removeAttribute('autofocus');
+  for (const { name, value } of source.attributes) {
+    if (name === 'id' || name.endsWith('href') || value.includes('url(#')) syncAttribute(source, image, name);
+  }
+  if (image instanceof HTMLCanvasElement) release(image);
+}
+
+function release(canvas: HTMLCanvasElement) {
+  canvas.width = canvas.height = 0;
+}
+
+class Mirror {
+  readonly image: HTMLElement;
+  readonly photos = new Map<HTMLImageElement, Photo>();
+  private photosDirty = true;
+  readonly canvases = new Map<HTMLCanvasElement, () => void>();
   private readonly nodes = new WeakMap<Node, Node>();
-  private readonly canvases = new Map<HTMLCanvasElement, CanvasPair>();
-  private readonly observer = new MutationObserver((records) => this.update(records));
-  private readonly sizes = new ResizeObserver(() => {
-    this.measureCanvases = true;
-    this.scheduleCanvasPaint();
+  private readonly observer = new MutationObserver((records) => {
+    // Coalesce animated writes and reconcile each changed parent once, at the
+    // rendering opportunity. Neither a pointer event nor a mutation walks
+    // or measures the live desk.
+    this.records.push(...records);
+    this.wake();
   });
-  private readonly moveEvent = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
-  private origin = { x: 0, y: 0 };
-  private radius = 0;
-  private pointer = { x: 0, y: 0 };
-  private raf = 0;
-  private measureCanvases = true;
-  private copyBackdrop = true;
+  private records: MutationRecord[] = [];
 
-  constructor(
-    private readonly desk: HTMLElement,
-    private readonly lens: HTMLElement,
-    private readonly view: HTMLElement,
-    private readonly stage: HTMLElement,
-  ) {}
-
-  start() {
-    this.measure();
-    this.stage.style.transform = `scale(${LENS_POWER})`;
-    this.stage.replaceChildren(this.clone(this.desk));
-    this.observer.observe(this.desk, { attributes: true, childList: true, characterData: true, subtree: true });
-    if (this.desk.parentElement) this.observer.observe(this.desk.parentElement, { attributeFilter: ['data-light'] });
-    this.desk.addEventListener('scroll', this.scroll, { capture: true, passive: true });
-    this.desk.addEventListener('input', this.input);
-    window.addEventListener(this.moveEvent, this.move, { passive: true });
-    window.addEventListener('pointerdown', this.move, { passive: true });
-    document.addEventListener('pointerleave', this.hide);
-    window.addEventListener('blur', this.hide);
-    window.addEventListener('resize', this.measure);
+  constructor(readonly source: HTMLElement, private readonly wake: () => void) {
+    this.image = this.clone(source) as HTMLElement;
+    this.observer.observe(source, { attributes: true, childList: true, characterData: true, subtree: true });
+    source.addEventListener('scroll', this.scroll, true);
+    source.addEventListener('input', this.input);
   }
 
   stop() {
     this.observer.disconnect();
-    this.sizes.disconnect();
-    this.desk.removeEventListener('scroll', this.scroll, true);
-    this.desk.removeEventListener('input', this.input);
-    window.removeEventListener(this.moveEvent, this.move);
-    window.removeEventListener('pointerdown', this.move);
-    document.removeEventListener('pointerleave', this.hide);
-    window.removeEventListener('blur', this.hide);
-    window.removeEventListener('resize', this.measure);
-    this.hide();
-    this.stage.replaceChildren();
+    this.source.removeEventListener('scroll', this.scroll, true);
+    this.source.removeEventListener('input', this.input);
+    this.image.remove();
+    for (const dispose of this.canvases.values()) dispose();
     this.canvases.clear();
+    this.photos.clear();
+    this.records = [];
   }
 
-  private clone(source: Node): Node {
-    const image = source.cloneNode(false);
-    this.nodes.set(source, image);
-    if (source instanceof Element && image instanceof Element) {
-      for (const { name, value } of source.attributes) this.setAttribute(source, image, name, value);
-    }
-    if (image instanceof HTMLImageElement) image.loading = 'eager';
-    if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
-      this.canvases.set(source, { source, image });
-      this.sizes.observe(source);
-      this.measureCanvases = true;
-      this.copyBackdrop = true;
-    }
-    for (const child of source.childNodes) image.appendChild(this.clone(child));
-    return image;
-  }
-
-  private setAttribute(source: Element, image: Element, name: string, value: string | null) {
-    // Give the copied SVG masks, patterns and clips their own IDs. Leave
-    // navigation hashes and the live scene's definitions alone.
-    if (name === 'loading') return;
-    if (value === null || name === 'autofocus') {
-      image.removeAttribute(name);
-      return;
-    }
-    if (name === 'id') value = `hoja-lens-${value}`;
-    else if (image instanceof SVGElement && name === 'href' && value.startsWith('#')) value = `#hoja-lens-${value.slice(1)}`;
-    else if (name === 'src' && source instanceof HTMLImageElement) value = this.photoSource(source, value);
-    else if (value.includes('url(#')) value = value.replaceAll('url(#', 'url(#hoja-lens-');
-    if (image.getAttribute(name) !== value) image.setAttribute(name, value);
-  }
-
-  private photoSource(source: HTMLImageElement, src: string) {
-    const large = src.replace(/-s\.(webp|jpe?g)(?=\?|$)/, '-l.$1');
-    if (src === large || source.closest('[data-culled]')) return src;
-    // Film prints often already have enough pixels for the glass. Reuse
-    // their decoded table images when they cover the lens's device pixels.
-    if (source.closest('.hp-film') && source.naturalWidth && source.naturalHeight) {
-      const { width, height } = source.getBoundingClientRect();
-      const density = LENS_POWER * window.devicePixelRatio;
-      if (width * density <= source.naturalWidth && height * density <= source.naturalHeight) return src;
-    }
-    return large;
-  }
-
-  private update(records: MutationRecord[]) {
-    const changedParents = new Set<Node>();
+  flush() {
+    if (!this.records.length) return;
+    const records = this.records;
+    this.records = [];
+    const attributes = new Map<Element, Set<string>>();
+    const parents = new Set<Node>();
     const removed: Node[] = [];
     for (const record of records) {
       const { target } = record;
-      if (target === this.desk.parentElement) this.copyBackdrop = true;
-      const image = this.nodes.get(target);
-      if (!image) continue;
-      if (record.type === 'attributes' && target instanceof Element && image instanceof Element) {
-        const name = record.attributeName!;
-        // Setting a backing dimension clears a canvas. Resize it with its
-        // pixels in the canvas pass.
-        if (target instanceof HTMLCanvasElement && (name === 'width' || name === 'height')) continue;
-        this.setAttribute(target, image, name, target.getAttribute(name));
-        if (target.matches('.hoja-scene-plate, .hoja-object, .hoja-paper-face, .hoja-poster-overlay')) {
-          this.measureCanvases = true;
-          if (!target.matches('.hoja-object')) this.copyBackdrop = true;
-        }
+      if (!this.nodes.has(target)) continue;
+      if (target instanceof Element && record.type === 'attributes') {
+        let names = attributes.get(target);
+        if (!names) attributes.set(target, names = new Set());
+        names.add(record.attributeName!);
       } else if (record.type === 'characterData') {
-        image.nodeValue = target.nodeValue;
+        this.nodes.get(target)!.nodeValue = target.nodeValue;
       } else if (record.type === 'childList') {
-        changedParents.add(target);
-        removed.push(...record.removedNodes);
+        parents.add(target);
+        for (const child of record.removedNodes) removed.push(child);
       }
     }
-    // Reconcile the final order once per changed parent. An existing node
-    // can move between parents or change position within one React commit.
-    for (const source of changedParents) {
-      if (!this.desk.contains(source)) continue;
+    for (const [source, names] of attributes) {
+      const image = this.nodes.get(source) as Element;
+      for (const name of names) syncAttribute(source, image, name);
+    }
+    for (const source of parents) {
+      if (!this.source.contains(source)) continue;
       const image = this.nodes.get(source)!;
       let next = image.firstChild;
       for (const child of source.childNodes) {
@@ -159,49 +124,208 @@ export class Loupe {
       }
     }
     for (const source of removed) {
-      if (!this.desk.contains(source)) this.forget(source);
+      if (!this.source.contains(source)) this.forget(source);
     }
-    if (this.measureCanvases || this.copyBackdrop) this.scheduleCanvasPaint();
+    if (parents.size) this.syncScroll();
+    if (parents.size || attributes.size) this.photosDirty = true;
+  }
+
+  photoUpgrades(pointer: Point, reach: number, geometryChanged: boolean, upgrades: [HTMLImageElement, string][]) {
+    if (!this.photos.size) return;
+    const measure = geometryChanged || this.photosDirty;
+    this.photosDirty = false;
+    for (const [source, photo] of this.photos) {
+      const { image } = photo;
+      const src = source.getAttribute('src') ?? '';
+      if (image.getAttribute('src') !== src) continue;
+      if (measure || !photo.box) photo.box = source.getBoundingClientRect();
+      const box = photo.box;
+      if (!box.width || !inside(box, pointer, reach)) continue;
+      const density = LENS_POWER * window.devicePixelRatio;
+      // Small film frames already contain the needed samples. Larger
+      // prints benefit from the finer source even when the smaller one
+      // barely covers the glass, especially for faces and hair.
+      if (source.closest('.hp-film') && source.naturalWidth >= box.width * density && source.naturalHeight >= box.height * density) continue;
+      upgrades.push([image, src.replace(/-s\.(webp|jpe?g)(?=\?|$)/, '-l.$1')]);
+    }
+  }
+
+  seed() {
+    // These values live on DOM properties, outside the attributes a clone
+    // inherits. The original stays the only interactive print.
+    this.syncScroll();
+  }
+
+  private clone(source: Node): Node {
+    const image = source.cloneNode(true);
+    this.link(source, image);
+    return image;
+  }
+
+  private link(source: Node, image: Node) {
+    this.nodes.set(source, image);
+    if (source instanceof Element && image instanceof Element) prepareElement(source, image);
+    if (source instanceof HTMLImageElement && image instanceof HTMLImageElement && /-s\.(webp|jpe?g)(?=\?|$)/.test(source.getAttribute('src') ?? '')) {
+      this.photos.set(source, { image });
+    }
+    if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
+      const unobserve = observeCanvasPaint(source, () => {
+        if (!source.width || !source.height || source.hidden) return;
+        if (image.width !== source.width) image.width = source.width;
+        if (image.height !== source.height) image.height = source.height;
+        const ctx = image.getContext('2d');
+        if (!ctx) return;
+        ctx.globalCompositeOperation = 'copy';
+        ctx.drawImage(source, 0, 0);
+      });
+      this.canvases.set(source, () => { unobserve(); release(image); });
+    }
+    let imageChild = image.firstChild;
+    for (let child = source.firstChild; child && imageChild; child = child.nextSibling) {
+      this.link(child, imageChild);
+      imageChild = imageChild.nextSibling;
+    }
   }
 
   private forget(source: Node) {
     this.nodes.delete(source);
     if (source instanceof HTMLCanvasElement) {
-      this.sizes.unobserve(source);
+      this.canvases.get(source)?.();
       this.canvases.delete(source);
+    } else if (source instanceof HTMLImageElement) {
+      this.photos.delete(source);
     }
     for (const child of source.childNodes) this.forget(child);
   }
 
-  private scroll = ({ target }: Event) => {
+  private syncScroll() {
+    for (const source of this.source.querySelectorAll('[data-native-scroll]')) {
+      if (source.scrollTop || source.scrollLeft) this.scroll({ target: source });
+    }
+    for (const source of this.source.querySelectorAll('input, textarea, select')) this.input({ target: source });
+  }
+
+  private scroll = ({ target }: { target: EventTarget | null }) => {
     if (!(target instanceof Element)) return;
     const image = this.nodes.get(target);
-    if (!(image instanceof Element)) return;
-    image.scrollTop = target.scrollTop;
-    image.scrollLeft = target.scrollLeft;
-    this.measureCanvases = true;
-    this.scheduleCanvasPaint();
+    if (image instanceof Element) {
+      image.scrollTop = target.scrollTop;
+      image.scrollLeft = target.scrollLeft;
+      this.photosDirty = true;
+      this.wake();
+    }
   };
 
-  private input = ({ target }: Event) => {
-    if (!(target instanceof HTMLInputElement)) return;
+  private input = ({ target }: { target: EventTarget | null }) => {
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)) return;
     const image = this.nodes.get(target);
-    if (!(image instanceof HTMLInputElement)) return;
-    image.value = target.value;
-    image.checked = target.checked;
+    if (image instanceof HTMLInputElement || image instanceof HTMLTextAreaElement || image instanceof HTMLSelectElement) image.value = target.value;
+    if (image instanceof HTMLInputElement && target instanceof HTMLInputElement) image.checked = target.checked;
+  };
+}
+
+export class Loupe {
+  private readonly prints: Print[] = [];
+  private readonly structure = new Map<Element, Element>();
+  private readonly patches: Patch[] = [];
+  private readonly roots = new MutationObserver((records) => {
+    for (const { target, attributeName } of records) {
+      const image = this.structure.get(target as Element);
+      if (image && attributeName) syncAttribute(target as Element, image, attributeName);
+    }
+    this.invalidate();
+  });
+  private readonly sizes = new ResizeObserver(() => this.invalidate());
+  private readonly moveEvent = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
+  private origin = { x: 0, y: 0 };
+  private radius = 0;
+  private needsMeasure = true;
+  private width = 0;
+  private height = 0;
+  private pointer: Point | undefined;
+  private dirty = true;
+  private raf = 0;
+
+  constructor(
+    private readonly desk: HTMLElement,
+    private readonly lens: HTMLElement,
+    private readonly view: HTMLElement,
+    private readonly stage: HTMLElement,
+    private readonly raster: (objects: ReadonlySet<string>) => void,
+  ) {}
+
+  start() {
+    this.stage.style.zoom = String(LENS_POWER);
+    this.stage.append(this.build(this.desk));
+    window.addEventListener(this.moveEvent, this.move, { passive: true });
+    window.addEventListener('pointerdown', this.move, { passive: true });
+    document.addEventListener('pointerleave', this.hide);
+    window.addEventListener('blur', this.hide);
+    window.addEventListener('resize', this.resize);
+  }
+
+  stop() {
+    this.roots.disconnect();
+    this.sizes.disconnect();
+    window.removeEventListener(this.moveEvent, this.move);
+    window.removeEventListener('pointerdown', this.move);
+    document.removeEventListener('pointerleave', this.hide);
+    window.removeEventListener('blur', this.hide);
+    window.removeEventListener('resize', this.resize);
+    this.hide();
+    this.stage.replaceChildren();
+    this.structure.clear();
+    for (const patch of this.patches) { patch.unobserve(); release(patch.image); }
+    this.patches.length = 0;
+    this.prints.length = 0;
+  }
+
+  private build(source: HTMLElement): Node {
+    this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat'] });
+    if (source.matches(PRINTS)) {
+      const slot = document.createComment('');
+      this.prints.push({ source, slot });
+      this.sizes.observe(source);
+      return slot;
+    }
+    const image = source.cloneNode(false) as HTMLElement;
+    prepareElement(source, image);
+    this.structure.set(source, image);
+    if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
+      const patch: Patch = { source, image, unobserve: observeCanvasPaint(source, () => {
+        const entry = this.patches.find(value => value.source === source);
+        if (entry) entry.x = undefined;
+        this.schedule();
+      }) };
+      this.patches.push(patch);
+    } else {
+      for (const child of source.children) {
+        if (child instanceof HTMLElement) image.append(this.build(child));
+      }
+    }
+    return image;
+  }
+
+  private resize = () => {
+    this.needsMeasure = true;
+    this.invalidate();
   };
 
-  private measure = () => {
+  private measure() {
+    this.needsMeasure = false;
     const { x, y, width, height } = this.desk.getBoundingClientRect();
     this.origin = { x, y };
+    this.width = width;
+    this.height = height;
     this.radius = parseFloat(getComputedStyle(this.lens).width) / 2;
     this.stage.style.width = `${width}px`;
     this.stage.style.height = `${height}px`;
-    this.measureCanvases = true;
-    this.copyBackdrop = true;
-    if (!this.lens.hidden) this.position();
-    this.scheduleCanvasPaint();
   };
+
+  private invalidate() {
+    this.dirty = true;
+    this.schedule();
+  }
 
   private move = (event: Event) => {
     if (!(event instanceof PointerEvent) || event.pointerType === 'touch') return;
@@ -210,48 +334,125 @@ export class Loupe {
       return;
     }
     this.pointer = { x: event.clientX, y: event.clientY };
-    if (this.lens.hidden) this.lens.hidden = false;
-    this.position();
-    this.scheduleCanvasPaint();
+    if (!this.needsMeasure) this.position(this.pointer);
+    this.schedule();
   };
-
-  private position() {
-    const { x, y } = this.pointer;
-    const radius = this.radius;
-    this.lens.style.transform = `translate3d(${x - radius}px, ${y - radius}px, 0)`;
-    this.view.style.transform = `translate3d(${radius - (x - this.origin.x) * LENS_POWER}px, ${radius - (y - this.origin.y) * LENS_POWER}px, 0)`;
-  }
 
   private hide = () => {
-    if (!this.lens.hidden) this.lens.hidden = true;
+    if (!this.pointer && this.lens.hidden) return;
+    this.pointer = undefined;
+    this.lens.hidden = true;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.raster(new Set());
+    for (const print of this.prints) {
+      print.mirror?.stop();
+      print.mirror = undefined;
+      print.parked = false;
+    }
   };
 
-  private scheduleCanvasPaint() {
-    if (!this.lens.hidden && !this.raf) this.raf = requestAnimationFrame(this.paintCanvases);
+  private schedule = () => {
+    if (this.pointer && !this.raf) this.raf = requestAnimationFrame(this.frame);
+  };
+
+  private position({ x, y }: Point) {
+    const { origin, radius } = this;
+    this.lens.style.transform = `translate3d(${x - radius}px, ${y - radius}px, 0)`;
+    this.view.style.transform = `translate3d(${radius - (x - origin.x) * LENS_POWER}px, ${radius - (y - origin.y) * LENS_POWER}px, 0)`;
   }
 
-  private paintCanvases = () => {
+  private frame = () => {
     this.raf = 0;
-    let live = false;
-    const { x, y } = this.pointer;
-    const reach = this.radius / LENS_POWER + 2;
-    const measure = this.measureCanvases;
-    this.measureCanvases = false;
-    for (const pair of this.canvases.values()) {
-      const { source } = pair;
-      if (source.hasAttribute('data-hoja-shadow') || source.hasAttribute('data-hoja-debug')) {
-        if (this.copyBackdrop && (!source.hasAttribute('data-hoja-debug') || source.hasAttribute('data-on'))) copyCanvas(pair);
-        continue;
-      }
-      if (measure) pair.box = source.getBoundingClientRect();
-      const { box } = pair;
-      if (!box?.width || !box.height || box.right < x - reach || box.left > x + reach || box.bottom < y - reach || box.top > y + reach) continue;
-      copyCanvas(pair);
-      live = true;
+    const pointer = this.pointer;
+    if (!pointer) return;
+    if (this.needsMeasure) {
+      this.measure();
+      this.position(pointer);
     }
-    this.copyBackdrop = false;
-    if (live) this.scheduleCanvasPaint();
+    const reach = this.radius / LENS_POWER;
+    const geometryChanged = this.dirty;
+    if (geometryChanged) {
+      this.dirty = false;
+      for (const print of this.prints) {
+        const { source } = print;
+        print.box = source.matches('[data-offscreen], [data-culled], [hidden]') ? undefined : source.getBoundingClientRect();
+      }
+    }
+
+    const wanted = this.prints.map(print => {
+      const { box, source } = print;
+      if (!box) return false;
+      if (source.classList.contains('hoja-table-ink')) return !!source.childElementCount;
+      return inside(box, pointer, reach + EDGE + (print.mirror && !print.parked ? EDGE : 0));
+    });
+    // Read near-print images before moving or inserting any cloned nodes.
+    const photos: [HTMLImageElement, string][] = [];
+    this.prints.forEach(({ mirror }, i) => {
+      if (wanted[i]) mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged, photos);
+    });
+    for (const [image, large] of photos) {
+      image.loading = 'eager';
+      image.setAttribute('src', large);
+    }
+
+    this.lens.hidden = false;
+    const objects = new Set<string>();
+    this.prints.forEach((print, i) => {
+      if (!wanted[i]) {
+        if (print.mirror && print.source.hasAttribute('data-poster-overlay')) {
+          // The poster is the largest print and gets crossed repeatedly. Its
+          // DOM stays warm while its hidden paint surface can be discarded.
+          print.mirror.image.hidden = true;
+          print.mirror.flush();
+          print.parked = true;
+        } else {
+          print.mirror?.stop();
+          print.mirror = undefined;
+        }
+        return;
+      }
+      if (print.mirror) {
+        if (print.parked) {
+          print.mirror.image.hidden = false;
+          print.parked = false;
+        }
+        print.mirror.flush();
+      } else {
+        print.mirror = new Mirror(print.source, this.schedule);
+        print.slot.after(print.mirror.image);
+        print.mirror.seed();
+        if (print.mirror.photos.size) this.schedule();
+      }
+      const kind = print.source.dataset.tableObject;
+      if (kind && print.mirror.canvases.size) objects.add(kind);
+    });
+
+    this.raster(objects);
+    for (const patch of this.patches) this.paintPatch(patch, pointer, reach);
   };
+
+  private paintPatch(patch: Patch, { x, y }: Point, reach: number) {
+    const { source, image } = patch;
+    if (source.hasAttribute('data-hoja-debug') && !source.hasAttribute('data-on')) return;
+    const densityX = source.width / this.width;
+    const densityY = source.height / this.height;
+    if (!densityX || !densityY) return;
+    const sx = Math.floor((x - this.origin.x - reach) * densityX);
+    const sy = Math.floor((y - this.origin.y - reach) * densityY);
+    if (sx === patch.x && sy === patch.y) return;
+    const width = Math.ceil(2 * reach * densityX) + 2;
+    const height = Math.ceil(2 * reach * densityY) + 2;
+    if (image.width !== width) image.width = width;
+    if (image.height !== height) image.height = height;
+    image.style.width = `${width / densityX}px`;
+    image.style.height = `${height / densityY}px`;
+    image.style.transform = `translate(${sx / densityX}px, ${sy / densityY}px)`;
+    const ctx = image.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(source, sx, sy, width, height, 0, 0, width, height);
+    patch.x = sx;
+    patch.y = sy;
+  }
 }
