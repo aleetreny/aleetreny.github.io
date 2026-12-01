@@ -1,9 +1,9 @@
 import { mulberry32 } from '../../../lib/world/rng';
 
 export const FIELD = 360; // µm in the focal plane
-export const SPEED = 2.8; // µm/s at the nominal lamp setting, illustrative
+export const SPEED = 6; // µm/s at the nominal lamp setting (typical Elodea cyclosis: 4–12 µm/s)
 export const NOMINAL_LAMP = 0.5;
-export const streamingSpeed = (lamp: number) => SPEED * (0.5 + lamp);
+export const streamingSpeed = (lamp: number) => Math.max(0, lamp) * SPEED * 2;
 export const WALL = 1.4;
 
 const random = mulberry32(31415);

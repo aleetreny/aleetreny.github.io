@@ -20,6 +20,8 @@ it('produces a closed constant-speed streamline inside the cell', () => {
 it('moves a plastid by the displayed distance in one second on a straight segment', () => {
   const length = trackLength(116, 46, 12);
   expect(streamingSpeed(NOMINAL_LAMP)).toBe(SPEED);
+  expect(streamingSpeed(0)).toBe(0);
+  expect(streamingSpeed(1)).toBeGreaterThan(streamingSpeed(NOMINAL_LAMP));
   for (const lamp of [0, NOMINAL_LAMP, 1]) {
     const speed = streamingSpeed(lamp);
     expect(streamline(116, 46, 12, speed / length).x - 12).toBeCloseTo(speed, 12);

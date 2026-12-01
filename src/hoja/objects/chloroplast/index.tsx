@@ -9,13 +9,21 @@ import { CELLS, FIELD, NOMINAL_LAMP, streamline, streamingSpeed, trackLength, WA
 const DIAMETER = 45;
 const lensBorder = `${0.25 * MM}px solid ${INK.navy}`;
 
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
 export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const distance = useRef(0);
+  const lampRef = useRef(NOMINAL_LAMP);
+  const drawRef = useRef<(() => void) | null>(null);
   const lensButton = useRef<HTMLButtonElement>(null);
   const [lamp, setLamp] = useState(NOMINAL_LAMP);
   const [open, setOpen] = useState(false);
-  const [revision, redraw] = useState(0);
+
+  useEffect(() => {
+    lampRef.current = lamp;
+    drawRef.current?.();
+  }, [lamp]);
 
   useEffect(() => {
     if (!open) return;
@@ -31,7 +39,10 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
   useEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext('2d');
-    if (!el || !ctx || !open) return;
+    if (!el || !ctx || !open) {
+      drawRef.current = null;
+      return;
+    }
     el.width = el.height = Math.min(1400, Math.max(90, Math.round(DIAMETER * pxPerMm * window.devicePixelRatio)));
     const scale = el.width / FIELD;
     const wallLayer = document.createElement('canvas');
@@ -62,16 +73,23 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
       const radius = Math.min(14, h * 0.45);
       return { ...p, w, h, radius, x: cell.x + p.inset, y: cell.y + p.inset, rate: cell.rotation / trackLength(w, h, radius) };
     }));
-    const beam = walls.createRadialGradient(FIELD / 2, FIELD / 2, FIELD / 8, FIELD / 2, FIELD / 2, FIELD / 2);
-    beam.addColorStop(0, PAPER);
-    beam.addColorStop(1, `${PAPER}00`);
-    walls.globalAlpha = lamp * 0.58;
-    walls.fillStyle = beam;
-    walls.fillRect(0, 0, FIELD, FIELD);
     const draw = () => {
+      const level = clamp01(lampRef.current);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(wallLayer, 0, 0);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+      // Condenser illumination behind plastids: warm lime spotlight above nominal lamp.
+      const glow = clamp01((level - 0.35) / 0.65);
+      if (glow > 0) {
+        const beam = ctx.createRadialGradient(FIELD / 2, FIELD / 2, FIELD * 0.04, FIELD / 2, FIELD / 2, FIELD * 0.52);
+        beam.addColorStop(0, `rgba(218, 239, 55, ${(glow * 0.46).toFixed(3)})`);
+        beam.addColorStop(0.55, `rgba(237, 245, 168, ${(glow * 0.34).toFixed(3)})`);
+        beam.addColorStop(1, 'rgba(237, 245, 168, 0)');
+        ctx.fillStyle = beam;
+        ctx.fillRect(0, 0, FIELD, FIELD);
+      }
+
       for (const tone of [true, false]) {
         ctx.beginPath();
         for (const p of visible) {
@@ -83,19 +101,31 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
           ctx.moveTo(x + p.width * Math.cos(point.angle), y + p.width * Math.sin(point.angle));
           ctx.ellipse(x, y, p.width, 1.8, point.angle, 0, Math.PI * 2);
         }
-        ctx.fillStyle = tone ? TINT.blueHover : TINT.blueSoft;
+        ctx.fillStyle = tone ? (level > 0.65 ? INK.blue : TINT.blueHover) : TINT.blueSoft;
         ctx.fill();
       }
+
+      // Darkness & optical vignette: deep navy shadow when the lamp is turned down.
+      const dim = 1 - level;
+      const centerShade = Math.pow(clamp01((0.65 - level) / 0.65), 1.4) * 0.66;
+      const edgeShade = 0.04 + Math.pow(dim, 1.35) * 0.86;
+      const vignette = ctx.createRadialGradient(FIELD / 2, FIELD / 2, FIELD * 0.08, FIELD / 2, FIELD / 2, FIELD * 0.52);
+      vignette.addColorStop(0, `rgba(23, 41, 89, ${centerShade.toFixed(3)})`);
+      vignette.addColorStop(0.68, `rgba(23, 41, 89, ${(centerShade + (edgeShade - centerShade) * 0.5).toFixed(3)})`);
+      vignette.addColorStop(1, `rgba(23, 41, 89, ${edgeShade.toFixed(3)})`);
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, FIELD, FIELD);
     };
+    drawRef.current = draw;
     draw();
-    if (!active || reducedMotion) return;
+    if (!active || reducedMotion) return () => { drawRef.current = null; };
     let id = 0;
     let last = 0;
     let count = 0;
     let sum = 0;
     const tick = (now: number) => {
       const start = performance.now();
-      distance.current += last ? streamingSpeed(lamp) * Math.min(0.04, (now - last) / 1000) : 0;
+      distance.current += last ? streamingSpeed(lampRef.current) * Math.min(0.04, (now - last) / 1000) : 0;
       last = now;
       draw();
       sum += performance.now() - start;
@@ -111,8 +141,8 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
       if (entry.isIntersecting) id = requestAnimationFrame(tick);
     });
     observer.observe(el);
-    return () => { observer.disconnect(); cancelAnimationFrame(id); };
-  }, [active, lamp, open, pxPerMm, reducedMotion, revision]);
+    return () => { drawRef.current = null; observer.disconnect(); cancelAnimationFrame(id); };
+  }, [active, open, pxPerMm, reducedMotion]);
 
   return (
     <div data-table-detail={open ? '0 0 134 68' : undefined}
@@ -145,7 +175,8 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
         onClick={() => { if (active) setOpen(!open); }}
         style={{
           position: 'absolute', width: 22 * MM, height: 22 * MM, left: 41 * MM, top: 1.5 * MM,
-          outlineColor: INK.blue, border: open ? lensBorder : 0, background: 'transparent', padding: 0, cursor: 'zoom-in',
+          outlineColor: INK.blue, border: open ? lensBorder : 0, background: 'transparent', padding: 0,
+          cursor: open ? 'zoom-out' : 'zoom-in',
         }}
       />
       {open && (
@@ -180,15 +211,17 @@ export default function Chloroplast({ lang, active, pxPerMm, reducedMotion }: Ob
           </div>
           <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.4 * MM,
             marginTop: 2 * MM, fontSize: pt(6) * MM }}>
-            {tx({ es: 'Lámpara', en: 'Lamp' }, lang)}
+            <span style={{ flexShrink: 0 }}>{tx({ es: 'Lámpara', en: 'Lamp' }, lang)}</span>
             <input className="science-focus" type="range" data-nodrag min={0} max={1} step={0.05} value={lamp}
               aria-valuetext={`${Math.round(lamp * 100)}%`}
-              style={{ width: 21 * MM, margin: 0 }} onChange={(event) => setLamp(Number(event.target.value))} />
-            <output className="science-reading">{streamingSpeed(lamp).toFixed(1)}{'\u2009'}µm/s</output>
+              style={{ flex: 1, minWidth: 0, margin: 0 }} onChange={(event) => setLamp(Number(event.target.value))} />
+            <output className="science-reading" style={{ flexShrink: 0, minWidth: 11.5 * MM, textAlign: 'right' }}>
+              {streamingSpeed(lamp).toFixed(1)}{'\u2009'}µm/s
+            </output>
           </label>
           {reducedMotion && (
             <button className="science-tab" type="button" data-nodrag data-action="step-eye"
-              onClick={() => { if (active) { distance.current += streamingSpeed(lamp) * 4; redraw((value) => value + 1); } }}
+              onClick={() => { if (active) { distance.current += streamingSpeed(lamp) * 4; drawRef.current?.(); } }}
               style={{ marginTop: 2 * MM, cursor: 'pointer' }}>
               {tx({ es: 'Avanzar', en: 'Step' }, lang)}
             </button>
