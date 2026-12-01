@@ -1,6 +1,10 @@
 # Handoff between machines
 
-Updated: 2026-08-26 (Europe/Madrid).
+Updated: 2026-12-01 (Europe/Madrid).
+
+> **v3 (Una hoja) is the live site since 2026-12-01.** Its handoff is
+> [docs/hoja/HANDOFF.md](hoja/HANDOFF.md). This file describes v2, now archived
+> at `/v2/` and on branch `archive/v2-working-board`.
 
 ## Stable point and branches
 
@@ -10,7 +14,8 @@ Updated: 2026-08-26 (Europe/Madrid).
 - original rollback commit: `df975cda5ff8b2390a0ad72e316ecda5eb9fcf9c`;
 - last remote commit before the redesign: `c5b48c82bb57f2133f5678391359924f62bf253c`;
 - stable tag from the earlier phase: `portfolio-v0.2.0`;
-- current release: `portfolio-v2.0.1`.
+- v2's last release: `portfolio-v2.0.1` (branch `archive/v2-working-board`);
+- current release: `portfolio-v3.0.0` (Una hoja).
 
 GitHub Pages must keep **Settings > Pages > Source: GitHub Actions**.
 

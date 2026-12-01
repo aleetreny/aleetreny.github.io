@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.0.0 — 2026-12-01 · Una hoja
+
+A new portfolio replaces the Working Board at the site root. The Working Board
+is kept, unchanged, at `/v2/` (branch `archive/v2-working-board`).
+
+### Added
+
+- **One A0 sheet folded to A4** (`index.html` → `src/hoja/`): sixteen front pages
+  in a directed tour (one gesture = one page), three inks, real millimetres.
+- **The back, «Lo demás»:** a Europe map with nine pinned memories, the film of
+  all sixty stamp photographs, the sixty in order, and a world map that opens
+  large to explore. «Ver solo el póster» clears the chrome and the objects.
+- **Thirty-five science objects** on the table, two matched ones beside each
+  page, including a split-flap board that says hello in every language that
+  fits on its paddles.
+- **Pages that arrive:** each page from 04 to 16 settles its pieces into place
+  (bars grow, routes draw, stamps land); the podcast is a record whose vinyl
+  slides out of the sleeve; contact is an airmail envelope.
+- **Reader:** dossiers in a full-height strip on the right.
+- **UV night mode:** neon graffiti, measured against the real printed elements,
+  on every page, the poster, the reader and the table.
+- Handoff documentation: `docs/hoja/HANDOFF.md`.
+
+### Changed
+
+- `/` now serves v3; `/v2/` serves the Working Board; `/hoja/` (v3's preview
+  address) redirects to `/` and keeps the page asked for.
+- Both workshop papers link to arXiv (2611.39920, 2611.39898).
+
 ## Unreleased
 
 ### Added

@@ -1,5 +1,10 @@
 # Instructions for coding agents working in this repository
 
+The live site is **v3, Una hoja** (`src/hoja/`, served at `/`). Read
+[docs/hoja/HANDOFF.md](docs/hoja/HANDOFF.md) first. v2 (the Working Board,
+`src/` outside `src/hoja/`) is archived at `/v2/` and on branch
+`archive/v2-working-board`; the content/Neon notes below concern v2.
+
 ## Commit authorship — mandatory
 
 The repository owner (Alejandro Treny) must be the sole author and committer on

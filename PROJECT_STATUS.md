@@ -1,6 +1,14 @@
 # Project status
 
-Updated: 2026-08-27. Branch: `main`. Release: `portfolio-v2.0.1`.
+Updated: 2026-12-01. Branch: `main`. Release: `portfolio-v3.0.0`.
+
+## v3.0.0 release (2026-12-01) · Una hoja
+
+- `/` serves v3 (Una hoja); `/v2/` keeps the Working Board; `/hoja/` redirects.
+- Everything about v3 — running it, the code map, decisions and open items —
+  is in [docs/hoja/HANDOFF.md](docs/hoja/HANDOFF.md).
+- v2 is frozen on `archive/v2-working-board` (and tag `portfolio-v2.0.1`); its
+  sections below are kept as its record.
 
 ## v2.0.0 release (2026-08-26)
 

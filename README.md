@@ -1,17 +1,56 @@
-# The Working Board — v2
+# Alejandro Treny Ortega — portfolio
+
+**Live: [aleetreny.github.io](https://aleetreny.github.io)** · Current release: **v3.0.0, “Una hoja”**.
+
+One A0 sheet — a square metre of paper — printed in three inks and folded to
+A4. Sixteen pages on the front, a landscape poster of sixty passport stamps on
+the back, and thirty-five small science objects lying on the table around it.
+Press a title to read its story; switch on the UV light for the night crew's
+graffiti.
+
+![The cover](docs/images/v3-cover.jpg)
+
+| | |
+| --- | --- |
+| ![The poster on the back](docs/images/v3-verso.jpg) | ![The podcast page](docs/images/v3-podcast.jpg) |
+
+- **Start here:** [docs/hoja/HANDOFF.md](docs/hoja/HANDOFF.md) — what it is, how
+  to run it, the code map, the owner's standing decisions and open items.
+- **Design contract:** [docs/hoja/BRIEF.md](docs/hoja/BRIEF.md).
+- **Release record:** [CHANGELOG.md](CHANGELOG.md).
+
+```sh
+pnpm install && pnpm hoja     # dev server at /
+pnpm check && pnpm build      # lint, types, tests; then dist/
+```
+
+## Earlier versions, kept
+
+| Version | Where | Source |
+| --- | --- | --- |
+| v3 · Una hoja | [`/`](https://aleetreny.github.io/) | `main`, tag `portfolio-v3.0.0` |
+| v2 · The Working Board | [`/v2/`](https://aleetreny.github.io/v2/) (still served) | branch `archive/v2-working-board`, tag `portfolio-v2.0.1` |
+| v1 · editorial archive | — | tag `portfolio-v0.2.0`, branch `backup/static-terminal-2025` |
+
+The rest of this file documents **v2**, which still ships at `/v2/` from the
+same build.
+
+---
+
+# v2 · The Working Board
 
 A portfolio that is not a page. It is a **board**: one large canvas with paper
 cards pinned to a slate hanging on a wall — drawers listing your work, spotlights
 for the things worth a whole card, Spotify tracks, instant photos, sticky notes. Every line on it
 opens a full-page dossier. Drag the paper, scroll or pinch to zoom.
 
-**Live example: [aleetreny.github.io](https://aleetreny.github.io)** — Alejandro
+**Live: [aleetreny.github.io/v2/](https://aleetreny.github.io/v2/)** — Alejandro
 Treny's actual portfolio, and the worked example of this template. Fork it, empty
 it, and it becomes yours.
 
 ![The v2 board](docs/images/v2-board-live.jpg)
 
-Current release: **v2.0.1**. See [CHANGELOG.md](CHANGELOG.md) for the release
+v2's last release: **v2.0.1**. See [CHANGELOG.md](CHANGELOG.md) for the release
 record and the verification behind it.
 
 Two things make it worth forking:

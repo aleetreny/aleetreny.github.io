@@ -1,5 +1,15 @@
 # Portfolio releases
 
+| Release | Tag | Served at |
+|---|---|---|
+| v3.0.0 · Una hoja | `portfolio-v3.0.0` | `/` |
+| v2.0.1 · The Working Board | `portfolio-v2.0.1` (branch `archive/v2-working-board`) | `/v2/` |
+| v0.2.0 · editorial archive | `portfolio-v0.2.0` | — |
+
+To cut a release: bump `package.json`, add a `CHANGELOG.md` section, fast-forward
+`main`, tag `portfolio-vX.Y.Z` with the owner identity, push the tag, and create
+the GitHub release from it.
+
 The portfolio is independently deployable from this repository. The original Night Shift board mode stays here. No external agent runtime or debate application participates in its navigation, build, content storage or deployment.
 
 ## Source changes

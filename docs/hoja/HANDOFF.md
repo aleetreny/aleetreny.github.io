@@ -1,0 +1,88 @@
+# Una hoja (v3): handoff
+
+Updated: 2026-12-01. Release `portfolio-v3.0.0`. Branch `main`, which is the same commit as `hoja`.
+
+This is the document to read before touching v3. The design contract is in [BRIEF.md](BRIEF.md). It covers inks, millimetres, folds and the face grid. Notes on the objects are in [objects-audit.md](objects-audit.md) and [objects-review.md](objects-review.md), and browser QA notes are in [qa.md](qa.md).
+
+## What it is
+
+The portfolio is one A0 sheet (1 m²). It is printed in three inks (navy `#172959`, ultramarine `#0c4aea`, lime `#daef37`) and folded down to A4.
+- **The front** has 16 A4 pages, A1 to D4. They are read in the tour order A1, B1, A2, B2, C1, D1, C2, D2, A3, B3, C3, D3, A4, B4, C4, D4.
+- **The back** is one landscape poster, «Lo demás».
+- **The objects:** 35 interactive science objects lie on a table around the sheet. Two of them keep each front page company.
+
+The camera is directed: one wheel gesture or arrow press is one page, and there is no free zoom.
+
+## Where it lives
+
+| Address | What |
+|---|---|
+| `/` | v3, Una hoja (`index.html` → `src/hoja/main.tsx`) |
+| `/v2/` | v2, the Working Board, archived but still working (`v2/index.html` → `src/main.tsx`) |
+| `/hoja/` | v3's address before the release. It redirects to `/`, keeping the hash (`hoja/index.html`) |
+
+Routes are hash routes, for example `#/B3`, `#/B3/<dossier-slug>`, `#/reverso`, `#/mesa`, `#/mesa/<object>` and `#/cv`. The language is stored in `localStorage['una-hoja-lang']` (`es` | `en`).
+
+Old versions:
+- **v2:** the branch `archive/v2-working-board` and the tag `portfolio-v2.0.1`.
+- **v1:** the tag `portfolio-v0.2.0` and the branch `backup/static-terminal-2025`.
+
+## Running it
+
+```sh
+export PATH="$HOME/.local/node/node-v24.22.3-darwin-arm64/bin:$PATH"   # owner's machine; any Node 24 works
+pnpm install
+pnpm hoja          # dev server, opens /
+pnpm check         # repo validation + ESLint + tsc + Vitest (508 tests)
+pnpm build         # dist/ with /, /v2/ and /hoja/
+node scripts/hoja/shoot.mjs --url http://localhost:5173/#/B3 --out /abs/shot.png --wait 3000 [--eval JS --then MS]
+```
+
+Pushing `main` deploys through `.github/workflows/deploy-pages.yml`. GitHub Pages must use the **GitHub Actions** source.
+
+## Code map (`src/hoja/`)
+
+| Folder | What it holds |
+|---|---|
+| `shell/` | `App.tsx` holds the chrome: dock, corners, UV, language, the verso's full view and the reader port. `scene.ts` runs the camera, the sheet and the objects (one rAF loop). `routes.ts` holds the tour and its labels. `companions.ts` says which two objects flank each page. |
+| `engine/` | Paper physics, folds and the camera. |
+| `content/` | `imposition.ts` says which content goes on which face. `model.ts` handles labels, fixes and images. `snapshot/*.json` holds the published content. |
+| `faces/` | The front pages. `Plates.tsx` has the cover, guide, scholarships, spotlight, record/podcast, languages and envelope/contact pages. `SectionCompositions.tsx` has the section pages (work ruler, studies, research, lab, projects, competitions, volunteering, mobility, Off the CV). `compositions.css` holds their layout and the **arrival animations** at the end of the file. |
+| `poster/` | The back. `plateGeometry.ts` has the boxes and projections. `landscape.ts` has the stamps, chapters, the pinned `CALLOUTS` and the texts. `faces.tsx` draws the poster. `WorldExplorer.tsx` is the large world map. `plate.worker.ts` builds the vector map plate. |
+| `reader/` | The galley: dossiers in a full-height strip on the right. |
+| `objects/<kind>/` | One folder per object: `meta.ts` (name, caption, info, size, dims) and `index.tsx`. The registry finds them by glob. |
+| `uv/` | The UV night mode (graffiti). Recipes per page in `recipes.ts`, verso marks in `poster.ts`, table tags in `table.ts`. Marks are measured against real DOM elements at runtime (`measure.ts`). |
+| `cv/` | The CV view and its PDF. |
+| `labs/` | `#/lab/<name>` workbenches for developing objects and faces. |
+
+## Content
+
+The front-page content comes from the production board, frozen in `src/hoja/content/snapshot/` (`entries.json`, `settings.json`, `images.json`). The v2 sources in `content/source/*.mjs` are still the editable source.
+- **After editing a source:** run `pnpm content:build`. If a change has to reach v3, update the snapshot too. `scripts/hoja/snapshot-live.mjs` re-copies the snapshot from production.
+- **Images:** they are local WebP files in `public/hoja/img/<sha1(url)[:16]>-{s,l}.webp`, listed in `images.json` (`scripts/hoja/images.mjs`).
+- **Language:** the owner writes in casual Spain Spanish; the English must match it. Programme names he only says in English stay in English.
+
+## The owner's standing decisions
+
+- **Interface:** "Una hoja" never appears in the UI; the title is "Alejandro Treny Ortega". The cover masthead says «Carta de presentación».
+- **Symmetry everywhere:** two objects matched in size flank each page, and photo bands fill their row.
+- **The reader** is a full-height strip on the right that slides in flat. He rejected an accordion and a strip anchored to the page.
+- **Arrival animations** run on pages 04–16, never on A1, B1 or A2, because those arrive while the paper is still unfolding.
+- **The back** is a compilation of his life, with the travels as the vehicle. It has no lines between places, and the pinned cards are uniform prints with cropped photos.
+  - «Ver solo el póster» (or a click on the Europe map) hides all the chrome and objects; «Salir» or Escape brings them back.
+  - The world map opens large, with names only on hover.
+- **Cover greetings board:** it starts on HOLA and only changes when pressed. It holds every language that fits on its paddles (9 + 11).
+- **UV mode:** it should be loud, playful and tied to real content, in his voice. Graffiti never blocks clicks.
+- **Agents:** use GPT agents only for non-design work; he prefers Claude for design.
+
+## Rules for agents and contributors
+
+- Read `AGENTS.md`. Every commit is authored **and** committed as `Alejandro Treny Ortega <alejandrotreny100@gmail.com>`, set through the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment variables. Never edit git config, and add no co-author trailers.
+- `pnpm check` and `pnpm build` must pass. Check changed interactions in a real browser (`scripts/hoja/shoot.mjs`).
+- Small, focused commits. Fast-forward `main` once the work is checked.
+
+## Open items
+
+- Some UV jokes state things about the owner that are not on the pages, for example «(gracias, mamá)», «MAMÁ ×5» and «(yo invito)». They are waiting for his review.
+- On a phone there is no UV button in the header; UV is only reached through the switch object.
+- `content/source` (v2) and the v3 snapshot can drift apart. Bring them back together before reseeding Neon.
