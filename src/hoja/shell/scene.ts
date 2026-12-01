@@ -303,11 +303,13 @@ export class Scene {
     this.wake();
   }
 
-  private anchorGalley(face: Rect) {
+  /** Follow the page's right edge every frame, camera glide included, so the
+   *  strip comes out of the page itself rather than waiting where it lands. */
+  private anchorGalley(projection: Projection) {
     const port = this.galleyPort;
-    if (!port) return;
-    const target = this.camera.projection(true);
-    const page = bounds(rectQuad(face).map((p) => target.project(vec(p.x, p.y))));
+    if (!port || this.route.kind !== 'face' || cellOf(this.route.face).side !== 'recto') return;
+    const face = faceRect(this.route.face);
+    const page = bounds(rectQuad(face).map((p) => projection.project(vec(p.x, p.y))));
     const value = `${Math.round(page.x + page.w)} ${Math.round(page.y)} ${Math.round(page.h)}`;
     if (value === this.galleyAnchor) return;
     this.galleyAnchor = value;
@@ -435,7 +437,6 @@ export class Scene {
       pitch: arc ? (toPoster ? 0.08 : 0.19) * above : 0,
       lean: arc ? (toPoster ? -0.10 : arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
     }, this.readingInset);
-    if (face && this.readingInset && !arc) this.anchorGalley(face);
   }
 
   /** Frame `subject`, then step clear of any corner cluster it would run
@@ -524,6 +525,7 @@ export class Scene {
     const live = this.camera.projection();
     const plate = this.drawPullBack(desk, live);
     const { projection } = plate;
+    this.anchorGalley(projection);
     const { viewport } = this.camera;
     const cameraKey = `${viewport.w},${viewport.h},${projection.screen.x},${projection.screen.y},${projection.centre.x},${projection.centre.y},${projection.centre.z},${projection.scale},${projection.right.z},${projection.down.z},${plate.enabled}`;
     const light = this.table.light;

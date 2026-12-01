@@ -122,6 +122,7 @@ function tourIndex(route: Route) {
   return route.kind === 'face' ? TOUR.findIndex(({ face }) => face === route.face) : -1;
 }
 
+const GALLEY_TUCK_MS = 420;
 const GALLEY_MAX = 600;
 
 export default function App({ lab = false, objects = OBJECTS, Controls }: Options = {}) {
@@ -163,12 +164,27 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const stop = tourIndex(route);
   const lastStop = stop === TOUR.length - 1;
   const es = lang === 'es';
-  const displayed = phone || ready === pathOf(route) || route.kind === 'cv';
+  // Opening or closing a dossier keeps the camera on the same face: the face
+  // stays displayed (no flash back to rest, no replayed arrival).
+  const sameFace = route.kind === 'face' && (ready === facePath(route.face) || ready.startsWith(`${facePath(route.face)}/`));
+  const displayed = phone || ready === pathOf(route) || sameFace || route.kind === 'cv';
   const tablePath = route.kind === 'table';
   const urlPath = useRef(path);
   const returnPath = useRef('/');
   const galleyWidth = Math.min(GALLEY_MAX, Math.round(width * 0.44));
   const galleyPort = useCallback((el: HTMLDivElement | null) => scene.setGalleyPort(el), [scene]);
+  // The strip stays on screen a moment after the dossier closes, long enough
+  // to slide back under its page. Kept in state while reading, derived from it.
+  const open = reading && selected ? { slug: reading, face: selected } : null;
+  const [kept, setKept] = useState<{ slug: string; face: FaceId } | null>(open);
+  if (open && (kept?.slug !== open.slug || kept.face !== open.face)) setKept(open);
+  const leaving = !open && kept !== null;
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const done = window.setTimeout(() => setKept(null), GALLEY_TUCK_MS);
+    return () => window.clearTimeout(done);
+  }, [leaving]);
+  const galley = open ?? (phone ? null : kept);
 
   const visit = useCallback((face: FaceId | undefined) => {
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
@@ -485,9 +501,10 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
-      {reading && selected && (
-        <div className="hoja-galley-port" ref={phone ? undefined : galleyPort} style={{ '--galley-width': `${galleyWidth}px` } as CSSProperties}>
-          <Galley slug={reading} siblings={FACES[selected].entries} face={selected} lang={lang} onRead={readFrom} />
+      {galley && (
+        <div className="hoja-galley-port" ref={phone ? undefined : galleyPort} data-leaving={leaving ? '' : undefined}
+          style={{ '--galley-width': `${galleyWidth}px` } as CSSProperties}>
+          <Galley slug={galley.slug} siblings={FACES[galley.face].entries} face={galley.face} lang={lang} onRead={readFrom} />
         </div>
       )}
       {exhibit && <Exhibit objects={exhibitSet} kind={exhibit} lang={lang} go={pick} close={() => go(pathOf(route))} />}

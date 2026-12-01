@@ -1,6 +1,7 @@
-/* The galley: a strip of proof paper folded into the page's right edge. It
-   opens out of the page, as tall as the page, panel by panel like an
-   accordion. The scene publishes where that edge settles (--page-*). */
+/* The galley: a strip of proof paper kept under the page. Opening a dossier
+   pulls it out from beneath the page's right edge, as tall as the page; the
+   scene keeps that edge (--page-*) under the strip every frame, while the
+   camera glides. Closing slides it back under. */
 .hg-galley {
   position: absolute;
   z-index: 7;
@@ -10,7 +11,8 @@
   width: var(--galley-width, min(600px, 44vw));
   pointer-events: none;
   color: var(--ink-navy);
-  perspective: 1800px;
+  /* Nothing shows left of the page's edge: that is where the strip hides. */
+  clip-path: inset(-80px -120px -120px 0);
 }
 
 .hg-paper {
@@ -22,32 +24,31 @@
     0 1px 2px #17295914,
     0 12px 34px -12px #17295938,
     0 40px 80px -40px #17295926;
-  transform-origin: 0 50%;
-  animation: hg-unfold 680ms 140ms cubic-bezier(.2, .72, .2, 1) both;
+  animation: hg-pull 760ms 60ms cubic-bezier(.16, .84, .22, 1) both;
 }
-
-/* The two creases of the accordion: valleys in shade, a ridge in light,
-   flattening out as the strip opens. */
+/* The fold it was kept in, flattening out as it comes free. */
 .hg-paper::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: linear-gradient(to right,
-    #17295900 0, #17295912 31%, #17295926 33.3%, #ffffff00 33.4%, #ffffff66 36%, #ffffff00 45%,
-    #17295912 64%, #17295926 66.6%, #ffffff00 66.7%, #ffffff66 69%, #ffffff00 78%);
-  animation: hg-creases 900ms 140ms ease-out both;
+  background: linear-gradient(to right, #17295922 0, #17295900 18%, #17295900 64%, #1729590d 66.6%, #ffffff59 67%, #ffffff00 74%);
+  animation: hg-flatten 900ms 60ms ease-out both;
 }
-
-@keyframes hg-unfold {
-  0% { transform: rotateY(-92deg) scaleX(.34); }
-  40% { transform: rotateY(-38deg) scaleX(.68); }
-  100% { transform: none; }
+@keyframes hg-pull {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
 }
-@keyframes hg-creases {
-  0%, 35% { opacity: 1; }
+@keyframes hg-flatten {
+  0%, 30% { opacity: 1; }
   100% { opacity: 0; }
+}
+.hoja-galley-port[data-leaving] .hg-paper { animation: hg-tuck 420ms cubic-bezier(.5, 0, .75, .4) both; pointer-events: none; }
+.hoja-galley-port[data-leaving] .hg-paper::after { animation: none; opacity: 0; }
+@keyframes hg-tuck {
+  from { transform: none; }
+  to { transform: translateX(-100%); }
 }
 
 .hg-strip {
@@ -213,7 +214,7 @@
   inset: env(safe-area-inset-top) 0 0 0;
   width: auto;
   height: auto;
-  perspective: none;
+  clip-path: none;
 }
 .hg-galley[data-phone] .hg-paper { animation: hg-feed 440ms cubic-bezier(.16, .84, .24, 1) both; transform-origin: 50% 100%; }
 .hg-galley[data-phone] .hg-paper::after { display: none; }
@@ -227,6 +228,6 @@
 .hg-galley[data-phone] .hg-body { font-size: 16.5px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hg-galley .hg-paper, .hg-galley[data-phone] .hg-paper { animation: none; }
+  .hg-galley .hg-paper, .hg-galley[data-phone] .hg-paper, .hoja-galley-port[data-leaving] .hg-paper { animation: none; }
   .hg-paper::after { display: none; }
 }
