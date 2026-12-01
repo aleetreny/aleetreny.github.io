@@ -45,6 +45,7 @@ Pushing `main` deploys through `.github/workflows/deploy-pages.yml`. GitHub Page
 | Folder | What it holds |
 |---|---|
 | `shell/` | `App.tsx` holds the chrome: dock, corners, UV, language, the verso's full view and the reader port. `scene.ts` runs the camera, the sheet and the objects (one rAF loop). `routes.ts` holds the tour and its labels. `companions.ts` says which two objects flank each page. |
+| `phone/` | Native linear mobile experience (`(max-width: 720px)` or coarse pointer `max-height: 500px`). `tour.ts` defines the 19-stop tour (16 recto faces in unfolding order + 3 «Lo demás» back chapters). `PhoneShell.tsx` handles top chrome (brand, CV, UV, ES/EN), swipeable vertical-scroll stage, and bottom progress/nav bar. `PhoneIndex.tsx` is the jump sheet. `PhoneFaces.tsx` + `PhoneSplitFlap.tsx` hold per-page mobile compositions and the cover greetings board. `PhoneVerso.tsx` adapts «Lo demás» into Postcards & Film (`#/reverso`), World Map (`#/reverso/mapa`), and All 60 (`#/reverso/archivo`). |
 | `engine/` | Paper physics, folds and the camera. |
 | `content/` | `imposition.ts` says which content goes on which face. `model.ts` handles labels, fixes and images. `snapshot/*.json` holds the published content. |
 | `faces/` | The front pages. `Plates.tsx` has the cover, guide, scholarships, spotlight, record/podcast, languages and envelope/contact pages. `SectionCompositions.tsx` has the section pages (work ruler, studies, research, lab, projects, competitions, volunteering, mobility, Off the CV). `compositions.css` holds their layout and the **arrival animations** at the end of the file. |
@@ -81,8 +82,16 @@ The front-page content comes from the production board, frozen in `src/hoja/cont
 - `pnpm check` and `pnpm build` must pass. Check changed interactions in a real browser (`scripts/hoja/shoot.mjs`).
 - Small, focused commits. Fast-forward `main` once the work is checked.
 
+## Phone
+
+On phones (`(max-width: 720px)` or coarse-pointer landscape with `max-height: 500px`), `App.tsx` swaps the 3D sheet and table for `src/hoja/phone/PhoneShell.tsx` without affecting desktop or tablet layouts.
+- **19-stop linear tour:** the 16 recto faces in unfolding order (`A1, B1, A2, B2, C1, D1, C2, D2, A3, B3, C3, D3, A4, B4, C4, D4`) followed by three phone-native «Lo demás» chapters: `R1` (`#/reverso`, lede + 60-photo swipeable filmstrip + 9 pinned postcards), `R2` (`#/reverso/mapa`, inline vector world map with tappable place inspector + full-screen `WorldExplorer`), and `R3` (`#/reverso/archivo`, year-filtered list of all 60 stamps + epilogue).
+- **Navigation & shell:** one page per screen inside a `100dvh` safe-area-aware shell (`viewport-fit=cover`) with vertical-only page scroll, horizontal swipe between stops (ignoring `[data-phone-hscroll]` strips), a thumb-reachable bottom bar with progress rule and full-screen `PhoneIndex` jump sheet, and top-bar `CV`, `UV`, and `ES/EN` controls.
+- **Dossiers & history:** `Galley` (`phone` prop) opens as a full-screen sheet with a sticky Back/Close bar and horizontal reading-progress bar. Opening pushes history so the phone's back gesture closes the sheet; stepping to sibling dossiers replaces state so one back gesture still returns to the parent page. Deep links (`#/B3`, `#/B3/<slug>`, `#/E1/<stamp>`, `#/cv`) work directly, and removed `#/mesa` falls back to `#/reverso`.
+- **Removed on phone:** the table («Mesa»), the 35-object ring, and the end flip/pull-back sequence. Only a touch-native cover split-flap greetings board (`PhoneSplitFlap.tsx`) stays on `A1`.
+- **UV night shift:** toggled directly from the top bar or index sheet, rendering a dark indigo blacklight theme with glowing lime accents, board `marginalia`, per-page night-shift quips, and dark UV dossier sheets.
+
 ## Open items
 
 - Some UV jokes state things about the owner that are not on the pages, for example «(gracias, mamá)», «MAMÁ ×5» and «(yo invito)». They are waiting for his review.
-- On a phone there is no UV button in the header; UV is only reached through the switch object.
 - `content/source` (v2) and the v3 snapshot can drift apart. Bring them back together before reseeding Neon.

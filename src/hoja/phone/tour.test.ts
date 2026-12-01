@@ -37,8 +37,9 @@ describe('phone tour', () => {
     expect(phoneStopIndex(readRoute('#/reverso/archivo'))).toBe(18);
     expect(phoneStopIndex(readRoute('#/E1/stamp:stamp-py'))).toBe(16);
     expect(phoneStopIndex(readRoute('#/E1/stamp:stamp-py'), { fallbackVerso: 'archivo' })).toBe(18);
-    // Mesa is removed on phone: /mesa falls gracefully onto «Lo demás».
+    // Mesa is removed on phone: /mesa always falls gracefully onto «Lo demás» (R1).
     expect(phoneStopIndex(readRoute('#/mesa'))).toBe(16);
+    expect(phoneStopIndex(readRoute('#/mesa'), { fallbackVerso: 'mapa' })).toBe(16);
     expect(phoneStopIndex(readRoute('#/cv'), { fallbackIndex: 7 })).toBe(7);
   });
 
