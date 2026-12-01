@@ -9,6 +9,7 @@ import {
   type Box, type PlaceMark,
 } from './landscape';
 import { preparePosterPlate } from './plate';
+import { PosterGraffiti } from '../uv/Graffiti';
 import './poster.css';
 
 type Read = (slug: string | null) => void;
@@ -100,6 +101,7 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
       </div>
     </section>}
 
+    <PosterGraffiti lang={lang} crop={crop} />
   </>;
 }
 

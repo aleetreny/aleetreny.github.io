@@ -125,4 +125,15 @@
 
 
 /* Under the lamp the discs glow lime; a navy ring keeps each one legible. */
+/* The same paper as the recto under the lamp: the white goes violet. */
+[data-light="uv"] :is(.hp-crop, .hp-sheet)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: #aebcf3;
+  mix-blend-mode: multiply;
+  opacity: .78;
+}
 [data-light="uv"] .hp-mark { background: var(--ink-lime); box-shadow: 0 0 0 calc(.9 * var(--mm)) var(--ink-navy), 0 0 calc(3 * var(--mm)) var(--ink-lime); }
