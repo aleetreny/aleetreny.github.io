@@ -250,8 +250,9 @@ export class Scene {
 
   configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string) {
     const previous = this.route;
-    const forward = (route.kind === 'verso' || (route.kind === 'table' && showEnding)) && isRecto(previous);
-    const backward = isRecto(route) && (previous.kind === 'verso'
+    const versoFace = (r: Route) => r.kind === 'face' && cellOf(r.face).side === 'verso';
+    const forward = (route.kind === 'verso' || versoFace(route) || (route.kind === 'table' && showEnding)) && isRecto(previous);
+    const backward = isRecto(route) && (previous.kind === 'verso' || versoFace(previous)
       || (previous.kind === 'table' && this.tourEnding));
     const from = !phone && !reduced && !object && (forward || backward) ? cameraPose(this.camera) : undefined;
     const motion = this.sheet.movement;
@@ -546,7 +547,8 @@ export class Scene {
     }
     // The back has two framings only: the whole table, objects on every side
     // of the poster, or, in the full view, the poster alone.
-    const back = this.route.kind === 'table' || this.route.kind === 'verso';
+    const back = this.route.kind === 'table' || this.route.kind === 'verso'
+      || (this.route.kind === 'face' && cellOf(this.route.face).side === 'verso');
     const tabletop = back && !this.immersive && (!this.ending || this.ending === 'pull');
     // The whole front, open, stands among its objects: two columns a side.
     const openFront = this.route.kind === 'recto' && !this.ending;

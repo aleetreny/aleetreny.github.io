@@ -869,4 +869,3 @@
 }
 .hoja-immersive-exit:is(:hover, :focus-visible) { background: var(--ink-lime); }
 @keyframes hoja-exit-in { from { opacity: 0; transform: translateY(-6px); } }
-.hoja-app[data-immersive] .hp-map-zoom { cursor: default; }

@@ -227,11 +227,6 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     glass.start();
     return () => glass.stop();
   }, [magnifying, scene]);
-  useEffect(() => {
-    const zoom = () => setImmersive(true);
-    window.addEventListener('hoja-poster-zoom', zoom);
-    return () => window.removeEventListener('hoja-poster-zoom', zoom);
-  }, []);
 
   const visit = useCallback((face: FaceId | undefined) => {
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
@@ -525,7 +520,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       data-immersive={zoomed ? '' : undefined} data-loupe={magnifying ? '' : undefined}>
       <CvPrint lang={lang} />
       <Desk scene={scene} art={art} reduced={reduced} onStep={onStep} onPick={pick}
-        onSelect={(face) => route.kind === 'packet' ? next() : face !== selected && chooseFace(face)} />
+        onSelect={(face) => route.kind === 'packet' ? next() : face !== selected && cellOf(face).side === 'recto' && chooseFace(face)} />
 
       <header className="hoja-corner hoja-corner-tl">
         <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}

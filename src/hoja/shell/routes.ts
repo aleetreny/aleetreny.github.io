@@ -52,7 +52,13 @@ export function readRoute(raw: string): Route {
     if (!entry) return null;
     try { return decodeURIComponent(entry); } catch { return null; }
   })();
-  if (isFaceId(path.toUpperCase())) return { kind: 'face', face: path.toUpperCase() as FaceId, slug };
+  if (isFaceId(path.toUpperCase())) {
+    const face = path.toUpperCase() as FaceId;
+    // The back has no face of its own to stand on: a bare verso face is the
+    // whole table. Only a stamp being read keeps its face in the address.
+    if (!slug && cellOf(face).side === 'verso') return { kind: 'verso' };
+    return { kind: 'face', face, slug };
+  }
   if (path === 'abierta') return { kind: 'recto' };
   if (path === 'reverso') {
     const section = slug === 'mapa' || slug === 'archivo' ? slug : undefined;

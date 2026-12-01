@@ -126,7 +126,6 @@ export const posterText = {
   ),
   world: bi('El mundo', 'The world'),
   explore: bi('Explorar el mapa', 'Explore the map'),
-  zoom: bi('Ver el póster a pantalla completa', 'See the poster full screen'),
   index: bi('Los 60, en orden', 'All 60, in order'),
   film: bi('La película', 'The film'),
   filmNote: bi('60 fotos, del primer sello al último', '60 photos, from the first stamp to the last'),

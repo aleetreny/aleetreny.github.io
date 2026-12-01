@@ -70,7 +70,7 @@ The front-page content comes from the production board, frozen in `src/hoja/cont
 - **The reader** is a full-height strip on the right that slides in flat. He rejected an accordion and a strip anchored to the page.
 - **Arrival animations** run on pages 04–16, never on A1, B1 or A2, because those arrive while the paper is still unfolding.
 - **The back** is a compilation of his life, with the travels as the vehicle. It has no lines between places, and the pinned cards are uniform prints with cropped photos.
-  - «Ver solo el póster» (on the back and on the table, or a click on the Europe map) hides all the chrome and objects in one step; «Salir» or Escape brings them all back. There is no «Mesa» button in the top bar (he found it meaningless); the table is reached through the tour.
+  - The back has exactly two framings: the whole table (poster plus every object on all four sides) and «Ver solo el póster». The button is the only way into the second one: clicking the poster or the map does nothing, and a bare verso face address (`#/E1`…`#/H4`) reads as `#/reverso`. Never reintroduce a framing of the poster with objects on the sides only. «Ver solo el póster» hides all the chrome and objects in one step; «Salir» or Escape brings them all back. There is no «Mesa» button in the top bar (he found it meaningless); the table is reached through the tour.
   - The world map opens large, with names only on hover.
 - **Cover greetings board:** it starts on HOLA and only changes when pressed. It holds every language that fits on its paddles (9 + 11).
 - **UV mode:** it should be loud, playful and tied to real content, in his voice. Graffiti never blocks clicks.

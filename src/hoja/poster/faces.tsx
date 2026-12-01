@@ -112,8 +112,6 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
     </button>}
     {exploring && <WorldExplorer lang={lang} onRead={(slug) => onRead(slug)} onClose={() => setExploring(false)} />}
 
-    {shows(boxes.europe) && <button type="button" className="hp-map-zoom" style={place(boxes.europe, crop)} data-nodrag
-      onClick={() => window.dispatchEvent(new CustomEvent('hoja-poster-zoom'))} aria-label={tx(posterText.zoom, lang)} />}
     <Leaders crop={crop} />
 
     {placeMarks.map((mark) => <span key={mark.key} className="hp-mark-group">
