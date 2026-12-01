@@ -38,6 +38,9 @@ export type Piece = TagPiece | DoodlePiece | ArrowPiece | RingPiece;
 /** Where a face's invisible-ink note (board marginalia) is written. */
 export type NoteSpot = { x: number; y: number; w: number; rot: number; size: number };
 
+/** The faces the board's marginalia are written on, in marginalia order. */
+export const NOTE_FACES: readonly RectoFaceId[] = ['B2', 'C1', 'C3', 'A4', 'D3', 'C4'];
+
 export const NOTE_SPOTS: Partial<Record<RectoFaceId, NoteSpot>> = {
   B2: { x: 112, y: 30, w: 84, rot: 3, size: 6.2 },
   C1: { x: 108, y: 29, w: 88, rot: 2, size: 5.6 },
@@ -237,9 +240,9 @@ export const POSTER_GRAFFITI: readonly Piece[] = [
     why: 'Home.' },
   { id: 'p-home-arrow', kind: 'arrow', from: [MALAGA[0] - 60, MALAGA[1] - 4], to: [MALAGA[0] - 6, MALAGA[1]], bend: -8,
     why: 'From the house to Málaga.' },
-  { id: 'p-togo', kind: 'tag', at: [918, 60], size: 14, rot: -9, text: bi('faltan', 'to go:'),
+  { id: 'p-togo', kind: 'tag', at: [914, 60], size: 14, rot: -9, text: bi('faltan', 'to go:'),
     why: '43 countries of 195.' },
-  { id: 'p-togo-n', kind: 'tag', at: [916, 100], size: 32, rot: -9, font: 'spray', drip: true, text: bi('152', '152'),
+  { id: 'p-togo-n', kind: 'tag', at: [911, 100], size: 32, rot: -9, font: 'spray', drip: true, text: bi('152', '152'),
     why: '195 − 43.' },
   { id: 'p-stamp', kind: 'doodle', doodle: 'stamp', at: [566, 88], w: 76, rot: -14,
     why: 'A neon passport stamp on a page of passport stamps.' },
@@ -291,5 +294,8 @@ export const OBJECT_TAGS: Record<string, Bi> = {
   voronoi: bi('mi zona', 'my turf'),
 };
 
-/** The galley's own note, under the last line of every dossier. */
+/** The galley's own note, under the last line of every dossier: the coffee
+ *  D4 offers, owed to whoever read to the end. */
 export const GALLEY_NOTE = bi('si has llegado hasta aquí, te debo un café', 'made it this far? I owe you a coffee');
+/** Under a passport stamp read from the poster. */
+export const GALLEY_STAMP_NOTE = bi('¿y el próximo sello?', 'and the next stamp?');
