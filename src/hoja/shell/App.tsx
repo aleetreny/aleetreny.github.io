@@ -197,6 +197,13 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   if (immersive && !onVerso) setImmersive(false);
   const zoomed = immersive && onVerso && !phone;
   useLayoutEffect(() => { scene.setImmersive(zoomed); }, [scene, zoomed]);
+  // The loupe exists only on the whole table: the back at rest, objects on
+  // every side, nothing brought close, nothing being read.
+  const [loupe, setLoupe] = useState(false);
+  const loupeReady = (route.kind === 'verso' || route.kind === 'table') && displayed && !exhibit && !zoomed && !phone;
+  if (loupe && !loupeReady) setLoupe(false);
+  const magnifying = loupe && loupeReady;
+  useLayoutEffect(() => { scene.setLoupe(magnifying); }, [scene, magnifying]);
   useEffect(() => {
     const zoom = () => setImmersive(true);
     window.addEventListener('hoja-poster-zoom', zoom);
@@ -313,7 +320,8 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     else if (tablePath) { if (!phone) pick(objects[0].meta.kind); }
     else if (lastStop) go('/mesa', true);
     else if (stop >= 0) chooseFace(TOUR[stop + 1].face);
-    else if (route.kind === 'verso') go('/mesa', true);
+    // The back already shows the whole table: no turnover, no second framing.
+    else if (route.kind === 'verso') go('/mesa');
     else chooseFace(TOUR[0].face);
   };
   const previous = () => {
@@ -338,6 +346,11 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     const target = event.target instanceof Element ? event.target : null;
     const key = event.key.toLowerCase();
     if (key === 'escape' && scene.dismissInspection()) {
+      event.preventDefault();
+      return;
+    }
+    if (key === 'escape' && magnifying) {
+      setLoupe(false);
       event.preventDefault();
       return;
     }
@@ -481,7 +494,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   return (
     <main className="hoja-app" data-light={light} data-route={route.kind} data-weightless={weightless ? '' : undefined}
       data-reading={reading ? '' : undefined} data-exhibit={exhibit ? '' : undefined} data-hoja-format={formatOf(route)}
-      data-immersive={zoomed ? '' : undefined}>
+      data-immersive={zoomed ? '' : undefined} data-loupe={magnifying ? '' : undefined}>
       <CvPrint lang={lang} />
       <Desk scene={scene} art={art} reduced={reduced} onStep={onStep} onPick={pick}
         onSelect={(face) => route.kind === 'packet' ? next() : face !== selected && chooseFace(face)} />
@@ -563,10 +576,20 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
-      {((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
-        title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
-        <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}
-      </button>}
+      {((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone && <div className="hoja-back-tools">
+        <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
+          title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
+          <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}
+        </button>
+        {loupeReady && <button type="button" className="hoja-loupe" aria-pressed={magnifying} onClick={() => setLoupe(!magnifying)}
+          aria-label={es ? 'Lupa: agranda el objeto bajo el puntero' : 'Loupe: enlarges the object under the pointer'}
+          title={magnifying ? (es ? 'Quitar la lupa (Esc)' : 'Put the loupe away (Esc)') : (es ? 'Lupa: pasa por encima de un objeto para verlo grande' : 'Loupe: pass over an object to see it large')}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <circle cx="10" cy="10" r="6.5" /><path d="M15 15l6 6" />
+          </svg>
+          {es ? 'Lupa' : 'Loupe'}
+        </button>}
+      </div>}
       {zoomed && !galley && <button type="button" className="hoja-immersive-exit" onClick={() => setImmersive(false)}
         aria-label={es ? 'Salir de la vista ampliada' : 'Leave the full view'}>
         {es ? 'Salir' : 'Exit'} <span aria-hidden="true">✕</span>

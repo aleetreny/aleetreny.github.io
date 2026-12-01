@@ -444,7 +444,7 @@
 /* --------------------------------------------------------------- objects */
 [data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]),
 .hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) { cursor: zoom-in; }
-[data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]) > *,
+[data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct], [data-magnified]) > *,
 .hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) > * { pointer-events: none; }
 /* A page's two companions arrive once the camera has, and cannot be dragged off. */
 .hoja-object[data-companion] { animation: hoja-companion 420ms 160ms cubic-bezier(.2, .7, .2, 1) both; }
@@ -453,6 +453,8 @@
 .hoja-object[data-receded]:hover { opacity: .4; }
 /* Printed labels are read close up; from afar an object is named on hover. */
 .hoja-desk .hoja-object figure[data-object] > figcaption { opacity: 0; }
+.hoja-desk .hoja-object[data-magnified] figure[data-object] > figcaption { opacity: 1; background: var(--paper); }
+.hoja-object[data-magnified] [data-object-dimensions] { display: none; }
 /* Close up, the paper behind an object falls almost into the table. */
 .hoja-app[data-exhibit] .hoja-paper-face::after { opacity: .92; }
 [data-exhibit] .hoja-object[data-receded] { cursor: pointer; }
@@ -805,8 +807,11 @@
 .hoja-app[data-immersive] :is(.hoja-corner-tl, .hoja-corner-tr, .hoja-dock, .hoja-index, .hoja-hud) { opacity: 0; pointer-events: none; }
 .hoja-object { transition: opacity 260ms ease; }
 .hoja-app[data-immersive] .hoja-object { opacity: 0; pointer-events: none; }
-.hoja-zoom {
+.hoja-back-tools {
   position: absolute; z-index: 12; top: 18px; left: 50%; translate: -50% 0;
+  display: flex; gap: 8px;
+}
+.hoja-zoom, .hoja-loupe {
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
   border: 1px solid var(--ink-navy); border-radius: 999px; background: var(--ink-lime);
   font: 600 14px/1 var(--font-text); color: var(--ink-navy); cursor: pointer;
@@ -814,8 +819,30 @@
   animation: hoja-exit-in 260ms 400ms ease-out both;
 }
 .hoja-zoom span { font-size: 16px; }
-.hoja-app[data-route="verso"] .hoja-zoom { animation-delay: 0ms; }
-.hoja-zoom:is(:hover, :focus-visible) { background: var(--ink-navy); color: var(--paper); }
+.hoja-app[data-route="verso"] :is(.hoja-zoom, .hoja-loupe) { animation-delay: 0ms; }
+:is(.hoja-zoom, .hoja-loupe):is(:hover, :focus-visible) { background: var(--ink-navy); color: var(--paper); }
+.hoja-loupe[aria-pressed="true"] { background: var(--ink-navy); color: var(--ink-lime); }
+
+/* ------------------------------------------------------------ the loupe
+   The pointer becomes a lime lens; the object under it grows in place, to a
+   readable size, and can be used there. Esc or the button puts it away. */
+.hoja-app[data-loupe] .hoja-desk,
+.hoja-app[data-loupe] .hoja-desk * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M22 22l10 10' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M22 22l10 10' stroke='%23172959' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='14' r='11' fill='%23daef37' fill-opacity='.35' stroke='%23ffffff' stroke-width='5'/%3E%3Ccircle cx='14' cy='14' r='11' fill='none' stroke='%23172959' stroke-width='2.5'/%3E%3Ccircle cx='14' cy='14' r='8.6' fill='none' stroke='%23daef37' stroke-width='2'/%3E%3C/svg%3E") 14 14, zoom-in !important;
+}
+.hoja-app[data-loupe] .hoja-object > :first-child {
+  transform-origin: 50% 50%;
+  transition: scale 260ms cubic-bezier(.2, .7, .2, 1), translate 260ms cubic-bezier(.2, .7, .2, 1);
+}
+.hoja-object[data-magnified] { z-index: 8; }
+.hoja-object[data-magnified] > :first-child {
+  scale: var(--loupe, 1);
+  translate: var(--loupe-x, 0) var(--loupe-y, 0);
+  background: var(--paper);
+  outline: calc(2px / var(--loupe, 1)) solid var(--ink-lime);
+  box-shadow: 0 calc(10px / var(--loupe, 1)) calc(30px / var(--loupe, 1)) calc(-14px / var(--loupe, 1)) #17295980;
+}
+@media (prefers-reduced-motion: reduce) { .hoja-app[data-loupe] .hoja-object > :first-child { transition: none; } }
 .hoja-immersive-exit {
   position: absolute; z-index: 12; top: 14px; right: 14px;
   display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;

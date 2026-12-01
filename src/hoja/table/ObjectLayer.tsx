@@ -51,7 +51,8 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
   // On the open table an object is first brought close, then used: the first
   // press is the shell's, every later one the object's.
   const intercept = (event: React.SyntheticEvent<HTMLDivElement>) => {
-    if (!onPick || meta.direct || event.currentTarget.hasAttribute('data-exhibited')) return;
+    if (!onPick || meta.direct || event.currentTarget.hasAttribute('data-exhibited')
+      || event.currentTarget.hasAttribute('data-magnified')) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.type === 'click') onPick(meta.kind);
