@@ -7,9 +7,8 @@
 // more simply loses its joke.
 
 import { bi, type Bi } from '../i18n';
-import { imageSource } from '../content/model';
 import { boxes, europeProjection, worldProjection } from '../poster/plateGeometry';
-import { CALLOUTS, stampMarks } from '../poster/landscape';
+import { stampMarks } from '../poster/landscape';
 import type { DoodleName } from './doodles';
 import type { At, Hand, Piece, Ref, Target, Tone } from './kinds';
 
@@ -28,10 +27,8 @@ const SOUTH = at(worldProjection, 40, -50);
 const COUNTRIES = new Set(stampMarks.map(({ stamp }) => stamp.code)).size;
 
 /** A stamp's photograph, wherever its card is pinned. */
-const cardPhoto = (n: number): Target | undefined => {
-  const mark = stampMarks.find((m) => m.n === n);
-  return mark ? t(`.hp-callout img[src="${imageSource(mark.stamp.assetUrl, 'small')}"]`) : undefined;
-};
+const cardPhoto = (n: number): Target | undefined =>
+  stampMarks.some((m) => m.n === n) ? t(`.hp-callout[data-stamp-n="${n}"] img`) : undefined;
 
 type CardJoke = {
   n: number;
@@ -95,20 +92,11 @@ function cardPieces(): Piece[] {
 }
 
 /** The pinned stamps in the order they were travelled, from home. */
-const ROUTE: At[] = [MALAGA, ...[...CALLOUTS].sort((a, b) => a.n - b.n).flatMap(({ n }) => {
-  const mark = stampMarks.find((m) => m.n === n);
-  return mark?.europe ? [[Math.round(mark.europe.x), Math.round(mark.europe.y)] as At] : [];
-})];
 
 const film = (nth: number) => t('.hp-film li img', undefined, nth);
 
 /** On the landscape poster, in its own millimetres (1189 × 841). */
 export const POSTER_GRAFFITI: readonly Piece[] = [
-  { id: 'p-route', kind: 'route', through: ROUTE, tone: 'ultra', soft: true,
-    why: 'The pinned trips joined in the order they happened, starting from home.' },
-  { id: 'p-salesman', kind: 'tag', at: [MALAGA[0] - 76, MALAGA[1] + 62], size: 5.4, anchor: 'middle', rot: -6, tone: 'ultra',
-    text: bi('VIAJANTE: SUSPENSO', 'TRAVELLING SALESMAN: FAIL'),
-    why: 'The route through the pinned trips is anything but the shortest: a statistician’s travelling-salesman joke.' },
   { id: 'p-home', kind: 'doodle', doodle: 'house', at: [MALAGA[0] - 76, MALAGA[1] - 6], w: 30, rot: -6,
     why: 'Málaga, where every trip starts and ends.' },
   { id: 'p-home-tag', kind: 'tag', at: [MALAGA[0] - 76, MALAGA[1] + 32], size: 18, anchor: 'middle', rot: -6, font: 'scrawl', text: bi('casa', 'home'),

@@ -39,7 +39,7 @@
 }
 :root:lang(en) .hoja-app[data-light="uv"]::after { content: "THE NIGHT SHIFT  ·  UV TO GO BACK"; }
 .hoja-app[data-light="uv"][data-phone]::after { top: 64px; font-size: 9px; letter-spacing: .3em; }
-.hoja-app[data-light="uv"][data-reading]::after { display: none; }
+.hoja-app[data-light="uv"]:is([data-reading], [data-immersive])::after { display: none; }
 
 /* ------------------------------------------------- marks on the paper */
 [data-light="uv"] .uvg {

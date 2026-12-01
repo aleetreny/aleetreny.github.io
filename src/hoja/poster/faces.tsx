@@ -53,7 +53,7 @@ function Callout({ mark, x, y, crop, lang, onRead }: {
 }) {
   const tilt = ((mark.n * 37) % 5 - 2) * 0.6;
   const note = tx(mark.stamp.note, lang).trim();
-  return <button type="button" className="hp-callout" style={{ ...place(cardBox(x, y), crop), rotate: `${tilt}deg` }}
+  return <button type="button" className="hp-callout" data-stamp-n={mark.n} style={{ ...place(cardBox(x, y), crop), rotate: `${tilt}deg` }}
     onClick={() => onRead(mark.slug)} aria-label={`${placeName(mark, lang)} · ${mark.stamp.year}`}>
     <img alt="" src={imageSource(mark.stamp.assetUrl, 'small')} loading="lazy" decoding="async"
       style={{ height: mm(CALLOUT.photo - 4) }} />
