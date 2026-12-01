@@ -199,13 +199,6 @@
 [data-light="uv"] .hoja-diagram [aria-current] { box-shadow: 0 0 12px #daef3780; }
 [data-light="uv"] figure[data-object] figcaption,
 [data-light="uv"] figure[data-object] figcaption span { color: var(--desk-note) !important; }
-[data-light="uv"] .hf-face [data-uv-ink] {
-  z-index: 4;
-  color: var(--ink-lime);
-  background: var(--ink-navy);
-  -webkit-text-stroke: 0;
-  box-shadow: 0 0 calc(1.1 * var(--mm)) #daef3760;
-}
 
 .hoja-splat { position: absolute; pointer-events: none; mix-blend-mode: multiply; z-index: 1; opacity: .82; }
 .hoja-dissolve { position: absolute; inset: 0; z-index: 5; background: var(--desk-surface); pointer-events: none; animation: hoja-dissolve 150ms ease-out both; }

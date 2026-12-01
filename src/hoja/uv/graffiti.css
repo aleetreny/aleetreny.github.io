@@ -1,0 +1,103 @@
+/* Night graffiti. Lime is the ink that fluoresces, so it is the marker;
+   navy, the darkest of the three inks, is the outline every tag is sprayed
+   over; ultramarine glows as the second colour. Nothing here is a pointer
+   target and nothing is laid out (or fetches a font) in daylight. */
+
+.uvg, .uvg-object { display: none; }
+
+[data-light="uv"] .uvg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 1.1px rgb(218 239 55 / .9))
+    drop-shadow(0 0 var(--uvg-aura, 7px) rgb(96 116 255 / .55));
+  animation: uvg-spray 700ms 80ms ease-out both;
+}
+.hp-crop > .uvg, .hp-sheet > .uvg { --uvg-aura: 12px; inset: auto; }
+/* A culled face is only visibility: hidden and still carries its projected
+   transform, often edge-on; a filtered, animated layer inside it can paint
+   anyway, as a sliver of lime across the page in front. */
+[data-culled] :is(.uvg, p[data-uv-ink]) { display: none !important; }
+
+.uvg-under, .uvg-ink {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.uvg-under { stroke: var(--ink-navy); stroke-width: calc(var(--sw) * 2.4); opacity: .92; }
+.uvg-ink { stroke: var(--uvg-c, var(--ink-lime)); stroke-width: var(--sw); }
+.uvg-ink .f { fill: rgb(218 239 55 / .24); }
+.uvg-ink .u { stroke: #7f98ff; }
+.uvg-ink .u.f { fill: rgb(127 152 255 / .3); }
+.uvg-ink .w { stroke: #f7ffd8; }
+.uvg :is(.uvg-under, .uvg-ink) .d { stroke-dasharray: calc(var(--sw) * 1.6) calc(var(--sw) * 2.6); }
+.uvg [data-tone="ultra"] { --uvg-c: #7f98ff; }
+.uvg [data-tone="hot"] { --uvg-c: #f7ffd8; }
+
+.uvg-tag {
+  font-family: 'Permanent Marker', var(--font-display), cursive;
+  fill: var(--uvg-c, var(--ink-lime));
+  stroke: var(--ink-navy);
+  stroke-width: .16em;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  letter-spacing: .01em;
+}
+.uvg-spray { font-family: 'Sedgwick Ave Display', 'Permanent Marker', cursive; letter-spacing: .03em; }
+
+/* The board's own invisible-ink notes, written with the same marker. */
+[data-light="uv"] .hf-face p[data-uv-ink] {
+  z-index: 4;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-text-stroke: 0;
+  transform-origin: 0 0;
+  font-family: 'Permanent Marker', var(--font-display), cursive;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .01em;
+  color: var(--ink-lime);
+  text-wrap: balance;
+  text-shadow:
+    .05em .05em 0 var(--ink-navy), -.05em .05em 0 var(--ink-navy),
+    .05em -.05em 0 var(--ink-navy), -.05em -.05em 0 var(--ink-navy),
+    .07em 0 0 var(--ink-navy), -.07em 0 0 var(--ink-navy),
+    0 .07em 0 var(--ink-navy), 0 -.07em 0 var(--ink-navy),
+    0 0 .3em rgb(218 239 55 / .75), 0 0 .9em rgb(96 116 255 / .6);
+  animation: uvg-spray 700ms 80ms ease-out both;
+}
+
+/* One line above each object on the table, sprayed on the cloth. */
+[data-light="uv"] .uvg-object {
+  display: block;
+  position: absolute;
+  left: calc(var(--mm) * 2);
+  bottom: calc(100% + var(--mm) * 2.5);
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  transform-origin: 0 100%;
+  font: 400 calc(var(--mm) * 5.5) / 1 'Permanent Marker', var(--font-display), cursive;
+  color: var(--ink-lime);
+  text-shadow: 0 0 .25em rgb(218 239 55 / .8), 0 0 .8em rgb(96 116 255 / .7);
+  animation: uvg-spray 700ms 160ms ease-out both;
+}
+[data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) .uvg-object { display: none; }
+
+@keyframes uvg-spray {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-light="uv"] :is(.uvg, .uvg-object, .hf-face p[data-uv-ink]) { animation: none; }
+}
