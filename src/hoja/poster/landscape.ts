@@ -109,7 +109,7 @@ export const CALLOUTS: readonly { n: number; x: number; y: number }[] = [
   { n: 59, x: 300, y: 10 },  // Bergen and the fjords
   { n: 58, x: 600, y: 12 },  // Helsinki, Rovaniemi and Levi
   { n: 15, x: 690, y: 170 }, // Vilnius and Kaunas, in the empty east
-  { n: 9, x: 150, y: 175 },  // London
+  { n: 27, x: 150, y: 175 }, // Amsterdam, the Dam
   { n: 11, x: 120, y: 330 }, // Strasbourg and Colmar
   { n: 13, x: 16, y: 452 },  // the Azores
   { n: 1, x: 252, y: 500 },  // Sardinia
