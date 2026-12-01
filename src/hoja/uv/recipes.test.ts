@@ -48,7 +48,8 @@ describe('UV graffiti', () => {
     for (const tag of tags) {
       for (const lang of LANGS) {
         expect(tag.text[lang].trim(), tag.id).not.toBe('');
-        expect(tag.text[lang].length, tag.id).toBeLessThanOrEqual(22);
+        // A stencil can run along a margin; anything sprayed or written is short.
+        expect(tag.text[lang].length, tag.id).toBeLessThanOrEqual(tag.font === 'stencil' ? 40 : 24);
       }
     }
     for (const [kind, text] of Object.entries(OBJECT_TAGS)) {
@@ -58,6 +59,11 @@ describe('UV graffiti', () => {
       }
     }
     for (const note of [GALLEY_NOTE, GALLEY_STAMP_NOTE]) for (const lang of LANGS) expect(note[lang]).not.toBe('');
+  });
+
+  it('writes in several hands on every page, not one font everywhere', () => {
+    const hands = new Set(Object.values(FACE_GRAFFITI).flat().flatMap((piece) => piece.kind === 'tag' ? [piece.font ?? 'hand'] : []));
+    expect(hands.size).toBeGreaterThanOrEqual(5);
   });
 
   it('only draws doodles that exist', () => {

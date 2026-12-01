@@ -6,7 +6,7 @@ import { ContactPlate, CoverPlate, GuidePlate, LanguagesPlate, ScholarshipsPlate
 import type { FaceProps } from './types';
 import { SectionPlate } from './SectionCompositions';
 import { faceGrid } from './grid';
-import { FaceGraffiti, noteStyle } from '../uv/Graffiti';
+import { FaceGraffiti, noteProps } from '../uv/Graffiti';
 import { NOTE_FACES } from '../uv/recipes';
 import './faces.css';
 import './compositions.css';
@@ -33,7 +33,7 @@ export function RectoFace({ plate, entries, order, ...props }: FaceProps & {
       {plate.kind !== 'cover' && <PlateHead plate={plate} lang={lang} />}
       <Content {...props} plate={plate} />
       <RunningFoot plate={plate} lang={lang} />
-      {note && <p data-uv-ink style={light === 'uv' ? noteStyle(plate.face) : undefined}>{tx(note.text, lang)}</p>}
+      {note && <p data-uv-ink {...(light === 'uv' ? noteProps(plate.face) : {})}>{tx(note.text, lang)}</p>}
     </div>
     {light === 'uv' && <FaceGraffiti face={plate.face} lang={lang} />}
   </div>;

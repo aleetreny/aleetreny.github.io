@@ -41,15 +41,32 @@
 .uvg [data-tone="hot"] { --uvg-c: #f7ffd8; }
 
 .uvg-tag {
-  font-family: 'Permanent Marker', var(--font-display), cursive;
+  font-family: 'Caveat', var(--font-display), cursive;
+  font-weight: 700;
   fill: var(--uvg-c, var(--ink-lime));
   stroke: var(--ink-navy);
-  stroke-width: .16em;
+  stroke-width: .15em;
   stroke-linejoin: round;
   paint-order: stroke fill;
-  letter-spacing: .01em;
 }
-.uvg-spray { font-family: 'Sedgwick Ave Display', 'Permanent Marker', cursive; letter-spacing: .03em; }
+
+/* Several hands. The fonts live here and in the notes and object tags below. */
+[data-hand="hand"] { --uvg-font: 'Caveat', var(--font-display), cursive; --uvg-weight: 700; }
+[data-hand="scrawl"] { --uvg-font: 'Covered By Your Grace', 'Caveat', cursive; --uvg-weight: 400; }
+[data-hand="spray"] { --uvg-font: 'Rubik Spray Paint', var(--font-display), sans-serif; --uvg-weight: 400; }
+[data-hand="tag"] { --uvg-font: 'Sedgwick Ave Display', 'Covered By Your Grace', cursive; --uvg-weight: 400; }
+[data-hand="stencil"] { --uvg-font: var(--font-code); --uvg-weight: 500; }
+.uvg-tag[data-hand] { font-family: var(--uvg-font); font-weight: var(--uvg-weight); }
+.uvg-tag[data-hand="spray"] { stroke-width: .1em; letter-spacing: .02em; }
+.uvg-tag[data-hand="scrawl"] { stroke-width: .17em; }
+/* The engineering marks, as on the original board's night shift: thin
+   mono capitals, spaced out, half lit. */
+.uvg-tag[data-hand="stencil"] {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  stroke-width: .13em;
+  fill: var(--uvg-c, #e8f59a);
+}
 
 /* The board's own invisible-ink notes, written with the same marker. */
 [data-light="uv"] .hf-face p[data-uv-ink] {
@@ -59,10 +76,10 @@
   box-shadow: none;
   -webkit-text-stroke: 0;
   transform-origin: 0 0;
-  font-family: 'Permanent Marker', var(--font-display), cursive;
+  font-family: var(--uvg-font, 'Caveat'), cursive;
   font-style: normal;
-  font-weight: 400;
-  line-height: 1.08;
+  font-weight: var(--uvg-weight, 700);
+  line-height: 1;
   letter-spacing: .01em;
   color: var(--ink-lime);
   text-wrap: balance;
@@ -86,11 +103,20 @@
   white-space: nowrap;
   transform: rotate(-4deg);
   transform-origin: 0 100%;
-  font: 400 calc(var(--mm) * 5.5) / 1 'Permanent Marker', var(--font-display), cursive;
+  font: var(--uvg-weight, 700) calc(var(--mm) * 7) / 1 var(--uvg-font, 'Caveat'), cursive;
   color: var(--ink-lime);
   text-shadow: 0 0 .25em rgb(218 239 55 / .8), 0 0 .8em rgb(96 116 255 / .7);
   animation: uvg-spray 700ms 160ms ease-out both;
 }
+[data-light="uv"] .uvg-object[data-hand="stencil"] {
+  font-size: calc(var(--mm) * 4);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  transform: none;
+  color: #e8f59a;
+}
+[data-light="uv"] .uvg-object[data-hand="spray"] { font-size: calc(var(--mm) * 6.5); transform: rotate(-6deg); }
+[data-light="uv"] .uvg-object[data-hand="scrawl"] { transform: rotate(-2deg); }
 [data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) .uvg-object { display: none; }
 
 /* The galley is the same paper as the sheet, so it goes violet too, and
@@ -102,7 +128,7 @@
   margin: 30px 0 0;
   text-align: right;
   transform: rotate(-2.5deg);
-  font: 400 19px / 1.15 'Permanent Marker', var(--font-display), cursive;
+  font: 700 25px / 1.1 'Caveat', var(--font-display), cursive;
   color: var(--ink-lime);
   text-shadow:
     1px 1px 0 var(--ink-navy), -1px 1px 0 var(--ink-navy), 1px -1px 0 var(--ink-navy), -1px -1px 0 var(--ink-navy),

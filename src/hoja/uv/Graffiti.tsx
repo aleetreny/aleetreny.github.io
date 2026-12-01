@@ -8,7 +8,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { tx, type Bi, type Lang } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 import { DOODLES } from './doodles';
-import { FACE_GRAFFITI, NOTE_SPOTS, OBJECT_TAGS, POSTER_GRAFFITI, type Piece } from './recipes';
+import { FACE_GRAFFITI, NOTE_SPOTS, OBJECT_HANDS, OBJECT_TAGS, POSTER_GRAFFITI, type Hand, type Piece } from './recipes';
 import './graffiti.css';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -23,16 +23,31 @@ function Inked({ children }: { children: ReactNode }) {
   </>;
 }
 
-/** Drips under a sprayed tag: a run of paint that pooled at the bottom of a
- *  stroke. Deterministic, from the text itself. */
-function drips(text: string, size: number, anchor: 'start' | 'middle' | 'end') {
-  const width = text.length * size * 0.56;
-  const left = anchor === 'start' ? 0 : anchor === 'middle' ? -width / 2 : -width;
-  let seed = [...text].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-  const next = () => {
+/** A deterministic little random stream, seeded from the text it decorates. */
+function stream(text: string) {
+  let seed = [...text].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 233280, 7);
+  return () => {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
+}
+
+/** How each hand sits: its scale against the nominal size, its average glyph
+ *  width in ems (to place drips), and how unsteady the letters are. */
+const HANDS: Record<Hand, { scale: number; width: number; wobble: number; lift: number }> = {
+  hand: { scale: 1.32, width: 0.4, wobble: 7, lift: 0.07 },
+  scrawl: { scale: 1.3, width: 0.46, wobble: 5, lift: 0.06 },
+  spray: { scale: 1, width: 0.45, wobble: 4, lift: 0.05 },
+  tag: { scale: 1.05, width: 0.5, wobble: 9, lift: 0.1 },
+  stencil: { scale: 0.92, width: 0.6, wobble: 0, lift: 0 },
+};
+
+/** Drips under a sprayed tag: a run of paint that pooled at the bottom of a
+ *  stroke. Deterministic, from the text itself. */
+function drips(text: string, size: number, anchor: 'start' | 'middle' | 'end', em: number) {
+  const width = text.length * size * em;
+  const left = anchor === 'start' ? 0 : anchor === 'middle' ? -width / 2 : -width;
+  const next = stream(text);
   const runs: string[] = [];
   const count = Math.max(1, Math.min(3, Math.round(text.length / 3)));
   for (let i = 0; i < count; i++) {
@@ -41,6 +56,26 @@ function drips(text: string, size: number, anchor: 'start' | 'middle' | 'end') {
     runs.push(`M${f(x)} ${f(size * 0.12)}v${f(len)}`);
   }
   return runs.join('');
+}
+
+/** One line of a hand-written tag: every letter a little rotated and a little
+ *  off the baseline, as nobody writes on a wall in a straight line. */
+function Line({ line, index, size, hand }: { line: string; index: number; size: number; hand: Hand }) {
+  const { wobble, lift } = HANDS[hand];
+  const first = index ? size * 1.08 : 0;
+  if (!wobble) return <tspan x="0" dy={first}>{line}</tspan>;
+  const next = stream(line + index);
+  const chars = [...line];
+  const rotate: string[] = [];
+  const dy: string[] = [];
+  let previous = 0;
+  chars.forEach((_, i) => {
+    rotate.push(String(f((next() - 0.5) * 2 * wobble)));
+    const offset = (next() - 0.5) * 2 * lift * size;
+    dy.push(String(f((i ? 0 : first) + offset - previous)));
+    previous = offset;
+  });
+  return <tspan x="0" dy={dy.join(' ')} rotate={rotate.join(' ')}>{line}</tspan>;
 }
 
 function render(piece: Piece, lang: Lang, k: number): ReactNode {
@@ -61,13 +96,15 @@ function render(piece: Piece, lang: Lang, k: number): ReactNode {
   }
   if (piece.kind === 'tag') {
     const anchor = piece.anchor ?? 'start';
+    const hand = piece.font ?? 'hand';
+    const size = piece.size * HANDS[hand].scale;
     const text = tx(piece.text, lang);
     const lines = text.split('\n');
     return <g key={piece.id} {...common} transform={`translate(${piece.at[0]} ${piece.at[1]}) rotate(${piece.rot ?? 0})`}
       style={{ '--sw': f(piece.size * 0.09) } as CSSProperties}>
-      {piece.drip && <Inked><path d={drips(lines.at(-1)!, piece.size, anchor)} /></Inked>}
-      <text className={piece.font === 'spray' ? 'uvg-tag uvg-spray' : 'uvg-tag'} fontSize={piece.size} textAnchor={anchor}>
-        {lines.map((line, i) => <tspan key={i} x="0" dy={i ? piece.size * 1.05 : 0}>{line}</tspan>)}
+      {piece.drip && <Inked><path d={drips(lines.at(-1)!, size, anchor, HANDS[hand].width)} /></Inked>}
+      <text className="uvg-tag" data-hand={hand} fontSize={f(size)} textAnchor={anchor}>
+        {lines.map((line, i) => <Line key={i} line={line} index={i} size={size} hand={hand} />)}
       </text>
     </g>;
   }
@@ -121,13 +158,16 @@ export function FaceGraffiti({ face, lang }: { face: RectoFaceId; lang: Lang }) 
 }
 
 /** The note written on the face in invisible ink, where its face has room. */
-export function noteStyle(face: RectoFaceId): CSSProperties | undefined {
+export function noteProps(face: RectoFaceId): { style?: CSSProperties; 'data-hand'?: Hand } {
   const spot = NOTE_SPOTS[face];
-  if (!spot) return undefined;
+  if (!spot) return {};
   const mm = (n: number) => `calc(var(--mm) * ${n})`;
   return {
-    left: mm(spot.x), top: mm(spot.y), width: mm(spot.w), bottom: 'auto', right: 'auto', maxWidth: 'none',
-    fontSize: mm(spot.size), transform: `rotate(${spot.rot}deg)`,
+    'data-hand': spot.font,
+    style: {
+      left: mm(spot.x), top: mm(spot.y), width: mm(spot.w), bottom: 'auto', right: 'auto', maxWidth: 'none',
+      fontSize: mm(spot.size), transform: `rotate(${spot.rot}deg)`,
+    },
   };
 }
 
@@ -143,6 +183,7 @@ export function PosterGraffiti({ lang, crop }: { lang: Lang; crop: Box }) {
 export function ObjectTag({ kind, lang }: { kind: string; lang: Lang }) {
   const text: Bi | undefined = OBJECT_TAGS[kind];
   if (!text) return null;
-  return <span className="uvg-object" aria-hidden="true" data-uvg-box={`object-${kind}`}>{tx(text, lang)}</span>;
+  return <span className="uvg-object" aria-hidden="true" data-uvg-box={`object-${kind}`}
+    data-hand={OBJECT_HANDS[kind] ?? 'hand'}>{tx(text, lang)}</span>;
 }
 

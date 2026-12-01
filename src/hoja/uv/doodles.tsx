@@ -185,6 +185,22 @@ export const DOODLES = {
   pi: <>
     <path d="M-30-22h60M-14-22c0 20-2 34-10 44M12-22c0 24 0 40 14 40" />
   </>,
+  robot: <>
+    <rect className="f" x="-24" y="-20" width="48" height="38" rx="8" />
+    <path d="M0-20v-12M-6-36h12M-24-2h-10M24-2h10M-12 30v-12M12 30v-12" />
+    <circle className="w" cx="-10" cy="-4" r="5" />
+    <circle className="w" cx="10" cy="-4" r="5" />
+    <path className="u" d="M-10 9h20" />
+  </>,
+  cat: <>
+    <path className="f" d="M-30 30C-34 0-26-20-22-36L-8-20C-3-22 3-22 8-20L22-36C26-20 34 0 30 30Z" />
+    <path className="w" d="M-12-6h1M11-6h1M-3 4l3 3 3-3" />
+    <path className="u" d="M-8 6L-40 0M-8 9L-40 12M8 6L40 0M8 9L40 12" />
+  </>,
+  cloud: <>
+    <path className="f" d="M-36 6C-46 6-46-12-32-12C-32-28-10-32-4-18C2-32 26-30 26-12C42-14 44 6 30 6Z" />
+    <path className="u" d="M-26 16l-5 12M-10 16l-5 12M6 16l-5 12M22 16l-5 12" />
+  </>,
   needle: <path className="u" d="M-40 20L40-20M-34 30L30-30M-40-10L40 10" />,
 } satisfies Record<string, ReactNode>;
 
