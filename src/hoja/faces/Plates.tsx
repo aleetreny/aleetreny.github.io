@@ -6,8 +6,8 @@ import { bi, tx, type Bi, type Lang } from '../i18n';
 import type { CSSProperties, ReactNode } from 'react';
 import { RECTO_FACES } from '../sheet/ids';
 import { Arrow, Podcast as PodcastMark } from '../pictograms';
-import { INK, SHEET, TINT } from '../tokens';
-import { ContactLinks, ReadTitle } from './Furniture';
+import { INK, PAPER as SHEET_PAPER, SHEET, TINT } from '../tokens';
+import { ReadTitle } from './Furniture';
 import type { FaceProps } from './types';
 
 type PlateProps = FaceProps & { plate: Plate };
@@ -202,14 +202,54 @@ function InkStrip({ lang }: { lang: Lang }) {
   </div>;
 }
 
+/** D4 · An airmail envelope addressed to him: the email as the address,
+ *  the other ways to reach him under it, a "par avion" stamp with a paper
+ *  plane folded from the sheet, and the last page's postmark. */
+function Envelope({ card, lang }: { card: Card; lang: Lang }) {
+  const [[mailLabel, mail], ...others] = card.links ?? [];
+  return <div className="hf-envelope" data-board-card={card.id}>
+    <svg className="hf-envelope-flap" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 50 27 100 0" />
+    </svg>
+    <svg className="hf-envelope-stamp" viewBox="0 0 76 92" aria-hidden="true">
+      <defs><mask id="hf-perforation"><rect width="76" height="92" fill="#fff" />
+        {Array.from({ length: 11 }, (_, i) => 4 + i * 6.8).map((x) => <g key={x} fill="#000">
+          <circle cx={x} cy="0" r="2.2" /><circle cx={x} cy="92" r="2.2" /></g>)}
+        {Array.from({ length: 13 }, (_, i) => 4 + i * 7).map((y) => <g key={y} fill="#000">
+          <circle cx="0" cy={y} r="2.2" /><circle cx="76" cy={y} r="2.2" /></g>)}
+      </mask></defs>
+      <rect width="76" height="92" fill={SHEET_PAPER} mask="url(#hf-perforation)" />
+      <rect x="6" y="6" width="64" height="80" fill={INK.lime} />
+      <path d="M14 66c10-2 18-8 24-16" fill="none" stroke={INK.navy} strokeWidth="1.1" strokeDasharray="2.4 2.4" />
+      <g stroke={INK.navy} strokeWidth="1.4" strokeLinejoin="round" fill="none">
+        <path d="M60 18 22 37l14 5z" fill={SHEET_PAPER} />
+        <path d="M60 18 36 42l3 13 6-9z" fill={SHEET_PAPER} />
+        <path d="M60 18 45 46l10 5z" fill={SHEET_PAPER} />
+      </g>
+      <text x="38" y="80" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="7.2" fontWeight="700" letterSpacing=".6" fill={INK.navy}>PAR AVION</text>
+    </svg>
+    <svg className="hf-envelope-postmark" viewBox="0 0 150 60" aria-hidden="true">
+      <circle cx="30" cy="30" r="24" /><circle cx="30" cy="30" r="18.5" strokeWidth=".6" />
+      <text x="30" y="27.5" textAnchor="middle">{tx(bi('ÚLTIMA', 'LAST'), lang)}</text>
+      <text x="30" y="37" textAnchor="middle">{tx(bi('PÁGINA', 'PAGE'), lang)}</text>
+      <path d="M60 18q8-5 16 0t16 0 16 0 16 0 16 0M60 30q8-5 16 0t16 0 16 0 16 0 16 0M60 42q8-5 16 0t16 0 16 0 16 0 16 0" />
+    </svg>
+    <div className="hf-envelope-address">
+      <p>{tx(bi('Para', 'To'), lang)}</p>
+      {mail && <a className="hf-envelope-mail" href={mail} rel="noreferrer" data-nodrag>{tx(mailLabel, lang)}</a>}
+      <ul>{others.map(([label, href]) => <li key={href}>
+        <a href={href} target="_blank" rel="noreferrer" data-nodrag>{tx(label, lang)}</a></li>)}</ul>
+    </div>
+  </div>;
+}
+
 export function ContactPlate({ plate, lang }: PlateProps) {
   const [card] = cardsOnPlate(plate);
-  // Only the ways to reach him: the title opens nothing.
+  // Only the ways to reach him: nothing here opens a dossier.
   return <div className="hf-plate-body hf-contact">
-    <div data-board-card={card.id}>
-      <h3>{tx(card.title, lang)}</h3>
-      <ContactLinks card={card} lang={lang} />
-      <p>{tx(card.note, lang)}</p>
+    <div className="hf-contact-top">
+      <Envelope card={card} lang={lang} />
+      <p className="hf-envelope-note">{tx(card.note, lang)}</p>
     </div>
     <section className="hf-colophon">
       <h3>{tx(bi('Colofón', 'Colophon'), lang)}</h3>
