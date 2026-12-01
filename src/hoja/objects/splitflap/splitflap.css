@@ -1,23 +1,28 @@
-/* One paddle: navy, split across the middle, the letter in white. */
+/* One paddle: two navy leaves hinged across the middle. The hinge is drawn
+   under the letter, as a hairline that only shows at the paddle's edges,
+   so the letter reads whole. */
 .splitflap-cell {
   position: absolute;
   overflow: hidden;
-  border-radius: calc(var(--mm, 4px) * .45);
-  background: linear-gradient(to bottom, #22356e 0 50%, var(--ink-navy, #172959) 50% 100%);
-  box-shadow: inset 0 calc(var(--mm, 4px) * -.25) 0 rgba(0, 0, 0, .18);
+  border-radius: calc(var(--mm, 4px) * .5);
+  background: linear-gradient(to bottom, #1f3168 0 50%, var(--ink-navy, #172959) 50% 100%);
+  box-shadow: inset 0 calc(var(--mm, 4px) * -.2) 0 rgba(0, 0, 0, .16);
 }
-.splitflap-cell::after {
+.splitflap-cell::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% - .5px);
-  height: 1px;
-  background: #0b1530;
+  top: calc(50% - var(--mm, 4px) * .09);
+  height: calc(var(--mm, 4px) * .18);
+  background: linear-gradient(to right,
+    #0b1530 0 calc(var(--mm, 4px) * .8), rgba(11, 21, 48, .35) calc(var(--mm, 4px) * .8)
+    calc(100% - var(--mm, 4px) * .8), #0b1530 calc(100% - var(--mm, 4px) * .8));
 }
 .splitflap-cell b {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: grid;
   place-items: center;
   font: 700 var(--type) / 1 "Barlow Condensed", "Hiragino Sans", "Apple SD Gothic Neo", "PingFang SC", system-ui, sans-serif;

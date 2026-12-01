@@ -5,8 +5,8 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Panel de saludos', en: 'Greetings board' },
   caption: {
-    es: 'Paletas como las de los aeropuertos. Cada vez que llegas, te saluda en un idioma distinto.',
-    en: 'Flaps like an old airport board. Every time you arrive, it says hello in another language.',
+    es: 'Paletas como las de los aeropuertos. Saluda en español; tócalo y cambia de idioma.',
+    en: 'Flaps like an old airport board. It says hello in Spanish; press it for another language.',
   },
   info: {
     what: {
@@ -14,8 +14,8 @@ export const meta: ObjectMeta = {
       en: 'Like the arrivals boards at airports: little flaps that turn letter by letter. This one only announces one thing: hello, in one of nearly fifty languages, at random.',
     },
     how: {
-      es: 'Se pone en marcha solo al llegar. Pulsa el panel o la tecla para que gire a otro idioma.',
-      en: 'It starts by itself when you arrive. Press the board or the key to spin to another language.',
+      es: 'Empieza en español. Pulsa el panel o la tecla y girará hasta otro idioma al azar.',
+      en: 'It starts in Spanish. Press the board or the key and it spins to another language at random.',
     },
   },
   size: { w: 86, h: 86 },

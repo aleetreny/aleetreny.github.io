@@ -1,10 +1,10 @@
 // A desk split-flap board, 86 × 86 mm, the twin of the UV switch on the cover.
 //
-// Two rows of paddles: "hello" in a language picked at random, and the name of
-// that language. Every paddle turns through a few letters before it lands,
-// one after another from the left, as the real boards do. It spins on its own
-// each time the page arrives, every few seconds while it is in view, and on
-// every press.
+// Two rows of paddles: "hello", and the name of its language. It opens in
+// Spanish and only changes when it is pressed: then every paddle turns
+// through a few letters before it lands, one after another from the left,
+// as the real boards do. A word gets exactly as many paddles as it has
+// letters, centred, so the board is always symmetric.
 
 import '../kit/object-style.css';
 import './splitflap.css';
@@ -13,21 +13,20 @@ import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
-import { GREETINGS, nextGreeting, onRow } from './greetings';
+import { GREETINGS, nextGreeting, paddles } from './greetings';
 
 const W = 86;
 const H = 86;
-/** Row geometry in mm: paddle count, width, gap, top, height, type size. */
+/** Row geometry in mm: paddle width, gap, top, height, type size. */
 const ROWS = [
-  { cells: 9, w: 7.6, gap: 0.5, top: 17.5, h: 15.5, type: 11.5 },
-  { cells: 11, w: 6.2, gap: 0.42, top: 36, h: 9.5, type: 6.6 },
+  { w: 7.6, gap: 0.6, top: 17.5, h: 15.5, type: 11 },
+  { w: 6.2, gap: 0.5, top: 36, h: 9.5, type: 6.4 },
 ] as const;
 const WINDOW = { x: 6, y: 14, w: 74, h: 48 };
 const KEY = { x: 30, y: 67.5, w: 26, h: 10 };
 const TICK = 55;
-const AUTO = 6500;
 const NOISE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-const blank = () => ROWS.map(({ cells }) => Array.from({ length: cells }, () => ' '));
+const SPANISH = 0;
 
 export default function SplitFlap({ lang, active, reducedMotion, table }: ObjectProps) {
   // Under the UV lamp the board turns navy like the switch beside it, and
@@ -37,12 +36,16 @@ export default function SplitFlap({ lang, active, reducedMotion, table }: Object
   const plate = uv ? INK.navy : PAPER;
   const edge = uv ? TINT.blueSoft : INK.navy;
   const ink = uv ? INK.lime : INK.navy;
-  const [index, setIndex] = useState(() => Math.floor(Math.random() * GREETINGS.length));
-  const [shown, setShown] = useState<string[][]>(blank);
+  const [index, setIndex] = useState(SPANISH);
+  const [shown, setShown] = useState<string[][]>(() => [
+    paddles(GREETINGS[SPANISH].flap).map(() => ' '),
+    paddles(tx(GREETINGS[SPANISH].language, lang)).map(() => ' '),
+  ]);
   const [turning, setTurning] = useState(false);
   const [pressed, setPressed] = useState(false);
   const queues = useRef<string[][][]>([]);
   const current = useRef(index);
+  const arrived = useRef(false);
   const timer = useRef<number | null>(null);
   const greeting = GREETINGS[index];
 
@@ -64,19 +67,18 @@ export default function SplitFlap({ lang, active, reducedMotion, table }: Object
     setTurning(true);
     timer.current = window.setInterval(() => {
       let left = 0;
-      setShown((current) => current.map((row, r) => row.map((letter, i) => {
-        const queue = queues.current[r]?.[i];
-        if (!queue?.length) return letter;
-        left += queue.length - 1;
-        return queue.shift()!;
-      })));
+      const next = queues.current.map((row) => row.map((queue) => {
+        left += Math.max(0, queue.length - 2);
+        return queue.length > 1 ? queue.shift()! : queue[0];
+      }));
+      setShown(next);
       if (left === 0) { stop(); setTurning(false); }
     }, TICK);
   }, [reducedMotion, stop]);
 
   const target = useCallback((at: number) => {
     const next = GREETINGS[at];
-    return [onRow(next.flap, ROWS[0].cells), onRow(tx(next.language, lang), ROWS[1].cells)];
+    return [paddles(next.flap), paddles(tx(next.language, lang))];
   }, [lang]);
 
   const another = useCallback(() => {
@@ -86,13 +88,12 @@ export default function SplitFlap({ lang, active, reducedMotion, table }: Object
     spinTo(target(next));
   }, [spinTo, target]);
 
-  // Every arrival brings a new hello; while in view, it keeps changing.
+  // The first time the cover is in view, the Spanish hello turns in.
   useEffect(() => {
-    if (!active) return undefined;
-    const arrive = window.setTimeout(another, 520);
-    const auto = reducedMotion ? null : window.setInterval(another, AUTO);
-    return () => { window.clearTimeout(arrive); if (auto !== null) window.clearInterval(auto); };
-  }, [active, another, reducedMotion]);
+    if (!active || arrived.current) return undefined;
+    const arrive = window.setTimeout(() => { arrived.current = true; spinTo(target(SPANISH)); }, 520);
+    return () => window.clearTimeout(arrive);
+  }, [active, spinTo, target]);
 
 
   useEffect(() => stop, [stop]);
@@ -101,6 +102,11 @@ export default function SplitFlap({ lang, active, reducedMotion, table }: Object
   // language switch relabels it without a spin.
   const settled = shown[0].some((letter) => letter !== ' ');
   const rows = turning || !settled ? shown : target(index);
+  const placed = rows.map((row, r) => {
+    const { w, gap } = ROWS[r];
+    const span = row.length * w + Math.max(0, row.length - 1) * gap;
+    return { row, left: WINDOW.x + (WINDOW.w - span) / 2 };
+  });
 
   const press = () => { setPressed(true); window.setTimeout(() => setPressed(false), 140); another(); };
   const label = tx({ es: `Panel de saludos: ${greeting.flap}, en ${tx(greeting.language, 'es').toLowerCase()}. Pulsa para otro idioma.`,
@@ -146,10 +152,9 @@ export default function SplitFlap({ lang, active, reducedMotion, table }: Object
         <circle cx={77} cy={78} r={1.1} fill="none" stroke={edge} strokeWidth={0.25} />
         <path d="M76.2 78h1.6" stroke={edge} strokeWidth={0.25} />
       </svg>
-      {ROWS.map((row, r) => {
-        const span = row.cells * row.w + (row.cells - 1) * row.gap;
-        const left = WINDOW.x + (WINDOW.w - span) / 2;
-        return rows[r].map((letter, i) => (
+      {placed.map(({ row: letters, left }, r) => {
+        const row = ROWS[r];
+        return letters.map((letter, i) => (
           <span key={`${r}-${i}`} className="splitflap-cell" aria-hidden="true" style={{
             left: (left + i * (row.w + row.gap)) * MM, top: row.top * MM, width: row.w * MM, height: row.h * MM,
             '--type': `${row.type * MM}px`,
