@@ -32,6 +32,20 @@ const CELL_H = (FIG_H - CELL_GAP * (ROWS - 1)) / ROWS; // ~38.75 mm
 
 const CELL_LABEL_MM = pt(7);
 
+/** At whole-table scale the plant moves less than a pixel across several
+ *  display frames. Keep stepping growth and repaint when the print changes. */
+function changedOnTable(previous: readonly CellState[], cells: readonly CellState[]) {
+  return cells.some((cell, i) => {
+    const old = previous[i];
+    return !old || cell.seed !== old.seed || cell.ripple !== old.ripple
+      || Math.round(cell.age * 100) !== Math.round(old.age * 100)
+      || Math.round(cell.moisture * 64) !== Math.round(old.moisture * 64)
+      || (cell.moisture > 0.45) !== (old.moisture > 0.45)
+      || (cell.moisture > 0.5) !== (old.moisture > 0.5)
+      || (cell.moisture > 0.55) !== (old.moisture > 0.55);
+  });
+}
+
 function drawTray(
   ctx: CanvasRenderingContext2D,
   cells: readonly CellState[],
@@ -328,7 +342,9 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
   const [generation, setGeneration] = useState(0);
   const [hud, setHud] = useState(() => ({ avgAge: 45, avgMoist: 34 }));
 
-  const cellsRef = useRef<CellState[]>(createInitialCells(0));
+  const [initialCells] = useState(() => createInitialCells(0));
+  const cellsRef = useRef<CellState[]>(initialCells);
+  const printedCells = useRef<readonly CellState[]>([]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const selectedRef = useRef(selected);
   const isUvRef = useRef(isUv);
@@ -348,6 +364,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
     canvas.dataset.exhibitCanvasFont = String(CELL_LABEL_MM * pxW / FIG_W);
     ctx.setTransform(pxW / FIG_W, 0, 0, pxH / FIG_H, 0, 0);
     drawTray(ctx, cellsRef.current, selectedRef.current, isUvRef.current);
+    printedCells.current = cellsRef.current.slice();
     canvasPainted(canvas);
   }, [pxPerMm]);
 
@@ -428,7 +445,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
       }
 
       if (moving) {
-        paint();
+        if (pxPerMm >= 1 || changedOnTable(printedCells.current, list)) paint();
         hudTimer += dt;
         if (hudTimer > 0.35) {
           hudTimer = 0;
@@ -440,7 +457,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
 
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [active, paint, reducedMotion, syncHud]);
+  }, [active, paint, pxPerMm, reducedMotion, syncHud]);
 
   const handleCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {

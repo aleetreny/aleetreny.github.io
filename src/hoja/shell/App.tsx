@@ -127,13 +127,9 @@ function tourIndex(route: Route) {
 const GALLEY_TUCK_MS = 380;
 const GALLEY_MAX = 600;
 
-export default function App({ lab = false, objects = OBJECTS, Controls }: Options = {}) {
-  const [navigation, setNavigation] = useState(() => ({ path: fromLocation(lab), ending: false }));
-  const [scene] = useState(() => new Scene(objects, readRoute(navigation.path), Boolean(lab)));
-  const [lang, setLang] = useState(initialLanguage);
-  const [visited, setVisited] = useState(() => new Set<FaceId>(['A1', routeFace(readRoute(navigation.path)) ?? 'A1']));
-  const [weightless, setWeightless] = useState(false);
-  const [answer, setAnswer] = useState(false);
+function DockLocation({ objects, lang, title }: {
+  objects: readonly RegisteredObject[]; lang: Lang; title: string;
+}) {
   // An object under the pointer is named in the dock, never over the table.
   const [hovered, setHovered] = useState<string | null>(null);
   useEffect(() => {
@@ -142,6 +138,19 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     return () => window.removeEventListener('hoja-object-hover', hover);
   }, []);
   const hoveredMeta = hovered ? objects.find(({ meta }) => meta.kind === hovered)?.meta : undefined;
+  if (!hoveredMeta) return title ? <strong>{title}</strong> : null;
+  return <strong className="hoja-dock-object">
+    {tx(hoveredMeta.name, lang)}<small>{lang === 'es' ? ' · pulsa para acercarlo' : ' · press to bring it close'}</small>
+  </strong>;
+}
+
+export default function App({ lab = false, objects = OBJECTS, Controls }: Options = {}) {
+  const [navigation, setNavigation] = useState(() => ({ path: fromLocation(lab), ending: false }));
+  const [scene] = useState(() => new Scene(objects, readRoute(navigation.path), Boolean(lab)));
+  const [lang, setLang] = useState(initialLanguage);
+  const [visited, setVisited] = useState(() => new Set<FaceId>(['A1', routeFace(readRoute(navigation.path)) ?? 'A1']));
+  const [weightless, setWeightless] = useState(false);
+  const [answer, setAnswer] = useState(false);
   const phone = useMedia(PHONE);
   const reduced = useMedia(REDUCED);
   const width = useSyncExternalStore(subscribeResize, viewportWidth);
@@ -542,9 +551,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
           <div className="hoja-dock-where" aria-live="polite">
             <p>
               <span>{stop >= 0 ? `${String(stop + 1).padStart(2, '0')} / ${TOUR.length}` : caption.kicker}</span>
-              {hoveredMeta
-                ? <strong className="hoja-dock-object">{tx(hoveredMeta.name, lang)}<small>{es ? ' · pulsa para acercarlo' : ' · press to bring it close'}</small></strong>
-                : caption.title && <strong>{stop >= 0 ? tx(TOUR[stop].label, lang) : caption.title}</strong>}
+              <DockLocation objects={objects} lang={lang} title={caption.title ? stop >= 0 ? tx(TOUR[stop].label, lang) : caption.title : ''} />
             </p>
             {!tablePath && (
               <ol className="hoja-ticks" aria-label={es ? 'Paradas del recorrido' : 'Tour stops'}>

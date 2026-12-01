@@ -96,6 +96,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
   const fractionRef = useRef(0.65);
   const [displaySec, setDisplaySec] = useState(() => remainingSeconds(0.65));
   const [isFlowing, setIsFlowing] = useState(true);
+  const flowRef = useRef(true);
   const [reversing, setReversing] = useState(false);
   const reverseUntilRef = useRef(0);
 
@@ -430,7 +431,10 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         setDisplaySec(sec);
       }
       const flowingNow = isRev || fractionRef.current > 0;
-      setIsFlowing((prevFlow) => (prevFlow === flowingNow ? prevFlow : flowingNow));
+      if (flowRef.current !== flowingNow) {
+        flowRef.current = flowingNow;
+        setIsFlowing(flowingNow);
+      }
 
       // Draw sand canvas (hide vertical falling jet while tilted > 18° mid-flip)
       if (!reducedMotion || refreshReadout) {
@@ -472,7 +476,8 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       const sec = remainingSeconds(fractionRef.current);
       lastReadoutSecRef.current = sec;
       setDisplaySec(sec);
-      setIsFlowing(fractionRef.current > 0);
+      flowRef.current = fractionRef.current > 0;
+      setIsFlowing(flowRef.current);
       drawSand(fractionRef.current, simTimeRef.current, false);
       if (active && fractionRef.current > 0) ensureLoop();
       return;

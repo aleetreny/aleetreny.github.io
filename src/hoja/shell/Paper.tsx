@@ -6,7 +6,7 @@ import type { Sheet } from '../engine/sheet';
 import { FACES } from '../faces/registry';
 import type { FaceProps } from '../faces/types';
 import { CreaseMark } from '../physics';
-import { ALL_FACES, cellOf, faceId, type FaceId } from '../sheet/ids';
+import { ALL_FACES, RECTO_FACES, cellOf, faceId, type FaceId } from '../sheet/ids';
 import type { PlacedSplat } from '../table/services';
 import { MM, SHEET } from '../tokens';
 import { PopUpLayer } from './PaperPopUps';
@@ -110,20 +110,24 @@ function createPrints(sheet: Sheet) {
 
 export const paperPrints = new WeakMap<HTMLElement, ReturnType<typeof createPrints>>();
 const PosterPrint = memo(PosterSheet);
+const WARM_BATCH = 4;
+const warmOrder = new Map<FaceId, number>(RECTO_FACES.map((id, i) => [id, i]));
 
 export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
   const [prints] = useState(() => createPrints(sheet));
   const { printed, poster } = useSyncExternalStore(prints.subscribe, prints.get);
-  const [warm, setWarm] = useState(false);
+  const [warmCount, setWarmCount] = useState(0);
+  const warm = warmCount >= RECTO_FACES.length;
   const { onRead } = props;
   const readPoster = useCallback((slug: string | null) => onRead('E1', slug), [onRead]);
   useLayoutEffect(() => { if (warm) prints.markWarm(); }, [warm, prints]);
   useEffect(() => {
-    // Let the arrival paint and settle start before typesetting off-screen
-    // recto faces and the single landscape poster overlay during idle time.
+    if (warm) return;
+    // Commit a few offscreen faces at a time. Scheduling the next batch
+    // after this commit gives input and painting a chance to run between them.
     let idle = 0;
     let timer = 0;
-    const trigger = () => startTransition(() => setWarm(true));
+    const trigger = () => startTransition(() => setWarmCount(warmCount + WARM_BATCH));
     const ric = window.requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
     const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
     const raf = requestAnimationFrame(() => {
@@ -138,7 +142,7 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
       if (idle && typeof cic === 'function') cic(idle);
       if (timer) window.clearTimeout(timer);
     };
-  }, []);
+  }, [warm, warmCount]);
   const attach = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     paperPrints.set(node, prints);
@@ -148,7 +152,7 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
     <div className="hoja-paper-layer" ref={attach}>
       {ALL_FACES.map((id) => (
         <div key={id} className="hoja-paper-face" data-sheet-face={id} data-culled="" inert>
-          {(printed.has(id) || (warm && cellOf(id).side === 'recto'))
+          {(printed.has(id) || (warmOrder.get(id) ?? Infinity) < warmCount)
             && <BoundArtwork id={id} {...artOn(id, props)} />}
           <CreasePrint sheet={sheet} id={id} />
           {CREASE_SIDES.map((side) => <div key={side} aria-hidden="true" className={`hoja-crease hoja-crease-${side}`} />)}
@@ -160,7 +164,7 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
           one single print covers the back so labels are never cut at a crease
           and the turn composites one layer instead of sixteen crops. */}
       <div className="hoja-poster-overlay" data-poster-overlay data-culled="" inert>
-        {(warm || poster) && <PosterPrint lang={props.lang} onRead={readPoster} />}
+        {(warmCount > 0 || poster) && <PosterPrint lang={props.lang} onRead={readPoster} />}
         <div aria-hidden="true" className="hoja-lambert" />
       </div>
     </div>
