@@ -539,8 +539,6 @@
 .hf-envelope > * { position: absolute; }
 .hf-envelope-flap { inset: calc(1.6 * var(--mm)); width: calc(100% - 3.2 * var(--mm)); height: calc(100% - 3.2 * var(--mm)); fill: none; stroke: var(--tint-line); stroke-width: .5; vector-effect: non-scaling-stroke; }
 .hf-envelope-stamp { right: calc(5 * var(--mm)); top: calc(4 * var(--mm)); width: calc(21 * var(--mm)); height: calc(25.4 * var(--mm)); transform: rotate(2deg); filter: drop-shadow(0 calc(.3 * var(--mm)) calc(.4 * var(--mm)) #17295955); }
-.hf-envelope-postmark { right: calc(19 * var(--mm)); top: calc(9.5 * var(--mm)); width: calc(42 * var(--mm)); height: calc(16.8 * var(--mm)); fill: none; stroke: var(--ink-blue); stroke-width: 1.1; opacity: .9; }
-.hf-envelope-postmark text { fill: var(--ink-blue); stroke: none; font: 500 6.4px var(--font-code); letter-spacing: .04em; }
 .hf-envelope-address { left: calc(7 * var(--mm)); right: calc(7 * var(--mm)); bottom: calc(5 * var(--mm)); }
 .hf-envelope-address > p { font: 500 var(--hf-pt-75) / var(--hf-b) var(--font-code); letter-spacing: .08em; text-transform: uppercase; color: var(--tint-muted); }
 .hf-envelope-mail {
@@ -550,7 +548,7 @@
 }
 .hf-envelope-address ul { list-style: none; display: flex; gap: calc(2 * var(--hf-gutter)); margin-top: calc(var(--hf-b) / 2); font-size: var(--hf-pt-140); line-height: calc(1.5 * var(--hf-b)); }
 .hf-envelope-address ul a { color: var(--ink-blue); text-decoration: underline; text-underline-offset: calc(.6 * var(--mm)); }
-.hf-envelope-note { margin-top: calc(1.5 * var(--hf-b)); font-size: var(--hf-pt-140); line-height: calc(1.5 * var(--hf-b)); }
+.hf-contact .hf-envelope-note { margin-top: calc(1.5 * var(--hf-b)); font-size: var(--hf-pt-140); line-height: calc(1.5 * var(--hf-b)); }
 .hf-colophon { border-top: var(--hf-hair) solid var(--ink-blue); padding-top: var(--hf-b); }
 .hf-colophon h3 { font-size: var(--hf-pt-240); line-height: calc(2 * var(--hf-b)); }
 .hf-colophon dl {

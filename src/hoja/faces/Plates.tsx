@@ -205,8 +205,8 @@ function InkStrip({ lang }: { lang: Lang }) {
 }
 
 /** D4 · An airmail envelope addressed to him: the email as the address,
- *  the other ways to reach him under it, a "par avion" stamp with a paper
- *  plane folded from the sheet, and the last page's postmark. */
+ *  the other ways to reach him under it, and a stamp with a paper plane
+ *  folded from the sheet. */
 function Envelope({ card, lang }: { card: Card; lang: Lang }) {
   const [[mailLabel, mail], ...others] = card.links ?? [];
   return <div className="hf-envelope" data-board-card={card.id}>
@@ -222,19 +222,12 @@ function Envelope({ card, lang }: { card: Card; lang: Lang }) {
       </mask></defs>
       <rect width="76" height="92" fill={SHEET_PAPER} mask="url(#hf-perforation)" />
       <rect x="6" y="6" width="64" height="80" fill={INK.lime} />
-      <path d="M14 66c10-2 18-8 24-16" fill="none" stroke={INK.navy} strokeWidth="1.1" strokeDasharray="2.4 2.4" />
+      <g transform="translate(1 4)"><path d="M14 66c10-2 18-8 24-16" fill="none" stroke={INK.navy} strokeWidth="1.1" strokeDasharray="2.4 2.4" />
       <g stroke={INK.navy} strokeWidth="1.4" strokeLinejoin="round" fill="none">
         <path d="M60 18 22 37l14 5z" fill={SHEET_PAPER} />
         <path d="M60 18 36 42l3 13 6-9z" fill={SHEET_PAPER} />
         <path d="M60 18 45 46l10 5z" fill={SHEET_PAPER} />
-      </g>
-      <text x="38" y="80" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="7.2" fontWeight="700" letterSpacing=".6" fill={INK.navy}>PAR AVION</text>
-    </svg>
-    <svg className="hf-envelope-postmark" viewBox="0 0 150 60" aria-hidden="true">
-      <circle cx="30" cy="30" r="24" /><circle cx="30" cy="30" r="18.5" strokeWidth=".6" />
-      <text x="30" y="27.5" textAnchor="middle">{tx(bi('ÚLTIMA', 'LAST'), lang)}</text>
-      <text x="30" y="37" textAnchor="middle">{tx(bi('PÁGINA', 'PAGE'), lang)}</text>
-      <path d="M60 18q8-5 16 0t16 0 16 0 16 0 16 0M60 30q8-5 16 0t16 0 16 0 16 0 16 0M60 42q8-5 16 0t16 0 16 0 16 0 16 0" />
+      </g></g>
     </svg>
     <div className="hf-envelope-address">
       <p>{tx(bi('Para', 'To'), lang)}</p>
