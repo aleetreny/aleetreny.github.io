@@ -117,8 +117,8 @@ export class Scene {
   private phoneView: Rect | undefined;
   /** Right-hand share of the viewport held by the galley while reading. */
   private readingInset = 0;
-  private galleyPort: HTMLElement | null = null;
-  private galleyAnchor = '';
+  /** The verso blown up to the whole window: no chrome, no objects around it. */
+  private immersive = false;
   private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** The object brought close on /mesa/<kind>, and the room its card takes. */
   private exhibit: string | undefined;
@@ -295,27 +295,10 @@ export class Scene {
   }
 
   /** The reading galley holds the right of the viewport; frame beside it. */
-  /** The reader is fed out of the page's right edge: publish where that edge
-   *  will settle on screen, so the strip can unfold from it. */
-  setGalleyPort(el: HTMLElement | null) {
-    this.galleyPort = el;
-    this.galleyAnchor = '';
+  setImmersive(on: boolean) {
+    if (this.immersive === on) return;
+    this.immersive = on;
     this.wake();
-  }
-
-  /** Follow the page's right edge every frame, camera glide included, so the
-   *  strip comes out of the page itself rather than waiting where it lands. */
-  private anchorGalley(projection: Projection) {
-    const port = this.galleyPort;
-    if (!port || this.route.kind !== 'face' || cellOf(this.route.face).side !== 'recto') return;
-    const face = faceRect(this.route.face);
-    const page = bounds(rectQuad(face).map((p) => projection.project(vec(p.x, p.y))));
-    const value = `${Math.round(page.x + page.w)} ${Math.round(page.y)} ${Math.round(page.h)}`;
-    if (value === this.galleyAnchor) return;
-    this.galleyAnchor = value;
-    port.style.setProperty('--page-right', `${Math.round(page.x + page.w)}px`);
-    port.style.setProperty('--page-top', `${Math.round(page.y)}px`);
-    port.style.setProperty('--page-height', `${Math.round(page.h)}px`);
   }
 
   setReadingInset(px: number) {
@@ -432,7 +415,7 @@ export class Scene {
     const frame = tabletop ? this.positions.frames.landscape : face ? (arc ? union(face, sweep) : face) : sweep;
     this.frameAround(frame, {
       height: arc ? height * 0.58 : height / 2,
-      margin: tabletop ? 14 : face && !arc ? 18 : this.route.kind === 'packet' && !arc ? 32 : toPoster ? 14 : 16 + 26 * above,
+      margin: tabletop ? 14 : face && !arc ? 18 : this.route.kind === 'packet' && !arc ? 32 : toPoster ? (this.immersive ? 2 : 14) : 16 + 26 * above,
       zoom: 3.6,
       pitch: arc ? (toPoster ? 0.08 : 0.19) * above : 0,
       lean: arc ? (toPoster ? -0.10 : arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
@@ -442,10 +425,11 @@ export class Scene {
   /** Frame `subject`, then step clear of any corner cluster it would run
    *  under. Corners only cost room when the subject actually reaches them. */
   private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0) {
-    const insets = { ...this.baseInsets, right: right ? Math.max(this.baseInsets.right, right) : this.baseInsets.right };
+    const base = this.immersive ? { top: 12, right: 12, bottom: 12, left: 12 } : this.baseInsets;
+    const insets = { ...base, right: right ? Math.max(base.right, right) : base.right };
     this.camera.insets = insets;
     this.camera.frame(subject, options);
-    const corners = this.desk?.corners ?? [];
+    const corners = this.immersive ? [] : this.desk?.corners ?? [];
     const { h } = this.camera.viewport;
     for (let pass = 0; pass < 3; pass++) {
       const target = this.camera.projection(true);
@@ -525,7 +509,6 @@ export class Scene {
     const live = this.camera.projection();
     const plate = this.drawPullBack(desk, live);
     const { projection } = plate;
-    this.anchorGalley(projection);
     const { viewport } = this.camera;
     const cameraKey = `${viewport.w},${viewport.h},${projection.screen.x},${projection.screen.y},${projection.centre.x},${projection.centre.y},${projection.centre.z},${projection.scale},${projection.right.z},${projection.down.z},${plate.enabled}`;
     const light = this.table.light;

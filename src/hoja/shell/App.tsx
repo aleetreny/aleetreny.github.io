@@ -122,7 +122,7 @@ function tourIndex(route: Route) {
   return route.kind === 'face' ? TOUR.findIndex(({ face }) => face === route.face) : -1;
 }
 
-const GALLEY_TUCK_MS = 420;
+const GALLEY_TUCK_MS = 380;
 const GALLEY_MAX = 600;
 
 export default function App({ lab = false, objects = OBJECTS, Controls }: Options = {}) {
@@ -172,7 +172,6 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   const urlPath = useRef(path);
   const returnPath = useRef('/');
   const galleyWidth = Math.min(GALLEY_MAX, Math.round(width * 0.44));
-  const galleyPort = useCallback((el: HTMLDivElement | null) => scene.setGalleyPort(el), [scene]);
   // The strip stays on screen a moment after the dossier closes, long enough
   // to slide back under its page. Kept in state while reading, derived from it.
   const open = reading && selected ? { slug: reading, face: selected } : null;
@@ -185,6 +184,17 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     return () => window.clearTimeout(done);
   }, [leaving]);
   const galley = open ?? (phone ? null : kept);
+  // The verso can be blown up to the whole window: no chrome, no objects.
+  const [immersive, setImmersive] = useState(false);
+  const onVerso = route.kind === 'verso' || (route.kind === 'face' && cellOf(route.face).side === 'verso');
+  if (immersive && !onVerso) setImmersive(false);
+  const zoomed = immersive && onVerso && !phone;
+  useLayoutEffect(() => { scene.setImmersive(zoomed); }, [scene, zoomed]);
+  useEffect(() => {
+    const zoom = () => setImmersive(true);
+    window.addEventListener('hoja-poster-zoom', zoom);
+    return () => window.removeEventListener('hoja-poster-zoom', zoom);
+  }, []);
 
   const visit = useCallback((face: FaceId | undefined) => {
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
@@ -321,6 +331,11 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       event.preventDefault();
       return;
     }
+    if (key === 'escape' && immersive && !reading) {
+      setImmersive(false);
+      event.preventDefault();
+      return;
+    }
     if (target?.closest('input, textarea, select, [contenteditable], [data-object], [data-object-grab], .engine-controls')) return;
     const scrolling = target?.closest('[data-native-scroll]');
     if (key === 'escape') close();
@@ -415,7 +430,8 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
 
   return (
     <main className="hoja-app" data-light={light} data-route={route.kind} data-weightless={weightless ? '' : undefined}
-      data-reading={reading ? '' : undefined} data-exhibit={exhibit ? '' : undefined} data-hoja-format={formatOf(route)}>
+      data-reading={reading ? '' : undefined} data-exhibit={exhibit ? '' : undefined} data-hoja-format={formatOf(route)}
+      data-immersive={zoomed ? '' : undefined}>
       <CvPrint lang={lang} />
       <Desk scene={scene} art={art} reduced={reduced} onStep={onStep} onPick={pick}
         onSelect={(face) => route.kind === 'packet' ? next() : face !== selected && chooseFace(face)} />
@@ -429,6 +445,10 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       </header>
 
       <nav className="hoja-corner hoja-corner-tr" aria-label={es ? 'Acciones' : 'Actions'}>
+        {route.kind === 'verso' && <button type="button" className="hoja-control hoja-zoom" onClick={() => setImmersive(true)}
+          title={es ? 'Ver el póster a pantalla completa' : 'See the poster full screen'}>
+          {es ? 'Acercar' : 'Zoom in'} <small>⤢</small>
+        </button>}
         <button type="button" className="hoja-control hoja-cv" aria-current={route.kind === 'cv' ? 'page' : undefined}
           onClick={() => go('/cv')}>
           CV <small>PDF</small>
@@ -501,8 +521,13 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
+      {zoomed && !galley && <button type="button" className="hoja-immersive-exit" onClick={() => setImmersive(false)}
+        aria-label={es ? 'Salir de la vista ampliada' : 'Leave the full view'}>
+        {es ? 'Salir' : 'Exit'} <span aria-hidden="true">✕</span>
+      </button>}
+
       {galley && (
-        <div className="hoja-galley-port" ref={phone ? undefined : galleyPort} data-leaving={leaving ? '' : undefined}
+        <div className="hoja-galley-port" data-leaving={leaving ? '' : undefined}
           style={{ '--galley-width': `${galleyWidth}px` } as CSSProperties}>
           <Galley slug={galley.slug} siblings={FACES[galley.face].entries} face={galley.face} lang={lang} onRead={readFrom} />
         </div>

@@ -1,18 +1,14 @@
-/* The galley: a strip of proof paper kept under the page. Opening a dossier
-   pulls it out from beneath the page's right edge, as tall as the page; the
-   scene keeps that edge (--page-*) under the strip every frame, while the
-   camera glides. Closing slides it back under. */
+/* The galley: a strip of proof paper the full height of the screen, on the
+   right. It slides in from the right edge, flat, and slides back out. */
 .hg-galley {
   position: absolute;
   z-index: 7;
-  top: var(--page-top, 0px);
-  left: var(--page-right, calc(100% - var(--galley-width, min(600px, 44vw)) - 24px));
-  height: var(--page-height, 100%);
+  top: 0;
+  right: var(--galley-right, 24px);
+  bottom: 0;
   width: var(--galley-width, min(600px, 44vw));
   pointer-events: none;
   color: var(--ink-navy);
-  /* Nothing shows left of the page's edge: that is where the strip hides. */
-  clip-path: inset(-80px -120px -120px 0);
 }
 
 .hg-paper {
@@ -21,34 +17,20 @@
   pointer-events: auto;
   background: var(--paper);
   box-shadow:
+    0 0 0 1px #1729590d,
     0 1px 2px #17295914,
     0 12px 34px -12px #17295938,
     0 40px 80px -40px #17295926;
-  animation: hg-pull 760ms 60ms cubic-bezier(.16, .84, .22, 1) both;
+  animation: hg-slide-in 620ms cubic-bezier(.16, .84, .22, 1) both;
 }
-/* The fold it was kept in, flattening out as it comes free. */
-.hg-paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(to right, #17295922 0, #17295900 18%, #17295900 64%, #1729590d 66.6%, #ffffff59 67%, #ffffff00 74%);
-  animation: hg-flatten 900ms 60ms ease-out both;
-}
-@keyframes hg-pull {
-  from { transform: translateX(-100%); }
+@keyframes hg-slide-in {
+  from { transform: translateX(calc(100% + 32px)); }
   to { transform: none; }
 }
-@keyframes hg-flatten {
-  0%, 30% { opacity: 1; }
-  100% { opacity: 0; }
-}
-.hoja-galley-port[data-leaving] .hg-paper { animation: hg-tuck 420ms cubic-bezier(.5, 0, .75, .4) both; pointer-events: none; }
-.hoja-galley-port[data-leaving] .hg-paper::after { animation: none; opacity: 0; }
-@keyframes hg-tuck {
+.hoja-galley-port[data-leaving] .hg-paper { animation: hg-slide-out 380ms cubic-bezier(.5, 0, .75, .4) both; pointer-events: none; }
+@keyframes hg-slide-out {
   from { transform: none; }
-  to { transform: translateX(-100%); }
+  to { transform: translateX(calc(100% + 32px)); }
 }
 
 .hg-strip {
@@ -214,10 +196,8 @@
   inset: env(safe-area-inset-top) 0 0 0;
   width: auto;
   height: auto;
-  clip-path: none;
 }
-.hg-galley[data-phone] .hg-paper { animation: hg-feed 440ms cubic-bezier(.16, .84, .24, 1) both; transform-origin: 50% 100%; }
-.hg-galley[data-phone] .hg-paper::after { display: none; }
+.hg-galley[data-phone] .hg-paper { animation: hg-feed 440ms cubic-bezier(.16, .84, .24, 1) both; }
 @keyframes hg-feed {
   from { transform: translateY(calc(100% + 24px)); }
   to { transform: none; }
@@ -229,5 +209,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hg-galley .hg-paper, .hg-galley[data-phone] .hg-paper, .hoja-galley-port[data-leaving] .hg-paper { animation: none; }
-  .hg-paper::after { display: none; }
 }
