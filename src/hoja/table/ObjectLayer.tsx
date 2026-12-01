@@ -82,7 +82,7 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
   );
 }
 
-export function ObjectLayer({
+export const ObjectLayer = memo(function ObjectLayer({
   objects, activities, ...props
 }: Omit<TileProps, 'i' | 'object'> & {
   objects: readonly RegisteredObject[]; activities: Map<string, ObjectActivity>; onPick?: (kind: string) => void;
@@ -95,7 +95,7 @@ export function ObjectLayer({
       ))}
     </div>
   );
-}
+});
 
 export function PhoneObject(props: TileProps & State) {
   return <Tile {...props} />;

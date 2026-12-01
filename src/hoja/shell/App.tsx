@@ -291,6 +291,7 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
   }, [go, scene]);
 
   const turn = () => go(side === 'verso' ? '/abierta' : '/reverso');
+  const pick = useCallback((kind: string) => go(`${pathOf(readRoute(fromLocation(lab)))}?o=${kind}`), [go, lab]);
   const chooseFace = (id: FaceId) => go(facePath(id));
   const closeCv = () => go(returnPath.current === '/cv' ? '/' : returnPath.current);
   const close = () => {
@@ -302,7 +303,6 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     else if (route.kind !== 'packet') go('/');
     else scene.reframe();
   };
-  const pick = (kind: string) => go(`${pathOf(route)}?o=${kind}`);
   const objectStep = (by: number) => {
     const index = exhibitSet.findIndex(({ meta }) => meta.kind === exhibit);
     const count = exhibitSet.length;

@@ -1,4 +1,4 @@
-import { memo, startTransition, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { HINGES, PANELS } from '../engine/folding';
 import { TABLE_VIEW } from '../engine/camera';
 import { visibleFaces, type ProjectedFace } from '../engine/projection';
@@ -78,6 +78,7 @@ const CreasePrint = memo(function CreasePrint({ sheet, id }: { sheet: Sheet; id:
 function createPrints(sheet: Sheet) {
   let printed = new Set(visibleFaces(sheet.frame.surfaces, TABLE_VIEW, undefined, 0.36).map(({ id }) => id));
   let poster = [...printed].some((id) => cellOf(id).side === 'verso');
+  let warm = false;
   let version = 0;
   let snapshot = { printed, poster };
   const listeners = new Set<() => void>();
@@ -93,13 +94,14 @@ function createPrints(sheet: Sheet) {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
+    markWarm() { warm = true; },
     reveal(faces: readonly ProjectedFace[]) {
-      if (faces.every(({ id }) => printed.has(id))) return;
+      if (faces.every(({ id }) => printed.has(id) || (warm && cellOf(id).side === 'recto'))) return;
       printed = new Set([...printed, ...faces.map(({ id }) => id)]);
       notify();
     },
     revealPoster() {
-      if (poster) return;
+      if (poster || warm) return;
       poster = true;
       notify();
     },
@@ -107,11 +109,15 @@ function createPrints(sheet: Sheet) {
 }
 
 export const paperPrints = new WeakMap<HTMLElement, ReturnType<typeof createPrints>>();
+const PosterPrint = memo(PosterSheet);
 
 export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
   const [prints] = useState(() => createPrints(sheet));
   const { printed, poster } = useSyncExternalStore(prints.subscribe, prints.get);
   const [warm, setWarm] = useState(false);
+  const { onRead } = props;
+  const readPoster = useCallback((slug: string | null) => onRead('E1', slug), [onRead]);
+  useLayoutEffect(() => { if (warm) prints.markWarm(); }, [warm, prints]);
   useEffect(() => {
     // Let the arrival paint and settle start before typesetting off-screen
     // recto faces and the single landscape poster overlay during idle time.
@@ -154,7 +160,7 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
           one single print covers the back so labels are never cut at a crease
           and the turn composites one layer instead of sixteen crops. */}
       <div className="hoja-poster-overlay" data-poster-overlay data-culled="" inert>
-        {(warm || poster) && <PosterSheet lang={props.lang} onRead={(slug) => props.onRead('E1', slug)} />}
+        {(warm || poster) && <PosterPrint lang={props.lang} onRead={readPoster} />}
         <div aria-hidden="true" className="hoja-lambert" />
       </div>
     </div>

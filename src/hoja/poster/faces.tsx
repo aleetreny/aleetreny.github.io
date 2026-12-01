@@ -175,10 +175,9 @@ function PosterFace({ id, lang, onRead }: FaceProps) {
   </section>;
 }
 
-/** The poster on one page, for the phone. */
+/** The unbroken print on the back of the open sheet. */
 export function PosterSheet({ lang, onRead }: { lang: Lang; onRead: Read }) {
-  const [, setReady] = useState(false);
-  useEffect(() => { void preparePosterPlate().then(() => setReady(true), () => undefined); }, []);
+  useEffect(() => { void preparePosterPlate().catch(() => undefined); }, []);
   return <div className="hp-sheet" style={{ width: mm(POSTER.w), height: mm(POSTER.h) }}>
     <PosterArtwork lang={lang} onRead={onRead} />
   </div>;
