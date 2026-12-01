@@ -568,7 +568,7 @@
 
 /* B1 · How to read this sheet. No section intro above it, so the body rises
    to sit under the title. */
-[data-recto="B1"] { --hf-body-top: calc(16 * var(--hf-b)); }
+[data-recto="B1"] { --hf-body-top: calc(12 * var(--hf-b)); }
 .hf-guide { display: flex; flex-direction: column; gap: calc(1.5 * var(--hf-b)); }
 .hf-guide-intro { display: grid; gap: calc(var(--hf-b) / 2); }
 .hf-guide-lede { max-width: calc(11 * var(--hf-col)); font: 500 var(--hf-pt-140) / calc(1.5 * var(--hf-b)) var(--font-text); }

@@ -326,8 +326,8 @@
             "en": "04 — Projects"
           },
           "title": {
-            "es": "Proyectos de código",
-            "en": "Code projects"
+            "es": "Productos y código",
+            "en": "Products and code"
           },
           "intro": {
             "es": "Todo está en github totalmente reproducible",
@@ -439,8 +439,8 @@
             "en": "07 — Volunteering"
           },
           "title": {
-            "es": "Voluntariados",
-            "en": "Volunteering"
+            "es": "Acciones para la comunidad",
+            "en": "Community action"
           },
           "subtitle": {
             "es": "Cuando se puede, ayudamos.",
@@ -790,8 +790,8 @@
           "layout": "list",
           "maxItems": 6,
           "title": {
-            "es": "Trabajos de investigación",
-            "en": "Research work"
+            "es": "Exploraciones de preguntas académicas",
+            "en": "Exploring academic questions"
           },
           "subtitle": {
             "es": "Dos TFG, un TFM y tres papers.",

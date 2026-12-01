@@ -140,8 +140,8 @@
       "es": "Todo está en github totalmente reproducible"
      },
      "title": {
-      "en": "Code projects",
-      "es": "Proyectos de código"
+      "en": "Products and code",
+      "es": "Productos y código"
      },
      "kicker": {
       "en": "04 — Projects",
@@ -252,8 +252,8 @@
      "type": "drawer",
      "group": "vol",
      "title": {
-      "en": "Volunteering",
-      "es": "Voluntariados"
+      "en": "Community action",
+      "es": "Acciones para la comunidad"
      },
      "kicker": {
       "en": "07 — Volunteering",
@@ -605,8 +605,8 @@
      "type": "drawer",
      "group": "research",
      "title": {
-      "en": "Research work",
-      "es": "Trabajos de investigación"
+      "en": "Exploring academic questions",
+      "es": "Exploraciones de preguntas académicas"
      },
      "kicker": "11",
      "layout": "list",

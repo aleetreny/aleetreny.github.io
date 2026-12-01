@@ -24,7 +24,7 @@ export const ADDED_CARDS = [
     id: 'research', type: 'drawer', presentation: 'research', group: RESEARCH_GROUP.id,
     kicker: '11',
     x: 1080, y: 2190, w: 470, rot: -1.2, tone: 'paperCream', layout: 'list', maxItems: 6,
-    title: { es: 'Trabajos de investigación', en: 'Research work' },
+    title: { es: 'Exploraciones de preguntas académicas', en: 'Exploring academic questions' },
     subtitle: {
       es: 'Dos TFG, un TFM y tres papers.',
       en: 'Two undergraduate theses, a master’s thesis and three papers.',
