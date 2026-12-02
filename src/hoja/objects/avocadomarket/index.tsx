@@ -29,7 +29,7 @@ import {
 
 // Chart rectangle tucked safely inside the creamy avocado flesh
 const CHART = { x: 21, y: 29.5, w: 52, h: 42.5 };
-const PIT = { cx: 47, cy: 102.5, rx: 16.5, ry: 15.2 };
+const PIT = { cx: 47, cy: 102.2, rx: 14.6, ry: 13.8 };
 
 // Organic Hass avocado silhouette paths (centred at x = 47 mm, transparent outside)
 const SKIN_OUTER =
@@ -513,30 +513,30 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
         {/* ---- Flanking live economic telemetry around the pit ---- */}
         <g fontFamily={FONT.code}>
           {/* Left side of pit: Checkout price & Farm-gate price */}
-          <text x={11.5} y={94.5} fontSize={pt(5.5)} fill={inkMuted}>
+          <text x={14.5} y={91.5} fontSize={pt(5.2)} fill={inkMuted}>
             {label('PVP', 'RETAIL')}
           </text>
-          <text x={11.5} y={100.2} fontSize={pt(7.8)} fontWeight={600} fill={inkMain}>
+          <text x={14.5} y={96.8} fontSize={pt(7.2)} fontWeight={600} fill={inkMain}>
             {eq.pConsumer.toFixed(2)}€
           </text>
-          <text x={11.5} y={107.2} fontSize={pt(5.5)} fill={inkMuted}>
+          <text x={14.5} y={103.2} fontSize={pt(5.2)} fill={inkMuted}>
             {label('CAMPO', 'FARM')}
           </text>
-          <text x={11.5} y={112.9} fontSize={pt(7.8)} fontWeight={600} fill={isUv ? TINT.blueSoft : INK.blue}>
+          <text x={14.5} y={108.5} fontSize={pt(7.2)} fontWeight={600} fill={isUv ? TINT.blueSoft : INK.blue}>
             {eq.pFarmer.toFixed(2)}€
           </text>
 
           {/* Right side of pit: Quantity & Deadweight loss */}
-          <text x={W - 11.5} y={94.5} textAnchor="end" fontSize={pt(5.5)} fill={inkMuted}>
+          <text x={W - 14.5} y={91.5} textAnchor="end" fontSize={pt(5.2)} fill={inkMuted}>
             {label('VENTA', 'VOL.')}
           </text>
-          <text x={W - 11.5} y={100.2} textAnchor="end" fontSize={pt(7.8)} fontWeight={600} fill={inkMain}>
+          <text x={W - 14.5} y={96.8} textAnchor="end" fontSize={pt(7.2)} fontWeight={600} fill={inkMain}>
             {eq.qStar.toFixed(0)}{'\u2009'}t
           </text>
-          <text x={W - 11.5} y={107.2} textAnchor="end" fontSize={pt(5.5)} fill={inkMuted}>
+          <text x={W - 14.5} y={103.2} textAnchor="end" fontSize={pt(5.2)} fill={inkMuted}>
             {label('PÉRDIDA', 'DWL')}
           </text>
-          <text x={W - 11.5} y={112.9} textAnchor="end" fontSize={pt(7.8)} fontWeight={600} fill={eq.deadweightLoss > 2 ? inkMain : isUv ? TINT.blueSoft : INK.blue}>
+          <text x={W - 14.5} y={108.5} textAnchor="end" fontSize={pt(7.2)} fontWeight={600} fill={eq.deadweightLoss > 2 ? inkMain : isUv ? TINT.blueSoft : INK.blue}>
             {eq.deadweightLoss.toFixed(1)}{'\u2009'}k€
           </text>
         </g>
