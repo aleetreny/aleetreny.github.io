@@ -271,8 +271,7 @@ export function upperCraterGeometry(fraction: number): {
 }
 
 /** Surface Y of upper draining sand at horizontal offset `absX` from centre. */
-export function upperSurfaceY(absX: number, rimY: number, craterTan: number): number {
-  const rimR = innerRadiusAt(rimY);
+export function upperSurfaceY(absX: number, rimY: number, craterTan: number, rimR = innerRadiusAt(rimY)): number {
   const dxFromWall = Math.max(0, rimR - absX);
   return Math.min(NECK_Y, rimY + dxFromWall * craterTan);
 }

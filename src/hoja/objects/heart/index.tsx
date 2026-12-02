@@ -31,6 +31,7 @@ import {
   type Pt,
 } from './model';
 import { useAwake } from '../kit/useAwake';
+import { useLazyRef } from '../kit/useLazyRef';
 
 // Anatomical cutaway outer silhouette (in mm, 0..100 × 0..96)
 const OUTER_SILHOUETTE =
@@ -141,7 +142,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
   const nervesRef = useRef(showNerves);
   const phaseRef = useRef(0.34);
   const pulseBoostRef = useRef(0);
-  const corpusclesRef = useRef<Corpuscle[]>(createCorpuscles());
+  const corpusclesRef = useLazyRef(createCorpuscles);
   const ecgRingRef = useRef<Float32Array>(new Float32Array(120));
   const ecgHeadRef = useRef(0);
   const ecgAccumRef = useRef(0);
@@ -472,7 +473,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
     }
 
     canvasPainted(canvas);
-  }, [pxPerMm]);
+  }, [pxPerMm, corpusclesRef]);
 
   useEffect(() => {
     draw();
@@ -514,7 +515,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [awake, draw, reducedMotion]);
+  }, [awake, draw, reducedMotion, corpusclesRef]);
 
   const triggerManualBeat = useCallback(() => {
     if (!active) return;

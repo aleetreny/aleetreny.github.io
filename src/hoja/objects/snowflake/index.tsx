@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { canvasPainted } from '../kit/canvasPaint';
+import { useLazyRef } from '../kit/useLazyRef';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
@@ -53,7 +54,7 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const readoutRef = useRef<HTMLOutputElement | null>(null);
-  const latticeRef = useRef(makeInitialCrystal());
+  const latticeRef = useLazyRef(makeInitialCrystal);
 
   const [tempC, setTempC] = useState(NAKAYA_PRESETS.dendrite.tempC);
   const [beta, setBeta] = useState(NAKAYA_PRESETS.dendrite.beta);
@@ -75,7 +76,7 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
     const radiusMm = (lat.maxReach * 0.052).toFixed(2);
     const text = `${t.toFixed(0)}°C · ${rh}% · r ${radiusMm}\u2009mm`;
     if (readoutRef.current.textContent !== text) readoutRef.current.textContent = text;
-  }, []);
+  }, [latticeRef]);
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -266,7 +267,7 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
     ctx.restore();
     ctx.restore();
     canvasPainted(canvas);
-  }, [growing, isUv, pxPerMm]);
+  }, [growing, isUv, pxPerMm, latticeRef]);
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
@@ -305,7 +306,7 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
     };
     rafRef.current = requestAnimationFrame(tick);
     return stopLoop;
-  }, [active, draw, growing, reducedMotion, stopLoop, syncReadout]);
+  }, [active, draw, growing, reducedMotion, stopLoop, syncReadout, latticeRef]);
 
   const reseed = useCallback((nextTemp = paramsRef.current.tempC, nextBeta = paramsRef.current.beta) => {
     const lat = createSnowLattice({ tempC: nextTemp, beta: nextBeta }, HEX_RADIUS);
@@ -322,7 +323,7 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
     syncReadout();
     draw();
     setGrowing(true);
-  }, [draw, reducedMotion, syncReadout]);
+  }, [draw, reducedMotion, syncReadout, latticeRef]);
 
   const pickPreset = (nextRegime: NakayaRegime) => {
     const p = NAKAYA_PRESETS[nextRegime];

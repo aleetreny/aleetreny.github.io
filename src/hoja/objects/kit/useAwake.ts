@@ -11,8 +11,41 @@ import { useEffect, useState } from 'react';
 
 export const AWAKE_MS = 15_000;
 
-function figureOf(kind: string, target: EventTarget | null) {
-  return target instanceof Element ? target.closest(`[data-object="${kind}"]`) : null;
+type Contact = { wake: () => void; hover: (inside: boolean) => void };
+const contacts = new Map<string, Set<Contact>>();
+const captureEvents = ['pointerdown', 'pointermove', 'keydown', 'focusin'] as const;
+let hoveredKind: string | null = null;
+
+function onContact(event: Event) {
+  const target = event.target;
+  const kind = target instanceof Element && target.closest<HTMLElement>('[data-object]')?.dataset.object;
+  if (kind) contacts.get(kind)?.forEach(({ wake }) => wake());
+}
+
+function onHover(event: Event) {
+  const kind = (event as CustomEvent<string | null>).detail;
+  if (hoveredKind && hoveredKind !== kind) contacts.get(hoveredKind)?.forEach(({ hover }) => hover(false));
+  hoveredKind = kind;
+  if (kind) contacts.get(kind)?.forEach(({ hover }) => hover(true));
+}
+
+function subscribe(kind: string, contact: Contact) {
+  if (!contacts.size) {
+    window.addEventListener('hoja-object-hover', onHover);
+    for (const type of captureEvents) window.addEventListener(type, onContact, { capture: true, passive: true });
+  }
+  const listeners = contacts.get(kind) ?? new Set<Contact>();
+  listeners.add(contact);
+  contacts.set(kind, listeners);
+  if (hoveredKind === kind) contact.hover(true);
+  return () => {
+    listeners.delete(contact);
+    if (!listeners.size) contacts.delete(kind);
+    if (contacts.size) return;
+    window.removeEventListener('hoja-object-hover', onHover);
+    for (const type of captureEvents) window.removeEventListener(type, onContact, true);
+    hoveredKind = null;
+  };
 }
 
 export function useAwake(kind: string, active: boolean, ms = AWAKE_MS) {
@@ -21,39 +54,36 @@ export function useAwake(kind: string, active: boolean, ms = AWAKE_MS) {
   useEffect(() => {
     if (!active) return;
     let hovered = false;
-    let timer = 0;
+    let timer: number | undefined;
+    let deadline = 0;
+    let running = false;
     const exhibited = () => Boolean(document.querySelector(`[data-object="${kind}"]`)?.closest('[data-exhibited]'));
-    const schedule = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (hovered || exhibited()) schedule();
-        else setAwake(false);
-      }, ms);
+    const expire = () => {
+      const now = performance.now();
+      if (hovered || exhibited()) deadline = now + ms;
+      if (deadline > now) timer = window.setTimeout(expire, deadline - now);
+      else {
+        timer = undefined;
+        running = false;
+        setAwake(false);
+      }
     };
     const wake = () => {
-      setAwake(true);
-      schedule();
-    };
-    const onHover = (event: Event) => {
-      hovered = (event as CustomEvent<string | null>).detail === kind;
-      if (hovered) wake();
-    };
-    const onContact = (event: Event) => {
-      if (figureOf(kind, event.target)) wake();
+      deadline = performance.now() + ms;
+      if (!running) {
+        running = true;
+        setAwake(true);
+      }
+      timer ??= window.setTimeout(expire, ms);
     };
     wake();
-    window.addEventListener('hoja-object-hover', onHover);
-    window.addEventListener('pointerdown', onContact, true);
-    window.addEventListener('pointermove', onContact, true);
-    window.addEventListener('keydown', onContact, true);
-    window.addEventListener('focusin', onContact, true);
+    const unsubscribe = subscribe(kind, { wake, hover: (inside) => {
+      hovered = inside;
+      if (inside) wake();
+    } });
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('hoja-object-hover', onHover);
-      window.removeEventListener('pointerdown', onContact, true);
-      window.removeEventListener('pointermove', onContact, true);
-      window.removeEventListener('keydown', onContact, true);
-      window.removeEventListener('focusin', onContact, true);
+      unsubscribe();
     };
   }, [active, kind, ms]);
 

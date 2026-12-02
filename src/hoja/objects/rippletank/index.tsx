@@ -27,6 +27,7 @@ import {
   type TankMode,
 } from './model';
 import { useAwake } from '../kit/useAwake';
+import { useLazyRef } from '../kit/useLazyRef';
 
 const W = meta.size.w; // 118 mm
 const H = meta.size.h; // 98 mm
@@ -95,7 +96,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
   const [freq, setFreq] = useState(0.34);
   const [running, setRunning] = useState(true);
 
-  const gridRef = useRef(makeWarmedGrid('two', 0.34));
+  const gridRef = useLazyRef(() => makeWarmedGrid('two', 0.34));
   const modeRef = useRef<TankMode>('two');
   const freqRef = useRef(0.34);
   const uvRef = useRef(isUv);
@@ -235,7 +236,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
     }
 
     canvasPainted(canvas);
-  }, []);
+  }, [gridRef]);
 
   useEffect(() => {
     draw();
@@ -258,7 +259,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [awake, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running, gridRef]);
 
   const switchMode = (next: TankMode) => {
     setMode(next);

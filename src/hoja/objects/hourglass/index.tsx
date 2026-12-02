@@ -34,6 +34,8 @@ type StippleGrain = {
   x: number;
   y: number;
   r: number;
+  absX: number;
+  relativeX: number;
   /** 0..1 tone threshold used to modulate grain density under top-left light. */
   tone: number;
   ink: 'navy' | 'blue' | 'soft';
@@ -52,14 +54,17 @@ function buildStippleField(): StippleGrain[] {
     for (let dx = -maxR; dx <= maxR; dx += stepX) {
       const gx = HG_CX + dx + (rand() - 0.5) * stepX * 0.85;
       const gy = y + (rand() - 0.5) * stepY * 0.85;
-      const rHere = innerRadiusAt(gy) - 0.35;
-      if (Math.abs(gx - HG_CX) > rHere) continue;
+      const radius = innerRadiusAt(gy);
+      const absX = Math.abs(gx - HG_CX);
+      if (absX > radius - 0.35) continue;
       const p = rand();
       const ink: StippleGrain['ink'] = p < 0.44 ? 'navy' : p < 0.86 ? 'blue' : 'soft';
       grains.push({
         x: gx,
         y: gy,
         r: 0.22 + rand() * 0.17,
+        absX,
+        relativeX: (gx - HG_CX) / Math.max(1, radius),
         tone: rand(),
         ink,
       });
@@ -141,6 +146,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
       const fBot = Math.max(0, Math.min(1, 1 - fTop));
       const crater = upperCraterGeometry(fTop);
+      const rimR = innerRadiusAt(crater.rimY);
       const apexY = lowerHeapApexY(fBot);
 
       // 1. Subtle sand-mass under-tint so contour edges read crisply at small zoom
@@ -148,12 +154,11 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         ctx.save();
         ctx.beginPath();
         const steps = 28;
-        const rimR = innerRadiusAt(crater.rimY);
         ctx.moveTo(HG_CX - rimR, crater.rimY);
         // Upper crater V-surface from left wall to centre to right wall
         for (let i = 0; i <= 16; i += 1) {
           const x = HG_CX - rimR + (2 * rimR * i) / 16;
-          const sy = upperSurfaceY(Math.abs(x - HG_CX), crater.rimY, crater.craterTan);
+          const sy = upperSurfaceY(Math.abs(x - HG_CX), crater.rimY, crater.craterTan, rimR);
           ctx.lineTo(x, sy);
         }
         // Right glass wall down to neck
@@ -194,29 +199,28 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
       // 2. Fine granular stippling inside upper crater body and lower 34° heap
       const flowShift = fTop > 0.002 ? (timeSec * (rev ? -1.4 : 1.4)) % 1 : 0;
+      let lastInk: string | undefined;
 
       for (let i = 0; i < STIPPLE_GRAINS.length; i += 1) {
         const g = STIPPLE_GRAINS[i];
-        const absX = Math.abs(g.x - HG_CX);
+        const { absX, relativeX } = g;
         let inside = false;
         let shadeBoost = 0;
 
         if (g.y < NECK_Y && fTop > 0.002) {
-          const sy = upperSurfaceY(absX, crater.rimY, crater.craterTan);
+          const sy = upperSurfaceY(absX, crater.rimY, crater.craterTan, rimR);
           if (g.y >= sy) {
             inside = true;
             // Right side & near crater bottom are shaded from top-left light
-            const relX = (g.x - HG_CX) / Math.max(1, innerRadiusAt(g.y));
             const nearSurface = g.y - sy < 2.2 ? 0.14 : 0;
-            shadeBoost = relX * 0.24 + nearSurface;
+            shadeBoost = relativeX * 0.24 + nearSurface;
           }
         } else if (g.y > NECK_Y && fBot > 0.002) {
           const sy = lowerSurfaceY(absX, apexY);
           if (g.y >= sy) {
             inside = true;
-            const relX = (g.x - HG_CX) / Math.max(1, innerRadiusAt(g.y));
             // Right slope of 34° cone faces away from top-left LIGHT → denser navy stipple
-            shadeBoost = relX * 0.28 + (g.y - apexY) * 0.003;
+            shadeBoost = relativeX * 0.28 + (g.y - apexY) * 0.003;
           }
         }
 
@@ -225,7 +229,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         const threshold = 0.78 + shadeBoost;
         if (g.tone > threshold) continue;
 
-        ctx.fillStyle =
+        const ink =
           g.ink === 'navy'
             ? INK.navy
             : g.ink === 'blue'
@@ -233,6 +237,10 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
                 ? INK.navy
                 : INK.blue
               : TINT.blueSoft;
+        if (ink !== lastInk) {
+          ctx.fillStyle = ink;
+          lastInk = ink;
+        }
 
         // Subtle downward creep on upper centre grains while flowing
         const creepY =
@@ -250,11 +258,10 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       ctx.strokeStyle = INK.navy;
       ctx.globalAlpha = 0.42;
       if (fTop > 0.004) {
-        const rimR = innerRadiusAt(crater.rimY);
         ctx.beginPath();
         for (let i = 0; i <= 18; i += 1) {
           const x = HG_CX - rimR + (2 * rimR * i) / 18;
-          const sy = upperSurfaceY(Math.abs(x - HG_CX), crater.rimY, crater.craterTan);
+          const sy = upperSurfaceY(Math.abs(x - HG_CX), crater.rimY, crater.craterTan, rimR);
           if (i === 0) ctx.moveTo(x, sy);
           else ctx.lineTo(x, sy);
         }
@@ -263,7 +270,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         // Stipple a crisp rim of individual grains along the funnel slope
         for (let i = 1; i < 24; i += 1) {
           const x = HG_CX - rimR + (2 * rimR * i) / 24;
-          const sy = upperSurfaceY(Math.abs(x - HG_CX), crater.rimY, crater.craterTan);
+          const sy = upperSurfaceY(Math.abs(x - HG_CX), crater.rimY, crater.craterTan, rimR);
           ctx.fillStyle = i % 2 === 0 ? INK.navy : INK.blue;
           ctx.beginPath();
           ctx.arc(x, sy + 0.28, 0.25, 0, Math.PI * 2);
