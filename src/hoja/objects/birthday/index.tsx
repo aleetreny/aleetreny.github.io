@@ -32,7 +32,7 @@ const R_MONTH_IN = 48.8;
 const R_DOT = 43.2;
 const R_CORE = 37.5;
 
-const CURVE_BOX = { x: 32.5, y: 50.5, w: 51, h: 20 };
+const CURVE_BOX = { x: 33.5, y: 47.8, w: 49, h: 18.5 };
 
 function dayAngle(day: number): number {
   return (day / DAYS) * Math.PI * 2 - Math.PI / 2;
@@ -258,11 +258,11 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
         {/* ---- Inner Instrument Dial (r <= 37.5 mm) ---- */}
         <text
           x={CX}
-          y={29.4}
+          y={28.4}
           textAnchor="middle"
           fontFamily={FONT.display}
           fontWeight={700}
-          fontSize={pt(8.5)}
+          fontSize={pt(8.2)}
           letterSpacing="0.06em"
           fill={fg}
         >
@@ -272,21 +272,21 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
         {/* Big live exact probability & pair-count insight */}
         <text
           x={CX}
-          y={39.4}
+          y={38.0}
           textAnchor="middle"
           fontFamily={FONT.display}
           fontWeight={700}
-          fontSize={pt(16)}
+          fontSize={pt(15.5)}
           fill={isUv ? PAPER : INK.blue}
         >
           {`${(theory * 100).toFixed(1)}%`}
         </text>
         <text
           x={CX}
-          y={45.0}
+          y={43.6}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(6.0)}
+          fontSize={pt(5.8)}
           fill={fg}
         >
           {`N = ${n} · ${pairs} ${label('pares', 'pairs')}`}
@@ -345,12 +345,12 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
         </g>
 
         {/* Live room outcome & Monte Carlo summary */}
-        <text x={CX} y={75.8} textAnchor="middle" fontFamily={FONT.code} fontWeight={600} fontSize={pt(5.8)} fill={primaryMatch ? (isUv ? PAPER : INK.blue) : muted}>
+        <text x={CX} y={71.4} textAnchor="middle" fontFamily={FONT.code} fontWeight={600} fontSize={pt(5.6)} fill={primaryMatch ? (isUv ? PAPER : INK.blue) : muted}>
           {primaryMatch
             ? `${label('COINCIDEN', 'MATCH')}: ${formatDay(primaryMatch.day, lang)}${room.collisions.length > 1 ? ` (+${room.collisions.length - 1})` : ''}`
             : label('SIN COINCIDENCIA ESTA VEZ', 'NO MATCH THIS DRAW')}
         </text>
-        <text x={CX} y={80.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.2)} fill={muted}>
+        <text x={CX} y={75.8} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.0)} fill={muted}>
           {empRate !== null
             ? `${label('EMPÍRICO', 'EMPIRICAL')}: ${sim.hits}/${sim.trials} (${(empRate * 100).toFixed(0)}%)`
             : label('PULSA ×100 PARA COMPROBARLO', 'PRESS ×100 TO TEST IT')}
@@ -363,12 +363,12 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
         onPointerDown={(e) => e.stopPropagation()}
         style={{
           position: 'absolute',
-          left: 29 * MM,
-          right: 29 * MM,
-          top: 82.6 * MM,
+          left: 33 * MM,
+          right: 33 * MM,
+          top: 78.2 * MM,
           display: 'grid',
-          gridTemplateColumns: '0.7fr 0.7fr 0.8fr 1.3fr 1.0fr',
-          gap: 1.0 * MM,
+          gridTemplateColumns: '0.68fr 0.68fr 0.78fr 1.25fr 0.96fr',
+          gap: 0.9 * MM,
         }}
       >
         <button
