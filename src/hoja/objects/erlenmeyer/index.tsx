@@ -159,9 +159,15 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
     ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
     ctx.fill();
 
-    // Subtle right-side shading from top-left LIGHT (pure navy multiply glaze)
-    ctx.fillStyle = isUv ? 'rgba(23, 41, 89, 0.22)' : 'rgba(23, 41, 89, 0.11)';
-    ctx.fillRect(FLASK_CX + 6, surfY - 5, 36, FLASK_BOT_Y - surfY + 8);
+    // Conical right-wall shading from top-left LIGHT (parallels the glass wall cleanly)
+    ctx.beginPath();
+    ctx.moveTo(FLASK_CX + flaskInnerHalfWidth(surfY) * 0.42, surfY - 4);
+    ctx.lineTo(78, surfY - 4);
+    ctx.lineTo(78, FLASK_BOT_Y + 2);
+    ctx.lineTo(FLASK_CX + flaskInnerHalfWidth(FLASK_BOT_Y - 3) * 0.48, FLASK_BOT_Y + 2);
+    ctx.closePath();
+    ctx.fillStyle = isUv ? 'rgba(23, 41, 89, 0.22)' : 'rgba(23, 41, 89, 0.1)';
+    ctx.fill();
 
     // Swirling indicator convection plumes (blue locally where NaOH hits acid!)
     for (let i = 0; i < s.plumes.length; i += 1) {
