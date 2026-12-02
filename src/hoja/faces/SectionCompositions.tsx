@@ -124,6 +124,59 @@ function Work({ entries, photo, onRead }: CompositionProps) {
   </>;
 }
 
+/** The employer is what follows « en » / « at » in a job title. */
+const employerOf = (title: string) => title.split(/\s(?:en|at)\s/).pop()!.trim();
+
+/** Work, option B: one month axis across the page, a lane per employer with
+ *  a bar as long as the job, then the jobs themselves as a two-by-two ledger.
+ *  The axis shows at a glance what ran in parallel and where the gap was. */
+function WorkLanes({ entries, photo, onRead, lang }: CompositionProps & { lang: Lang }) {
+  const jobs = entries.flatMap((entry) => {
+    const span = spanOf(entry);
+    return span ? [{ entry, ...span, employer: employerOf(entry.title) }] : [];
+  }).sort((a, b) => b.end - a.end);
+  const end = Math.max(...jobs.map((job) => job.end));
+  const start = Math.min(...jobs.map((job) => job.start));
+  const x = (month: number) => `${((month - start) / (end - start)) * 100}%`;
+  const ticks = Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  const years = ticks.filter((month) => month % 12 === 0);
+  // Months worked: the union of the spans, not their sum.
+  const worked = ticks.slice(0, -1).filter((month) => jobs.some((job) => month >= job.start && month < job.end)).length;
+  const es = lang === 'es';
+  return <>
+    <figure className="hf-lanes">
+      <figcaption className="hf-lanes-total">
+        <strong>{worked}</strong> {es ? 'meses trabajados' : 'months worked'}
+        <span>· {jobs.length} {es ? 'empresas' : 'companies'}</span>
+      </figcaption>
+      <div className="hf-lanes-plot">
+        <div className="hf-lanes-axis" aria-hidden="true">
+          {ticks.map((month) => <i key={month} style={{ left: x(month) }} data-year={month % 12 === 0 ? '' : undefined} />)}
+          {years.map((month) => <code key={month} style={{ left: x(month) }}>{month / 12}</code>)}
+        </div>
+        <ol>
+          {jobs.map((job) => <li key={job.entry.slug}>
+            <span className="hf-lanes-name">{job.employer}</span>
+            <span className="hf-lanes-track">
+              <i style={{ left: x(job.start), width: `calc(${x(job.end)} - ${x(job.start)})` }}>
+                <small>{job.end - job.start} {es ? 'm' : 'mo'}</small>
+              </i>
+            </span>
+          </li>)}
+        </ol>
+      </div>
+    </figure>
+    <ol className="hf-jobs">
+      {jobs.map(({ entry }, i) => <li key={entry.slug} data-list-line>
+        <p className="hf-jobs-key"><code>{String(i + 1).padStart(2, '0')}</code>{entry.kicker && <span>{entry.kicker}</span>}</p>
+        <Caption entry={entry} onRead={onRead} />
+        <p className="hf-entry-meta">{entry.when} · <strong>{entry.where}</strong></p>
+      </li>)}
+    </ol>
+    {photo}
+  </>;
+}
+
 const firstYear = 2020;
 const years = Array.from({ length: 8 }, (_, i) => firstYear + i);
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -260,7 +313,7 @@ export const volunteeringSpans: Record<string, ReturnType<typeof bi>> = {
 
 function Volunteering({ entries, photo, onRead, lang }: CompositionProps) {
   return <>
-    <table className="hf-ledger">
+    <table className="hf-jobs">
       <thead>
         <tr><th scope="col">{tx(bi('Lugar / año', 'Place / year'), lang)}</th>
           <th scope="col">{tx(bi('Actividad', 'Activity'), lang)}</th><th scope="col">{tx(bi('Duración', 'Duration'), lang)}</th></tr>
@@ -314,13 +367,13 @@ function Cabinet({ entries, photo, onRead }: CompositionProps) {
 }
 
 const compositions = {
-  B2: Work, C1: Studies, D1: Research, C2: Lab, D2: Projects, A3: Competitions, C3: Volunteering, D3: Mobility, B4: Cabinet,
+  B2: WorkLanes, C1: Studies, D1: Research, C2: Lab, D2: Projects, A3: Competitions, C3: Volunteering, D3: Mobility, B4: Cabinet,
 } as const;
 
 export function SectionPlate({ plate, lang, onRead }: SectionProps) {
   const [card] = cardsOnPlate(plate);
   const entries = entriesForGroup(plate.group!).map((entry) => describeEntry(entry, lang));
-  const Composition = compositions[plate.face as keyof typeof compositions];
+  const Composition = compositions[plate.face as keyof typeof compositions] as (props: CompositionProps & { lang: Lang }) => ReactNode;
   const photo = <PhotoRow face={plate.face} entries={entries} lang={lang} />;
   return <>
     <div className="hf-plate-body hf-section">

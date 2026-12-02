@@ -243,6 +243,40 @@
 .hf-ruler-label .hf-caption h3 { margin-top: calc(var(--hf-b) * .12); }
 .hf-ruler-label .hf-caption p { line-height: calc(var(--hf-b) * .88); }
 
+/* B2 · option B: one month axis, a lane per employer, then a ledger */
+.hf-face .hf-lanes { margin-top: var(--hf-b); }
+.hf-lanes-total { display: flex; align-items: baseline; gap: calc(var(--mm) * 2); font-size: var(--hf-pt-110); color: var(--tint-muted); }
+.hf-lanes-total strong { font: 700 var(--hf-pt-360) / calc(2.6 * var(--hf-b)) var(--font-display); color: var(--ink-blue); letter-spacing: -.02em; }
+.hf-lanes-total span { color: var(--tint-muted); }
+.hf-lanes-plot { position: relative; margin-top: calc(var(--hf-b) * .5); padding-bottom: calc(var(--hf-b) * 1.6); }
+.hf-lanes-plot ol { display: grid; gap: calc(var(--hf-b) * .5); }
+.hf-lanes-plot li { display: grid; grid-template-columns: calc(3 * var(--hf-col)) minmax(0, 1fr); align-items: center; min-height: calc(var(--hf-b) * 1.5); }
+.hf-lanes-name { font: 700 var(--hf-pt-140) / 1 var(--font-display); color: var(--ink-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: var(--hf-gutter); }
+.hf-lanes-track { position: relative; margin-right: calc(1.5 * var(--hf-col)); height: calc(var(--mm) * 6); border-bottom: var(--hf-hair) dashed var(--tint-field-line); }
+.hf-lanes-track i { position: absolute; top: 0; bottom: 0; background: var(--ink-blue); }
+.hf-lanes-track i::before, .hf-lanes-track i::after {
+  content: ""; position: absolute; top: calc(var(--mm) * -1); bottom: calc(var(--mm) * -1);
+  border-left: calc(2 * var(--hf-hair)) solid var(--ink-blue);
+}
+.hf-lanes-track i::before { left: 0; }
+.hf-lanes-track i::after { right: 0; }
+.hf-lanes-track small { position: absolute; left: calc(100% + var(--mm) * 2.5); top: 50%; translate: 0 -50%; white-space: nowrap; font: 500 var(--hf-pt-90) / 1 var(--font-code); color: var(--ink-blue); }
+.hf-lanes-axis { position: absolute; top: 0; bottom: 0; left: calc(3 * var(--hf-col)); right: calc(1.5 * var(--hf-col)); pointer-events: none; border-bottom: var(--hf-hair) solid var(--ink-navy); }
+.hf-lanes-axis i { position: absolute; bottom: 0; height: calc(var(--mm) * 1.6); border-left: var(--hf-hair) solid var(--tint-muted); }
+.hf-lanes-axis i[data-year] { top: 0; height: auto; border-left: var(--hf-hair) solid var(--ink-navy); }
+.hf-lanes-axis code { position: absolute; bottom: calc(var(--hf-b) * -1.15); translate: -50% 0; font-size: var(--hf-pt-90); color: var(--ink-navy); }
+.hf-jobs {
+  flex: none; align-content: start;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--hf-gutter); row-gap: var(--hf-b);
+}
+.hf-face .hf-jobs { margin-top: calc(var(--hf-b) * 1.8); }
+.hf-jobs li { display: flex; flex-direction: column; gap: calc(var(--hf-b) * .2); padding-top: calc(var(--hf-b) * .4); border-top: var(--hf-hair) solid var(--ink-navy); }
+.hf-jobs-key { display: flex; align-items: baseline; gap: calc(var(--mm) * 2.5); font-size: var(--hf-pt-90); line-height: var(--hf-b); }
+.hf-jobs-key code { color: var(--ink-blue); }
+.hf-jobs-key span { text-transform: uppercase; letter-spacing: .06em; font: 500 var(--hf-pt-75) / 1 var(--font-code); color: var(--tint-muted); }
+.hf-jobs .hf-caption h3 { font-size: var(--hf-pt-140); line-height: calc(1.15 * var(--hf-b)); }
+.hf-jobs .hf-entry-meta strong { color: var(--ink-navy); }
+
 /* C1 · Dimensioned time scale */
 [data-recto="C1"] { --hf-body-top: calc(20 * var(--hf-b)); --hf-intro-y: calc(12.5 * var(--hf-b)); }
 .hf-year-scale {
@@ -451,18 +485,18 @@
 /* Every entry on every page · The whole box is the way in: its title's hit
    area covers it, and the box turns lime under the pointer. Table rows light
    their cells too, so a tinted cell cannot keep its own ground. */
-:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li,
+:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-market article > [data-list-line]:first-child) { position: relative; }
-:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child),
 :is(.hf-parts, .hf-results, .hf-ledger) tbody tr > * { transition: background-color 140ms; }
-:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child)
   .hf-read-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child)
   .hf-read-title:is(:hover, :focus-visible) { background: none; }
-:is(.hf-cabinet li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child):has(.hf-read-title:is(:hover, :focus-visible)),
 :is(.hf-parts, .hf-results, .hf-ledger) tbody tr:has(.hf-read-title:is(:hover, :focus-visible)) > * { background: var(--ink-lime); }
 .hf-cabinet-glyph { display: flex; align-items: center; color: var(--ink-blue); margin-bottom: calc(var(--hf-b) / 2); }
