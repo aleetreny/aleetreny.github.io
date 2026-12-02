@@ -310,7 +310,7 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
           fill={isUv ? TINT.blueSoft : INK.blue}
         >
           {activeRegime
-            ? `${activeRegime.windDirLabel} ${activeRegime.windKmh}\u2009km/h · ${activeRegime.tempC}°C · ${activeRegime.rhPct}% HR`
+            ? `${activeRegime.windDirLabel} ${activeRegime.windKmh}\u2009km/h · ${activeRegime.tempC}°C · ${activeRegime.rhPct}% ${lang === 'es' ? 'HR' : 'RH'}`
             : `Δ ${deltaHpa >= 0 ? '+' : ''}${deltaHpa.toFixed(1)}\u2009hPa · ${tx(trend, lang)}`}
         </text>
       </svg>
