@@ -25,6 +25,12 @@ export type FoodPile = {
   maxAmount: number;
 };
 
+export type StoneBlob = {
+  gx: number;
+  gy: number;
+  r: number;
+};
+
 export type ColonyState = {
   nestX: number;
   nestY: number;
@@ -36,6 +42,8 @@ export type ColonyState = {
   scratch: Float32Array;
   /** Solid stone obstacle mask (0 = open, 1 = wall) */
   wall: Uint8Array;
+  /** Vector obstacle blobs for crisp high-DPR rendering (zero pixelated edges) */
+  stones: StoneBlob[];
   /** Ant arrays */
   antX: Float32Array;
   antY: Float32Array;
@@ -95,6 +103,7 @@ export function createColony(seed = 202604): ColonyState {
     homePher: new Float32Array(n),
     scratch: new Float32Array(n),
     wall: new Uint8Array(n),
+    stones: [],
     antX: new Float32Array(ANT_COUNT),
     antY: new Float32Array(ANT_COUNT),
     antAngle: new Float32Array(ANT_COUNT),
@@ -116,6 +125,7 @@ export function createColony(seed = 202604): ColonyState {
     const wx = 49 + Math.sin(t * Math.PI) * 3.5;
     const wy = 20 + t * 18;
     paintCircleWall(state.wall, wx, wy, 3.1, 1);
+    state.stones.push({ gx: wx, gy: wy, r: 3.1 });
   }
 
   for (let i = 0; i < ANT_COUNT; i += 1) {
@@ -140,6 +150,7 @@ export function addFoodAt(state: ColonyState, gx: number, gy: number) {
   if (Math.hypot(gx - state.nestX, gy - state.nestY) < 9) return;
   // Clear a tiny pocket if placed right on a wall
   paintCircleWall(state.wall, gx, gy, 3.2, 0);
+  state.stones = state.stones.filter((s) => Math.hypot(s.gx - gx, s.gy - gy) > 3.2);
   // Replenish existing nearby pile or push a new one (capped at 6 piles)
   for (const pile of state.foods) {
     if (Math.hypot(pile.gx - gx, pile.gy - gy) < 7) {
@@ -159,6 +170,11 @@ export function addWallAt(state: ColonyState, gx: number, gy: number) {
     if (Math.hypot(pile.gx - gx, pile.gy - gy) < 5.2) return;
   }
   paintCircleWall(state.wall, gx, gy, 2.8, 1);
+  // Append smooth vector stone blob (deduplicated nearby to stay bounded)
+  const nearExisting = state.stones.some((s) => Math.hypot(s.gx - gx, s.gy - gy) < 1.1);
+  if (!nearExisting && state.stones.length < 220) {
+    state.stones.push({ gx, gy, r: 2.8 });
+  }
   // Clear pheromone inside solid rock
   const x0 = Math.max(1, Math.floor(gx - 3));
   const x1 = Math.min(GRID_W - 2, Math.ceil(gx + 3));

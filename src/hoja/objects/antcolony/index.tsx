@@ -139,18 +139,8 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
     for (let i = 0; i < GRID_W * GRID_H; i += 1) {
       const p = i * 4;
       if (wall[i]) {
-        // Stone barrier tint
-        if (uv) {
-          data[p] = 32;
-          data[p + 1] = 56;
-          data[p + 2] = 122;
-          data[p + 3] = 240;
-        } else {
-          data[p] = 23;
-          data[p + 1] = 41;
-          data[p + 2] = 89;
-          data[p + 3] = 205;
-        }
+        // Walls are painted as crisp vector stones on the high-DPR canvas below
+        data[p + 3] = 0;
         continue;
       }
 
@@ -208,6 +198,36 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
 
     const toMmX = (gx: number) => ARENA.x + (gx / GRID_W) * ARENA.w;
     const toMmY = (gy: number) => ARENA.y + (gy / GRID_H) * ARENA.h;
+    const scaleX = ARENA.w / GRID_W;
+    const scaleY = ARENA.h / GRID_H;
+
+    // 1b. Crisp high-DPR vector stone barriers (zero pixelated raster edges!)
+    if (colony.stones.length > 0) {
+      // Subtle outline halo first, then solid mineral fill so overlapping pebbles merge cleanly
+      ctx.fillStyle = uv ? TINT.blueSoft : INK.navy;
+      for (let i = 0; i < colony.stones.length; i += 1) {
+        const st = colony.stones[i];
+        ctx.beginPath();
+        ctx.ellipse(toMmX(st.gx), toMmY(st.gy), (st.r + 0.35) * scaleX, (st.r + 0.35) * scaleY, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = uv ? '#1b3575' : '#263a6e';
+      for (let i = 0; i < colony.stones.length; i += 1) {
+        const st = colony.stones[i];
+        ctx.beginPath();
+        ctx.ellipse(toMmX(st.gx), toMmY(st.gy), st.r * scaleX, st.r * scaleY, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Subtle top-left highlight arcs along the mineral ridge
+      ctx.strokeStyle = uv ? 'rgba(157,180,246,0.35)' : 'rgba(238,241,249,0.28)';
+      ctx.lineWidth = 0.28;
+      for (let i = 0; i < colony.stones.length; i += 3) {
+        const st = colony.stones[i];
+        ctx.beginPath();
+        ctx.arc(toMmX(st.gx) - 0.5, toMmY(st.gy) - 0.5, st.r * 0.58 * scaleX, Math.PI * 0.9, Math.PI * 1.6);
+        ctx.stroke();
+      }
+    }
 
     // 2. Sculpted subterranean nest chambers on the left
     const nx = toMmX(colony.nestX);

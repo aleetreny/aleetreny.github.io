@@ -85,9 +85,9 @@ function drawLongBone(
   ctx.beginPath();
   ctx.moveTo(x0 + nx * baseW, y0 + ny * baseW);
   ctx.quadraticCurveTo(mx + nx * midW, my + ny * midW, x1 + nx * tipW, y1 + ny * tipW);
-  ctx.arc(x1, y1, tipW, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+  ctx.arc(x1, y1, tipW, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
   ctx.quadraticCurveTo(mx - nx * midW, my - ny * midW, x0 - nx * baseW, y0 - ny * baseW);
-  ctx.arc(x0, y0, baseW, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+  ctx.arc(x0, y0, baseW, Math.atan2(-ny, -nx), Math.atan2(ny, nx), true);
   ctx.closePath();
 
   ctx.fillStyle = fill;
@@ -168,8 +168,8 @@ export default function HandSkeleton({ lang, active, pxPerMm, reducedMotion, tab
     const tendonColor = uv ? TINT.blueSoft : INK.blue;
 
     // 1. Distal radius (left) & ulna (right) forearm bone ends framing the wrist
-    drawLongBone(ctx, 41, 132, 43.5, 108.5, 5.4, boneTint, boneStroke, 0);
-    drawLongBone(ctx, 62.5, 132, 60.5, 108.5, 3.8, boneTint, boneStroke, 0);
+    drawLongBone(ctx, 41.5, 127.5, 43.5, 108.5, 4.9, boneTint, boneStroke, 0);
+    drawLongBone(ctx, 62.0, 127.5, 60.5, 108.5, 3.6, boneTint, boneStroke, 0);
 
     // 2. Eight carpal bones
     for (let i = 0; i < CARPALS.length; i += 1) {

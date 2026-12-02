@@ -62,28 +62,29 @@ interface Corpuscle {
 
 function createCorpuscles(): Corpuscle[] {
   const list: Corpuscle[] = [];
-  for (let i = 0; i < 36; i += 1) {
+  const golden = 0.61803398875;
+  for (let i = 0; i < 34; i += 1) {
     list.push({
-      u: i / 36,
-      jitter: ((i * 37) % 11 - 5) * 0.34,
+      u: (i / 34 + (i % 3) * 0.008) % 1,
+      jitter: (((i * golden) % 1) - 0.5) * 3.1,
       side: 'right',
-      radius: 0.72 + (i % 3) * 0.14,
+      radius: 0.68 + (i % 3) * 0.12,
     });
   }
-  for (let i = 0; i < 38; i += 1) {
+  for (let i = 0; i < 36; i += 1) {
     list.push({
-      u: i / 38,
-      jitter: ((i * 53) % 11 - 5) * 0.34,
+      u: (i / 36 + (i % 3) * 0.008) % 1,
+      jitter: (((i * golden + 0.37) % 1) - 0.5) * 3.1,
       side: 'left',
-      radius: 0.74 + (i % 3) * 0.14,
+      radius: 0.7 + (i % 3) * 0.12,
     });
   }
   for (let i = 0; i < 8; i += 1) {
     list.push({
       u: i / 8,
-      jitter: ((i * 19) % 7 - 3) * 0.32,
+      jitter: (((i * golden) % 1) - 0.5) * 2.2,
       side: 'ivc',
-      radius: 0.68,
+      radius: 0.66,
     });
   }
   return list;
@@ -366,7 +367,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
     // 4. Electrical conduction system (SA → AV → Bundle of His → Purkinje)
     if (nerves) {
       const cp = snap.conductionProgress;
-      const baseCol = uv ? 'rgba(157,180,246,0.45)' : 'rgba(23,41,89,0.28)';
+      const baseCol = uv ? 'rgba(218,239,55,0.48)' : 'rgba(12,74,234,0.45)';
       const activeCol = INK.lime;
 
       const interFrac = cp < 0 ? 0 : Math.min(1, cp / 0.38);
@@ -376,11 +377,11 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
       drawTract(ctx, CONDUCTION_PATHS.leftPurkinje, purkFrac, activeCol, baseCol);
       drawTract(ctx, CONDUCTION_PATHS.rightPurkinje, purkFrac, activeCol, baseCol);
 
-      // SA node pacemaker dot (flashes at wave initiation)
+      // SA node pacemaker dot (flashes brightly at wave initiation)
       const saLit = cp >= 0 && cp < 0.28;
       ctx.beginPath();
-      ctx.arc(CONDUCTION_PATHS.saNode[0], CONDUCTION_PATHS.saNode[1], saLit ? 2.2 : 1.55, 0, Math.PI * 2);
-      ctx.fillStyle = saLit ? INK.lime : uv ? TINT.blueSoft : PAPER;
+      ctx.arc(CONDUCTION_PATHS.saNode[0], CONDUCTION_PATHS.saNode[1], saLit ? 2.4 : 1.7, 0, Math.PI * 2);
+      ctx.fillStyle = saLit || uv ? INK.lime : TINT.selectedSoft;
       ctx.fill();
       ctx.lineWidth = 0.32;
       ctx.strokeStyle = uv ? PAPER : INK.navy;
@@ -389,7 +390,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
       // AV node relay dot (flashes during physiological AV delay)
       const avLit = cp >= 0.32 && cp < 0.54;
       ctx.beginPath();
-      ctx.arc(CONDUCTION_PATHS.avNode[0], CONDUCTION_PATHS.avNode[1], avLit ? 2.1 : 1.45, 0, Math.PI * 2);
+      ctx.arc(CONDUCTION_PATHS.avNode[0], CONDUCTION_PATHS.avNode[1], avLit ? 2.25 : 1.55, 0, Math.PI * 2);
       ctx.fillStyle = avLit ? INK.lime : uv ? TINT.blueSoft : PAPER;
       ctx.fill();
       ctx.stroke();
@@ -481,21 +482,12 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
       const snap = evaluateCardiacCycle(phaseRef.current);
       const rateScale = bpmRef.current / 72;
 
-      // Advance circulating blood corpuscles through chambers & valves
+      // Advance circulating blood corpuscles smoothly (uniform pacing prevents clumping)
       const list = corpusclesRef.current;
+      const pulseSurge = 0.65 + snap.semilunarValveOpen * 0.95 + snap.atrialContract * 0.45;
       for (let i = 0; i < list.length; i += 1) {
         const c = list[i];
-        let speed: number;
-        if (c.side === 'ivc') {
-          speed = 0.24 * snap.avFlowSpeed;
-        } else if (c.u < 0.36) {
-          speed = 0.16 * snap.avFlowSpeed;
-        } else if (c.u < 0.62) {
-          speed = 0.14 * (0.4 + snap.avValveOpen * 0.7 + snap.ventricularContract * 1.1);
-        } else {
-          speed = 0.22 * snap.arterialFlowSpeed;
-        }
-        c.u = (c.u + dt * speed * rateScale) % 1;
+        c.u = (c.u + dt * 0.17 * pulseSurge * rateScale) % 1;
       }
 
       // Sample ECG ring buffer at ~48 Hz for crisp QRS peaks
@@ -614,16 +606,16 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
         />
 
         {/* Minimal engraved anatomical chamber codes (≥ 8 pt → ≥ 11.8 px at 1280×720) */}
-        <text x="27.5" y="45" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? TINT.blueSoft : TINT.muted}>
+        <text x="27.5" y="45" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? TINT.blueSoft : TINT.muted} stroke={cavityFill} strokeWidth="1.2" paintOrder="stroke">
           {lang === 'es' ? 'AD' : 'RA'}
         </text>
-        <text x="36.5" y="67.5" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? TINT.blueSoft : TINT.muted}>
+        <text x="35.5" y="69.5" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? TINT.blueSoft : TINT.muted} stroke={cavityFill} strokeWidth="1.2" paintOrder="stroke">
           {lang === 'es' ? 'VD' : 'RV'}
         </text>
-        <text x="69" y="46.5" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? PAPER : INK.blue}>
+        <text x="69" y="46.5" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? PAPER : INK.blue} stroke={cavityFill} strokeWidth="1.2" paintOrder="stroke">
           {lang === 'es' ? 'AI' : 'LA'}
         </text>
-        <text x="63.5" y="71.5" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? PAPER : INK.blue}>
+        <text x="63.5" y="71.5" textAnchor="middle" fontFamily={FONT.code} fontSize={pt(8)} fill={isUv ? PAPER : INK.blue} stroke={cavityFill} strokeWidth="1.2" paintOrder="stroke">
           {lang === 'es' ? 'VI' : 'LV'}
         </text>
 

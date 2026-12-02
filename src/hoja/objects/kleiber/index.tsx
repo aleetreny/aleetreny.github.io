@@ -335,8 +335,8 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
               d={vascularPath}
               fill="none"
               stroke={INK.lime}
-              strokeOpacity="0.26"
-              strokeWidth="0.35"
+              strokeOpacity="0.44"
+              strokeWidth="0.42"
               strokeLinecap="round"
             />
           )}
@@ -392,12 +392,15 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
                 strokeDasharray="1.6 1.2"
               />
               <text
-                x={PLOT.x + PLOT.w - 2}
-                y={sEnd.y + 4.2}
+                x={PLOT.x + PLOT.w - 3}
+                y={sEnd.y + 7.2}
                 textAnchor="end"
                 fontFamily={FONT.code}
                 fontSize={pt(7.2)}
                 fill={inkMuted}
+                stroke={isUv ? '#0a1433' : TINT.paperSoft}
+                strokeWidth="1.2"
+                paintOrder="stroke"
               >
                 M²/³
               </text>
@@ -414,11 +417,14 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
             strokeWidth="0.58"
           />
           <text
-            x={PLOT.x + 2.5}
-            y={PLOT.y + 5.2}
+            x={PLOT.x + 2.8}
+            y={PLOT.y + 7.6}
             fontFamily={FONT.code}
             fontSize={pt(7.2)}
             fill={isUv ? INK.lime : INK.blue}
+            stroke={isUv ? '#0a1433' : TINT.paperSoft}
+            strokeWidth="1.3"
+            paintOrder="stroke"
           >
             {label('P ∝ M³/⁴ · FRACTAL', 'P ∝ M³/⁴ · FRACTAL')}
           </text>

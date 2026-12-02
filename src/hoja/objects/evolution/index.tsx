@@ -40,8 +40,8 @@ const LAYOUT = cardLayout('A6', false);
 const FIG_W = LAYOUT.figure.w; // 97 mm
 const FIG_H = LAYOUT.figure.h; // 123 mm
 
-const BARK_BOX = { x: 2.5, y: 3, w: 92, h: 68 } as const;
-const CHART_BOX = { x: 2.5, y: 74, w: 92, h: 25 } as const;
+const BARK_BOX = { x: 2.5, y: 2.5, w: 92, h: 64 } as const;
+const CHART_BOX = { x: 2.5, y: 74.5, w: 92, h: 25 } as const;
 
 type Puff = { x: number; y: number; life: number };
 
@@ -526,13 +526,13 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
           }}
         />
 
-        {/* Subtle legend labels aligned cleanly above chart corners */}
+        {/* Clean dedicated legend header nestled above the chart box (zero curve overlap) */}
         <div
           style={{
             position: 'absolute',
-            left: 4 * MM,
-            right: 4 * MM,
-            top: 74.6 * MM,
+            left: 3 * MM,
+            right: 3 * MM,
+            top: 69 * MM,
             display: 'flex',
             justifyContent: 'space-between',
             fontFamily: FONT.code,
