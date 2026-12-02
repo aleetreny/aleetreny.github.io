@@ -3,31 +3,38 @@
 // It draws the same vector plate the poster uses, so it stays sharp at any
 // zoom, and keeps the discs a constant size on screen so they never merge.
 
-import { geoGraticule, geoPath } from 'd3-geo';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { feature, mesh } from 'topojson-client';
-import atlasUrl from 'world-atlas/countries-50m.json?url';
-import { makeWorldProjection } from './plateGeometry';
 import { tx, bi, type Lang } from '../i18n';
 import { boxes, placeMarks, type PlaceMark } from './landscape';
+import type { Drawing } from './worldDrawing';
+export type { Drawing } from './worldDrawing';
 
 const MIN = 1;
 const MAX = 28;
 const box = boxes.world;
 
 type View = { k: number; x: number; y: number };
-export type Drawing = { land: string; borders: string; graticule: string };
-
 /** The world drawn finely once, in poster millimetres, for any zoom. */
 let drawing: Promise<Drawing> | undefined;
 export function drawWorld() {
-  drawing ??= fetch(atlasUrl).then((response) => response.json()).then((atlas) => {
-    const path = geoPath(makeWorldProjection().precision(0.04));
-    const land = feature(atlas as never, atlas.objects.land as never);
-    const borders = mesh(atlas as never, atlas.objects.countries as never, (a, b) => a !== b);
-    const graticule = geoGraticule().step([15, 15]).extentMinor([[-180, -80], [180, 85]])();
-    return { land: path(land as never) ?? '', borders: path(borders as never) ?? '', graticule: path(graticule) ?? '' };
+  drawing ??= new Promise<Drawing>((resolve, reject) => {
+    const worker = new Worker(new URL('./worldDrawing.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<{ drawing: Drawing } | { error: string }>) => {
+      worker.terminate();
+      if ('drawing' in data) resolve(data.drawing);
+      else reject(new Error(data.error));
+    };
+    worker.onerror = (event) => {
+      worker.terminate();
+      reject(new Error(event.message));
+    };
+  }).catch(async () => {
+    const { buildWorldDrawing } = await import('./worldDrawing');
+    return buildWorldDrawing();
+  }).catch((error: unknown) => {
+    drawing = undefined;
+    throw error;
   });
   return drawing;
 }
