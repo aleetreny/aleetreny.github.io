@@ -61,8 +61,9 @@
    a sliver of lime across the page in front. */
 [data-culled] :is(.uvg, p[data-uv-ink]) { display: none !important; }
 
-/* Each mark is sprayed in turn, quickly, as the tube warms up. */
-[data-light="uv"] .uvg [data-uvg-box] { animation: uvg-spray 380ms calc(120ms + var(--i, 0) * 45ms) ease-out both; }
+/* Each mark is sprayed in turn as the tube warms up. For marks whose resting
+   opacity is 1, release the animation at its end along with its paint layer. */
+[data-light="uv"] .uvg [data-uvg-box] { animation: uvg-spray 380ms calc(120ms + var(--i, 0) * 45ms) ease-out backwards; }
 
 .uvg-under, .uvg-ink {
   fill: none;
@@ -222,7 +223,7 @@
     linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l);
   background-repeat: no-repeat;
   filter: drop-shadow(0 0 calc(var(--mm) * .8) rgb(218 239 55 / .7));
-  animation: uvg-spray 500ms 100ms ease-out both;
+  animation: uvg-spray 500ms 100ms ease-out backwards;
 }
 /* The ones under repair: tape across and the crew's sign pinned over it. */
 [data-light="uv"] .uvg-tape {
@@ -258,7 +259,7 @@
   letter-spacing: .12em;
   color: var(--ink-lime);
   rotate: -3deg;
-  animation: uvg-spray 500ms 520ms ease-out both;
+  animation: uvg-spray 500ms 520ms ease-out backwards;
 }
 [data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) :is(.uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works),
 [data-light="uv"][data-immersive] :is(.uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works) { display: none; }

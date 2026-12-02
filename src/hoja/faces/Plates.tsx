@@ -10,7 +10,7 @@ import { INK, PAPER as SHEET_PAPER, SHEET, TINT } from '../tokens';
 import { ReadTitle } from './Furniture';
 import type { FaceProps } from './types';
 
-type PlateProps = FaceProps & { plate: Plate };
+type PlateProps = Omit<FaceProps, 'light'> & { plate: Plate };
 
 export function ownerIdentity(card: Card, lang: Lang) {
   return card.tags?.map((tag) => tx(tag && typeof tag === 'object' && 'label' in tag ? tag.label : tag, lang)).join(' · ') ?? '';

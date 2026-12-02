@@ -690,9 +690,14 @@ export class Scene {
     const light = this.table.light;
     const motion = !plate.enabled && moving && this.timeScale > 0;
     const previous = desk.previous;
-    if (pose !== previous?.frame || cameraKey !== previous.camera || light !== previous.light || motion !== previous.motion || this.debug !== previous.debug) {
+    const projectionChanged = !previous || pose !== previous.frame || cameraKey !== previous.camera || motion !== previous.motion;
+    if (projectionChanged || this.debug !== previous.debug || (this.debug && light !== previous.light)) {
       desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace(), !this.turnover);
       desk.previous = { frame: pose, camera: cameraKey, light, motion, debug: this.debug };
+    } else if (light !== previous.light) {
+      // Ink and lamplight change without moving the sheet or its instruments.
+      desk.paper.drawShade(pose, projection, viewport, light, !this.turnover);
+      previous.light = light;
     }
 
     // Nothing is drawn in the middle of the object fade. Resume framing
@@ -700,7 +705,7 @@ export class Scene {
     const betweenObjectViews = turnover && this.turnover && turnover.elapsed >= COMPANION_FADE_OUT && turnover.elapsed < TABLE_WARM_AT;
     if (betweenObjectViews) {
       this.objectFramePending = true;
-    } else if (desk.previous !== previous || floating || this.objectFramePending) {
+    } else if (projectionChanged || floating || this.objectFramePending) {
       this.objectFramePending = false;
       this.placeObjects(projection, moving || plate.enabled);
     } else if (moved?.size) {

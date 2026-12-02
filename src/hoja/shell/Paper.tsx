@@ -47,11 +47,12 @@ export function artOn(id: FaceId, art: ArtProps): ArtProps {
 export function FaceArtwork({ id, lang, state, reading, selected, onRead, onGo, light }: ArtProps & { id: FaceId }) {
   const { Component } = FACES[id];
   const focused = id === selected;
+  const read = useCallback((slug: string | null) => onRead(id, slug), [id, onRead]);
   return (
     <div className="hoja-artwork" data-paper-side={cellOf(id).side}
       data-face-state={focused ? state : 'rest'} data-entry-slug={focused ? reading ?? undefined : undefined}>
       <Component id={id} lang={lang} state={focused ? state : 'rest'} reading={focused ? reading : null}
-        onRead={(slug) => onRead(id, slug)} onGo={onGo} light={light} />
+        onRead={read} onGo={onGo} light={light} />
     </div>
   );
 }

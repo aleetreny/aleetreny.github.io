@@ -7,7 +7,7 @@ import { ReadTitle } from './Furniture';
 import type { FaceProps } from './types';
 
 type Entry = ReturnType<typeof describeEntry>;
-type SectionProps = FaceProps & { plate: Plate };
+type SectionProps = Omit<FaceProps, 'light'> & { plate: Plate };
 type CompositionProps = Pick<FaceProps, 'lang' | 'onRead'> & { entries: Entry[]; photo: ReactNode };
 
 function Caption({ entry, onRead }: { entry: Entry; onRead: FaceProps['onRead'] }) {

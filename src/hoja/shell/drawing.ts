@@ -211,11 +211,16 @@ export class DesktopDrawing {
     this.softShadow.setTransform(SOFT_SHADOW_SCALE, 0, 0, SOFT_SHADOW_SCALE, 0, 0);
   }
 
-  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId, liftedShadows = true) {
-    const flatHinges = frame.hinges.every(({ angle }) => Math.abs(angle) < 0.09);
+  drawShade(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, liftedShadows: boolean,
+    flatHinges = frame.hinges.every(({ angle }) => Math.abs(angle) < 0.09)) {
     this.desk.clearRect(0, 0, viewport.w, viewport.h);
     paintDesk(this.desk, this.softShadow, frame, camera, viewport, light, flatHinges, liftedShadows);
     canvasPainted(this.desk.canvas);
+  }
+
+  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId, liftedShadows = true) {
+    const flatHinges = frame.hinges.every(({ angle }) => Math.abs(angle) < 0.09);
+    this.drawShade(frame, camera, viewport, light, liftedShadows, flatHinges);
     // An exposed fraction of a CSS pixel is caliper, painted on the desk
     // canvas. It does not need a full DOM surface raster behind the packet.
     const faces = visibleFaces(frame.surfaces, camera, { x: 0, y: 0, ...viewport }, 0.36);
