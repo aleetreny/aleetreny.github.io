@@ -213,4 +213,14 @@ describe('UV graffiti', () => {
     for (const kind of Object.keys(OBJECT_HANDS)) expect(kinds.has(kind), `orphaned OBJECT_HANDS key ${kind}`).toBe(true);
     for (const kind of Object.keys(OBJECT_WORKS)) expect(kinds.has(kind), `orphaned OBJECT_WORKS key ${kind}`).toBe(true);
   });
+
+  it('anchors B2 marks to the lane chart and 2×2 job ledger instead of the retired ruler', () => {
+    const b2 = FACE_GRAFFITI.B2;
+    const selectors = b2.flatMap(targetsOf).map(({ sel }) => sel);
+    expect(selectors.some((sel) => sel.includes('.hf-ruler'))).toBe(false);
+    expect(selectors).toContain('.hf-lanes-total span');
+    expect(selectors).toContain('.hf-lanes-axis');
+    expect(selectors).toContain('.hf-lanes-track i');
+    expect(selectors).toContain('.hf-jobs li');
+  });
 });
