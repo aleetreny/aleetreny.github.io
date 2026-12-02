@@ -9,7 +9,8 @@ import { DOODLES } from './doodles';
 import { fixedPoints, onBox, resolve, targetsOf, type Piece } from './kinds';
 import { FACE_GRAFFITI, GALLEY_NOTE, GALLEY_STAMP_NOTE, NOTE_FACES, NOTE_SPOTS } from './recipes';
 import { POSTER_GRAFFITI } from './poster';
-import { OBJECT_TAGS, OBJECT_WORKS } from './table';
+import { OBJECT_HANDS, OBJECT_TAGS, OBJECT_WORKS } from './table';
+import { OBJECTS } from '../objects/registry';
 
 const FACE = { w: 210.25, h: 297.25 };
 const all = (): Piece[] => [...Object.values(FACE_GRAFFITI).flat(), ...POSTER_GRAFFITI];
@@ -201,5 +202,15 @@ describe('UV graffiti', () => {
         expect([...text[lang]].length, `${kind} works (${lang})`).toBeLessThanOrEqual(22);
       }
     }
+  });
+
+  it('tags every registered table object and keeps no orphaned object keys', () => {
+    const kinds = new Set(OBJECTS.map(({ meta }) => meta.kind));
+    for (const kind of kinds) {
+      expect(OBJECT_TAGS[kind], `missing UV tag for ${kind}`).toBeDefined();
+    }
+    for (const kind of Object.keys(OBJECT_TAGS)) expect(kinds.has(kind), `orphaned OBJECT_TAGS key ${kind}`).toBe(true);
+    for (const kind of Object.keys(OBJECT_HANDS)) expect(kinds.has(kind), `orphaned OBJECT_HANDS key ${kind}`).toBe(true);
+    for (const kind of Object.keys(OBJECT_WORKS)) expect(kinds.has(kind), `orphaned OBJECT_WORKS key ${kind}`).toBe(true);
   });
 });
