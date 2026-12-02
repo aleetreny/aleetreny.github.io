@@ -11,6 +11,7 @@ import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { canvasPainted } from '../kit/canvasPaint';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { useAwake } from '../kit/useAwake';
 import type { ObjectProps } from '../types';
 import { H, W } from './meta';
 import { ALGO_META, ARRAY_LEN, createRace, stepRace, type InputKind, type LaneState } from './model';
@@ -18,10 +19,10 @@ import { ALGO_META, ARRAY_LEN, createRace, stepRace, type InputKind, type LaneSt
 const BODY_TOP = 8.5;
 const BODY_H = H - BODY_TOP; // 77.5 mm
 const LANE_X = 28.5;
-const LANE_W = 87.5;
-const LANE_Y0 = 15.5;
+const LANE_W = 84;
+const LANE_Y0 = 17;
 const LANE_STEP = 13.8;
-const LANE_H = 11.4;
+const LANE_H = 12;
 
 const INPUTS: ReadonlyArray<{ id: InputKind; es: string; en: string }> = [
   { id: 'random', es: 'AZAR', en: 'RANDOM' },
@@ -29,14 +30,8 @@ const INPUTS: ReadonlyArray<{ id: InputKind; es: string; en: string }> = [
   { id: 'reversed', es: 'INVERTIDO', en: 'REVERSED' },
 ];
 
-function createInitialLanes(): LaneState[] {
-  const initial = createRace('random', 42);
-  // Advance a brief preview burst so the resting table object looks alive & mid-race
-  stepRace(initial, 36);
-  return initial;
-}
-
 export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }: ObjectProps) {
+  const awake = useAwake('sortrace', active);
   const subscribeLight = useCallback((onChange: () => void) => table.on('light', onChange), [table]);
   const isUv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
 
@@ -46,7 +41,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
   const [running, setRunning] = useState(false);
 
   const seedRef = useRef(42);
-  const [bootLanes] = useState(createInitialLanes);
+  const [bootLanes] = useState(() => createRace('random', 42));
   const lanesRef = useRef<LaneState[]>(bootLanes);
 
   const runningRef = useRef(false);
@@ -96,23 +91,34 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
       ctx.strokeStyle = uv ? TINT.blueSoft : INK.navy;
       ctx.lineWidth = 0.24;
       ctx.strokeRect(LANE_X, ly, LANE_W, LANE_H);
+      // Physical start gate, alternating lane markings, and finish flag.
+      ctx.fillStyle = uv ? TINT.blueSoft : INK.navy;
+      ctx.fillRect(LANE_X + .75, ly + 1, .7, LANE_H - 2);
+      for (let cell = 0; cell < 12; cell++) {
+        ctx.globalAlpha = .4;
+        ctx.fillRect(LANE_X + 4 + cell * 6.55, ly + 2.1, 3.15, .3);
+      }
+      ctx.globalAlpha = 1;
+      for (let square = 0; square < 6; square++) {
+        ctx.fillRect(LANE_X + LANE_W - 1.4 - (square % 2) * .72, ly + 1.2 + square * 1.62, .72, .8);
+      }
 
       // Left lane nameplate (algorithm + Big-O)
       ctx.textAlign = 'right';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = uv ? PAPER : INK.navy;
-      ctx.font = `700 ${pt(7.2)}px ${FONT.display}`;
+      ctx.font = `700 3.5px ${FONT.display}`;
       ctx.fillText(curLang === 'es' ? meta.es : meta.en, LANE_X - 2.2, ly + 5.6);
       ctx.fillStyle = uv ? TINT.blueSoft : TINT.muted;
-      ctx.font = `${pt(5.8)}px ${FONT.code}`;
+      ctx.font = `3.2px ${FONT.code}`;
       ctx.fillText(meta.bigO, LANE_X - 2.2, ly + 9.8);
 
       // Draw 32 bars inside lane
-      const padX = 1.4;
+      const padX = 3;
       const innerW = LANE_W - padX * 2;
       const barSlot = innerW / ARRAY_LEN;
       const barW = Math.max(0.9, barSlot * 0.72);
-      const maxH = LANE_H - 2.0;
+      const maxH = LANE_H - 4.55;
 
       for (let i = 0; i < lane.values.length; i++) {
         const val = lane.values[i];
@@ -130,6 +136,15 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
           ctx.globalAlpha = 0.78;
         }
         ctx.fillRect(bx, by, barW, bh);
+        if (isActive) {
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.moveTo(bx - .35, ly + .85);
+          ctx.lineTo(bx + barW + .35, ly + .85);
+          ctx.lineTo(bx + barW * .5, ly + 2.95);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.globalAlpha = 1;
       }
 
@@ -148,19 +163,19 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
       }
 
       // Right telemetry column: comparison counter & finish podium badge
-      const rx = LANE_X + LANE_W + 2.4;
+      const rx = LANE_X + LANE_W + 2.8;
       const badgeX = rx + 11.5;
       const badgeW = 9.5;
       const badgeH = 7.4;
       const badgeY = ly + (LANE_H - badgeH) / 2;
 
       ctx.textAlign = 'left';
-      ctx.font = `${pt(6.2)}px ${FONT.code}`;
+      ctx.font = `3.35px ${FONT.code}`;
       ctx.fillStyle = uv ? PAPER : INK.navy;
       ctx.fillText(String(lane.comparisons).padStart(3, '0'), rx, ly + 5.8);
-      ctx.font = `${pt(5.8)}px ${FONT.code}`;
+      ctx.font = `3.2px ${FONT.code}`;
       ctx.fillStyle = uv ? TINT.blueSoft : TINT.muted;
-      ctx.fillText(curLang === 'es' ? 'cmp' : 'cmp', rx, ly + 9.9);
+      ctx.fillText('cmp', rx, ly + 9.9);
 
       if (lane.rank !== null) {
         const isFirst = lane.rank === 1;
@@ -172,7 +187,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
 
         ctx.fillStyle = isFirst ? INK.navy : uv ? PAPER : INK.navy;
-        ctx.font = `700 ${pt(6.5)}px ${FONT.code}`;
+        ctx.font = `700 3.05px ${FONT.code}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const suffix = curLang === 'es' ? 'º' : lane.rank === 1 ? 'st' : lane.rank === 2 ? 'nd' : lane.rank === 3 ? 'rd' : 'th';
@@ -209,7 +224,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
   }, []);
 
   const kickRaf = useCallback(() => {
-    if (!active || reducedMotion || rafRef.current !== null) return;
+    if (!awake || reducedMotion || rafRef.current !== null) return;
     lastTsRef.current = null;
     const tick = (ts: number) => {
       if (!runningRef.current) {
@@ -237,7 +252,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [active, draw, reducedMotion]);
+  }, [awake, draw, reducedMotion]);
 
   const startLoop = useCallback(() => {
     if (!active || reducedMotion) return;
@@ -298,10 +313,10 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
       const allDone = lanesRef.current.every((l) => l.done);
       if (allDone) {
         resetTrack(inputKind, false);
-        stepRace(lanesRef.current, 40);
+        stepRace(lanesRef.current, 55 * speedRef.current);
         draw();
       } else {
-        stepRace(lanesRef.current, 55);
+        stepRace(lanesRef.current, 55 * speedRef.current);
         draw();
       }
       return;
@@ -322,7 +337,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
 
   const selectInput = (kind: InputKind) => {
     setInputKind(kind);
-    resetTrack(kind, !reducedMotion);
+    resetTrack(kind, false);
   };
 
   const label = (es: string, en: string) => tx(bi(es, en), lang);
@@ -378,7 +393,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         {/* Engraved header */}
         <text
           x={20.5}
-          y={13.4}
+          y={14.1}
           fontFamily={FONT.display}
           fontWeight={700}
           fontSize={pt(8.8)}
@@ -389,13 +404,13 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         </text>
         <text
           x={W - 15}
-          y={13.2}
+          y={14.1}
           textAnchor="end"
           fontFamily={FONT.code}
-          fontSize={pt(5.8)}
+          fontSize={3.15}
           fill={isUv ? TINT.blueSoft : TINT.muted}
         >
-          N = {ARRAY_LEN} · S3·13
+          N = {ARRAY_LEN} · {label('comparaciones', 'comparisons')}
         </text>
 
         {/* Knurled crown graphic (overlay button sits right on top) */}
@@ -414,11 +429,11 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         ))}
         <text
           x={72}
-          y={4.2}
+          y={4.55}
           textAnchor="middle"
           fontFamily={FONT.display}
           fontWeight={700}
-          fontSize={pt(6.5)}
+          fontSize={3.2}
           letterSpacing="0.06em"
           fill={fg}
         >
@@ -431,7 +446,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
 
         {/* Secondary reset pusher */}
         <rect x={92} y={2.4} width={14} height={4.6} rx={1.1} fill={isUv ? '#101d42' : TINT.paperSoft} stroke={edge} strokeWidth={0.28} />
-        <text x={99} y={5.6} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.8)} fill={fg}>
+        <text x={99} y={5.95} textAnchor="middle" fontFamily={FONT.code} fontSize={3.15} fill={fg}>
           ↺
         </text>
       </svg>
@@ -441,7 +456,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         ref={canvasRef}
         width={canvasW}
         height={canvasH}
-        data-exhibit-canvas-font={(pt(5.8) * canvasW) / W}
+        data-exhibit-canvas-font={(3.05 * canvasW) / W}
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -525,7 +540,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
                 style={{
                   minHeight: 6.2 * MM,
                   padding: `0 ${2.1 * MM}px`,
-                  fontSize: pt(6.5) * MM,
+                  fontSize: 3.15 * MM,
                   background: on ? (isUv ? INK.blue : TINT.selectedSoft) : 'transparent',
                   color: isUv ? PAPER : on ? INK.blue : INK.navy,
                   borderColor: isUv ? TINT.blueSoft : on ? INK.blue : INK.navy,
@@ -540,17 +555,18 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         <button
           type="button"
           className="hoja-printed-tab"
-          aria-label={label(`Velocidad ${speed}x, pulsa para cambiar`, `Speed ${speed}x, press to toggle`)}
+          aria-label={reducedMotion ? label(`Tamaño de paso ${55 * speed}`, `Batch size ${55 * speed}`)
+            : label(`Velocidad ${speed}x, pulsa para cambiar`, `Speed ${speed}x, press to toggle`)}
           onClick={() => setSpeed((s) => (s === 1 ? 3 : 1))}
           style={{
             minHeight: 6.2 * MM,
             padding: `0 ${2 * MM}px`,
-            fontSize: pt(6.5) * MM,
+            fontSize: 3.15 * MM,
             color: fg,
             borderColor: edge,
           }}
         >
-          {speed === 1 ? '1×' : '3×'}
+          {reducedMotion ? `+${55 * speed}` : `${speed}×`}
         </button>
       </div>
     </div>

@@ -313,7 +313,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
           y={5.7}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.5)}
+          fontSize={2.2}
           fill={isUv ? PAPER : INK.navy}
         >
           OSC · 2D
@@ -448,7 +448,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
           {label('1 foco', '1 src')}
         </button>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 0.9 * MM, fontFamily: FONT.code, fontSize: pt(6) * MM }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 0.9 * MM, fontFamily: FONT.code, fontSize: 2.2 * MM }}>
           <span>f</span>
           <input
             type="range"

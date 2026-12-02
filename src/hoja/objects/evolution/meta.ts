@@ -13,12 +13,12 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'En la Revolución Industrial, el hollín oscureció los abedules de Inglaterra y en pocas décadas la polilla moteada pasó de clara a oscura: los pájaros comían las que destacaban.',
-      en: 'During the Industrial Revolution, soot darkened England’s birch trees and within decades peppered moths shifted from pale to black—birds simply ate whichever stood out.',
+      es: 'El hollín industrial oscureció los árboles en Inglaterra y las polillas oscuras se hicieron más comunes. Las aves tendían a capturar las que más destacaban.',
+      en: 'Industrial soot darkened trees in England and dark peppered moths became more common. Birds tended to catch the ones that stood out.',
     },
     how: {
-      es: 'Mueve el hollín de la corteza, haz clic sobre las polillas para cazar como un pájaro y mira la gráfica de genes debajo.',
-      en: 'Slide the bark soot level, click moths directly to hunt like a bird, and track the dark-gene curve shifting underneath.',
+      es: 'Cambia el hollín, caza una polilla y pulsa Evolucionar. La gráfica sigue el tono medio de las polillas del modelo.',
+      en: 'Change the soot, catch a moth and press Evolve. The chart tracks the mean shade of the model moths.',
     },
   },
   size: { w, h },

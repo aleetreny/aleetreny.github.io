@@ -196,7 +196,7 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
                 textAnchor="middle"
                 fontFamily={FONT.code}
                 fontWeight={600}
-                fontSize={pt(5.8)}
+                fontSize={2.56}
                 fill={fg}
               >
                 {monthLetters[m]}
@@ -286,7 +286,7 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
           y={43.6}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.8)}
+          fontSize={2.56}
           fill={fg}
         >
           {`N = ${n} · ${pairs} ${label('pares', 'pairs')}`}
@@ -324,10 +324,10 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
             strokeWidth={0.2}
             strokeDasharray="1 1"
           />
-          <text x={x23 + 1.0} y={CURVE_BOX.y + CURVE_BOX.h - 1.2} fontFamily={FONT.code} fontSize={pt(5.8)} fill={muted}>
+          <text x={x23 + 1.0} y={CURVE_BOX.y + CURVE_BOX.h - 1.2} fontFamily={FONT.code} fontSize={2.56} fill={muted}>
             23
           </text>
-          <text x={CURVE_BOX.x + 1.0} y={y50 - 0.9} fontFamily={FONT.code} fontSize={pt(5.8)} fill={muted}>
+          <text x={CURVE_BOX.x + 1.0} y={y50 - 0.9} fontFamily={FONT.code} fontSize={2.56} fill={muted}>
             50%
           </text>
 
@@ -345,12 +345,12 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
         </g>
 
         {/* Live room outcome & Monte Carlo summary */}
-        <text x={CX} y={71.4} textAnchor="middle" fontFamily={FONT.code} fontWeight={600} fontSize={pt(5.8)} fill={primaryMatch ? (isUv ? PAPER : INK.blue) : muted}>
+        <text x={CX} y={71.4} textAnchor="middle" fontFamily={FONT.code} fontWeight={600} fontSize={2.56} fill={primaryMatch ? (isUv ? PAPER : INK.blue) : muted}>
           {primaryMatch
             ? `${label('COINCIDEN', 'MATCH')}: ${formatDay(primaryMatch.day, lang)}${room.collisions.length > 1 ? ` (+${room.collisions.length - 1})` : ''}`
             : label('SIN COINCIDENCIA ESTA VEZ', 'NO MATCH THIS DRAW')}
         </text>
-        <text x={CX} y={75.8} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.8)} fill={muted}>
+        <text x={CX} y={75.8} textAnchor="middle" fontFamily={FONT.code} fontSize={2.56} fill={muted}>
           {empRate !== null
             ? `${label('EMPÍRICO', 'EMPIRICAL')}: ${sim.hits}/${sim.trials} (${(empRate * 100).toFixed(0)}%)`
             : label('PULSA ×100 PARA COMPROBARLO', 'PRESS ×100 TO TEST IT')}
@@ -376,7 +376,7 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
           className="hoja-printed-tab"
           aria-label={label('Quitar una persona', 'Remove one person')}
           onClick={() => active && updateN(n - 1)}
-          style={{ minHeight: 6.2 * MM, padding: 0, fontSize: pt(7) * MM, color: fg, borderColor: edge, background: bg }}
+          style={{ minHeight: 6.2 * MM, padding: 0, fontSize: 2.56 * MM, color: fg, borderColor: edge, background: bg }}
         >
           −
         </button>
@@ -385,7 +385,7 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
           className="hoja-printed-tab"
           aria-label={label('Añadir una persona', 'Add one person')}
           onClick={() => active && updateN(n + 1)}
-          style={{ minHeight: 6.2 * MM, padding: 0, fontSize: pt(7) * MM, color: fg, borderColor: edge, background: bg }}
+          style={{ minHeight: 6.2 * MM, padding: 0, fontSize: 2.56 * MM, color: fg, borderColor: edge, background: bg }}
         >
           +
         </button>
@@ -397,7 +397,7 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
           style={{
             minHeight: 6.2 * MM,
             padding: 0,
-            fontSize: pt(6.2) * MM,
+            fontSize: 2.56 * MM,
             color: isUv ? PAPER : INK.blue,
             borderColor: isUv ? TINT.blueSoft : INK.blue,
             background: bg,
@@ -412,7 +412,7 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
           style={{
             minHeight: 6.2 * MM,
             padding: 0,
-            fontSize: pt(6.0) * MM,
+            fontSize: 2.56 * MM,
             color: fg,
             borderColor: edge,
             background: bg,
@@ -427,7 +427,7 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
           style={{
             minHeight: 6.2 * MM,
             padding: 0,
-            fontSize: pt(6.2) * MM,
+            fontSize: 2.56 * MM,
             background: isUv ? INK.blue : TINT.selectedSoft,
             color: isUv ? PAPER : INK.blue,
             borderColor: isUv ? TINT.blueSoft : INK.blue,

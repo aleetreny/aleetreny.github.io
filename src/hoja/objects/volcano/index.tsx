@@ -578,7 +578,7 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
 
         {/* Miniature tremor gauge frame on lower-left bedrock */}
         <rect x={9} y={70.5} width={26} height={11} fill={isUv ? '#0b1838' : PAPER} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.22} />
-        <text x={10.5} y={73.2} fontFamily={FONT.code} fontSize={pt(6.2)} fill={isUv ? TINT.blueSoft : TINT.muted}>
+        <text x={10.5} y={73.2} fontFamily={FONT.code} fontSize={2.32} fill={isUv ? TINT.blueSoft : TINT.muted}>
           TREMOR
         </text>
 

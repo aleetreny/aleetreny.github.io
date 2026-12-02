@@ -85,7 +85,7 @@ export function stepRK4(
 }
 
 /** Total mechanical energy (kinetic + gravitational potential, zero at bottom). */
-export function totalEnergy(s: DoublePendulumState, p: DoublePendulumParams = DEFAULT_PARAMS): number {
+export function mechanicalEnergy(s: DoublePendulumState, p: DoublePendulumParams = DEFAULT_PARAMS) {
   const { t1, t2, w1, w2 } = s;
   const { l1, l2, m1, m2, g } = p;
   const v1Sq = (l1 * w1) ** 2;
@@ -94,6 +94,11 @@ export function totalEnergy(s: DoublePendulumState, p: DoublePendulumParams = DE
   const y1 = l1 * (1 - Math.cos(t1));
   const y2 = y1 + l2 * (1 - Math.cos(t2));
   const potential = m1 * g * y1 + m2 * g * y2;
+  return { kinetic, potential };
+}
+
+export function totalEnergy(s: DoublePendulumState, p: DoublePendulumParams = DEFAULT_PARAMS): number {
+  const { kinetic, potential } = mechanicalEnergy(s, p);
   return kinetic + potential;
 }
 

@@ -9,7 +9,7 @@ import '../kit/object-style.css';
 import './style.css';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
-import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
+import { FONT, INK, MM, PAPER, TINT } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
@@ -41,6 +41,8 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
 
   // Start on Málaga's signature Terral regime!
   const [targetHpa, setTargetHpa] = useState(MALAGA_REGIMES.terral.hPa);
+  const [tapped, setTapped] = useState(false);
+  const previousPressure = useRef(targetHpa);
   const [refHpa, setRefHpa] = useState(1016.0);
   const [regimeId, setRegimeId] = useState<MalagaRegimeId | null>('terral');
 
@@ -50,9 +52,9 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
   const readoutRef = useRef<SVGTextElement | null>(null);
 
   const springRef = useRef({
-    pos: MALAGA_REGIMES.terral.hPa,
+    pos: MALAGA_REGIMES.terral.hPa - 1.6,
     vel: 0,
-    target: MALAGA_REGIMES.terral.hPa,
+    target: MALAGA_REGIMES.terral.hPa - 1.6,
     dragging: false,
   });
   const rafRef = useRef<number | null>(null);
@@ -117,11 +119,17 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
   }, [active, applyVisual, reducedMotion, stopLoop]);
 
   useEffect(() => {
-    springRef.current.target = targetHpa;
+    const s = springRef.current;
+    if (previousPressure.current !== targetHpa) {
+      const direction = Math.sign(targetHpa - previousPressure.current);
+      const lag = Math.min(1.6, Math.abs(targetHpa - previousPressure.current) * .8);
+      s.target = clampPressure(targetHpa - direction * lag);
+      previousPressure.current = targetHpa;
+    }
     if (reducedMotion || !active) {
-      springRef.current.pos = targetHpa;
+      springRef.current.pos = s.target;
       springRef.current.vel = 0;
-      applyVisual(targetHpa);
+      applyVisual(s.target);
       stopLoop();
       return;
     }
@@ -133,13 +141,21 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
   const tapGlass = useCallback(() => {
     if (!active) return;
     const s = springRef.current;
+    s.target = targetHpa;
+    setTapped(true);
     if (reducedMotion) {
+      s.pos = s.target;
       applyVisual(s.target);
       return;
     }
     s.vel += (s.pos <= refHpa ? -28 : 28);
     ensureLoop();
-  }, [active, applyVisual, ensureLoop, reducedMotion, refHpa]);
+  }, [active, applyVisual, ensureLoop, reducedMotion, refHpa, targetHpa]);
+
+  const changePressure = (value: number) => {
+    if (value !== targetHpa) setTapped(false);
+    setTargetHpa(value);
+  };
 
   const setFromDialPointer = (clientX: number, clientY: number, el: Element) => {
     const box = el.getBoundingClientRect();
@@ -148,7 +164,7 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
     const degFromTop = (Math.atan2(dx, -dy) * 180) / Math.PI;
     const next = dialDegToPressure(degFromTop);
     setRegimeId(null);
-    setTargetHpa(next);
+    changePressure(next);
   };
 
   const activeRegime = regimeId ? MALAGA_REGIMES[regimeId] : null;
@@ -236,7 +252,7 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
                   y={tyP + 0.9}
                   textAnchor="middle"
                   fontFamily={FONT.code}
-                  fontSize={pt(6.2)}
+                  fontSize={3.15}
                   fill={isUv ? PAPER : INK.navy}
                 >
                   {hPa}
@@ -247,13 +263,13 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
         })}
 
         {/* Málaga station engraving inside dial */}
-        <text x={CX} y={28.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={600} fontSize={pt(7.2)} fill={isUv ? PAPER : INK.navy}>
+        <text x={CX} y={28.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={600} fontSize={3.15} fill={isUv ? PAPER : INK.navy}>
           MÁLAGA · 36°43′N
         </text>
-        <text x={29} y={39.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={600} fontSize={pt(6.2)} fill={isUv ? TINT.blueSoft : TINT.muted}>
+        <text x={29} y={39.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={600} fontSize={3.15} fill={isUv ? TINT.blueSoft : TINT.muted}>
           {tx({ es: 'LLUVIA', en: 'RAIN' }, lang)}
         </text>
-        <text x={75} y={39.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={600} fontSize={pt(6.2)} fill={isUv ? TINT.blueSoft : TINT.muted}>
+        <text x={75} y={39.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={600} fontSize={3.15} fill={isUv ? TINT.blueSoft : TINT.muted}>
           {tx({ es: 'SECO', en: 'FAIR' }, lang)}
         </text>
 
@@ -294,10 +310,14 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
           y={73.5}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(7.0)}
+          fontSize={3.15}
           fill={isUv ? PAPER : INK.navy}
         >
           {`${targetHpa.toFixed(1)}\u2009hPa · ${airColumnTonnesPerM2(targetHpa).toFixed(2)}\u2009t/m²`}
+        </text>
+
+        <text x={CX} y={79} textAnchor="middle" fontFamily={FONT.display} fontSize={3.15} fill={isUv ? TINT.blueSoft : INK.blue}>
+          {tx(tapped ? { es: 'Aguja liberada', en: 'Needle freed' } : { es: 'Rozamiento en el eje', en: 'Pivot friction' }, lang)}
         </text>
 
         {/* Málaga regime wind / tendency readout line on pedestal header */}
@@ -306,7 +326,7 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
           y={114.2}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(6.8)}
+          fontSize={3.15}
           fill={isUv ? TINT.blueSoft : INK.blue}
         >
           {activeRegime
@@ -353,10 +373,10 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
           if (!active) return;
           if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
             setRegimeId(null);
-            setTargetHpa((v) => clampPressure(+(v + 2).toFixed(1)));
+            changePressure(clampPressure(+(targetHpa + 2).toFixed(1)));
           } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
             setRegimeId(null);
-            setTargetHpa((v) => clampPressure(+(v - 2).toFixed(1)));
+            changePressure(clampPressure(+(targetHpa - 2).toFixed(1)));
           } else if (e.key === ' ' || e.key === 'Enter') {
             tapGlass();
           } else return;
@@ -397,10 +417,10 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
               className="baro-tab"
               data-uv={isUv ? '' : undefined}
               aria-pressed={regimeId === id}
-              style={{ fontSize: pt(7.2) * MM }}
+              style={{ fontSize: 3.15 * MM }}
               onClick={() => {
                 setRegimeId(id);
-                setTargetHpa(r.hPa);
+                changePressure(r.hPa);
               }}
             >
               {tx({ es: r.es, en: r.en }, lang)}
@@ -426,7 +446,7 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
           type="button"
           className="baro-tab"
           data-uv={isUv ? '' : undefined}
-          style={{ fontSize: pt(7.3) * MM }}
+          style={{ fontSize: 3.15 * MM }}
           onClick={tapGlass}
         >
           {tx({ es: 'Dar golpecito', en: 'Tap glass' }, lang)}
@@ -435,7 +455,7 @@ export default function MalagaBarometer({ lang, active, reducedMotion, table }: 
           type="button"
           className="baro-tab"
           data-uv={isUv ? '' : undefined}
-          style={{ fontSize: pt(7.3) * MM }}
+          style={{ fontSize: 3.15 * MM }}
           onClick={() => setRefHpa(targetHpa)}
         >
           {tx({ es: 'Fijar testigo', en: 'Set hand' }, lang)}

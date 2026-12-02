@@ -13,12 +13,12 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Burbuja, Inserción, Quicksort y Mergesort compiten paso a paso con los mismos datos. Al azar ganan los rápidos, pero si la lista ya viene casi ordenada, Inserción da la campanada.',
-      en: 'Bubble, Insertion, Quicksort and Mergesort race step by step on identical data. On random input the fast ones win, yet on a nearly sorted list Insertion pulls a huge upset.',
+      es: 'Cuatro algoritmos ordenan la misma lista. Dales datos casi ordenados y verás lo poco que se mueve Inserción. Los puestos cuentan pasos del modelo.',
+      en: 'Four algorithms sort the same list. Give them nearly sorted data and see how little Insertion has to move. The podium counts steps in the model.',
     },
     how: {
-      es: 'Pulsa la corona superior para dar la salida, elige el orden inicial abajo y compara comparaciones y podios.',
-      en: 'Press the top stopwatch crown to start the race, pick the input order below, and compare operations and finishes.',
+      es: 'Elige el orden inicial y pulsa la corona para dar la salida. Compara el podio y el contador de comparaciones.',
+      en: 'Pick the input order and press the crown to start. Compare the podium and the comparison count.',
     },
   },
   size: { w: W, h: H },

@@ -52,7 +52,7 @@ export default function LifeCard({ lang, active: enabled, pxPerMm, reducedMotion
     const { grid, ticks } = state.current ??= startGrid();
     const glider = findGlider(grid);
     const marked = new Set(glider?.map(([x, y]) => cellIndex(x, y)));
-    const preview = new Set(focus && pattern ? PATTERNS[pattern].map(([x, y]) => cellIndex(cursor[0] + x, cursor[1] + y)) : []);
+    const preview = new Set(pattern ? PATTERNS[pattern].map(([x, y]) => cellIndex(cursor[0] + x, cursor[1] + y)) : []);
     ctx.setTransform(el.width / WIDTH, 0, 0, el.height / WIDTH, 0, 0);
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, WIDTH, WIDTH);
@@ -82,7 +82,7 @@ export default function LifeCard({ lang, active: enabled, pxPerMm, reducedMotion
     }
     ctx.strokeStyle = INK.navy;
     ctx.strokeRect(0.125, 0.125, WIDTH - 0.25, WIDTH - 0.25);
-    if (focus) {
+    if (focus || pattern) {
       ctx.strokeRect(cursor[0] * SPACING + 0.23, cursor[1] * SPACING + 0.23, SPACING - 0.46, SPACING - 0.46);
     }
     setReadout((p) => p.ticks === ticks && p.count === count && p.detected === Boolean(glider)
@@ -156,8 +156,13 @@ export default function LifeCard({ lang, active: enabled, pxPerMm, reducedMotion
             if (!pattern) event.currentTarget.setPointerCapture(event.pointerId);
           }}
           onPointerMove={(event) => {
-            if (!active || !event.isPrimary || brush.current === null || pattern) return;
+            if (!active || !event.isPrimary) return;
             const at = local(event);
+            if (pattern) {
+              setCursor((current) => current[0] === at[0] && current[1] === at[1] ? current : at);
+              return;
+            }
+            if (brush.current === null) return;
             const last = previous.current;
             if (!last || (at[0] === last[0] && at[1] === last[1])) return;
             const dx = at[0] - last[0], dy = at[1] - last[1];

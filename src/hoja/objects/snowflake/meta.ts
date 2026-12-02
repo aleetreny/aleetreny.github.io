@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S1',
   name: { es: 'Cristal de nieve', en: 'Snow crystal' },
   caption: {
-    es: 'Cambia frío y humedad en pleno vuelo y esculpe un copo irrepetible.',
-    en: 'Shift cold and humidity mid-flight to sculpt a one-of-a-kind snowflake.',
+    es: 'Cambia el aire de la cámara y mira qué forma toma el hielo.',
+    en: 'Change the air in the chamber and see what shape the ice takes.',
   },
   info: {
     what: {
-      es: 'Los seis brazos de un copo de nieve crecen separados pero salen idénticos porque cruzan las mismas nubes. Cambia temperatura y humedad a mitad de crecimiento y esculpe uno único.',
-      en: 'A snowflake’s six arms grow apart yet match because they fall through the same clouds. Shift temperature and humidity mid-growth to sculpt your own crystal.',
+      es: 'A unos −5 °C, el hielo suele crecer en columnas o agujas. Cerca de −15 °C, más vapor puede convertir una placa lisa en una dendrita. El diagrama de Nakaya recoge esos cambios.',
+      en: 'Near −5 °C, ice often grows as columns or needles. Near −15 °C, extra vapour can turn a plain plate into a dendrite. The Nakaya diagram maps those changes.',
     },
     how: {
-      es: 'Cambia la temperatura o humedad mientras crece, elige un régimen de Nakaya o pulsa Sembrar para empezar de cero.',
-      en: 'Slide temperature or humidity while it grows, switch Nakaya regimes, or press Seed to nucleate a fresh crystal.',
+      es: 'Cambia la temperatura y el exceso de vapor o prueba las cuatro formas. Pulsa Sembrar y luego Crecer para repetir.',
+      en: 'Adjust temperature and excess vapour or try the four habits. Press Seed and then Grow to start again.',
     },
   },
   size: { w: 108, h: 124 },

@@ -6,17 +6,17 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Ala de vencejo', en: 'Swift wing' },
   caption: {
-    es: 'Ala de vencejo a tamaño real: inclínala hasta entrar en pérdida y abre el álula.',
-    en: 'A true-size swift wing: pitch it into a stall, then pop open the alula.',
+    es: 'Inclina el perfil hasta que el aire se despegue del ala.',
+    en: 'Tilt the section until the air separates from the wing.',
   },
   info: {
     what: {
-      es: 'Un vencejo común de Málaga en tamaño real. Si inclinas demasiado el ala, el aire se despega y entra en pérdida; pero al abrir el álula —su pluma pulgar—, el flujo vuelve a pegarse.',
-      en: 'A Málaga common swift wing at true size. Tilt it too steep and airflow rips off into a stall—until its tiny thumb-feather (the alula) pops open and snaps the wind back on.',
+      es: 'Vista de canto, el ala del vencejo tiene un perfil curvo. Si la inclinas demasiado, el flujo se separa y cae la sustentación. En este modelo, el álula retrasa la pérdida.',
+      en: 'Seen edge-on, a swift wing has a curved section. Tilt it too far and the flow separates, reducing lift. In this model the alula delays stall.',
     },
     how: {
-      es: 'Arrastra el ala o desliza el ángulo α hasta ver remolinos, abre el Álula para recuperar sustentación y prueba la luz UV.',
-      en: 'Drag the wing or slide angle α until eddies break loose, pop open the Alula to restore lift, and try UV for X-ray bones.',
+      es: 'Sube a 18° y fíjate en la estela. Abre el álula y compara la flecha de sustentación. Los coeficientes son ilustrativos.',
+      en: 'Raise the angle to 18° and watch the wake. Open the alula and compare the lift arrow. The coefficients are illustrative.',
     },
   },
   size: { w: WING_W, h: WING_H },

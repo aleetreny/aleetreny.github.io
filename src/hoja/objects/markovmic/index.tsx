@@ -233,7 +233,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
             textAnchor="middle"
             fontFamily={FONT.code}
             fontWeight={600}
-            fontSize={pt(6.6)}
+            fontSize={2.93}
             letterSpacing="0.08em"
             fill={PAPER}
           >
@@ -261,7 +261,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
         <text x={11} y={50.8} fontFamily={FONT.display} fontWeight={700} fontSize={pt(8.2)} letterSpacing="0.05em" fill={fg}>
           {label('CADENA DE MARKOV', 'MARKOV CHAIN')}
         </text>
-        <text x={73} y={50.6} textAnchor="end" fontFamily={FONT.code} fontSize={pt(6.6)} fill={muted}>
+        <text x={73} y={50.6} textAnchor="end" fontFamily={FONT.code} fontSize={2.93} fill={muted}>
           {`k=${order} · H=${currentStep ? currentStep.entropy.toFixed(1) : '0.0'}b`}
         </text>
 
@@ -295,7 +295,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
               y={64.6}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(6.6)}
+              fontSize={2.93}
               fill={muted}
             >
               {label('ESTADO', 'STATE')}
@@ -306,7 +306,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
               textAnchor="middle"
               fontFamily={FONT.display}
               fontWeight={700}
-              fontSize={pt(6.6)}
+              fontSize={2.93}
               fill={fg}
             >
               {currentStep.context.length > 13 ? `${currentStep.context.slice(0, 12)}…` : currentStep.context}
@@ -339,7 +339,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
                     y={cy + 0.9}
                     fontFamily={FONT.text}
                     fontWeight={picked ? 700 : 400}
-                    fontSize={pt(6.6)}
+                    fontSize={2.93}
                     fill={picked ? (isUv ? PAPER : INK.blue) : fg}
                   >
                     {wordText}
@@ -357,7 +357,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
                     y={cy + 0.8}
                     textAnchor="end"
                     fontFamily={FONT.code}
-                    fontSize={pt(6.6)}
+                    fontSize={2.93}
                     fill={picked ? fg : muted}
                   >
                     {`${Math.round(cand.prob * 100)}%`}
@@ -379,7 +379,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
           stroke={edge}
           strokeWidth={0.28}
         />
-        <text x={11.8} y={84.3} fontFamily={FONT.code} fontSize={pt(6.6)} fill={isUv ? TINT.blueSoft : INK.blue}>
+        <text x={11.8} y={84.3} fontFamily={FONT.code} fontSize={2.93} fill={isUv ? TINT.blueSoft : INK.blue}>
           «UN POCO ABSURDO» · {`${shownCount}/${quote.words.length}`}
         </text>
         {lines.map((line, i) => (
@@ -389,7 +389,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
             y={89.4 + i * 4.4}
             fontFamily={FONT.text}
             fontWeight={500}
-            fontSize={pt(7.2)}
+            fontSize={2.93}
             fill={fg}
           >
             {line}
@@ -411,7 +411,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
           y={128.4}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(6.6)}
+          fontSize={2.93}
           letterSpacing="0.06em"
           fill={fg}
         >
@@ -440,7 +440,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
           style={{
             minHeight: 6.8 * MM,
             padding: `0 ${1 * MM}px`,
-            fontSize: pt(6.6) * MM,
+            fontSize: 2.93 * MM,
             background: broadcasting ? (isUv ? INK.blue : TINT.selectedSoft) : bg,
             color: isUv ? PAPER : INK.blue,
             borderColor: isUv ? TINT.blueSoft : INK.blue,
@@ -457,7 +457,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
           style={{
             minHeight: 6.8 * MM,
             padding: `0 ${0.8 * MM}px`,
-            fontSize: pt(6.6) * MM,
+            fontSize: 2.93 * MM,
             background: bg,
             color: fg,
             borderColor: edge,
@@ -474,7 +474,7 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
           style={{
             minHeight: 6.8 * MM,
             padding: `0 ${0.8 * MM}px`,
-            fontSize: pt(6.6) * MM,
+            fontSize: 2.93 * MM,
             background: bg,
             color: fg,
             borderColor: edge,

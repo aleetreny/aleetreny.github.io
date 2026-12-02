@@ -7,7 +7,7 @@ import '../kit/object-style.css';
 import './tuningfork.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
 import { bi, tx } from '../../i18n';
-import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
+import { FONT, INK, MM, PAPER, TINT } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
@@ -312,7 +312,7 @@ export default function TuningFork({ lang, active: hostActive, pxPerMm, reducedM
 
     // Engraved frequency stamp on yoke shoulder
     ctx.fillStyle = uv ? TINT.blueSoft : INK.navy;
-    ctx.font = `600 ${pt(6.7)}px ${FONT.code}`;
+    ctx.font = `600 2.93px ${FONT.code}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${Math.round(pitch.hz)}`, CX, 90.4);
@@ -477,7 +477,7 @@ export default function TuningFork({ lang, active: hostActive, pxPerMm, reducedM
           y={120}
           fontFamily={FONT.display}
           fontWeight={600}
-          fontSize={pt(7.2)}
+          fontSize={2.93}
           fill={isUv ? PAPER : INK.navy}
           letterSpacing="0.05em"
         >
@@ -527,7 +527,7 @@ export default function TuningFork({ lang, active: hostActive, pxPerMm, reducedM
           right: 5.5 * MM,
           top: 116.4 * MM,
           fontFamily: FONT.code,
-          fontSize: pt(6.7) * MM,
+          fontSize: 2.93 * MM,
           color: isUv ? TINT.blueSoft : TINT.muted,
           fontVariantNumeric: 'tabular-nums',
           pointerEvents: 'none',
@@ -544,7 +544,7 @@ export default function TuningFork({ lang, active: hostActive, pxPerMm, reducedM
           position: 'absolute',
           left: 4.5 * MM,
           right: 4.5 * MM,
-          bottom: 2.0 * MM,
+          bottom: 1.7 * MM,
           display: 'grid',
           gridTemplateColumns: '0.9fr 1.2fr 0.95fr 1fr',
           gap: 1.0 * MM,

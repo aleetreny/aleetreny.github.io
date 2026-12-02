@@ -8,7 +8,7 @@
 import '../kit/object-style.css';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { bi, tx } from '../../i18n';
-import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
+import { FONT, INK, MM, PAPER, TINT } from '../../tokens';
 import { canvasPainted } from '../kit/canvasPaint';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import type { ObjectProps } from '../types';
@@ -187,7 +187,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
 
     // 3 m height tick label
     ctx.fillStyle = uv ? TINT.blueSoft : TINT.muted;
-    ctx.font = `${pt(6.8)}px ${FONT.code}`;
+    ctx.font = `3.05px ${FONT.code}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText('3m', glassTop.x - 1.2, glassTop.y + 0.5);
@@ -356,7 +356,13 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
 
   const replayHit = () => {
     if (!active) return;
-    launchAnimation(sim);
+    if (reducedMotion) {
+      const next = progressTRef.current + sim.duration / 4;
+      progressTRef.current = next > sim.duration + 1e-6 ? 0 : Math.min(sim.duration, next);
+      draw();
+    } else {
+      launchAnimation(sim);
+    }
   };
 
   const label = (es: string, en: string) => tx(bi(es, en), lang);
@@ -430,18 +436,18 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         ))}
 
         {/* Top header inside the racket crown */}
-        <text x={CX} y={14.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={700} fontSize={pt(8.4)} letterSpacing="0.06em" fill={fg}>
+        <text x={CX} y={14.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={700} fontSize={3.05} letterSpacing="0.06em" fill={fg}>
           {label('PALA Y EFECTO', 'PADEL SPIN')}
         </text>
-        <text x={CX} y={19.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(6.8)} fill={isUv ? TINT.blueSoft : INK.blue}>
+        <text x={CX} y={19.4} textAnchor="middle" fontFamily={FONT.code} fontSize={3.05} fill={isUv ? TINT.blueSoft : INK.blue}>
           {outcomeLabel}
         </text>
 
         {/* Spin readout above slider */}
-        <text x={13.5} y={59.5} fontFamily={FONT.code} fontSize={pt(6.8)} fill={muted}>
+        <text x={13.5} y={59.5} fontFamily={FONT.code} fontSize={3.05} fill={muted}>
           {`${spinTag} · ${spinRpm > 0 ? '+' : ''}${spinRpm}\u2009rpm`}
         </text>
-        <text x={68.5} y={59.5} textAnchor="end" fontFamily={FONT.code} fontSize={pt(6.8)} fill={muted}>
+        <text x={68.5} y={59.5} textAnchor="end" fontFamily={FONT.code} fontSize={3.05} fill={muted}>
           {`${Math.round(preset.speed * 3.6)}\u2009km/h`}
         </text>
 
@@ -450,7 +456,8 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
           role="button"
           tabIndex={0}
           data-nodrag
-          aria-label={label('Pulsar el puño para repetir el golpe', 'Press grip to replay the shot')}
+          aria-label={reducedMotion ? label('Avanzar la bola un paso', 'Step the ball forward')
+            : label('Pulsar el puño para repetir el golpe', 'Press grip to replay the shot')}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={replayHit}
           onKeyDown={(e) => {
@@ -474,11 +481,11 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
             transform={`rotate(-90 ${CX} 116.5)`}
             fontFamily={FONT.display}
             fontWeight={700}
-            fontSize={pt(7.2)}
+            fontSize={3.05}
             letterSpacing="0.12em"
             fill={PAPER}
           >
-            {label('GOLPEAR ▸', 'HIT ▸')}
+            {reducedMotion ? label('PASO ▸', 'STEP ▸') : label('GOLPEAR ▸', 'HIT ▸')}
           </text>
           {/* Wrist safety cord loop under butt cap */}
           <path d="M 38.5,132.8 C 38.5,135.5 43.5,135.5 43.5,132.8" fill="none" stroke={edge} strokeWidth={0.45} />
@@ -490,7 +497,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         ref={canvasRef}
         width={canvasW}
         height={canvasH}
-        data-exhibit-canvas-font={(pt(6.8) * canvasW) / W}
+        data-exhibit-canvas-font={(3.05 * canvasW) / W}
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -541,7 +548,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
           style={{
             width: '100%',
             margin: 0,
-            minHeight: 5.2 * MM,
+            minHeight: 6.5 * MM,
             accentColor: INK.blue,
             cursor: 'ew-resize',
           }}
@@ -574,9 +581,9 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
               aria-pressed={on}
               onClick={() => pickShot(s.id)}
               style={{
-                minHeight: 6.0 * MM,
+                minHeight: 6.5 * MM,
                 padding: 0,
-                fontSize: pt(6.8) * MM,
+                fontSize: 3.05 * MM,
                 background: on ? (isUv ? INK.blue : TINT.selectedSoft) : bg,
                 color: isUv ? PAPER : on ? INK.blue : fg,
                 borderColor: isUv ? TINT.blueSoft : on ? INK.blue : edge,

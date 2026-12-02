@@ -62,7 +62,10 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
     return seen.map((v) => (sorted.indexOf(v) + 1) / Math.max(1, sorted.length));
   }, [cursor, deck]);
 
+  const [deal, setDeal] = useState(1);
+
   const startNewDeck = () => {
+    setDeal((current) => current + 1);
     const nextSeed = (seed * 1664525 + 1013904223) >>> 0;
     setSeed(nextSeed);
     setDeck(createDeck(nextSeed, DECK_SIZE));
@@ -172,7 +175,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
         <text x={W / 2} y={7.4} textAnchor="middle" fontFamily={FONT.display} fontWeight={700} fontSize={pt(8.8)} letterSpacing="0.06em" fill={fg}>
           {label('REGLA DEL 37 % · 1/e', 'THE 37% RULE · 1/e')}
         </text>
-        <text x={11} y={15.2} fontFamily={FONT.code} fontSize={pt(5.5)} fill={muted}>
+        <text x={11} y={15.2} fontFamily={FONT.code} fontSize={2.22} fill={muted}>
           {revealed
             ? won
               ? label('¡ACERTASTE EL N.º 1!', 'YOU CAUGHT #1!')
@@ -181,8 +184,8 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
                 isBestSoFar ? label('★ MEJOR HASTA AHORA', '★ BEST SO FAR') : `${label('PUESTO', 'RANK')} ${curRelRank}/${cursor + 1}`
               }`}
         </text>
-        <text x={W - 11} y={15.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.5)} fill={muted}>
-          {`${label('TÚ', 'YOU')} ${score.wins}/${score.games} · S3·15`}
+        <text x={W - 11} y={15.2} textAnchor="end" fontFamily={FONT.code} fontSize={2.22} fill={muted}>
+          {`${label('TÚ', 'YOU')} ${score.wins}/${score.games} · ${label('Baraja', 'Deck')} ${deal}`}
         </text>
 
         {/* ---- 20-Card Sequential Candidate Strip (y = 18..45 mm) ---- */}
@@ -288,7 +291,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
                         textAnchor="middle"
                         fontFamily={FONT.code}
                         fontWeight={700}
-                        fontSize={pt(5.4)}
+                        fontSize={2.22}
                         fill={isLimeCard ? INK.navy : isUv ? PAPER : INK.blue}
                       >
                         #1
@@ -301,7 +304,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
                         textAnchor="middle"
                         fontFamily={FONT.code}
                         fontWeight={700}
-                        fontSize={pt(5.4)}
+                        fontSize={2.22}
                         fill={isLimeCard ? INK.navy : isUv ? PAPER : INK.blue}
                       >
                         ★
@@ -329,7 +332,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
                 x={cutoffLineX + 1.2}
                 y={STRIP.y + 3.4}
                 fontFamily={FONT.code}
-                fontSize={pt(5.4)}
+                fontSize={2.22}
                 fill={isUv ? PAPER : INK.blue}
               >
                 {`r=${cutoff}`}
@@ -340,7 +343,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
 
         {/* ---- Lower Right: Exact Optimal Stopping Curve P(win | r) & 1/e peak ---- */}
         <g>
-          <text x={CHART.x} y={CHART.y - 1.4} fontFamily={FONT.code} fontSize={pt(5.4)} fill={fg}>
+          <text x={CHART.x} y={CHART.y - 1.4} fontFamily={FONT.code} fontSize={2.22} fill={fg}>
             {`${label('CORTE', 'CUTOFF')} r=${cutoff} (${Math.round((cutoff / DECK_SIZE) * 100)}%) · P ${(exactP * 100).toFixed(1)}%`}
           </text>
           <rect
@@ -364,7 +367,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
             strokeWidth={0.22}
             strokeDasharray="1.2 1.0"
           />
-          <text x={CHART.x + CHART.w - 1.2} y={pyToY(ONE_OVER_E) - 1.0} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.4)} fill={muted}>
+          <text x={CHART.x + CHART.w - 1.2} y={pyToY(ONE_OVER_E) - 1.0} textAnchor="end" fontFamily={FONT.code} fontSize={2.22} fill={muted}>
             1/e 36.8%
           </text>
 
@@ -413,7 +416,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
           />
 
           {/* Empirical readout under curve */}
-          <text x={CHART.x} y={CHART.y + CHART.h + 4.3} fontFamily={FONT.code} fontSize={pt(5.4)} fill={muted}>
+          <text x={CHART.x} y={CHART.y + CHART.h + 4.3} fontFamily={FONT.code} fontSize={2.22} fill={muted}>
             {empP !== null
               ? `${label('SIMULACIÓN', 'SIMULATED')}: ${sim.wins}/${sim.trials} (${(empP * 100).toFixed(1)}%)`
               : isUv
@@ -436,7 +439,7 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
                   ? label('¡SALTA! SUPERA A TODOS LOS VISTOS', 'LEAP! BEATS EVERYONE SEEN')
                   : label('SIGUE PASANDO HASTA VER UN LÍDER', 'KEEP PASSING FOR A NEW LEADER')}
           </text>
-          <text x={10.8} y={62.4} fontFamily={FONT.code} fontSize={pt(5.4)} fill={muted}>
+          <text x={10.8} y={62.4} fontFamily={FONT.code} fontSize={2.22} fill={muted}>
             {revealed
               ? label('Todas las cartas abiertas arriba', 'All 20 hidden cards revealed above')
               : label('Si pasas esta carta no puedes volver', 'Once passed, you can never go back')}
@@ -561,11 +564,12 @@ export default function SecretaryConsole({ lang, active, table }: ObjectProps) {
         <button
           type="button"
           className="hoja-printed-tab"
+          aria-pressed={cutoff === OPT_R}
           onClick={() => active && changeCutoff(OPT_R)}
           style={{
             minHeight: 6.2 * MM,
             padding: 0,
-            fontSize: pt(6.0) * MM,
+            fontSize: 2.22 * MM,
             background: cutoff === OPT_R ? (isUv ? INK.blue : TINT.selectedSoft) : bg,
             color: isUv ? PAPER : cutoff === OPT_R ? INK.blue : fg,
             borderColor: isUv ? TINT.blueSoft : cutoff === OPT_R ? INK.blue : edge,

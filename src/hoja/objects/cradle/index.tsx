@@ -279,7 +279,12 @@ export default function NewtonsCradle({ lang, active: hostActive, pxPerMm, reduc
   const launchPattern = (next: PatternId) => {
     setPattern(next);
     stateRef.current = createCradle(next);
-    if (!reducedMotion) setRunning(true);
+    if (reducedMotion) {
+      // Land on the outgoing swing so a launch shows the impact even without animation.
+      for (let i = 0; i < 144; i++) stepCradle(stateRef.current, SUBSTEP, 0);
+    } else {
+      setRunning(true);
+    }
     draw();
   };
 
