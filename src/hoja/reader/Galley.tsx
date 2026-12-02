@@ -12,6 +12,9 @@ import { bi, tx, type Lang } from '../i18n';
 import { POSTER_SLUGS, stampMarks } from '../poster/landscape';
 import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/notes';
 import './galley.css';
+// The UV stamp and closing note on the galley (desktop and phone) are styled
+// in graffiti.css; it also keeps the note hidden in daylight.
+import '../uv/graffiti.css';
 
 type Read = (slug: string | null) => void;
 

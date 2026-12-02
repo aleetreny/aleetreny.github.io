@@ -6,7 +6,7 @@ import {
   facePath, initialLanguage, locationOf, pathOf, readRoute, routeFace,
 } from '../shell/routeCore';
 import {
-  loadCv, loadCvPrint, loadGalley, prefetchCv, prefetchGalley, prefetchPhoneVerso, runOnIdle,
+  loadCv, loadCvPrint, loadGalley, prefetchCv, prefetchGalley, prefetchPhoneVerso, prefetchUvFonts, runOnIdle,
 } from '../shell/prefetch';
 import type { Light } from '../table/types';
 import { PhoneShell } from './PhoneShell';
@@ -103,6 +103,7 @@ export default function PhoneApp({ reduced }: { reduced: boolean }) {
       prefetchGalley();
       prefetchPhoneVerso();
       prefetchCv();
+      prefetchUvFonts();
       setCvPrintReady(true);
     }, 1400);
     const onBeforePrint = () => {
