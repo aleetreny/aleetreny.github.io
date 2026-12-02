@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { CV, cvLabels, printCv } from '../cv';
 import { bi, tx, type Lang } from '../i18n';
+import './cv.css';
 
 /** "CV" lays the owner's two printed pages on the table, side by side, with
  *  the original PDF one click away. */

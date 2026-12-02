@@ -9,8 +9,8 @@ import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHre
 import entryBodies from 'virtual:hoja-entries-bodies';
 import { describeEntry, entryBySlug, faceForEntry, imageSource, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
-import { stampMarks } from '../poster/landscape';
-import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/recipes';
+import { POSTER_SLUGS, stampMarks } from '../poster/landscape';
+import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/notes';
 import './galley.css';
 
 type Read = (slug: string | null) => void;
@@ -131,7 +131,7 @@ export type GalleyProps = {
   phone?: boolean;
 };
 
-export function Galley({ slug, siblings, face, lang, onRead, phone = false }: GalleyProps) {
+export function Galley({ slug, siblings: rawSiblings, face, lang, onRead, phone = false }: GalleyProps) {
   const entry = entryBySlug(slug);
   const strip = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -141,6 +141,7 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
   }, [slug]);
   const poster = !entry && /^(stamp|photo):/.test(slug);
   if (!entry && !poster) return null;
+  const siblings = rawSiblings.length > 0 ? rawSiblings : poster ? POSTER_SLUGS : rawSiblings;
   const siblingIndex = siblings.indexOf(slug);
   return <aside className="hg-galley" data-phone={phone ? '' : undefined} role={phone ? 'dialog' : undefined}
     aria-modal={phone ? true : undefined} aria-labelledby={titleId}

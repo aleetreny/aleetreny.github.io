@@ -1,7 +1,7 @@
 import { RECTO_PLATES } from '../content/imposition';
 import { bi, type Bi } from '../i18n';
 import { cellOf, type RectoFaceId } from '../sheet/ids';
-import type { Route, VersoSection } from '../shell/routes';
+import type { Route, VersoSection } from '../shell/routeCore';
 
 export type PhoneRectoStop = {
   id: string;

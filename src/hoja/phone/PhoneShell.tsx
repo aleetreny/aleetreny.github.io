@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { tx, type Lang } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
-import { LANG_NAMES, type Route, type VersoSection } from '../shell/routes';
+import { LANG_NAMES, type Route, type VersoSection } from '../shell/routeCore';
+import { loadPhoneVerso, prefetchCv, prefetchPhoneVerso } from '../shell/prefetch';
 import type { Light } from '../table/types';
 import { PhoneFace } from './PhoneFaces';
 import { PhoneIndex } from './PhoneIndex';
-import { PhoneVerso } from './PhoneVerso';
 import { PHONE_TOUR, phoneStep, phoneStopIndex } from './tour';
 import './phone.css';
+
+const PhoneVerso = lazy(() => loadPhoneVerso().then((m) => ({ default: m.PhoneVerso })));
 
 export type PhoneShellProps = {
   route: Route;
@@ -134,6 +136,8 @@ export function PhoneShell({
             type="button"
             className="pm-head-btn pm-head-cv"
             aria-current={route.kind === 'cv' ? 'page' : undefined}
+            onPointerEnter={prefetchCv}
+            onTouchStart={prefetchCv}
             onClick={() => navigate('/cv')}
           >
             CV
@@ -190,13 +194,15 @@ export function PhoneShell({
               onOpenIndex={() => setIndexOpen(true)}
             />
           ) : (
-            <PhoneVerso
-              section={stop.section}
-              order={stopIndex + 1}
-              lang={lang}
-              light={light}
-              onReadStamp={onReadStamp}
-            />
+            <Suspense fallback={null}>
+              <PhoneVerso
+                section={stop.section}
+                order={stopIndex + 1}
+                lang={lang}
+                light={light}
+                onReadStamp={onReadStamp}
+              />
+            </Suspense>
           )}
         </div>
       </div>
@@ -221,7 +227,8 @@ export function PhoneShell({
         <button
           type="button"
           className="pm-foot-index"
-          onClick={() => setIndexOpen(true)}
+          onPointerEnter={prefetchPhoneVerso}
+          onClick={() => { prefetchPhoneVerso(); setIndexOpen(true); }}
           aria-haspopup="dialog"
           aria-expanded={indexOpen}
           aria-label={es

@@ -20,7 +20,9 @@ export type { At, Hand, Piece, Tone } from './kinds';
 export type NoteSpot = { x: number; y: number; w: number; rot: number; size: number; font: Hand };
 
 /** The faces the board's marginalia are written on, in marginalia order. */
-export const NOTE_FACES: readonly RectoFaceId[] = ['B2', 'C1', 'C3', 'A4', 'D3', 'C4'];
+import { NOTE_FACES, GALLEY_NOTE, GALLEY_STAMP_NOTE } from './notes';
+
+export { NOTE_FACES, GALLEY_NOTE, GALLEY_STAMP_NOTE };
 
 export const NOTE_SPOTS: Partial<Record<RectoFaceId, NoteSpot>> = {
   B2: { x: 112, y: 30, w: 84, rot: 3, size: 7.4, font: 'hand' },
@@ -501,7 +503,4 @@ export const FACE_GRAFFITI = Object.fromEntries(
   Object.entries(PAGES).map(([face, pieces]) => [face, [...bay(face as RectoFaceId), ...pieces]]),
 ) as unknown as Record<RectoFaceId, readonly Piece[]>;
 
-/** The galley's own note, under the last line of every dossier. */
-export const GALLEY_NOTE = bi('¿en serio te has leído todo esto?', 'you actually read all of that?');
-/** Under a passport stamp read from the poster. */
-export const GALLEY_STAMP_NOTE = bi('cero valor para RR. HH., buena foto igual', 'zero HR value, decent photo though');
+// GALLEY_NOTE and GALLEY_STAMP_NOTE live in ./notes.ts and are re-exported above.

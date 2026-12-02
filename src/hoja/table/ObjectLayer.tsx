@@ -3,7 +3,7 @@ import { ObjectFrame } from '../objects/kit/ObjectFrame';
 import type { RegisteredObject } from '../objects/registry';
 import type { ObjectProps } from '../objects/types';
 import { tx, type Lang } from '../i18n';
-import { ObjectTag } from '../uv/Graffiti';
+import { LazyObjectTag as ObjectTag } from '../shell/uvLazy';
 import type { LiveTable, PlacedSplat } from './services';
 
 type State = { visible: boolean; active: boolean; pxPerMm: number };

@@ -81,9 +81,80 @@ function hojaSnapshotSplitPlugin(): Plugin {
   };
 }
 
+type BundleEntry = {
+  type: string;
+  fileName: string;
+  facadeModuleId?: string | null;
+  imports?: string[];
+  viteMetadata?: { importedCss?: Set<string> };
+};
+
+/** Eliminates the extra waterfall RTT for adaptive Phone vs Desktop lazy shells
+ *  and deep-linked routes by emitting a tiny inline head script that preloads
+ *  only the active shell's JS + CSS chunks at t=0ms. */
+function hojaAdaptivePreloadPlugin(): Plugin {
+  let base = '/';
+  return {
+    name: 'hoja-adaptive-preload',
+    configResolved(config) {
+      base = config.base.endsWith('/') ? config.base : `${config.base}/`;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle || !ctx.filename.endsWith('/index.html')) return html;
+        if (ctx.filename.endsWith('/v2/index.html') || ctx.filename.endsWith('/hoja/index.html')) return html;
+
+        const chunks = (Object.values(ctx.bundle) as BundleEntry[]).filter((item) => item.type === 'chunk');
+        const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+        const alreadyPreloaded = new Set(
+          [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]),
+        );
+
+        const findChunk = (suffix: string) =>
+          chunks.find((c) => c.facadeModuleId?.replaceAll('\\', '/').endsWith(suffix));
+
+        const collect = (entry: BundleEntry | undefined) => {
+          if (!entry) return { js: [] as string[], css: [] as string[] };
+          const js = new Set<string>();
+          const css = new Set<string>();
+          const visit = (chunk: BundleEntry) => {
+            const url = `${base}${chunk.fileName}`;
+            if (js.has(url)) return;
+            if (!alreadyPreloaded.has(url)) js.add(url);
+            for (const style of chunk.viteMetadata?.importedCss ?? []) {
+              const styleUrl = `${base}${style}`;
+              if (!alreadyPreloaded.has(styleUrl)) css.add(styleUrl);
+            }
+            for (const dep of chunk.imports ?? []) {
+              const next = byFile.get(dep);
+              if (next) visit(next);
+            }
+          };
+          visit(entry);
+          return { js: [...js], css: [...css] };
+        };
+
+        const manifest = {
+          phone: collect(findChunk('/src/hoja/phone/PhoneApp.tsx')),
+          desktop: collect(findChunk('/src/hoja/shell/DesktopApp.tsx')),
+          galley: collect(findChunk('/src/hoja/reader/Galley.tsx')),
+          cv: collect(findChunk('/src/hoja/shell/CvView.tsx')),
+          poster: collect(findChunk('/src/hoja/poster/faces.tsx')),
+          phoneVerso: collect(findChunk('/src/hoja/phone/PhoneVerso.tsx')),
+        };
+
+        const script = `<script>(function(){var m=${JSON.stringify(manifest)};var h=document.head;var p=matchMedia('(max-width: 720px), ((pointer: coarse) and (max-height: 500px))').matches;var r=location.hash||'';var list=[p?m.phone:m.desktop];if(/^#\\/cv(?:\\?|$)/.test(r))list.push(m.cv);else if(/^#\\/(?:reverso|mesa)(?:\\/|\\?|$)/.test(r))list.push(p?m.phoneVerso:m.poster);else if(/^#\\/[A-Ha-h][1-4]\\/[^?]+/.test(r))list.push(m.galley);var seen={};for(var i=0;i<list.length;i++){var b=list[i];if(!b)continue;for(var j=0;j<b.css.length;j++){var u=b.css[j];if(seen[u])continue;seen[u]=1;var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=u;h.appendChild(l);}for(var k=0;k<b.js.length;k++){var s=b.js[k];if(seen[s])continue;seen[s]=1;var ml=document.createElement('link');ml.rel='modulepreload';ml.crossOrigin='';ml.href=s;h.appendChild(ml);}}})();</script>`;
+
+        return html.replace('</head>', `    ${script}\n  </head>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: process.env.GITHUB_PAGES_BASE_PATH ?? '/',
-  plugins: [react(), hojaSnapshotSplitPlugin()],
+  plugins: [react(), hojaSnapshotSplitPlugin(), hojaAdaptivePreloadPlugin()],
   build: {
     outDir: 'dist',
     sourcemap: true,
@@ -102,6 +173,11 @@ export default defineConfig({
               name: 'react-vendor',
               test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
               priority: 40,
+            },
+            {
+              name: 'hoja-core',
+              test: /(?:src[\\/]lib[\\/](?:i18n-text|entry-storage)\.ts|src[\\/]hoja[\\/](?:i18n|tokens|sheet[\\/]ids|content[\\/](?:imposition|model|snapshot[\\/]index)|shell[\\/](?:routeCore|prefetch|uvLazy)|uv[\\/]notes|faces[\\/](?:awards|sectionData)|poster[\\/]meta)\.[a-z]+|virtual:hoja-(?:entries-lite|settings-core)|src[\\/]hoja[\\/]content[\\/]snapshot[\\/]images\.json)$/,
+              priority: 25,
             },
           ],
         },
