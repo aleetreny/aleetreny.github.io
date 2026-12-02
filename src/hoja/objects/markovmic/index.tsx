@@ -129,10 +129,21 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
     triggerBroadcast(lang, order, TEMPS[nextIdx], nextSeed);
   };
 
-  const stepIndex = Math.max(0, Math.min(quote.steps.length - 1, shownCount - 1));
+  // While broadcasting follow each word live; once finished, showcase the richest
+  // multi-branch step of the quote so the Markov probability fan is always vivid!
+  const stepIndex = broadcasting
+    ? Math.max(0, Math.min(quote.steps.length - 1, shownCount - 1))
+    : quote.steps.reduce(
+        (bestIdx, st, idx, arr) =>
+          st.candidates.length > arr[bestIdx].candidates.length ||
+          (st.candidates.length === arr[bestIdx].candidates.length && st.entropy > arr[bestIdx].entropy)
+            ? idx
+            : bestIdx,
+        0,
+      );
   const currentStep = quote.steps[stepIndex];
   const visibleWords = quote.words.slice(0, shownCount);
-  const lines = wrapLines(visibleWords, 24);
+  const lines = wrapLines(visibleWords, 28);
 
   const label = (es: string, en: string) => tx(bi(es, en), lang);
   const bg = isUv ? INK.navy : PAPER;
@@ -307,15 +318,16 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
               const ySpan = 19.5;
               const cy = count === 1 ? 65.8 : 56.2 + (idx / Math.max(1, count - 1)) * ySpan;
               const picked = idx === currentStep.chosenIndex;
-              const barMaxW = 14;
+              const barMaxW = 8.4;
               const barW = Math.max(1.2, cand.prob * barMaxW);
               const strokeCol = picked ? (isUv ? PAPER : INK.blue) : isUv ? TINT.blueSoft : TINT.fieldLine;
+              const wordText = cand.word.length > 10 ? `${cand.word.slice(0, 9)}…` : cand.word;
 
               return (
                 <g key={`${cand.word}-${idx}`}>
                   {/* Bezier transition arc weighted by probability */}
                   <path
-                    d={`M 33,65.8 C 37.5,65.8 37.5,${cy.toFixed(1)} 41.5,${cy.toFixed(1)}`}
+                    d={`M 33,65.8 C 36.8,65.8 36.8,${cy.toFixed(1)} 40.4,${cy.toFixed(1)}`}
                     fill="none"
                     stroke={strokeCol}
                     strokeWidth={picked ? 0.55 + cand.prob * 0.6 : 0.25 + cand.prob * 0.35}
@@ -323,29 +335,29 @@ export default function MarkovMic({ lang, active, reducedMotion, table }: Object
                   />
                   {/* Candidate word & probability bar */}
                   <text
-                    x={42.5}
+                    x={41.2}
                     y={cy + 0.9}
                     fontFamily={FONT.text}
                     fontWeight={picked ? 700 : 400}
-                    fontSize={pt(6.2)}
+                    fontSize={pt(5.8)}
                     fill={picked ? (isUv ? PAPER : INK.blue) : fg}
                   >
-                    {cand.word}
+                    {wordText}
                   </text>
                   <rect
-                    x={58.2}
-                    y={cy - 1.3}
+                    x={56.2}
+                    y={cy - 1.2}
                     width={barW}
-                    height={2.4}
+                    height={2.2}
                     rx={0.4}
-                    fill={picked ? (isUv ? INK.blue : INK.blue) : isUv ? '#1f367a' : TINT.blueSoft}
+                    fill={picked ? INK.blue : isUv ? '#1f367a' : TINT.blueSoft}
                   />
                   <text
-                    x={73.2}
+                    x={73.4}
                     y={cy + 0.8}
                     textAnchor="end"
                     fontFamily={FONT.code}
-                    fontSize={pt(5.2)}
+                    fontSize={pt(5.0)}
                     fill={picked ? fg : muted}
                   >
                     {`${Math.round(cand.prob * 100)}%`}
