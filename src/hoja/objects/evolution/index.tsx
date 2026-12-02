@@ -610,9 +610,9 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
                 minHeight: 7.8 * MM,
                 padding: `0 ${1.8 * MM}px`,
                 fontSize: pt(9.5) * MM,
-                background: autoEvolve ? INK.lime : 'transparent',
-                borderColor: autoEvolve ? INK.navy : borderCol,
-                color: autoEvolve ? INK.navy : inkMain,
+                background: autoEvolve && !isUv ? TINT.selectedSoft : 'transparent',
+                borderColor: autoEvolve ? (isUv ? TINT.blueSoft : INK.blue) : borderCol,
+                color: autoEvolve ? (isUv ? TINT.blueSoft : INK.blue) : inkMain,
               }}
             >
               {autoEvolve ? label('AVES ON', 'BIRDS ON') : label('MANUAL', 'MANUAL')}

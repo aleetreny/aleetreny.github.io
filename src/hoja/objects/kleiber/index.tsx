@@ -189,10 +189,11 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Core beating chamber disc (flashes lime right on systole!)
+    // Core beating chamber disc: it fills with ultramarine on systole (the
+    // lime is kept for the animal marked on the plot).
     ctx.beginPath();
     ctx.arc(cx, cy, curR, 0, Math.PI * 2);
-    ctx.fillStyle = pulse > 0.42 ? INK.lime : uv ? INK.blue : TINT.selectedSoft;
+    ctx.fillStyle = pulse > 0.42 ? (uv ? TINT.blueSoft : INK.blue) : uv ? INK.blue : TINT.selectedSoft;
     ctx.fill();
     ctx.strokeStyle = uv ? PAPER : INK.navy;
     ctx.lineWidth = 0.36;
@@ -497,7 +498,7 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
             y="50.0"
             width={(PULSE_BOX.w - 4.8) * beatBudgetBar}
             height="3.2"
-            fill={activeData.outlier ? INK.lime : isUv ? TINT.blueSoft : INK.blue}
+            fill={activeData.outlier ? (isUv ? TINT.blueSoft : INK.navy) : isUv ? TINT.blueSoft : INK.blue}
           />
           {/* 1.0 Billion benchmark hairline tick */}
           <line
@@ -599,9 +600,9 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
                     minHeight: 5.8 * MM,
                     padding: `0 ${1.3 * MM}px`,
                     fontSize: pt(7.2) * MM,
-                    background: isSel ? INK.lime : 'transparent',
-                    borderColor: isSel ? INK.navy : inkMain,
-                    color: isSel ? INK.navy : inkMain,
+                    background: isSel ? (isUv ? 'transparent' : TINT.selectedSoft) : 'transparent',
+                    borderColor: isSel ? (isUv ? TINT.blueSoft : INK.blue) : inkMain,
+                    color: isSel ? (isUv ? TINT.blueSoft : INK.blue) : inkMain,
                   }}
                 >
                   {idx === 0
