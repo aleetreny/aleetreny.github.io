@@ -17,6 +17,14 @@ window.addEventListener('vite:preloadError', (event) => {
 });
 window.addEventListener('load', () => {
   try { sessionStorage.removeItem(PRELOAD_RETRY_KEY); } catch { /* Optional storage. */ }
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const register = () => {
+      void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' }).catch(() => {});
+    };
+    const ric = window.requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
+    if (typeof ric === 'function') ric(register, { timeout: 3000 });
+    else window.setTimeout(register, 1000);
+  }
 }, { once: true });
 
 const LabRouter = lazy(() => import('./labs/LabRouter'));
