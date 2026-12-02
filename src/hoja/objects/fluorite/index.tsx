@@ -235,7 +235,7 @@ export default function FluoriteSpecimen({ lang, active, pxPerMm, reducedMotion,
       .sort((a, b) => a.avgZ - b.avgZ);
 
     for (const item of frontFaces) {
-      paintFace(item, xray ? 0.26 : 0.94);
+      paintFace(item, xray ? 0.26 : 1);
     }
 
     // UV Stokes-shift glow rim around the fluorite crystal
