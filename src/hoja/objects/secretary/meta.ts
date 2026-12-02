@@ -8,13 +8,13 @@ export const meta: ObjectMeta = {
   cluster: 'S3',
   name: { es: 'Regla del 37 %', en: 'The 37% rule' },
   caption: {
-    es: 'Elige la mejor carta sin poder volver atrás: mirar el 37 % y saltar acierta el máximo.',
-    en: 'Pick the best card with no going back: look at 37% then leap hits the optimum.',
+    es: 'Elige la mejor carta sin volver atrás: deja pasar el 37 % y quédate con la primera que las supere.',
+    en: 'Pick the best card with no going back: let 37% pass, then take the first one that beats them.',
   },
   info: {
     what: {
-      es: 'Ves 20 cartas una a una sin poder volver atrás. Si descartas el primer 37 % (1/e) solo para calibrar y luego eliges a la siguiente que supere a todas, maximizas dar con la n.º 1.',
-      en: 'You see 20 hidden cards one by one with no going back. Rejecting the first 37% (1/e) just to calibrate, then picking the next leader, gives the highest odds of catching #1.',
+      es: 'Ves 20 cartas una a una sin poder volver atrás. Si descartas el primer 37 % (1/e) para calibrar y eliges la primera que las supere, das con la n.º 1 más veces que con cualquier otra regla.',
+      en: 'You see 20 hidden cards one by one with no going back. Reject the first 37% (1/e) to calibrate, then take the next leader: no other rule catches #1 more often.',
     },
     how: {
       es: 'Pulsa Pasar o Elegir para jugar tú, o mueve el corte r en la gráfica derecha y simula ×500 rondas para ver el pico 1/e.',

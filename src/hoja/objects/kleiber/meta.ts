@@ -13,8 +13,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'De la musaraña a la ballena, el metabolismo escala como M³/⁴, el pulso baja como M⁻¹/⁴ y la vida sube como M¹/⁴: casi todo mamífero comparte ~1 000 millones de latidos.',
-      en: 'From shrew to blue whale, metabolism scales as M³/⁴, pulse drops as M⁻¹/⁴, and lifespan rises as M¹/⁴—giving almost every mammal the same ~1 billion heartbeat budget.',
+      es: 'El metabolismo escala como M³/⁴, el pulso baja como M⁻¹/⁴ y la vida sube como M¹/⁴: casi todo mamífero tiene ~1 000 millones de latidos. Nosotros hacemos trampa: casi el triple.',
+      en: 'Metabolism scales as M³/⁴, pulse drops as M⁻¹/⁴ and lifespan rises as M¹/⁴, so almost every mammal gets ~1 billion heartbeats. We cheat: nearly three times that.',
     },
     how: {
       es: 'Pulsa cualquier animal o desliza la masa para sentir su pulso real, compara M³/⁴ con M²/³ y mira la red vascular en UV.',

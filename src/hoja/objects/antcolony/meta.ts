@@ -11,8 +11,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Ninguna hormiga conoce el mapa, pero al dejar feromonas químicas la colonia entera descubre el camino más corto alrededor de cualquier obstáculo. Inteligencia sin jefe.',
-      en: 'No single ant knows the map, yet by laying fading pheromone trails the whole colony finds the shortest path around any obstacle. Pure leaderless intelligence.',
+      es: 'Ninguna hormiga conoce el mapa, pero al dejar rastros de feromonas la colonia entera descubre el camino más corto alrededor de cualquier obstáculo. Nadie manda y aun así sale bien.',
+      en: 'No single ant knows the map, yet by laying fading pheromone trails the whole colony finds the shortest path around any obstacle. Nobody is in charge, and it still works.',
     },
     how: {
       es: 'Pulsa o arrastra en el hormiguero para poner azúcar o levantar muros, ajusta la evaporación y usa UV para ver las feromonas.',

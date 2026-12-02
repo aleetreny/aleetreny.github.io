@@ -13,7 +13,7 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'En la Revolución Industrial, el hollín oscureció los abedules de Inglaterra y en pocas décadas la polilla moteada pasó de blanca a negra: los pájaros comían las que destacaban.',
+      es: 'En la Revolución Industrial, el hollín oscureció los abedules de Inglaterra y en pocas décadas la polilla moteada pasó de clara a oscura: los pájaros comían las que destacaban.',
       en: 'During the Industrial Revolution, soot darkened England’s birch trees and within decades peppered moths shifted from pale to black—birds simply ate whichever stood out.',
     },
     how: {

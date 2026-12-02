@@ -13,11 +13,11 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'El ADN codifica proteínas en tripletes de 4 letras (A, T, C, G). Como hay 64 tripletes para 20 aminoácidos, mutar una letra puede no cambiar nada… o alterar toda la proteína.',
-      en: 'DNA encodes proteins in 3-letter triplets of A, T, C, G. With 64 codons for 20 amino acids, flipping one single letter can be completely silent—or rewrite the whole protein.',
+      es: 'El ADN escribe las proteínas con cuatro letras (A, T, C, G) leídas de tres en tres. Hay 64 tripletes para 20 aminoácidos: cambiar una letra puede no hacer nada… o estropear la proteína.',
+      en: 'DNA spells proteins with four letters (A, T, C, G) read three at a time. With 64 codons for 20 amino acids, one changed letter can be silent, or rewrite the whole protein.',
     },
     how: {
-      es: 'Arrastra para girar la hélice, abre la cremallera de ARN y pulsa cualquier letra para probar mutaciones silenciosas o letales.',
+      es: 'Arrastra para girar la hélice, abre la cremallera de ARN y pulsa una letra: ¿mutación silenciosa o proteína nueva?',
       en: 'Drag to spin the helix, slide the RNA polymerase zipper open, and click any codon to test silent or missense mutations.',
     },
   },

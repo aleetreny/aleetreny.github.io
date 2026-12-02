@@ -5,8 +5,8 @@ export const meta: ObjectMeta = {
   cluster: 'T2',
   name: { es: 'Barómetro de Málaga', en: 'Málaga barometer' },
   caption: {
-    es: 'Mide las 10 toneladas de aire sobre Málaga y cambia entre levante y terral.',
-    en: 'Weigh the 10 tonnes of sky over Málaga and shift between Levante and Terral.',
+    es: 'Pesa el aire que hay sobre Málaga (10 toneladas por metro cuadrado) y cambia de levante a terral.',
+    en: 'Weigh the air over Málaga (10 tonnes per square metre) and shift from Levante to Terral.',
   },
   info: {
     what: {

@@ -6,7 +6,7 @@ export const meta: ObjectMeta = {
   name: { es: 'Diapasón', en: 'Tuning fork' },
   caption: {
     es: 'Golpea una rama: vibra en oposición y crea cuatro zonas de silencio alrededor.',
-    en: 'Strike a prong: opposite motion radiates four silent cancellation lines in air.',
+    en: 'Strike a prong: both swing in opposition and leave four lines of silence around them.',
   },
   info: {
     what: {

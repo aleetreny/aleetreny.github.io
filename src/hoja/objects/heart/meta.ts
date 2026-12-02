@@ -11,8 +11,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Tu corazón late unas 100 000 veces al día en tamaño real. El lado derecho empuja sangre a los pulmones y el izquierdo a todo el cuerpo, sincronizados por una chispa eléctrica.',
-      en: 'Your heart beats about 100,000 times a day at this exact size. The right side pumps blood to the lungs and the left to the whole body, timed by a crisp electrical spark.',
+      es: 'Está a tamaño real, y el tuyo late unas 100 000 veces al día. El lado derecho empuja sangre a los pulmones y el izquierdo a todo el cuerpo, sincronizados por una chispa eléctrica.',
+      en: 'This heart is drawn at true size, and yours beats about 100,000 times a day. The right side pumps blood to the lungs and the left to the whole body, timed by an electrical spark.',
     },
     how: {
       es: 'Pulsa el corazón para provocar un latido, sube el ritmo de reposo a pádel y activa luz UV para ver el cableado eléctrico.',

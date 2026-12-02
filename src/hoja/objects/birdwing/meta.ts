@@ -6,7 +6,7 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Ala de vencejo', en: 'Swift wing' },
   caption: {
-    es: 'Un ala real de vencejo: inclínala hasta entrar en pérdida y abre el álula.',
+    es: 'Ala de vencejo a tamaño real: inclínala hasta entrar en pérdida y abre el álula.',
     en: 'A true-size swift wing: pitch it into a stall, then pop open the alula.',
   },
   info: {

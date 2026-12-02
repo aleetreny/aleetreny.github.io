@@ -5,8 +5,8 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Planetario mecánico', en: 'Mechanical orrery' },
   caption: {
-    es: 'Da cuerda a los planetas interiores y descubre los bucles de Marte y la flor de Venus.',
-    en: 'Crank the inner planets to reveal Mars’s retrograde loop and Venus’s five-petal rose.',
+    es: 'Da cuerda a los cuatro planetas rocosos y descubre los bucles de Marte y la flor de Venus.',
+    en: 'Crank the four rocky planets to reveal Mars’s retrograde loop and Venus’s five-petal rose.',
   },
   info: {
     what: {

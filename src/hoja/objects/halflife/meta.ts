@@ -10,8 +10,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'Nadie puede predecir cuándo decae un átomo concreto, pero de cien siempre desaparece la mitad cada semivida. Así el carbono-14 fecha fósiles y pinturas rupestres.',
-      en: 'Nobody can predict when a single unstable atom will decay, yet half of a hundred vanish every half-life. That unstoppable statistical clock lets carbon-14 date fossils and cave art.',
+      es: 'Nadie puede predecir cuándo decae un átomo concreto, pero de cien desaparece más o menos la mitad en cada semivida. Así el carbono-14 fecha fósiles y pinturas rupestres.',
+      en: 'Nobody can predict when a single unstable atom will decay, yet about half of a hundred vanish every half-life. That statistical clock lets carbon-14 date fossils and cave art.',
     },
     how: {
       es: 'Pulsa Correr o da saltos de +1 t½ para ver la curva frente al azar, cambia de isótopo y prueba la luz UV.',

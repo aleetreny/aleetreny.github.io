@@ -6,13 +6,13 @@ export const meta: ObjectMeta = {
   cluster: 'T3',
   name: { es: 'Mano y tendones', en: 'Hand & tendons' },
   caption: {
-    es: '27 huesos sin músculos en los dedos: tira de los cables y ciérrala.',
-    en: '27 bones with zero finger muscles: pull the wrist cables to curl them.',
+    es: '27 huesos y ni un músculo en los dedos: tira de los tendones y ciérrala.',
+    en: '27 bones and not one muscle in the fingers: pull the tendons to close it.',
   },
   info: {
     what: {
-      es: 'En tus dedos no hay músculos, solo 27 huesos movidos por tendones que llegan desde el antebrazo por el túnel carpiano. Como una marioneta anatómica a tamaño real.',
-      en: 'Your fingers hold zero muscles—just 27 bones pulled by forearm tendons routed through the carpal tunnel. A true-size anatomical marionette.',
+      es: 'La mano tiene 27 huesos, pero en los dedos no hay ni un músculo: los mueven tendones que vienen del antebrazo y pasan por el túnel carpiano. Es una marioneta, y está a tamaño real.',
+      en: 'The hand has 27 bones, yet the fingers hold not a single muscle: tendons from the forearm pull them through the carpal tunnel. It is a puppet, drawn at true size.',
     },
     how: {
       es: 'Pulsa cualquier dedo para flexionarlo, cambia de gesto en la muñeca y prueba la luz UV para ver el nervio mediano.',

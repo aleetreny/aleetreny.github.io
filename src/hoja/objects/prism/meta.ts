@@ -5,13 +5,13 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Prisma óptico', en: 'Optical prism' },
   caption: {
-    es: 'Gira el cristal y separa un haz blanco por longitud de onda — con rayo UV oculto.',
-    en: 'Rotate the glass to split white light by wavelength — with a hidden UV ray.',
+    es: 'Gira el prisma y abre la luz blanca en sus colores; con luz UV aparece un rayo oculto.',
+    en: 'Turn the prism and fan white light into its colours; UV light shows a hidden ray.',
   },
   info: {
     what: {
       es: 'El vidrio frena un poco más las ondas cortas que las largas, así que cada longitud de onda dobla un ángulo distinto. Si giras demasiado el prisma, la luz queda atrapada dentro.',
-      en: 'Glass slows shorter wavelengths slightly more than longer ones, bending each one by a different angle. Turn the prism far enough and the light bounces cleanly inside.',
+      en: 'Glass slows shorter wavelengths slightly more than longer ones, bending each one by a different angle. Turn the prism too far and the light stays trapped inside.',
     },
     how: {
       es: 'Arrastra el plato para girar el prisma, cambia de vidrio abajo, busca la desviación mínima y activa la luz UV.',

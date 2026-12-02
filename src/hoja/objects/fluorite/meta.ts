@@ -10,8 +10,8 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'La fluorita dio nombre a la fluorescencia. Aunque crece en cubos, sus planos atómicos permiten partirla en un octaedro perfecto y su red de calcio y flúor brilla bajo luz UV.',
-      en: 'Fluorite literally gave fluorescence its name. Though it grows as cubes, its atomic planes cleave cleanly into a perfect octahedron, and its CaF₂ lattice glows vividly under UV.',
+      es: 'La fluorita dio nombre a la fluorescencia. Crece en cubos, pero sus planos atómicos permiten partirla en un octaedro perfecto, y las impurezas atrapadas en su red brillan bajo luz UV.',
+      en: 'Fluorite literally gave fluorescence its name. Though it grows as cubes, its atomic planes cleave cleanly into a perfect octahedron, and impurities in its CaF₂ lattice glow under UV.',
     },
     how: {
       es: 'Arrastra el cristal para girarlo en 3D, pulsa Exfoliar {111} para partirlo, activa Red CaF₂ y prueba la luz UV.',
