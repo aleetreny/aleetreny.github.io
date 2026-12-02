@@ -138,9 +138,11 @@ export const ObjectLayer = memo(function ObjectLayer({
   return (
     <div className="hoja-table-plane" data-table-plane>
       <div className="hoja-table-ink" />
-      {objects.map((object, i) => (
-        <DesktopTile key={object.meta.kind} object={object} i={i} activity={activities.get(object.meta.kind)!} mounts={mounts} {...props} />
-      ))}
+      <div className="hoja-table-instruments">
+        {objects.map((object, i) => (
+          <DesktopTile key={object.meta.kind} object={object} i={i} activity={activities.get(object.meta.kind)!} mounts={mounts} {...props} />
+        ))}
+      </div>
     </div>
   );
 });

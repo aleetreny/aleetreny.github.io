@@ -863,8 +863,10 @@ export class Scene {
       const covered = !raised && Boolean(sheetBox && overlaps(screen, sheetBox)) && desk.paper.visible.some((face) =>
         overlaps(screen, face.bounds) && area(intersection(winding(shape), face.polygon)) > 1e-6);
       const visible = !covered;
-      const active = visible && !document.hidden && (!moving || raised);
-      const pxPerMm = moving ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom;
+      // The poster-only view fades the instruments out. Keep the last print
+      // during its glide and avoid waking or rerasterizing it behind the poster.
+      const active = visible && !this.immersive && !document.hidden && (!moving || raised);
+      const pxPerMm = moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom;
       if (!currentActivity.visible || (!moving && el.style.getPropertyValue('--object-grab-scale') !== grabScale)) {
         el.style.setProperty('--object-grab-scale', grabScale);
       }

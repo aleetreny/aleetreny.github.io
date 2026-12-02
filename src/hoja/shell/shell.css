@@ -805,8 +805,10 @@
    aside, and only a small way out stays, in the corner. */
 :is(.hoja-corner-tl, .hoja-corner-tr, .hoja-dock, .hoja-index, .hoja-hud) { transition: opacity 260ms ease; }
 .hoja-app[data-immersive] :is(.hoja-corner-tl, .hoja-corner-tr, .hoja-dock, .hoja-index, .hoja-hud) { opacity: 0; pointer-events: none; }
+.hoja-table-instruments { transition: opacity 260ms ease; }
 .hoja-object { transition: opacity 260ms ease; }
-.hoja-app[data-immersive] .hoja-object { opacity: 0; pointer-events: none; }
+.hoja-app[data-immersive] .hoja-table-instruments { opacity: 0; }
+.hoja-app[data-immersive] .hoja-object { pointer-events: none; }
 .hoja-back-tools {
   position: absolute; z-index: 12; top: 18px; left: 50%; translate: -50% 0;
   display: flex; gap: 8px;
