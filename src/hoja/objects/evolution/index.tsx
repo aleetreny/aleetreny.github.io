@@ -1,16 +1,3 @@
-// ISO A6 portrait (105 × 148 mm) Darwinian natural selection specimen plate:
-// Industrial melanism in *Biston betularia* (the peppered moth).
-//
-// Upper diorama: tactile birch-bark canvas whose soot darkness shifts smoothly
-// from 1840 lichen-pale to 1895 coal-soot navy, populated by 24 individual
-// peppered moths with heritable melanin traits. Click any visible moth to hunt
-// it yourself (direct artificial/natural selection), or let automatic bird
-// predation evolve the population across generations in real time!
-// Lower chart: live generational trace of bark soot E(t) vs population mean
-// melanin trait ḡ(t) ± σ.
-// UV mode: avian tetrachromatic vision—exposes high-contrast target moths with
-// glowing lime detection rings just as songbirds spot prey in UV light.
-
 import '../kit/object-style.css';
 import './evolution.css';
 import {
@@ -44,7 +31,7 @@ const FIG_H = LAYOUT.figure.h; // 123 mm
 const BARK_BOX = { x: 2.5, y: 2.5, w: 92, h: 64 } as const;
 const CHART_BOX = { x: 2.5, y: 74.5, w: 92, h: 25 } as const;
 
-type Puff = { x: number; y: number; life: number };
+type Capture = { x: number; y: number };
 
 /** Interpolate linearly between pale paper (#ffffff) and deep ink navy (#172959) using only ink tints. */
 function lerpPaperToNavy(t: number): string {
@@ -84,51 +71,41 @@ function drawMoth(
   }
 
   const wingFill = lerpPaperToNavy(m.trait);
-  const wingEdge = m.trait > 0.55 ? (uv ? TINT.blueSoft : TINT.paperSoft) : INK.navy;
-
-  // Forewings + hindwings (classic triangular resting posture of *Biston betularia*)
-  ctx.beginPath();
-  // Left forewing
-  ctx.moveTo(0, -2.3);
-  ctx.bezierCurveTo(-2.8, -3.4, -5.6, -1.6, -5.8, 0.7);
-  ctx.quadraticCurveTo(-3.4, 1.4, -1.4, 0.9);
-  // Left hindwing
-  ctx.quadraticCurveTo(-3.5, 2.7, -1.7, 3.3);
-  ctx.quadraticCurveTo(-0.5, 2.8, 0, 1.7);
-  // Right hindwing
-  ctx.quadraticCurveTo(0.5, 2.8, 1.7, 3.3);
-  ctx.quadraticCurveTo(3.5, 2.7, 1.4, 0.9);
-  // Right forewing
-  ctx.quadraticCurveTo(3.4, 1.4, 5.8, 0.7);
-  ctx.bezierCurveTo(5.6, -1.6, 2.8, -3.4, 0, -2.3);
-  ctx.closePath();
-
-  ctx.fillStyle = wingFill;
-  ctx.fill();
-  ctx.strokeStyle = wingEdge;
+  const wingEdge = m.trait > 0.56 ? TINT.blueSoft : INK.navy;
   ctx.lineWidth = 0.26;
-  ctx.stroke();
 
-  // Authentic peppered salt-and-pepper stipple marks on wings
-  const speckColor = m.trait > 0.52 ? TINT.blueSoft : INK.navy;
-  ctx.fillStyle = speckColor;
-  for (const [sx, sy, sr] of [
-    [-2.8, -0.6, 0.35],
-    [2.8, -0.6, 0.35],
-    [-4.1, 0.2, 0.28],
-    [4.1, 0.2, 0.28],
-    [-1.8, 1.8, 0.26],
-    [1.8, 1.8, 0.26],
-  ]) {
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-    ctx.fill();
+  // Mirrored forewing and hindwing stencils, etched veins, and peppered scales.
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    const forewing = new Path2D(
+      'M .25 -.9 C 1.7 -2.3 4.6 -3.6 6.15 -2.1 Q 6.1 -.1 4.65 1.25 Q 2.4 1.05 .6 2 Z',
+    );
+    const hindwing = new Path2D('M .4 .1 Q 3.05 .2 3.85 1.8 Q 3.65 3.45 1.7 3.65 Q .75 3.55 .4 2.1 Z');
+    ctx.strokeStyle = wingEdge;
+    ctx.fillStyle = wingFill;
+    ctx.fill(hindwing);
+    ctx.stroke(hindwing);
+    ctx.fill(forewing);
+    ctx.stroke(forewing);
+    ctx.save();
+    ctx.clip(forewing);
+    ctx.lineWidth = 0.17;
+    ctx.stroke(new Path2D('M .6 -.6 Q 3 -2 6.1 -2 M .6 -.6 Q 3 -1.25 6.3 -.5 M .6 -.5 Q 3 -.45 5 1.05 M 2.1 -2.2 Q 4 -.9 3.9 1.15'));
+    ctx.fillStyle = wingEdge;
+    for (let i = 0; i < 26; i++) {
+      const x = 1.3 + ((i * 17) % 27) * .173;
+      const y = -2.52 + ((i * 13) % 31) * .109;
+      ctx.fillRect(x, y, i % 4 === 0 ? .38 : .19, .15);
+    }
+    ctx.restore();
+    ctx.lineWidth = .19;
+    ctx.stroke(new Path2D('M .55 -1.3 Q .85 -2.8 1.92 -3.35'));
+    ctx.restore();
   }
-
-  // Thorax & abdomen centerline
   ctx.beginPath();
-  ctx.ellipse(0, 0.1, 0.65, 2.25, 0, 0, Math.PI * 2);
-  ctx.fillStyle = m.trait > 0.5 ? INK.blue : INK.navy;
+  ctx.ellipse(0, .45, .48, 2.35, 0, 0, Math.PI * 2);
+  ctx.fillStyle = wingEdge;
   ctx.fill();
 
   ctx.restore();
@@ -143,7 +120,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
   const isUv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
 
   const [soot, setSoot] = useState(DEFAULT_SOOT);
-  const [autoEvolve, setAutoEvolve] = useState(true);
+  const [autoEvolve, setAutoEvolve] = useState(false);
   const [genTick, setGenTick] = useState(1);
 
   const [onScreen, setOnScreen] = useState(true);
@@ -170,11 +147,14 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
   const popRef = useRef<PopulationState | null>(null);
   const sootRef = useRef(soot);
   const uvRef = useRef(isUv);
-  const puffsRef = useRef<Puff[]>([]);
-  const genAccumRef = useRef(0);
+  const captureRef = useRef<Capture | null>(null);
 
   const ensurePop = useCallback(() => {
-    if (!popRef.current) popRef.current = createPopulation(sootRef.current);
+    if (!popRef.current) {
+      const demo = createPopulation(DEFAULT_SOOT);
+      for (let i = 0; i < 6; i++) stepGeneration(demo, DEFAULT_SOOT);
+      popRef.current = demo;
+    }
     return popRef.current;
   }, []);
 
@@ -216,7 +196,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
     ctx.clip();
 
     // Base bark tone shifts seamlessly from pale paper (soot=0) to coal-soot navy (soot=1)
-    ctx.fillStyle = uv ? lerpPaperToNavy(0.75 + curSoot * 0.22) : lerpPaperToNavy(curSoot * 0.92);
+    ctx.fillStyle = lerpPaperToNavy(curSoot * 0.92);
     ctx.fillRect(BARK_BOX.x, BARK_BOX.y, BARK_BOX.w, BARK_BOX.h);
 
     // Authentic horizontal birch lenticel dashes & subtle pale lichen stipples
@@ -257,18 +237,15 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
       drawMoth(ctx, m, mx, my, curSoot, uv);
     }
 
-    // Expanding beak-strike ring when visitor hunts a moth directly
-    for (let i = 0; i < puffsRef.current.length; i += 1) {
-      const puff = puffsRef.current[i];
+    // Mark the last capture, even with motion reduced or the birds paused.
+    const capture = captureRef.current;
+    if (capture) {
       ctx.beginPath();
-      ctx.arc(puff.x, puff.y, 2 + (1 - puff.life) * 6.5, 0, Math.PI * 2);
+      ctx.arc(capture.x, capture.y, 5.1, 0, Math.PI * 2);
       ctx.strokeStyle = INK.lime;
-      ctx.globalAlpha = Math.max(0, puff.life);
-      ctx.lineWidth = 0.6;
+      ctx.lineWidth = 0.68;
       ctx.stroke();
-      ctx.globalAlpha = 1;
     }
-
     ctx.restore();
 
     // Bark frame outline
@@ -357,7 +334,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
 
     if (readoutRef.current) {
       const { mean } = populationStats(pop.moths);
-      const txt = `G${pop.generation} · ${Math.round(mean * 100)}% ${lang === 'es' ? 'osc.' : 'dark'}`;
+      const txt = `G${pop.generation} · ${Math.round(mean * 100)}% · ${pop.huntedByUser} ${lang === 'es' ? 'capturas' : 'caught'}`;
       if (readoutRef.current.textContent !== txt) readoutRef.current.textContent = txt;
     }
 
@@ -369,36 +346,13 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
   }, [draw, isUv, soot, genTick]);
 
   useEffect(() => {
-    if (!awake || reducedMotion) return;
-    let id = 0;
-    let last = 0;
-    const tick = (now: number) => {
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-      let dirty = false;
-
-      // Decay click-hunt rings smoothly
-      if (puffsRef.current.length > 0) {
-        puffsRef.current = puffsRef.current
-          .map((p) => ({ ...p, life: p.life - dt * 2.6 }))
-          .filter((p) => p.life > 0);
-        dirty = true;
-      }
-
-      if (autoEvolve) {
-        genAccumRef.current += dt;
-        if (genAccumRef.current >= 0.85) {
-          genAccumRef.current -= 0.85;
-          stepGeneration(ensurePop(), sootRef.current);
-          dirty = true;
-        }
-      }
-
-      if (dirty) draw();
-      id = requestAnimationFrame(tick);
-    };
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
+    if (!awake || reducedMotion || !autoEvolve) return;
+    const timer = window.setInterval(() => {
+      captureRef.current = null;
+      stepGeneration(ensurePop(), sootRef.current);
+      draw();
+    }, 850);
+    return () => clearInterval(timer);
   }, [awake, autoEvolve, draw, ensurePop, reducedMotion]);
 
   const onHuntClick = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -434,20 +388,22 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
       const target = pop.moths[bestIdx];
       const mx = BARK_BOX.x + target.x * BARK_BOX.w;
       const my = BARK_BOX.y + target.y * BARK_BOX.h;
-      puffsRef.current.push({ x: mx, y: my, life: 1 });
+      captureRef.current = { x: mx, y: my };
       huntMothAt(pop, bestIdx, sootRef.current);
       draw();
     }
   };
 
   const stepOne = () => {
+    captureRef.current = null;
     stepGeneration(ensurePop(), sootRef.current);
     setGenTick((g) => g + 1);
   };
 
   const resetPop = () => {
-    popRef.current = createPopulation(sootRef.current, (Date.now() & 0xffff) | 1);
-    puffsRef.current = [];
+    setAutoEvolve(false);
+    popRef.current = createPopulation(sootRef.current);
+    captureRef.current = null;
     setGenTick((g) => g + 1);
   };
 
@@ -544,8 +500,8 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
             pointerEvents: 'none',
           }}
         >
-          <span>{label('– – Corteza', '– – Bark')}</span>
-          <span style={{ color: isUv ? INK.lime : INK.blue }}>{label('── Polillas', '── Moths')}</span>
+          <span>{label('– – Corteza', '– – Bark')} {Math.round(soot * 100)}%</span>
+          <span style={{ color: isUv ? INK.lime : INK.blue }}>{label('── Oscuridad media', '── Mean darkness')}</span>
         </div>
 
         {/* Bottom environment soot slider + Auto / Step control */}
@@ -617,7 +573,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
                 color: autoEvolve ? (isUv ? TINT.blueSoft : INK.blue) : inkMain,
               }}
             >
-              {autoEvolve ? label('AVES ON', 'BIRDS ON') : label('MANUAL', 'MANUAL')}
+              {autoEvolve ? label('PAUSAR', 'PAUSE') : label('EVOLUCIONAR', 'EVOLVE')}
             </button>
           )}
         </div>

@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Péndulo doble', en: 'Double pendulum' },
   caption: {
-    es: 'Dos brazos unidos, caos puro. Dos salidas casi idénticas acaban en mundos opuestos.',
-    en: 'Two hinged arms, pure chaos. Almost identical starts end up worlds apart.',
+    es: 'Suelta las dos pesas y sigue la huella y el reparto de energía.',
+    en: 'Release the two weights and follow the trace and the energy split.',
   },
   info: {
     what: {
-      es: 'Un péndulo normal es predecible; cuélgale otro debajo y nace el caos. Dos péndulos que salen separados solo 0,1° se mueven igual unos segundos y luego se separan del todo.',
-      en: 'One pendulum is predictable; hang a second underneath and chaos is born. Two pendulums released just 0.1° apart move as one for seconds, then veer into totally different paths.',
+      es: 'Las dos pesas van cambiando altura por velocidad. La barra separa energía potencial y cinética. En este modelo sin rozamiento, la suma se mantiene casi fija.',
+      en: 'The two weights trade height for speed. The bar splits potential and kinetic energy. In this frictionless model, the sum stays nearly constant.',
     },
     how: {
-      es: 'Arrastra cualquier pesa y lánzala, activa el gemelo (+0,1°) para verlos divergir o pausa y reinicia abajo.',
-      en: 'Drag either weight and fling it, toggle the twin (+0.1°) to watch them diverge, or pause and relaunch below.',
+      es: 'Suelta o arrastra una pesa y sigue su huella. Relanzar cambia la postura de partida.',
+      en: 'Release or drag a weight and follow its trace. Drop again changes the starting pose.',
     },
   },
   size: { w: 96, h: 120 },

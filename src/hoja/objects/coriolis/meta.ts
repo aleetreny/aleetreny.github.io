@@ -5,17 +5,17 @@ export const meta: ObjectMeta = {
   cluster: 'S2',
   name: { es: 'Efecto Coriolis', en: 'Coriolis turntable' },
   caption: {
-    es: 'Lanza viento sobre la Tierra girando y cambia a vista espacial para ver el truco.',
-    en: 'Launch wind across a spinning Earth, then switch to Space view to see the secret.',
+    es: 'Lanza una bola desde el centro y fíjate en qué marca del borde toca.',
+    en: 'Roll a ball from the centre and see which mark on the rim it hits.',
   },
   info: {
     what: {
-      es: 'Los huracanes giran al revés en cada hemisferio por el efecto Coriolis. Cambia a vista espacial y descubre el truco: el viento va recto y es la Tierra quien gira debajo.',
-      en: 'Hurricanes spin opposite ways in each hemisphere because of the Coriolis effect. Switch to Space view to see the secret: the wind travels dead straight while Earth spins underneath it.',
+      es: 'Sobre este plato sin rozamiento, la bola sigue una recta vista desde fuera. Si giras con el plato, la misma bola dibuja una curva. Invierte el giro y la curva cambia de lado.',
+      en: 'On this frictionless turntable, the ball travels straight when seen from the room. Ride the disc and the same ball traces a curve. Reverse the spin and it bends the other way.',
     },
     how: {
-      es: 'Pulsa en el disco para lanzar viento, cambia de hemisferio (N/S), alterna Tierra/Espacio y ajusta la velocidad ω.',
-      en: 'Click the globe to launch a wind parcel, flip North/South hemisphere, toggle Earth/Space frame, and slide spin ω.',
+      es: 'Pulsa en el borde para apuntar. Cambia entre Disco y Fuera durante el viaje. Norte y Sur invierten el giro.',
+      en: 'Click the rim to aim. Switch between Disc and Room mid-flight. North and South reverse the spin.',
     },
   },
   size: { w: 108, h: 122 },

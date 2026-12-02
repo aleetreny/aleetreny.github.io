@@ -29,7 +29,7 @@ import {
 
 // Chart rectangle tucked safely inside the creamy avocado flesh
 const CHART = { x: 21, y: 29.5, w: 52, h: 42.5 };
-const PIT = { cx: 47, cy: 102.2, rx: 14.6, ry: 13.8 };
+const PIT = { cx: 47, cy: 99.6, rx: 14.6, ry: 10.4 };
 
 // Organic Hass avocado silhouette paths (centred at x = 47 mm, transparent outside)
 const SKIN_OUTER =
@@ -100,12 +100,14 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
   const label = (es: string, en: string) => tx(bi(es, en), lang);
 
   const applyShock = (id: ShockId) => {
+    if (!active) return;
     setDemandShift(SHOCKS[id].demandShift);
     setSupplyShift(SHOCKS[id].supplyShift);
     setActiveShock(id);
   };
 
   const toggleMode = () => {
+    if (!active) return;
     setMode((m) => (m === 'middlemen' ? 'frulogy' : 'middlemen'));
   };
 
@@ -171,6 +173,10 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
   const sHandleP = Math.max(0.8, Math.min(P_MAX - 0.7, supplyPrice(eq.as, sHandleQ)));
 
   const isFrulogy = mode === 'frulogy';
+  const sold = eq.qStar / 5;
+  const possible = eq.qFree / 5;
+  const crateWidth = 62 / Math.max(1, Math.ceil(possible));
+  const farmWidth = eq.farmerShare * 62;
   const skinBg = isUv ? '#0f1d45' : TINT.paperSoft;
   const fleshBg = isUv ? INK.navy : PAPER;
   const inkMain = isUv ? PAPER : INK.navy;
@@ -247,12 +253,14 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
           y={22.2}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(6.3)}
+          fontSize={3.15}
           fill={isUv ? TINT.blueSoft : INK.blue}
         >
-          {isUv ? 'AXARQUÍA → EU · 48H' : 'FRULOGY · MÁLAGA · €/kg'}
+          {label('PAGO POR KILO · CUOTA DEL CAMPO', 'PRICE PER KILO · FARM SHARE')}
         </text>
-        <line x1={27} y1={24.8} x2={67} y2={24.8} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.22} />
+        <rect x={16} y={24.4} width={62} height={2.45} fill={fleshBg} stroke={inkLine} strokeWidth=".28" />
+        <rect x={16} y={24.4} width={farmWidth} height={2.45} fill={isUv ? TINT.blueSoft : INK.blue} />
+        <path d={`M ${16 + farmWidth} 24.4 V 26.85`} stroke={inkLine} strokeWidth=".38" />
 
         {/* ---- Marshallian Supply & Demand Chart (x=21..73, y=29.5..72) ---- */}
         <g>
@@ -288,7 +296,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
                   y={y + 0.8}
                   textAnchor="end"
                   fontFamily={FONT.code}
-                  fontSize={pt(6.3)}
+                  fontSize={3.15}
                   fill={inkMuted}
                 >
                   {p}€
@@ -387,7 +395,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
 
             {/* UV surplus micro-annotations */}
             {isUv && eq.qStar > 8 && (
-              <g fontFamily={FONT.code} fontSize={pt(6.3)} fill={TINT.blueSoft}>
+              <g fontFamily={FONT.code} fontSize={3.15} fill={TINT.blueSoft}>
                 <text x={CHART.x + 2.5} y={pConsY - 2.2}>CS</text>
                 <text x={CHART.x + 2.5} y={pFarmY + 4.4}>PS</text>
                 {eq.deadweightLoss > 2 && (
@@ -426,10 +434,10 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
             stroke={inkLine}
             strokeWidth={0.32}
           />
-          <text x={CHART.x + CHART.w} y={CHART.y + CHART.h + 3.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(6.3)} fill={inkMuted}>
+          <text x={CHART.x + CHART.w} y={CHART.y + CHART.h + 3.4} textAnchor="end" fontFamily={FONT.code} fontSize={3.15} fill={inkMuted}>
             Q (t)
           </text>
-          <text x={CHART.x + 1} y={CHART.y - 1.2} fontFamily={FONT.code} fontSize={pt(6.3)} fill={inkMuted}>
+          <text x={CHART.x + 1} y={CHART.y - 1.2} fontFamily={FONT.code} fontSize={3.15} fill={inkMuted}>
             P (€/kg)
           </text>
 
@@ -445,7 +453,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
             onPointerDown={(e) => onCurvePointerDown('demand', e)}
             onPointerMove={onCurvePointerMove}
             onPointerUp={onCurvePointerUp}
-            onPointerCancel={onCurvePointerUp}
+            onLostPointerCapture={onCurvePointerUp}
             onKeyDown={(e) => onCurveKeyDown('demand', e)}
             style={{ cursor: 'ns-resize', touchAction: 'none' }}
           >
@@ -464,7 +472,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
               textAnchor="middle"
               fontFamily={FONT.code}
               fontWeight={700}
-              fontSize={pt(6.3)}
+              fontSize={3.15}
               fill={isUv ? PAPER : INK.blue}
             >
               D
@@ -483,7 +491,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
             onPointerDown={(e) => onCurvePointerDown('supply', e)}
             onPointerMove={onCurvePointerMove}
             onPointerUp={onCurvePointerUp}
-            onPointerCancel={onCurvePointerUp}
+            onLostPointerCapture={onCurvePointerUp}
             onKeyDown={(e) => onCurveKeyDown('supply', e)}
             style={{ cursor: 'ns-resize', touchAction: 'none' }}
           >
@@ -502,7 +510,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
               textAnchor="middle"
               fontFamily={FONT.code}
               fontWeight={700}
-              fontSize={pt(6.3)}
+              fontSize={3.15}
               fill={inkMain}
             >
               S
@@ -510,36 +518,38 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
           </g>
         </g>
 
-        {/* ---- Flanking live economic telemetry around the pit ---- */}
-        <g fontFamily={FONT.code}>
-          {/* Left side of pit: Checkout price & Farm-gate price */}
-          <text x={14.5} y={91.5} fontSize={pt(6.3)} fill={inkMuted}>
-            {label('PVP', 'RETAIL')}
+        {/* The two receipts beside the pit make the per-kilo quote readable on its own. */}
+        <g fontFamily={FONT.display}>
+          <path d="M 9 88 H 29 V 108 L 27 110 L 25 108 L 23 110 L 21 108 L 19 110 L 17 108 L 15 110 L 13 108 L 11 110 L 9 108 Z"
+            fill={fleshBg} stroke={inkLine} strokeWidth=".3" />
+          <path d="M 65 88 H 85 V 108 L 83 110 L 81 108 L 79 110 L 77 108 L 75 110 L 73 108 L 71 110 L 69 108 L 67 110 L 65 108 Z"
+            fill={fleshBg} stroke={inkLine} strokeWidth=".3" />
+          <text x="19" y="94" textAnchor="middle" fontSize="3.25" fill={inkMuted}>{label('Tienda', 'Shop')}</text>
+          <text x="19" y="101.5" textAnchor="middle" fontSize="4.3" fontWeight="700" fill={inkMain}>
+            {eq.pConsumer.toFixed(2)} €
           </text>
-          <text x={14.5} y={96.8} fontSize={pt(7.2)} fontWeight={600} fill={inkMain}>
-            {eq.pConsumer.toFixed(2)}€
-          </text>
-          <text x={14.5} y={103.2} fontSize={pt(6.3)} fill={inkMuted}>
-            {label('CAMPO', 'FARM')}
-          </text>
-          <text x={14.5} y={108.5} fontSize={pt(7.2)} fontWeight={600} fill={isUv ? TINT.blueSoft : INK.blue}>
-            {eq.pFarmer.toFixed(2)}€
-          </text>
-
-          {/* Right side of pit: Quantity & Deadweight loss */}
-          <text x={W - 14.5} y={91.5} textAnchor="end" fontSize={pt(6.3)} fill={inkMuted}>
-            {label('VENTA', 'VOL.')}
-          </text>
-          <text x={W - 14.5} y={96.8} textAnchor="end" fontSize={pt(7.2)} fontWeight={600} fill={inkMain}>
-            {eq.qStar.toFixed(0)}{'\u2009'}t
-          </text>
-          <text x={W - 14.5} y={103.2} textAnchor="end" fontSize={pt(6.3)} fill={inkMuted}>
-            {label('PÉRDIDA', 'DWL')}
-          </text>
-          <text x={W - 14.5} y={108.5} textAnchor="end" fontSize={pt(7.2)} fontWeight={600} fill={eq.deadweightLoss > 2 ? inkMain : isUv ? TINT.blueSoft : INK.blue}>
-            {eq.deadweightLoss.toFixed(1)}{'\u2009'}k€
+          <text x="75" y="94" textAnchor="middle" fontSize="3.25" fill={inkMuted}>{label('Campo', 'Farm')}</text>
+          <text x="75" y="101.5" textAnchor="middle" fontSize="4.3" fontWeight="700" fill={inkMain}>
+            {eq.pFarmer.toFixed(2)} €
           </text>
         </g>
+
+        {/* Crates filled by the market; outlined crates represent forgone trade. */}
+        <g transform="translate(16 111.6)" stroke={inkLine} strokeWidth=".28">
+          {Array.from({ length: Math.ceil(possible) }, (_, i) => {
+            const x = i * crateWidth;
+            const width = Math.min(1, possible - i) * (crateWidth - .5);
+            const fillWidth = Math.max(0, Math.min(1, sold - i)) * (crateWidth - .5);
+            return <g key={i} transform={`translate(${x} 0)`}>
+              <rect x="0" y="0" width={width} height="3.6" fill="none" />
+              <rect x="0" y="0" width={fillWidth} height="3.6" fill={isUv ? TINT.blueSoft : INK.blue} stroke="none" />
+              <path d={`M .3 1.8 H ${Math.max(.3, width - .3)}`} />
+            </g>;
+          })}
+        </g>
+        <text x="47" y="120" textAnchor="middle" fontFamily={FONT.display} fontSize="3.2" fill={inkMain}>
+          {eq.qStar.toFixed(1)} {label('t/semana', 't/week')} · {label('pérdida', 'loss')} {eq.deadweightLoss.toFixed(1)} k€
+        </text>
 
         {/* ---- Interactive Avocado Pit: Frulogy Direct vs Middlemen toggle ---- */}
         <g
@@ -600,7 +610,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
           />
           {/* Top-left specular seed highlight */}
           <path
-            d={`M ${PIT.cx - 10.5},${PIT.cy - 6.5} A 12,11 0 0 1 ${PIT.cx + 2},${PIT.cy - 11.8}`}
+            d={`M ${PIT.cx - 10.5},${PIT.cy - 5.2} Q ${PIT.cx - 5},${PIT.cy - 9} ${PIT.cx + 2},${PIT.cy - 8.7}`}
             fill="none"
             stroke={isFrulogy ? TINT.blueSoft : PAPER}
             strokeOpacity={0.65}
@@ -610,33 +620,33 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
           {/* Pit label & farmer share readout */}
           <text
             x={PIT.cx}
-            y={PIT.cy - 3.6}
+            y={PIT.cy - 3.15}
             textAnchor="middle"
             fontFamily={FONT.display}
             fontWeight={700}
-            fontSize={pt(8.2)}
+            fontSize={3.2}
             letterSpacing="0.06em"
             fill={isFrulogy ? PAPER : inkMain}
           >
-            {isFrulogy ? 'FRULOGY 48H' : label('INTERMED.', 'MIDDLEMEN')}
+            {isFrulogy ? 'FRULOGY 48H' : label('CADENA', 'CHAIN')}
           </text>
           <text
             x={PIT.cx}
-            y={PIT.cy + 2.8}
+            y={PIT.cy + 1.8}
             textAnchor="middle"
             fontFamily={FONT.code}
             fontWeight={600}
-            fontSize={pt(6.3)}
+            fontSize={3.15}
             fill={isFrulogy ? PAPER : isUv ? TINT.blueSoft : INK.blue}
           >
             {`${Math.round(eq.farmerShare * 100)}% ${label('CAMPO', 'FARM')}`}
           </text>
           <text
             x={PIT.cx}
-            y={PIT.cy + 8.4}
+            y={PIT.cy + 6.8}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(6.3)}
+            fontSize={3.15}
             fill={isFrulogy ? TINT.blueSoft : inkMuted}
           >
             {`τ ${eq.tau.toFixed(2)}€`}
@@ -668,9 +678,9 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
               aria-pressed={on}
               onClick={() => applyShock(item.id)}
               style={{
-                minHeight: 6.2 * MM,
+                minHeight: 6.5 * MM,
                 padding: `0 ${0.6 * MM}px`,
-                fontSize: pt(6.3) * MM,
+                fontSize: 3.15 * MM,
                 background: on ? (isUv ? INK.blue : TINT.selectedSoft) : fleshBg,
                 color: isUv ? PAPER : on ? INK.blue : INK.navy,
                 borderColor: isUv ? TINT.blueSoft : on ? INK.blue : INK.navy,

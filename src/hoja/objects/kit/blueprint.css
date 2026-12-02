@@ -1,0 +1,69 @@
+/* Millimetre coordinates match the table. Controls retain 24 px at the lab's
+   minimum close-up scale for the instruments that use this sheet. */
+.hoja-blueprint {
+  --bp-paper: var(--paper);
+  --bp-ink: var(--ink-navy);
+  --bp-blue: var(--ink-blue);
+  --bp-grid: var(--tint-line);
+  --bp-accent: var(--ink-lime);
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  box-sizing: border-box;
+  color: var(--bp-ink);
+  background: var(--bp-paper);
+  border: calc(0.3 * var(--mm)) solid var(--bp-ink);
+  font: 500 calc(3.4 * var(--mm)) / 1 var(--font-display);
+  box-shadow: 0 calc(0.5 * var(--mm)) calc(1.4 * var(--mm)) rgba(23, 41, 89, 0.2);
+}
+.hoja-blueprint[data-uv] {
+  --bp-paper: var(--ink-navy);
+  --bp-ink: var(--paper);
+  --bp-blue: var(--tint-blue-soft);
+  --bp-grid: rgba(157, 180, 246, 0.24);
+}
+.hoja-blueprint svg { display: block; color: var(--bp-ink); }
+.hoja-blueprint text { fill: currentColor; font-size: 3.4px; font-weight: 600; }
+.hoja-blueprint .bp-title { font-size: 4.7px; }
+.hoja-blueprint .bp-grid {
+  background-image: linear-gradient(to right, var(--bp-grid) 1px, transparent 1px),
+                    linear-gradient(to bottom, var(--bp-grid) 1px, transparent 1px);
+  background-size: calc(5 * var(--mm)) calc(5 * var(--mm));
+}
+.hoja-blueprint .bp-controls {
+  position: absolute;
+  inset-inline: calc(3 * var(--mm));
+  bottom: calc(2 * var(--mm));
+  display: grid;
+  gap: calc(1 * var(--mm));
+}
+.hoja-blueprint .bp-row { display: flex; gap: calc(1 * var(--mm)); align-items: center; }
+.hoja-blueprint .bp-row > button { flex: 1; }
+.hoja-blueprint button {
+  min-inline-size: calc(7.5 * var(--mm));
+  min-block-size: calc(7.5 * var(--mm));
+  background: var(--bp-paper);
+  border: calc(0.25 * var(--mm)) solid currentColor;
+  color: var(--bp-ink);
+  padding: 0 calc(0.8 * var(--mm));
+  font: inherit;
+  cursor: pointer;
+}
+.hoja-blueprint button[aria-pressed="true"] {
+  background: var(--bp-accent);
+  color: var(--ink-navy);
+}
+.hoja-blueprint label.bp-row > span { min-inline-size: calc(31 * var(--mm)); }
+.hoja-blueprint input {
+  margin: 0;
+  min-width: 0;
+  min-height: calc(7.5 * var(--mm));
+  flex: 1;
+  accent-color: var(--bp-blue);
+  cursor: ew-resize;
+}
+.hoja-blueprint output { min-inline-size: calc(13 * var(--mm)); text-align: right; }
+.hoja-blueprint :is(button, input, svg):focus-visible {
+  outline: calc(0.45 * var(--mm)) solid var(--bp-blue);
+  outline-offset: calc(0.3 * var(--mm));
+}

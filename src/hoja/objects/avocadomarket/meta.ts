@@ -13,12 +13,12 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'En Frulogy llevé aguacates de Málaga directo del campo a Europa en 48 h. Cada intermediario abre una cuña que sube el precio, recorta al agricultor y destruye ventas que ambos querían.',
-      en: 'With Frulogy I shipped Málaga avocados straight from farms to Europe in 48 h. Middlemen open a price wedge that raises checkout cost, squeezes farmers, and wipes out mutually wanted sales.',
+      es: 'En Frulogy llevaba aguacates de Málaga del campo a Europa en 48 h. En este modelo, la cadena separa lo que pagas de lo que cobra el campo. Las cajas huecas representan ventas perdidas.',
+      en: 'With Frulogy I shipped Málaga avocados from farm to Europe in 48 h. In this model, the chain adds a cost between what you pay and what the farm gets. Empty crates show lost sales.',
     },
     how: {
-      es: 'Arrastra las curvas S y D o aplica un choque. Pulsa el hueso para activar Frulogy 48 h y ver desaparecer la pérdida.',
-      en: 'Drag curves S and D or trigger a shock. Press the pit to turn on Frulogy 48 h and watch the deadweight loss collapse.',
+      es: 'Mueve las curvas o aplica un choque. Pulsa el hueso para comparar los tickets y las cajas de la venta directa.',
+      en: 'Drag the curves or apply a shock. Press the pit to compare receipts and crates under direct sales.',
     },
   },
   size: { w: W, h: H },
