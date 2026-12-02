@@ -50,6 +50,11 @@ const RV_CAVITY = 'M 26 54.5 C 33 52 43 52 47.5 56 C 50 61 48.5 72 44.5 78.5 C 3
 const LA_CAVITY = 'M 60 36.5 C 66 35 75 37 78.5 42.5 C 80 46.5 78 52 72.5 54 C 66 55.5 60 52.5 59 46.5 C 58.5 42 58.5 39 60 36.5 Z';
 const LV_CAVITY = 'M 55 54 C 60 51.5 70 53 73.5 58 C 76 64 73.5 76 65.5 84.5 C 60.5 87.5 55.5 85 53.5 78.5 C 51.5 71 52 60 55 54 Z';
 
+// Where blood may be drawn: the four cavities and the great vessels.
+const LUMEN_CLIP = typeof Path2D === 'undefined'
+  ? undefined as unknown as Path2D
+  : new Path2D([RA_CAVITY, RV_CAVITY, LA_CAVITY, LV_CAVITY, SVC_PATH, IVC_PATH, AORTA_ARCH, PULMONARY_TRUNK].join(' '));
+
 // ECG window coordinates inside bottom clinical strip (mm)
 const ECG_BOX = { x: 7, y: 100.5, w: 46, h: 12.2 };
 
@@ -63,20 +68,20 @@ interface Corpuscle {
 function createCorpuscles(): Corpuscle[] {
   const list: Corpuscle[] = [];
   const golden = 0.61803398875;
-  for (let i = 0; i < 34; i += 1) {
+  for (let i = 0; i < 20; i += 1) {
     list.push({
-      u: (i / 34 + (i % 3) * 0.008) % 1,
-      jitter: (((i * golden) % 1) - 0.5) * 3.1,
+      u: (i / 20 + (i % 3) * 0.008) % 1,
+      jitter: (((i * golden) % 1) - 0.5) * 2,
       side: 'right',
-      radius: 0.68 + (i % 3) * 0.12,
+      radius: 0.52 + (i % 3) * 0.08,
     });
   }
-  for (let i = 0; i < 36; i += 1) {
+  for (let i = 0; i < 20; i += 1) {
     list.push({
-      u: (i / 36 + (i % 3) * 0.008) % 1,
-      jitter: (((i * golden + 0.37) % 1) - 0.5) * 3.1,
+      u: (i / 20 + (i % 3) * 0.008) % 1,
+      jitter: (((i * golden + 0.37) % 1) - 0.5) * 2,
       side: 'left',
-      radius: 0.7 + (i % 3) * 0.12,
+      radius: 0.52 + (i % 3) * 0.08,
     });
   }
   for (let i = 0; i < 8; i += 1) {
@@ -301,7 +306,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
 
     // Right ventricle luminal wash (deoxygenated navy tint)
     const rvWash = 0.07 + snap.ventricularContract * 0.16;
-    ctx.fillStyle = uv ? `rgba(157, 180, 246, ${(rvWash + 0.08).toFixed(3)})` : `rgba(23, 41, 89, ${rvWash.toFixed(3)})`;
+    ctx.fillStyle = `rgba(157, 180, 246, ${(rvWash * 2 + (uv ? 0.08 : 0)).toFixed(3)})`;
     ctx.beginPath();
     ctx.ellipse(36.5, 65.5, 9.8 * vScale, 10.2 * vScale, -0.25, 0, Math.PI * 2);
     ctx.fill();
@@ -314,7 +319,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
     ctx.translate(-28, -43);
     ctx.fillStyle = uv
       ? `rgba(157, 180, 246, ${(0.08 + snap.atrialContract * 0.22).toFixed(3)})`
-      : `rgba(23, 41, 89, ${(0.06 + snap.atrialContract * 0.15).toFixed(3)})`;
+      : `rgba(157, 180, 246, ${(0.14 + snap.atrialContract * 0.3).toFixed(3)})`;
     ctx.beginPath();
     ctx.ellipse(28, 43, 7.6, 8.8, 0.1, 0, Math.PI * 2);
     ctx.fill();
@@ -332,7 +337,10 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
     ctx.fill();
     ctx.restore();
 
-    // 2. Circulating blood corpuscles: deoxygenated (navy) right circuit, oxygenated (blue) left circuit
+    // 2. Circulating blood corpuscles: deoxygenated (navy) right circuit, oxygenated (blue) left circuit.
+    // They are clipped to the lumens so no cell is ever printed over a wall.
+    ctx.save();
+    ctx.clip(LUMEN_CLIP);
     const list = corpusclesRef.current;
     for (let i = 0; i < list.length; i += 1) {
       const c = list[i];
@@ -351,6 +359,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
       }
       ctx.fill();
     }
+    ctx.restore();
 
     // 3. Four snapping valves (Tricuspid, Pulmonary, Mitral, Aortic)
     const valveStroke = uv ? PAPER : INK.navy;
