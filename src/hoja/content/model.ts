@@ -143,3 +143,17 @@ export function imageSource(url: string, size: 'small' | 'large' = 'small') {
   const path = variants?.[size] ?? variants?.large ?? variants?.small;
   return path ? `${import.meta.env.BASE_URL}${path}` : url;
 }
+
+/** Responsive srcset pairing the 640px and 1280px local WebP variants when
+ *  both exist, so smaller viewports avoid downloading the large copy. */
+export function imageSrcSet(url: string): string | undefined {
+  const variants = images[url];
+  if (!variants?.small || !variants?.large) return undefined;
+  const base = import.meta.env.BASE_URL;
+  const maxW = variants.w && variants.h ? Math.round((variants.w / Math.max(variants.w, variants.h)) * 1280) : 1280;
+  const smallW = variants.w && variants.h ? Math.round((variants.w / Math.max(variants.w, variants.h)) * 640) : 640;
+  const largeW = variants.w ? Math.min(variants.w, maxW) : maxW;
+  const cappedSmallW = variants.w ? Math.min(variants.w, smallW) : smallW;
+  if (cappedSmallW >= largeW) return undefined;
+  return `${base}${variants.small} ${cappedSmallW}w, ${base}${variants.large} ${largeW}w`;
+}

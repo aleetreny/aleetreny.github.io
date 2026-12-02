@@ -20,7 +20,11 @@ declare module 'd3-geo' {
   export function geoNaturalEarth1(): Projection;
   export function geoAzimuthalEqualArea(): Projection;
   export function geoDistance(a: Pair, b: Pair): number;
-  export function geoPath(projection: Projection): (geometry: object) => string | null;
+  export interface GeoPath {
+    (geometry: object): string | null;
+    digits(value: number): this;
+  }
+  export function geoPath(projection: Projection): GeoPath;
   export function geoGraticule(): {
     stepMajor(step: Pair): ReturnType<typeof geoGraticule>;
     stepMinor(step: Pair): ReturnType<typeof geoGraticule>;

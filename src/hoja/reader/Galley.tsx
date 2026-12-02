@@ -7,7 +7,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
 import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHref, type TextLink } from '../../lib/rich-text';
 import entryBodies from 'virtual:hoja-entries-bodies';
-import { describeEntry, entryBySlug, faceForEntry, imageSource, photoOf } from '../content/model';
+import { describeEntry, entryBySlug, faceForEntry, imageSource, imageSrcSet, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
 import { POSTER_SLUGS, stampMarks } from '../poster/landscape';
 import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/notes';
@@ -56,7 +56,8 @@ function Block({ block, lang, onRead, lede = false }: { block: ContentBlock; lan
       const photo = photoOf(block, lang);
       if (!photo.url) return null;
       return <figure className="hg-figure">
-        <img src={imageSource(photo.url, 'large')} alt={photo.alt || photo.caption} loading="lazy" decoding="async"
+        <img src={imageSource(photo.url, 'large')} srcSet={imageSrcSet(photo.url)} sizes="(max-width: 720px) 94vw, 540px"
+          alt={photo.alt || photo.caption} loading="lazy" decoding="async"
           onError={(event) => { event.currentTarget.hidden = true; }} />
         <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
         {photo.caption && <figcaption>{photo.caption}</figcaption>}
@@ -251,7 +252,8 @@ function PosterProof({ slug, siblings, lang, onRead, titleId }: {
     </header>
     <div className="hg-body">
       {url && <figure className="hg-figure">
-        <img src={imageSource(url, 'large')} alt={title} decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
+        <img src={imageSource(url, 'large')} srcSet={imageSrcSet(url)} sizes="(max-width: 720px) 94vw, 540px"
+          alt={title} decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
         <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
       </figure>}
       {note && <p className="hg-lede">{note}</p>}

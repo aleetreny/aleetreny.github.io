@@ -1,4 +1,4 @@
-import { cardById, cardsOnPlate, entryBySlug, imageSource, photoOf, type Card } from '../content/model';
+import { cardById, cardsOnPlate, entryBySlug, imageSource, imageSrcSet, photoOf, type Card } from '../content/model';
 import { AWARDS, ownerIdentity } from './awards';
 import { plateOf, type Plate } from '../content/imposition';
 import { bi, tx, type Bi, type Lang } from '../i18n';
@@ -52,7 +52,7 @@ export function ScholarshipsPlate({ plate, lang, onRead }: PlateProps) {
       {letters.map((card) => {
         const award = AWARDS[card.id];
         return <article key={card.id} className="hf-letter" data-board-card={card.id} data-list-line>
-          {award && <img className="hf-letter-logo" src={award.logo} alt={tx(card.title, lang)} />}
+          {award && <img className="hf-letter-logo" src={award.logo} alt={tx(card.title, lang)} loading="lazy" decoding="async" />}
           <strong>{money(amount(card))}</strong>
           <h4><ReadTitle slug={card.open} onRead={onRead}>{tx(card.title, lang)}</ReadTitle></h4>
           <p className="hf-letter-programme">{award ? tx(award.programme, lang) : tx(card.label, lang)}</p>
@@ -76,7 +76,7 @@ export const PLAYHEAD = 50;
 /** C4 · The podcast as a record: the sleeve with the vinyl slipping out of
  *  it, the episode's waveform, and two numbers. */
 function PodcastSleeve({ card, spotify, photo, lang, onRead }: {
-  card: Card; spotify: Card; photo: { url: string; alt?: string } | undefined; lang: Lang; onRead: FaceProps['onRead'];
+  card: Card; spotify: Card; photo: { url: string; srcSet?: string; alt?: string } | undefined; lang: Lang; onRead: FaceProps['onRead'];
 }) {
   const track = spotify.spotifyUrl?.replace(/^spotify:track:(\w+)$/, 'https://open.spotify.com/track/$1');
   const [listens, stars] = Array.isArray(card.footer) ? card.footer.map((value) => tx(value, lang)) : [];
@@ -85,7 +85,8 @@ function PodcastSleeve({ card, spotify, photo, lang, onRead }: {
       <div className="hf-record" data-list-line>
         {photo && <>
           <span className="hf-record-disc" aria-hidden="true"><i /></span>
-          <img className="hf-record-cover" src={photo.url} alt={photo.alt || tx(card.title, lang)} decoding="async" />
+          <img className="hf-record-cover" src={photo.url} srcSet={photo.srcSet} sizes="260px"
+            alt={photo.alt || tx(card.title, lang)} loading="lazy" decoding="async" />
         </>}
         <div className="hf-record-copy">
           <p className="hf-record-kicker">{tx(bi('Filosofía · Tecnología', 'Philosophy · Technology'), lang)}</p>
@@ -120,7 +121,7 @@ export function SpotlightPlate({ plate, lang, onRead }: PlateProps) {
   const image = entry && entry.blocks.find(({ type }) => type === 'image');
   const original = image && photoOf(image, lang);
   if (spotify) {
-    const cover = original ? { ...original, url: imageSource(original.url, 'large') } : undefined;
+    const cover = original ? { ...original, url: imageSource(original.url, 'small'), srcSet: imageSrcSet(original.url) } : undefined;
     return <PodcastSleeve card={card} spotify={spotify} photo={cover} lang={lang} onRead={onRead} />;
   }
   const photo = original && { ...original, url: imageSource(original.url, 'small') };
@@ -134,9 +135,9 @@ export function SpotlightPlate({ plate, lang, onRead }: PlateProps) {
         {card.grid.map(([value, label], i) => <div key={i}><dt>{tx(label, lang)}</dt><dd>{tx(value, lang)}</dd></div>)}
       </dl>}
       {photo && <div className="hf-photo-row hf-market-band" style={{ '--n': 2 } as CSSProperties} data-list-line>
-        <figure><span className="hf-photo-frame hf-photo-frame--logo"><img src={photo.url} alt={photo.alt || tx(card.title, lang)} /></span>
+        <figure><span className="hf-photo-frame hf-photo-frame--logo"><img src={photo.url} alt={photo.alt || tx(card.title, lang)} loading="lazy" decoding="async" /></span>
           <figcaption>{tx(card.title, lang)}</figcaption></figure>
-        <figure><span className="hf-photo-frame"><img src={`${import.meta.env.BASE_URL}hoja/img/frulogy-avocado-s.jpg`} alt="" loading="lazy" decoding="async" /></span>
+        <figure><span className="hf-photo-frame"><img src={`${import.meta.env.BASE_URL}hoja/img/frulogy-avocado-s.webp`} alt="" loading="lazy" decoding="async" /></span>
           <figcaption>{tx(bi('Aguacate hass', 'Hass avocado'), lang)}</figcaption></figure>
       </div>}
     </article>
