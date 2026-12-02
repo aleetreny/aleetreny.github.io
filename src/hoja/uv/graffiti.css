@@ -38,7 +38,8 @@
   animation: uvg-buzz 6s 1.2s steps(1) infinite, uvg-spray 900ms 300ms ease-out both;
 }
 :root:lang(en) .hoja-app[data-light="uv"]::after { content: "THE NIGHT SHIFT  ·  UV TO EXIT"; }
-.hoja-app[data-light="uv"]:is([data-phone], [data-reading], [data-immersive], [data-route="verso"], [data-route="table"])::after { display: none; }
+.hoja-app[data-light="uv"]:is([data-phone], [data-reading], [data-exhibit], [data-immersive], [data-route="recto"], [data-route="verso"], [data-route="table"])::after,
+.hoja-app[data-light="uv"]:has(.hoja-loupe, .hoja-zoom)::after { display: none; }
 
 /* ------------------------------------------------- marks on the paper */
 [data-light="uv"] .uvg {
@@ -173,7 +174,8 @@
   font: var(--uvg-weight, 700) calc(var(--mm) * 5.6) / 1 var(--uvg-font, 'Caveat'), cursive;
   color: var(--ink-lime);
   text-shadow: 0 0 .25em rgb(218 239 55 / .8), 0 0 .8em rgb(96 116 255 / .7);
-  animation: uvg-spray 700ms 160ms ease-out both;
+  animation: uvg-spray 700ms 160ms ease-out backwards;
+  transition: opacity 180ms ease;
 }
 [data-light="uv"] .uvg-object[data-hand="stencil"] {
   font-size: calc(var(--mm) * 3.5);
@@ -197,7 +199,8 @@
   letter-spacing: .14em;
   color: rgb(127 152 255 / .9);
   text-shadow: 0 0 .5em rgb(96 116 255 / .8);
-  animation: uvg-spray 700ms 260ms ease-out both;
+  animation: uvg-spray 700ms 260ms ease-out backwards;
+  transition: opacity 180ms ease;
 }
 [data-light="uv"] .uvg-corners {
   display: block;
@@ -257,7 +260,12 @@
   rotate: -3deg;
   animation: uvg-spray 500ms 520ms ease-out both;
 }
-[data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) :is(.uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works) { display: none; }
+[data-light="uv"] :is(.hoja-object[data-exhibited], .hoja-object[data-receded]) :is(.uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works),
+[data-light="uv"][data-immersive] :is(.uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works) { display: none; }
+/* Step aside when the pointer reveals an object's technical dimensions. */
+.hoja-app[data-light="uv"]:not([data-exhibit]) .hoja-object:not([data-offscreen]):hover :is(.uvg-object, .uvg-bay) {
+  opacity: 0;
+}
 
 /* --------------------------------------------------------- the galley */
 /* The galley is the same paper as the sheet, so it goes violet too; the
@@ -326,7 +334,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-light="uv"] :is(.uvg [data-uvg-box], .uvg-object, .uvg-bay, .uvg-corners, .uvg-tape, .uvg-works,
-    .hf-face p[data-uv-ink], .hg-uv-note, .hg-head, .hf-record-disc) { animation: none; }
+    .hf-face p[data-uv-ink], .hg-uv-note, .hg-head, .hf-record-disc) { animation: none; transition: none; }
   .hoja-app[data-light="uv"]::before, .hoja-app[data-light="uv"]::after,
   [data-light="uv"] .hg-head::after { animation: none; }
 }
