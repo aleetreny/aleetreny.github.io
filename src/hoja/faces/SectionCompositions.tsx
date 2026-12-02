@@ -84,46 +84,6 @@ export function spanOf(entry: Entry) {
   return { start: month(match[1], match[2]), end: month(match[3], match[4]) + 1 };
 }
 
-/** Work as a time ruler: each job a bar as long as it lasted, side by side
- *  when two ran at once, the most recent at the top. */
-function Work({ entries, photo, onRead }: CompositionProps) {
-  const jobs = entries.flatMap((entry) => {
-    const span = spanOf(entry);
-    return span ? [{ entry, ...span }] : [];
-  }).sort((a, b) => b.end - a.end);
-  const top = Math.max(...jobs.map(({ end }) => end));
-  const bottom = Math.min(...jobs.map(({ start }) => start));
-  const lanes: number[] = [];
-  const placed = jobs.map((job) => {
-    let lane = lanes.findIndex((free) => free >= job.end);
-    if (lane < 0) lane = lanes.length;
-    lanes[lane] = job.start;
-    return { ...job, lane };
-  });
-  const at = (month: number) => `${((top - month) / (top - bottom)) * 100}%`;
-  const years = Array.from({ length: Math.floor((top - 1) / 12) - Math.ceil(bottom / 12) + 1 }, (_, i) => Math.ceil(bottom / 12) + i);
-  const ticks = Array.from({ length: top - bottom + 1 }, (_, i) => bottom + i);
-  return <>
-    <div className="hf-ruler">
-      <div className="hf-ruler-scale" aria-hidden="true">
-        {ticks.map((month) => <i key={month} style={{ top: at(month) }} data-year={month % 12 === 0 ? '' : undefined} />)}
-        {years.map((year) => <code key={year} style={{ top: at(year * 12) }}>{year}</code>)}
-      </div>
-      <ol className="hf-ruler-jobs">
-        {placed.map(({ entry, start, end, lane }) => <li key={entry.slug} data-list-line
-          style={{ '--from': at(end), '--to': at(start), '--lane': lane } as CSSProperties}>
-          <i className="hf-ruler-bar" aria-hidden="true" />
-          <div className="hf-ruler-label">
-            <p className="hf-entry-meta">{entry.when} · <strong>{entry.where}</strong></p>
-            <Caption entry={entry} onRead={onRead} />
-          </div>
-        </li>)}
-      </ol>
-    </div>
-    {photo}
-  </>;
-}
-
 /** The employer is what follows « en » / « at » in a job title. */
 const employerOf = (title: string) => title.split(/\s(?:en|at)\s/).pop()!.trim();
 
