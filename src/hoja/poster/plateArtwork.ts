@@ -55,9 +55,9 @@ function europeOnWorld() {
 export type PosterAtlas = { objects: { land: object; countries: object } };
 
 /** The downloadable map artwork is generated offline from the same
- *  projections that place stamps and the world explorer. The large Europe map
- *  uses the 50m atlas; the compact 301x138 mm world inset uses the optional
- *  110m atlas (the full-screen WorldExplorer keeps 50m for deep zoom). */
+ *  projections that place stamps and the world explorer. Both maps use the
+ *  50m atlas so the world inset keeps its islands and coastline under the
+ *  loupe; an optional coarser atlas can be passed for the world inset. */
 export function buildPosterSvg(atlas: PosterAtlas, density = 4, worldAtlas: PosterAtlas = atlas) {
   const europeLand = feature(atlas as never, atlas.objects.land as never);
   const europeBorders = mesh(atlas as never, atlas.objects.countries as never, (a, b) => a !== b);
