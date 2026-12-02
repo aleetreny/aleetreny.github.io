@@ -6,6 +6,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
 import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHref, type TextLink } from '../../lib/rich-text';
+import entryBodies from 'virtual:hoja-entries-bodies';
 import { describeEntry, entryBySlug, faceForEntry, imageSource, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
 import { stampMarks } from '../poster/landscape';
@@ -191,7 +192,7 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
 function Proof({ entry, siblings, face, lang, onRead, titleId }: {
   entry: StoredPortfolioEntry; siblings: string[]; face: string; lang: Lang; onRead: Read; titleId: string;
 }) {
-  const { title, kicker, when, where, blocks } = describeEntry(entry, lang);
+  const { title, kicker, when, where, blocks } = describeEntry(entry, lang, entryBodies[entry.slug]);
   const index = siblings.indexOf(entry.slug);
   const lede = blocks.find(({ type, props }) => type === 'text' && tx(props.text, lang).trim());
   const before = index > 0 ? entryBySlug(siblings[index - 1]) : undefined;

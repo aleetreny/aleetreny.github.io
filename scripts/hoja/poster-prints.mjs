@@ -11,7 +11,7 @@ const manifest = JSON.parse(await readFile(new URL('src/hoja/content/snapshot/im
 const atlas = JSON.parse(await readFile(new URL(import.meta.resolve('world-atlas/countries-50m.json')), 'utf8'));
 const vite = await createServer({
   root: fileURLToPath(root),
-  configFile: false,
+  configFile: fileURLToPath(new URL('vite.config.ts', root)),
   server: { middlewareMode: true, watch: null, ws: false },
   appType: 'custom',
 });

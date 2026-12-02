@@ -85,14 +85,15 @@ const ENTRY_FIXES: Record<string, Partial<Record<Lang, { where?: string }>>> = {
 const monthsOf = (text: string) => text.replace(/\bMayo\b/g, 'May');
 export const label = (text: string, lang: Lang) => LABELS[lang][text.trim()] ?? text;
 
-export function describeEntry(entry: StoredPortfolioEntry, lang: Lang) {
+export function describeEntry(entry: StoredPortfolioEntry, lang: Lang, blocksOverride?: readonly ContentBlock[]) {
   const { slug, title, summary, metadata, blocks } = entry;
   const fix = ENTRY_FIXES[slug]?.[lang];
+  const sourceBlocks = blocksOverride ?? blocks;
   return {
     slug, title: tx(title, lang).trim(), summary: tx(summary, lang).trim(),
     kicker: label(tx(metadata.kicker, lang), lang), when: monthsOf(tx(metadata.when, lang)),
     where: fix?.where ?? label(tx(metadata.where, lang), lang),
-    blocks: [...blocks].sort((a, b) => a.position - b.position),
+    blocks: [...sourceBlocks].sort((a, b) => a.position - b.position),
     source: entry,
   };
 }
