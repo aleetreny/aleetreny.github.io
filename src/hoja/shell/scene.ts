@@ -289,7 +289,9 @@ export class Scene {
       this.setReady('');
     }
     if (!this.turnover) this.updateCompanions();
-    this.remeasure?.();
+    // The first observer delivery measures the committed desktop. Subsequent
+    // routes can change the chrome without resizing the stage itself.
+    if (this.desk?.stage.w) this.remeasure?.();
     this.wake();
   }
 
@@ -628,7 +630,7 @@ export class Scene {
   private tick = (now: number) => {
     this.raf = 0;
     const desk = this.desk;
-    if (!desk) return;
+    if (!desk?.stage.w || !desk.stage.h) return;
     const start = performance.now();
     const elapsed = this.last ? now - this.last : 1000 / 60;
     const dt = Math.min(elapsed / 1000, 0.048) * this.timeScale;
@@ -926,7 +928,8 @@ export class Scene {
     };
     let initialized = false;
     this.remeasure = resize;
-    resize();
+    // The initial ResizeObserver delivery measures the committed desk after
+    // layout. Doing it in React's layout effect flushes the entire desk twice.
     const observer = new ResizeObserver(resize);
     observer.observe(root);
     chrome.elements.forEach((node) => observer.observe(node));

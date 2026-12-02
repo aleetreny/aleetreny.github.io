@@ -35,8 +35,6 @@ export function readChrome(root: HTMLElement) {
       };
       const stage = { x: 0, y: 0, w, h };
       const obstacles = corners.map(box).filter((rect): rect is Rect => Boolean(rect));
-      root.style.setProperty('--stage-top', '0px');
-      root.style.setProperty('--stage-bottom', '0px');
       return { w, h, stage, corners: obstacles, dock, insets };
     },
   };
