@@ -324,10 +324,10 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
             strokeWidth={0.2}
             strokeDasharray="1 1"
           />
-          <text x={x23 + 1.0} y={CURVE_BOX.y + CURVE_BOX.h - 1.2} fontFamily={FONT.code} fontSize={pt(4.8)} fill={muted}>
+          <text x={x23 + 1.0} y={CURVE_BOX.y + CURVE_BOX.h - 1.2} fontFamily={FONT.code} fontSize={pt(5.8)} fill={muted}>
             23
           </text>
-          <text x={CURVE_BOX.x + 1.0} y={y50 - 0.9} fontFamily={FONT.code} fontSize={pt(4.8)} fill={muted}>
+          <text x={CURVE_BOX.x + 1.0} y={y50 - 0.9} fontFamily={FONT.code} fontSize={pt(5.8)} fill={muted}>
             50%
           </text>
 
@@ -345,12 +345,12 @@ export default function BirthdayWheel({ lang, active, table }: ObjectProps) {
         </g>
 
         {/* Live room outcome & Monte Carlo summary */}
-        <text x={CX} y={71.4} textAnchor="middle" fontFamily={FONT.code} fontWeight={600} fontSize={pt(5.6)} fill={primaryMatch ? (isUv ? PAPER : INK.blue) : muted}>
+        <text x={CX} y={71.4} textAnchor="middle" fontFamily={FONT.code} fontWeight={600} fontSize={pt(5.8)} fill={primaryMatch ? (isUv ? PAPER : INK.blue) : muted}>
           {primaryMatch
             ? `${label('COINCIDEN', 'MATCH')}: ${formatDay(primaryMatch.day, lang)}${room.collisions.length > 1 ? ` (+${room.collisions.length - 1})` : ''}`
             : label('SIN COINCIDENCIA ESTA VEZ', 'NO MATCH THIS DRAW')}
         </text>
-        <text x={CX} y={75.8} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.0)} fill={muted}>
+        <text x={CX} y={75.8} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.8)} fill={muted}>
           {empRate !== null
             ? `${label('EMPÍRICO', 'EMPIRICAL')}: ${sim.hits}/${sim.trials} (${(empRate * 100).toFixed(0)}%)`
             : label('PULSA ×100 PARA COMPROBARLO', 'PRESS ×100 TO TEST IT')}

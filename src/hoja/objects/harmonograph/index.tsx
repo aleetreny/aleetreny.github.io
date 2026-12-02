@@ -392,7 +392,7 @@ export default function Harmonograph({ lang, active: hostActive, pxPerMm, reduce
               y={t.y + 9.3}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5)}
+              fontSize={pt(5.3)}
               fill={isUv ? TINT.blueSoft : TINT.muted}
             >
               {idx === 0 ? 'X' : 'Y'}

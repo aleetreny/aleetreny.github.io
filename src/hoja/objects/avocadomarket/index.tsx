@@ -247,7 +247,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
           y={22.2}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(5.8)}
+          fontSize={pt(6.3)}
           fill={isUv ? TINT.blueSoft : INK.blue}
         >
           {isUv ? 'AXARQUÍA → EU · 48H' : 'FRULOGY · MÁLAGA · €/kg'}
@@ -288,7 +288,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
                   y={y + 0.8}
                   textAnchor="end"
                   fontFamily={FONT.code}
-                  fontSize={pt(5.5)}
+                  fontSize={pt(6.3)}
                   fill={inkMuted}
                 >
                   {p}€
@@ -387,7 +387,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
 
             {/* UV surplus micro-annotations */}
             {isUv && eq.qStar > 8 && (
-              <g fontFamily={FONT.code} fontSize={pt(5.5)} fill={TINT.blueSoft}>
+              <g fontFamily={FONT.code} fontSize={pt(6.3)} fill={TINT.blueSoft}>
                 <text x={CHART.x + 2.5} y={pConsY - 2.2}>CS</text>
                 <text x={CHART.x + 2.5} y={pFarmY + 4.4}>PS</text>
                 {eq.deadweightLoss > 2 && (
@@ -426,10 +426,10 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
             stroke={inkLine}
             strokeWidth={0.32}
           />
-          <text x={CHART.x + CHART.w} y={CHART.y + CHART.h + 3.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.5)} fill={inkMuted}>
+          <text x={CHART.x + CHART.w} y={CHART.y + CHART.h + 3.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(6.3)} fill={inkMuted}>
             Q (t)
           </text>
-          <text x={CHART.x + 1} y={CHART.y - 1.2} fontFamily={FONT.code} fontSize={pt(5.5)} fill={inkMuted}>
+          <text x={CHART.x + 1} y={CHART.y - 1.2} fontFamily={FONT.code} fontSize={pt(6.3)} fill={inkMuted}>
             P (€/kg)
           </text>
 
@@ -464,7 +464,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
               textAnchor="middle"
               fontFamily={FONT.code}
               fontWeight={700}
-              fontSize={pt(6)}
+              fontSize={pt(6.3)}
               fill={isUv ? PAPER : INK.blue}
             >
               D
@@ -502,7 +502,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
               textAnchor="middle"
               fontFamily={FONT.code}
               fontWeight={700}
-              fontSize={pt(6)}
+              fontSize={pt(6.3)}
               fill={inkMain}
             >
               S
@@ -513,13 +513,13 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
         {/* ---- Flanking live economic telemetry around the pit ---- */}
         <g fontFamily={FONT.code}>
           {/* Left side of pit: Checkout price & Farm-gate price */}
-          <text x={14.5} y={91.5} fontSize={pt(5.2)} fill={inkMuted}>
+          <text x={14.5} y={91.5} fontSize={pt(6.3)} fill={inkMuted}>
             {label('PVP', 'RETAIL')}
           </text>
           <text x={14.5} y={96.8} fontSize={pt(7.2)} fontWeight={600} fill={inkMain}>
             {eq.pConsumer.toFixed(2)}€
           </text>
-          <text x={14.5} y={103.2} fontSize={pt(5.2)} fill={inkMuted}>
+          <text x={14.5} y={103.2} fontSize={pt(6.3)} fill={inkMuted}>
             {label('CAMPO', 'FARM')}
           </text>
           <text x={14.5} y={108.5} fontSize={pt(7.2)} fontWeight={600} fill={isUv ? TINT.blueSoft : INK.blue}>
@@ -527,13 +527,13 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
           </text>
 
           {/* Right side of pit: Quantity & Deadweight loss */}
-          <text x={W - 14.5} y={91.5} textAnchor="end" fontSize={pt(5.2)} fill={inkMuted}>
+          <text x={W - 14.5} y={91.5} textAnchor="end" fontSize={pt(6.3)} fill={inkMuted}>
             {label('VENTA', 'VOL.')}
           </text>
           <text x={W - 14.5} y={96.8} textAnchor="end" fontSize={pt(7.2)} fontWeight={600} fill={inkMain}>
             {eq.qStar.toFixed(0)}{'\u2009'}t
           </text>
-          <text x={W - 14.5} y={103.2} textAnchor="end" fontSize={pt(5.2)} fill={inkMuted}>
+          <text x={W - 14.5} y={103.2} textAnchor="end" fontSize={pt(6.3)} fill={inkMuted}>
             {label('PÉRDIDA', 'DWL')}
           </text>
           <text x={W - 14.5} y={108.5} textAnchor="end" fontSize={pt(7.2)} fontWeight={600} fill={eq.deadweightLoss > 2 ? inkMain : isUv ? TINT.blueSoft : INK.blue}>
@@ -626,7 +626,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
             textAnchor="middle"
             fontFamily={FONT.code}
             fontWeight={600}
-            fontSize={pt(6.2)}
+            fontSize={pt(6.3)}
             fill={isFrulogy ? PAPER : isUv ? TINT.blueSoft : INK.blue}
           >
             {`${Math.round(eq.farmerShare * 100)}% ${label('CAMPO', 'FARM')}`}
@@ -636,7 +636,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
             y={PIT.cy + 8.4}
             textAnchor="middle"
             fontFamily={FONT.code}
-            fontSize={pt(5.5)}
+            fontSize={pt(6.3)}
             fill={isFrulogy ? TINT.blueSoft : inkMuted}
           >
             {`τ ${eq.tau.toFixed(2)}€`}
@@ -670,7 +670,7 @@ export default function AvocadoMarket({ lang, active, table }: ObjectProps) {
               style={{
                 minHeight: 6.2 * MM,
                 padding: `0 ${0.6 * MM}px`,
-                fontSize: pt(6.2) * MM,
+                fontSize: pt(6.3) * MM,
                 background: on ? (isUv ? INK.blue : TINT.selectedSoft) : fleshBg,
                 color: isUv ? PAPER : on ? INK.blue : INK.navy,
                 borderColor: isUv ? TINT.blueSoft : on ? INK.blue : INK.navy,

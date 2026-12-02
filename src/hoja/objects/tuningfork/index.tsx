@@ -312,7 +312,7 @@ export default function TuningFork({ lang, active: hostActive, pxPerMm, reducedM
 
     // Engraved frequency stamp on yoke shoulder
     ctx.fillStyle = uv ? TINT.blueSoft : INK.navy;
-    ctx.font = `600 ${pt(5.5)}px ${FONT.code}`;
+    ctx.font = `600 ${pt(6.7)}px ${FONT.code}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${Math.round(pitch.hz)}`, CX, 90.4);
@@ -527,7 +527,7 @@ export default function TuningFork({ lang, active: hostActive, pxPerMm, reducedM
           right: 5.5 * MM,
           top: 116.4 * MM,
           fontFamily: FONT.code,
-          fontSize: pt(5.8) * MM,
+          fontSize: pt(6.7) * MM,
           color: isUv ? TINT.blueSoft : TINT.muted,
           fontVariantNumeric: 'tabular-nums',
           pointerEvents: 'none',

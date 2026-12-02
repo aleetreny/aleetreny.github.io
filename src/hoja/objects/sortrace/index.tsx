@@ -104,7 +104,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
       ctx.font = `700 ${pt(7.2)}px ${FONT.display}`;
       ctx.fillText(curLang === 'es' ? meta.es : meta.en, LANE_X - 2.2, ly + 5.6);
       ctx.fillStyle = uv ? TINT.blueSoft : TINT.muted;
-      ctx.font = `${pt(5.4)}px ${FONT.code}`;
+      ctx.font = `${pt(5.8)}px ${FONT.code}`;
       ctx.fillText(meta.bigO, LANE_X - 2.2, ly + 9.8);
 
       // Draw 32 bars inside lane
@@ -158,7 +158,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
       ctx.font = `${pt(6.2)}px ${FONT.code}`;
       ctx.fillStyle = uv ? PAPER : INK.navy;
       ctx.fillText(String(lane.comparisons).padStart(3, '0'), rx, ly + 5.8);
-      ctx.font = `${pt(5.2)}px ${FONT.code}`;
+      ctx.font = `${pt(5.8)}px ${FONT.code}`;
       ctx.fillStyle = uv ? TINT.blueSoft : TINT.muted;
       ctx.fillText(curLang === 'es' ? 'cmp' : 'cmp', rx, ly + 9.9);
 
@@ -431,7 +431,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
 
         {/* Secondary reset pusher */}
         <rect x={92} y={2.4} width={14} height={4.6} rx={1.1} fill={isUv ? '#101d42' : TINT.paperSoft} stroke={edge} strokeWidth={0.28} />
-        <text x={99} y={5.6} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.5)} fill={fg}>
+        <text x={99} y={5.6} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.8)} fill={fg}>
           ↺
         </text>
       </svg>

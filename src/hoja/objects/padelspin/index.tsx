@@ -187,7 +187,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
 
     // 3 m height tick label
     ctx.fillStyle = uv ? TINT.blueSoft : TINT.muted;
-    ctx.font = `${pt(4.8)}px ${FONT.code}`;
+    ctx.font = `${pt(6.8)}px ${FONT.code}`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText('3m', glassTop.x - 1.2, glassTop.y + 0.5);
@@ -433,15 +433,15 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         <text x={CX} y={14.5} textAnchor="middle" fontFamily={FONT.display} fontWeight={700} fontSize={pt(8.4)} letterSpacing="0.06em" fill={fg}>
           {label('PALA Y EFECTO', 'PADEL SPIN')}
         </text>
-        <text x={CX} y={19.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(5.2)} fill={isUv ? TINT.blueSoft : INK.blue}>
+        <text x={CX} y={19.4} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(6.8)} fill={isUv ? TINT.blueSoft : INK.blue}>
           {outcomeLabel}
         </text>
 
         {/* Spin readout above slider */}
-        <text x={13.5} y={59.5} fontFamily={FONT.code} fontSize={pt(5.2)} fill={muted}>
+        <text x={13.5} y={59.5} fontFamily={FONT.code} fontSize={pt(6.8)} fill={muted}>
           {`${spinTag} · ${spinRpm > 0 ? '+' : ''}${spinRpm}\u2009rpm`}
         </text>
-        <text x={68.5} y={59.5} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.2)} fill={muted}>
+        <text x={68.5} y={59.5} textAnchor="end" fontFamily={FONT.code} fontSize={pt(6.8)} fill={muted}>
           {`${Math.round(preset.speed * 3.6)}\u2009km/h`}
         </text>
 
@@ -490,7 +490,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         ref={canvasRef}
         width={canvasW}
         height={canvasH}
-        data-exhibit-canvas-font={(pt(4.8) * canvasW) / W}
+        data-exhibit-canvas-font={(pt(6.8) * canvasW) / W}
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -576,7 +576,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
               style={{
                 minHeight: 6.0 * MM,
                 padding: 0,
-                fontSize: pt(6.0) * MM,
+                fontSize: pt(6.8) * MM,
                 background: on ? (isUv ? INK.blue : TINT.selectedSoft) : bg,
                 color: isUv ? PAPER : on ? INK.blue : fg,
                 borderColor: isUv ? TINT.blueSoft : on ? INK.blue : edge,
