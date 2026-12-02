@@ -18,9 +18,9 @@ export const meta: ObjectMeta = {
   size: { w: 75, h: 25 },
   scale: 'real',
   dims: [
-    { kind: 'linear', from: [0, 0], to: [75, 0], offset: -5, label: '75 mm' },
+    { kind: 'linear', from: [0, 0], to: [75, 0], offset: -9.5, label: '75 mm' },
     { kind: 'linear', from: [0, 0], to: [0, 25], offset: 5, label: '25 mm' },
-    { kind: 'linear', from: [41, 25], to: [63, 25], offset: 4, label: '22 mm' },
+    { kind: 'linear', from: [41, 0], to: [63, 0], offset: -4.2, label: '22 mm' },
     { kind: 'linear', from: [75, 1.5], to: [75, 23.5], offset: -4, label: '22 mm' },
   ],
   heavy: true,

@@ -52,3 +52,17 @@ it('places every registered linear dimension and its extension lines outside the
     }
   }
 });
+
+it('keeps every dimension clear of the table label printed under the footprint', () => {
+  for (const { meta } of OBJECTS) {
+    const { h } = meta.size;
+    for (const d of meta.dims) {
+      const points = d.kind === 'linear'
+        ? linearGeometry(d).segments.flat()
+        : d.kind === 'diameter'
+          ? (({ a, b, ext1End, ext2End }) => [a, b, ext1End, ext2End])(diameterGeometry(d))
+          : [];
+      for (const p of points) expect(p.y, `${meta.kind} ${d.label}`).toBeLessThanOrEqual(h + 0.5);
+    }
+  }
+});
