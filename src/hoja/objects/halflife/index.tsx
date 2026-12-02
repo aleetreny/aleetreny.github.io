@@ -70,7 +70,7 @@ export default function HalfLifeChamber({ lang, active, pxPerMm, reducedMotion, 
     if (meterNeedleRef.current) {
       // Sweep Geiger meter needle smoothly from -48° to +48°
       const deg = -48 + Math.min(1, cpmRef.current) * 96;
-      meterNeedleRef.current.setAttribute('transform', `rotate(${deg.toFixed(1)} 95 11.2)`);
+      meterNeedleRef.current.setAttribute('transform', `rotate(${deg.toFixed(1)} 95 11.6)`);
     }
   }, [lang]);
 
@@ -335,9 +335,9 @@ export default function HalfLifeChamber({ lang, active, pxPerMm, reducedMotion, 
           stroke={isUv ? TINT.blueSoft : INK.navy}
           strokeWidth={0.3}
         />
-        <path d="M 83,11.2 A 12,12 0 0 1 107,11.2" fill="none" stroke={isUv ? TINT.blueSoft : TINT.fieldLine} strokeWidth={0.3} />
-        <line ref={meterNeedleRef} x1={95} y1={11.2} x2={95} y2={3.8} stroke={isUv ? INK.lime : INK.blue} strokeWidth={0.42} strokeLinecap="round" transform="rotate(-12 95 11.2)" />
-        <circle cx={95} cy={11.2} r={1.1} fill={isUv ? PAPER : INK.navy} />
+        <path d="M 86.8,11.6 A 8.2,8.2 0 0 1 103.2,11.6" fill="none" stroke={isUv ? TINT.blueSoft : TINT.fieldLine} strokeWidth={0.32} />
+        <line ref={meterNeedleRef} x1={95} y1={11.6} x2={95} y2={4.6} stroke={isUv ? INK.lime : INK.blue} strokeWidth={0.42} strokeLinecap="round" transform="rotate(-12 95 11.6)" />
+        <circle cx={95} cy={11.6} r={1.05} fill={isUv ? PAPER : INK.navy} />
         <text x={78.5} y={11.2} fontFamily={FONT.code} fontSize={pt(5.8)} fill={isUv ? TINT.blueSoft : TINT.muted}>CPM</text>
 
         {/* Main chamfered shielded instrument chassis */}
