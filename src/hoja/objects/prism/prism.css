@@ -1,0 +1,41 @@
+.prism-tab {
+  appearance: none;
+  min-height: calc(var(--mm) * 6.2);
+  border: calc(var(--mm) * 0.25) solid var(--ink-navy);
+  border-radius: 0;
+  padding: calc(var(--mm) * 0.35) calc(var(--mm) * 1.2);
+  background: var(--paper);
+  color: var(--ink-navy);
+  font: 600 calc(var(--pt) * 6.8) / 1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.prism-tab[aria-pressed="true"] {
+  border-color: var(--ink-blue);
+  background: var(--tint-selected-soft);
+  color: var(--ink-blue);
+}
+
+.prism-tab:hover {
+  color: var(--tint-blue-hover);
+}
+
+.prism-tab:focus-visible,
+.prism-dial:focus-visible {
+  outline: calc(var(--mm) * 0.25) solid var(--ink-blue);
+  outline-offset: var(--mm);
+}
+
+[data-prism-uv] .prism-tab {
+  background: var(--ink-navy);
+  border-color: var(--tint-blue-soft);
+  color: var(--paper);
+}
+
+[data-prism-uv] .prism-tab[aria-pressed="true"] {
+  background: var(--ink-blue);
+  border-color: var(--paper);
+  color: var(--paper);
+}
