@@ -320,17 +320,32 @@ function useBoxes(ref: RefObject<SVGSVGElement | null>, pieces: readonly Piece[]
     const targets = pieces.flatMap(targetsOf);
     if (!targets.length) return undefined;
     let live = true;
+    const print = ref.current?.closest('.hoja-paper-face, .hoja-poster-overlay');
     const run = () => {
       const root = ref.current?.parentElement;
-      if (!live || !root || !root.offsetWidth) return;
+      if (!live || !root || print?.hasAttribute('data-culled') || !root.offsetWidth) return;
       const boxes = measure(root, targets, lang, frameRef.current(root));
       setState((previous) => previous.lang === lang && sameBoxes(previous.boxes, boxes) ? previous : { boxes, lang });
     };
-    run();
-    const timers = [window.setTimeout(run, 450), window.setTimeout(run, 1400)];
-    void document.fonts?.ready.then(run);
+    let timers: number[] = [];
+    let observer: MutationObserver | undefined;
+    const measurePrint = () => {
+      observer?.disconnect();
+      run();
+      timers = [window.setTimeout(run, 450), window.setTimeout(run, 1400)];
+      void document.fonts?.ready.then(run);
+    };
+    if (print?.hasAttribute('data-culled')) {
+      // The desktop keeps every warmed face mounted. Measure its hidden ink
+      // when the renderer first unculls the face, not while it is off-table.
+      observer = new MutationObserver(() => {
+        if (!print.hasAttribute('data-culled')) measurePrint();
+      });
+      observer.observe(print, { attributeFilter: ['data-culled'] });
+    } else measurePrint();
     return () => {
       live = false;
+      observer?.disconnect();
       timers.forEach(clearTimeout);
     };
   }, [ref, pieces, lang]);

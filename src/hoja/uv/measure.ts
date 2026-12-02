@@ -29,7 +29,7 @@ function find(root: HTMLElement, target: Target, lang: Lang): HTMLElement | unde
 }
 
 /** The box of the first occurrence of `word` in `el`, from a copy of it. */
-function wordBox(el: HTMLElement, word: string) {
+function wordProbe(el: HTMLElement, word: string) {
   const copy = el.cloneNode(true) as HTMLElement;
   const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
   let node: Text | null = null;
@@ -52,12 +52,7 @@ function wordBox(el: HTMLElement, word: string) {
     boxSizing: style.boxSizing,
   });
   copy.setAttribute('aria-hidden', 'true');
-  el.after(copy);
-  const base = offset(copy);
-  const own = offset(span);
-  const box = { dx: own.x - base.x, dy: own.y - base.y, w: span.offsetWidth, h: span.offsetHeight };
-  copy.remove();
-  return box;
+  return { el, copy, span };
 }
 
 export type Frame = {
@@ -71,6 +66,7 @@ export type Frame = {
 /** Measure every target inside `root`; a target not found is left out. */
 export function measure(root: HTMLElement, targets: readonly Target[], lang: Lang, frame: Frame) {
   const boxes = new Map<TargetKey, MBox>();
+  const probes = new Map<TargetKey, NonNullable<ReturnType<typeof wordProbe>>>();
   const origin = offset(root);
   const mm = (px: number) => px / frame.scale;
   for (const target of targets) {
@@ -79,19 +75,15 @@ export function measure(root: HTMLElement, targets: readonly Target[], lang: Lan
     const el = find(root, target, lang);
     if (!el) continue;
     const at = offset(el);
-    let x = at.x - origin.x;
-    let y = at.y - origin.y;
-    let w = el.offsetWidth;
-    let h = el.offsetHeight;
     if (target.word !== undefined) {
-      const word = wordBox(el, tx(target.word, lang));
-      if (!word) continue;
-      x += word.dx;
-      y += word.dy;
-      w = word.w;
-      h = word.h;
+      const probe = wordProbe(el, tx(target.word, lang));
+      if (!probe) continue;
+      probes.set(key, probe);
     }
-    const box: MBox = { x: frame.x0 + mm(x), y: frame.y0 + mm(y), w: mm(w), h: mm(h) };
+    const box: MBox = {
+      x: frame.x0 + mm(at.x - origin.x), y: frame.y0 + mm(at.y - origin.y),
+      w: mm(el.offsetWidth), h: mm(el.offsetHeight),
+    };
     // A card pinned at a slight angle: draw on it at the same angle.
     const tilted = el.closest<HTMLElement>('[style*="rotate"]');
     if (tilted && root.contains(tilted) && tilted !== root) {
@@ -106,6 +98,22 @@ export function measure(root: HTMLElement, targets: readonly Target[], lang: Lan
       }
     }
     boxes.set(key, box);
+  }
+  // Insert all the typesetting probes together, so measuring one word
+  // doesn't have to flush the layout changes from the previous word.
+  for (const { el, copy } of probes.values()) el.after(copy);
+  try {
+    for (const [key, { copy, span }] of probes) {
+      const box = boxes.get(key)!;
+      const base = offset(copy);
+      const own = offset(span);
+      box.x += mm(own.x - base.x);
+      box.y += mm(own.y - base.y);
+      box.w = mm(span.offsetWidth);
+      box.h = mm(span.offsetHeight);
+    }
+  } finally {
+    for (const { copy } of probes.values()) copy.remove();
   }
   return boxes;
 }
