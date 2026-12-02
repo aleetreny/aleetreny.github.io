@@ -144,9 +144,17 @@ function hojaAdaptivePreloadPlugin(): Plugin {
           phoneVerso: collect(findChunk('/src/hoja/phone/PhoneVerso.tsx')),
         };
 
+        // Preload only the two hero latin font weights (cover display H1 + body
+        // copy) so they travel in parallel with JS over the same HTTP/2 origin.
+        const heroFontPatterns = [/\/barlow-condensed-700-latin-(?!ext-)[^/]+\.woff2$/, /\/barlow-400-latin-(?!ext-)[^/]+\.woff2$/];
+        const fontPreloads = (Object.values(ctx.bundle) as BundleEntry[])
+          .filter((item) => item.type === 'asset' && heroFontPatterns.some((re) => re.test(`/${item.fileName}`)))
+          .map((item) => `    <link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${item.fileName}" />`)
+          .join('\n');
+
         const script = `<script>(function(){var m=${JSON.stringify(manifest)};var h=document.head;var p=matchMedia('(max-width: 720px), ((pointer: coarse) and (max-height: 500px))').matches;var r=location.hash||'';var list=[p?m.phone:m.desktop];if(/^#\\/cv(?:\\?|$)/.test(r))list.push(m.cv);else if(/^#\\/(?:reverso|mesa)(?:\\/|\\?|$)/.test(r))list.push(p?m.phoneVerso:m.poster);else if(/^#\\/[A-Ha-h][1-4]\\/[^?]+/.test(r))list.push(m.galley);var seen={};for(var i=0;i<list.length;i++){var b=list[i];if(!b)continue;for(var j=0;j<b.css.length;j++){var u=b.css[j];if(seen[u])continue;seen[u]=1;var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=u;h.appendChild(l);}for(var k=0;k<b.js.length;k++){var s=b.js[k];if(seen[s])continue;seen[s]=1;var ml=document.createElement('link');ml.rel='modulepreload';ml.crossOrigin='';ml.href=s;h.appendChild(ml);}}})();</script>`;
 
-        return html.replace('</head>', `    ${script}\n  </head>`);
+        return html.replace('</head>', `${fontPreloads ? `${fontPreloads}\n` : ''}    ${script}\n  </head>`);
       },
     },
   };

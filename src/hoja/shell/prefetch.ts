@@ -18,13 +18,38 @@ const once = <T,>(loader: () => Promise<T>) => {
   };
 };
 
+const UV_FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Covered+By+Your+Grace&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&family=IBM+Plex+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap';
+let uvFontsLoaded = false;
+
+/** Inject the six UV-only graffiti font faces on desktop idle or UV intent,
+ *  so daytime loads make zero third-party requests while UV stays crisp. */
+export function prefetchUvFonts() {
+  if (uvFontsLoaded || typeof document === 'undefined') return;
+  uvFontsLoaded = true;
+  const head = document.head;
+  if (!head.querySelector('link[href="https://fonts.gstatic.com"]')) {
+    const preconnect = document.createElement('link');
+    preconnect.rel = 'preconnect';
+    preconnect.href = 'https://fonts.gstatic.com';
+    preconnect.crossOrigin = '';
+    head.appendChild(preconnect);
+  }
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = UV_FONTS_HREF;
+  head.appendChild(sheet);
+}
+
 export const prefetchGalley = once(loadGalley);
 export const prefetchCv = once(() => Promise.all([loadCv(), loadCvPrint()]));
 export const prefetchPoster = once(loadPoster);
 export const prefetchWorldExplorer = once(loadWorldExplorer);
 export const prefetchLoupe = once(loadLoupe);
 export const prefetchPhoneVerso = once(loadPhoneVerso);
-export const prefetchUv = once(preloadUv);
+export const prefetchUv = once(() => {
+  prefetchUvFonts();
+  return preloadUv();
+});
 
 /** Schedule non-critical prefetch work after first paint without competing
  *  with user input or critical rendering. */

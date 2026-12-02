@@ -20,8 +20,8 @@
   /* one typographic point in world units */
   --pt: calc(var(--mm) * 0.352778);
 
-  --font-display: 'Barlow Condensed', 'Barlow', sans-serif;
-  --font-text: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow Condensed Fallback', 'Barlow', sans-serif;
+  --font-text: 'Barlow', 'Barlow Fallback', system-ui, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, monospace;
 
   color-scheme: light;

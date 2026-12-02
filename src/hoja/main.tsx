@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './shell/App';
+import './styles/fonts.css';
 import './styles/base.css';
 
 // Recover once if a freshly deployed GitHub Pages build removes hashed chunks
