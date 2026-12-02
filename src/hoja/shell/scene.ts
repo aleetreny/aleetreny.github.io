@@ -791,7 +791,6 @@ export class Scene {
       const el = desk.nodes.get(meta.kind)!;
       const activity = this.activities.get(meta.kind)!;
       const currentActivity = activity.get();
-      const rect = this.objectRect(meta.kind)!;
       const companion = this.pins.has(meta.kind);
       const raised = companion || this.inspection?.kind === meta.kind || this.dragging === meta.kind || this.exhibit === meta.kind;
       // Off-screen instruments wait until the sheet lands or the turnover
@@ -804,11 +803,11 @@ export class Scene {
         continue;
       }
       el.toggleAttribute('data-companion', companion);
+      const rect = this.objectRect(meta.kind)!;
       const phase = i * 2.39996 + this.drift * 1.25;
-      const h = flying * (9 + 4 * Math.sin(phase));
-      const turn = flying * 0.052 * Math.cos(phase * 1.17);
-      const x = rect.x + 8 * flying * Math.cos(phase);
-      const y = rect.y + 6 * flying * Math.sin(phase * 0.8) - h * 0.34;
+      const h = flying ? flying * (9 + 4 * Math.sin(phase)) : 0;
+      const x = flying ? rect.x + 8 * flying * Math.cos(phase) : rect.x;
+      const y = flying ? rect.y + 6 * flying * Math.sin(phase * 0.8) - h * 0.34 : rect.y;
       const detail = this.inspection?.kind === meta.kind ? this.inspection.box : undefined;
       const footprint = detail ? { ...detail, x: x + detail.x, y: y + detail.y } : { ...rect, x, y };
       const shape = rectQuad(footprint).map((p) => projection.project(vec(p.x, p.y, h))) as Quad<Vec3>;
@@ -852,7 +851,8 @@ export class Scene {
       const at = projection.project(vec(x, y, h));
       const dx = vec(at.x + right.x - origin.x, at.y + right.y - origin.y);
       const dy = vec(at.x + down.x - origin.x, at.y + down.y - origin.y);
-      const transform = flatMatrix(at, dx, dy, MM) + (flying ? ` rotate(${turn.toFixed(4)}rad)` : '');
+      const turn = flying ? ` rotate(${(flying * 0.052 * Math.cos(phase * 1.17)).toFixed(4)}rad)` : '';
+      const transform = flatMatrix(at, dx, dy, MM) + turn;
       if (el.style.transform !== transform) el.style.transform = transform;
       el.toggleAttribute('data-floating', flying > 0);
       if (flying) {

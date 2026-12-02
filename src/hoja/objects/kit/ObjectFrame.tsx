@@ -9,11 +9,14 @@ import { FONT, INK, MM, TINT, pt } from '../../tokens';
 import type { ObjectMeta } from '../types';
 import { Dimensions } from './Dimensions';
 
+const loading = <div style={{ width: '100%', height: '100%', outline: `${0.2 * MM}px dashed ${TINT.line}` }} />;
+
 export function ObjectFrame({
   meta,
   index,
   lang,
   showDims,
+  pending = false,
   children,
 }: {
   meta: ObjectMeta;
@@ -22,6 +25,7 @@ export function ObjectFrame({
   lang: Lang;
   /** Force the dimension drawing on (lab pages); otherwise it shows on hover. */
   showDims?: boolean;
+  pending?: boolean;
   children: ReactNode;
 }) {
   const { w, h } = meta.size;
@@ -31,8 +35,8 @@ export function ObjectFrame({
       style={{ position: 'relative', width: w * MM, height: h * MM, margin: 0 }}
     >
       <div style={{ position: 'absolute', inset: 0 }}>
-        <Suspense fallback={<div style={{ width: '100%', height: '100%', outline: `${0.2 * MM}px dashed ${TINT.line}` }} />}>
-          {children}
+        <Suspense fallback={loading}>
+          {pending ? loading : children}
         </Suspense>
       </div>
       <Dimensions dims={meta.dims} w={w} h={h} visible={Boolean(showDims)} />

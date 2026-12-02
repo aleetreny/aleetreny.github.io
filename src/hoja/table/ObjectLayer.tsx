@@ -1,6 +1,7 @@
-import { memo, startTransition, useEffect, useState } from 'react';
+import { memo, startTransition, useEffect, useState, type ComponentType } from 'react';
 import { ObjectFrame } from '../objects/kit/ObjectFrame';
 import type { RegisteredObject } from '../objects/registry';
+import type { ObjectProps } from '../objects/types';
 import { tx, type Lang } from '../i18n';
 import { ObjectTag } from '../uv/Graffiti';
 import type { LiveTable, PlacedSplat } from './services';
@@ -21,6 +22,36 @@ export class ObjectActivity {
   }
 }
 
+// A slot's scene visibility is independent of its chunk. Pace the React
+// mounts after the imports resolve, so one slow chunk cannot hold all the
+// visible objects in the same suspended transition.
+class ArtworkMounts {
+  private frame = 0;
+  private readonly pending = new Set<() => void>();
+
+  enqueue = (mount: () => void) => {
+    this.pending.add(mount);
+    if (!this.frame) this.frame = requestAnimationFrame(this.paint);
+    return () => {
+      this.pending.delete(mount);
+      if (this.pending.size) return;
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    };
+  };
+
+  private paint = () => {
+    this.frame = 0;
+    let budget = 3;
+    for (const mount of this.pending) {
+      this.pending.delete(mount);
+      startTransition(mount);
+      if (--budget === 0) break;
+    }
+    if (this.pending.size) this.frame = requestAnimationFrame(this.paint);
+  };
+}
+
 type TileProps = {
   object: RegisteredObject;
   i: number;
@@ -29,24 +60,40 @@ type TileProps = {
   marks: readonly PlacedSplat[];
   reduced: boolean;
 };
-const Tile = memo(function Tile({ object, i, lang, table, reduced, active, pxPerMm, visible }: TileProps & State) {
+const Tile = memo(function Tile({ object, i, lang, table, reduced, active, pxPerMm, visible, artwork: Artwork = object.Component }:
+  TileProps & State & { artwork?: ComponentType<ObjectProps> | null }) {
   const [seen, setSeen] = useState(visible);
   if (visible && !seen) setSeen(true);
   return (
-    <ObjectFrame meta={object.meta} index={i + 1} lang={lang}>
-      {(seen || visible) && <object.Component active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
+    <ObjectFrame meta={object.meta} index={i + 1} lang={lang} pending={visible && Artwork === null}>
+      {Artwork && (seen || visible) && <Artwork active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
     </ObjectFrame>
   );
 });
 
-function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (kind: string) => void }) {
-  const { activity, onPick, ...tile } = props;
+function DesktopTile(props: TileProps & { activity: ObjectActivity; mounts: ArtworkMounts; onPick?: (kind: string) => void }) {
+  const { activity, mounts, onPick, ...tile } = props;
+  const { object } = tile;
+  const [artwork, setArtwork] = useState<ComponentType<ObjectProps> | null>(() => object.load ? null : object.Component);
   const [state, setState] = useState(() => activity.get());
   useEffect(() => {
     const sync = () => startTransition(() => setState(activity.get()));
     sync();
     return activity.subscribe(sync);
   }, [activity]);
+  useEffect(() => {
+    if (!state.visible || artwork || !object.load) return;
+    let cancelled = false;
+    let unqueue: (() => void) | undefined;
+    const queue = (Component: ComponentType<ObjectProps>) => {
+      if (!cancelled) unqueue = mounts.enqueue(() => setArtwork(() => Component));
+    };
+    void object.load().then(({ default: Component }) => queue(Component), () => queue(object.Component));
+    return () => {
+      cancelled = true;
+      unqueue?.();
+    };
+  }, [artwork, mounts, object, state.visible]);
   const { i, object: { meta }, lang } = tile;
   // On the open table an object is first brought close, then used: the first
   // press is the shell's, every later one the object's.
@@ -76,7 +123,7 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; onPick?: (ki
       onPointerEnter={() => window.dispatchEvent(new CustomEvent('hoja-object-hover', { detail: meta.kind }))}
       onPointerLeave={() => window.dispatchEvent(new CustomEvent('hoja-object-hover', { detail: null }))}
       onPointerDownCapture={intercept} onClickCapture={intercept}>
-      <Tile {...tile} {...state} />
+      <Tile {...tile} {...state} artwork={artwork} />
       <ObjectTag kind={meta.kind} lang={lang} index={i + 1} size={meta.size} />
     </div>
   );
@@ -87,11 +134,12 @@ export const ObjectLayer = memo(function ObjectLayer({
 }: Omit<TileProps, 'i' | 'object'> & {
   objects: readonly RegisteredObject[]; activities: Map<string, ObjectActivity>; onPick?: (kind: string) => void;
 }) {
+  const [mounts] = useState(() => new ArtworkMounts());
   return (
     <div className="hoja-table-plane" data-table-plane>
       <div className="hoja-table-ink" />
       {objects.map((object, i) => (
-        <DesktopTile key={object.meta.kind} object={object} i={i} activity={activities.get(object.meta.kind)!} {...props} />
+        <DesktopTile key={object.meta.kind} object={object} i={i} activity={activities.get(object.meta.kind)!} mounts={mounts} {...props} />
       ))}
     </div>
   );
