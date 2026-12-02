@@ -394,12 +394,11 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
         <polygon points={bevelHex} fill="none" stroke={isUv ? INK.blue : TINT.fieldLine} strokeWidth={0.25} />
         <polygon points={stageHex} fill={isUv ? INK.navy : TINT.paperSoft} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.25} />
 
-        {/* Engraved crystallographic 60° mark tucked neatly along upper-left bevel */}
+        {/* Engraved crystallographic 60° mark tucked cleanly inside upper-left stage */}
         <text
-          x={29.5}
-          y={15.2}
-          textAnchor="middle"
-          transform="rotate(-30 29.5 15.2)"
+          x={23.5}
+          y={28.2}
+          textAnchor="start"
           fontFamily={FONT.code}
           fontSize={pt(6.2)}
           fill={isUv ? TINT.blueSoft : TINT.muted}
