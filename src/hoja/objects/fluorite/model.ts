@@ -65,46 +65,56 @@ export function buildFluoriteFaces(cleave: number): PolyFace[] {
         const vx: Vec3 = [sx, 0, 0];
         const vy: Vec3 = [0, sy, 0];
         const vz: Vec3 = [0, 0, sz];
-        // Ensure outward winding based on octant parity
         const octVerts: Vec3[] = sx * sy * sz > 0 ? [vx, vy, vz] : [vx, vz, vy];
         faces.push({
           verts: octVerts,
           normal: normalize3([sx, sy, sz]),
           kind: 'octa',
         });
+      }
+    }
+  }
 
-        // Corner cleavage cap: when cleave === 0, the 8 caps fuse seamlessly with the octahedron
-        // into a crisp regular cube [-1, +1]^3!
-        const d = shift / Math.sqrt(3);
-        const move = (p: Vec3): Vec3 => [p[0] + sx * d, p[1] + sy * d, p[2] + sz * d];
-        const corner = move([sx, sy, sz]);
-        const mx = move([sx, 0, 0]);
-        const my = move([0, sy, 0]);
-        const mz = move([0, 0, sz]);
-        const exy = move([sx, sy, 0]);
-        const exz = move([sx, 0, sz]);
-        const eyz = move([0, sy, sz]);
+  // When intact (cleave ≈ 0), return 6 pure seamless cubic {100} faces with zero inner cross seams!
+  if (shift < 0.01) {
+    const cubeFaces: Array<{ verts: Vec3[]; normal: Vec3 }> = [
+      { verts: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], normal: [0, 0, 1] },
+      { verts: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]], normal: [0, 0, -1] },
+      { verts: [[1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]], normal: [1, 0, 0] },
+      { verts: [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]], normal: [-1, 0, 0] },
+      { verts: [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]], normal: [0, 1, 0] },
+      { verts: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]], normal: [0, -1, 0] },
+    ];
+    for (const cf of cubeFaces) {
+      faces.push({ verts: cf.verts, normal: cf.normal, kind: 'cap-outer' });
+    }
+    return faces;
+  }
 
-        // Three square-quadrant outer cube patches per octant (form the full cube faces!)
-        const pX: Vec3[] = sy * sz > 0 ? [mx, exy, corner, exz] : [mx, exz, corner, exy];
-        const pY: Vec3[] = sx * sz > 0 ? [my, eyz, corner, exy] : [my, exy, corner, eyz];
-        const pZ: Vec3[] = sx * sy > 0 ? [mz, exz, corner, eyz] : [mz, eyz, corner, exz];
+  const orient = (vs: Vec3[], wanted: Vec3): Vec3[] => {
+    const n = faceNormal(vs);
+    const dot = n[0] * wanted[0] + n[1] * wanted[1] + n[2] * wanted[2];
+    return dot >= 0 ? vs : [...vs].reverse();
+  };
 
-        // Fix exact outward normals for outer cube patches
-        const orient = (vs: Vec3[], wanted: Vec3): Vec3[] => {
-          const n = faceNormal(vs);
-          const dot = n[0] * wanted[0] + n[1] * wanted[1] + n[2] * wanted[2];
-          return dot >= 0 ? vs : [...vs].reverse();
-        };
+  if (shift < 0.54) {
+    for (const sx of [-1, 1] as const) {
+      for (const sy of [-1, 1] as const) {
+        for (const sz of [-1, 1] as const) {
+          const d = shift / Math.sqrt(3);
+          const move = (p: Vec3): Vec3 => [p[0] + sx * d, p[1] + sy * d, p[2] + sz * d];
+          const corner = move([sx, sy, sz]);
+          const mx = move([sx, 0, 0]);
+          const my = move([0, sy, 0]);
+          const mz = move([0, 0, sz]);
+          const exy = move([sx, sy, 0]);
+          const exz = move([sx, 0, sz]);
+          const eyz = move([0, sy, sz]);
 
-        if (shift < 0.54) {
-          faces.push({ verts: orient(pX, [sx, 0, 0]), normal: [sx, 0, 0], kind: 'cap-outer' });
-          faces.push({ verts: orient(pY, [0, sy, 0]), normal: [0, sy, 0], kind: 'cap-outer' });
-          faces.push({ verts: orient(pZ, [0, 0, sz]), normal: [0, 0, sz], kind: 'cap-outer' });
-          if (shift > 0.02) {
-            const innerTri = orient([mx, my, mz], [-sx, -sy, -sz]);
-            faces.push({ verts: innerTri, normal: normalize3([-sx, -sy, -sz]), kind: 'cap-cleave' });
-          }
+          faces.push({ verts: orient([mx, exy, corner, exz], [sx, 0, 0]), normal: [sx, 0, 0], kind: 'cap-outer' });
+          faces.push({ verts: orient([my, eyz, corner, exy], [0, sy, 0]), normal: [0, sy, 0], kind: 'cap-outer' });
+          faces.push({ verts: orient([mz, exz, corner, eyz], [0, 0, sz]), normal: [0, 0, sz], kind: 'cap-outer' });
+          faces.push({ verts: orient([mx, my, mz], [-sx, -sy, -sz]), normal: normalize3([-sx, -sy, -sz]), kind: 'cap-cleave' });
         }
       }
     }
