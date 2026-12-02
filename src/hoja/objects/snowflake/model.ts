@@ -17,9 +17,9 @@ export type CrystalParams = {
 };
 
 export const NAKAYA_PRESETS: Record<NakayaRegime, CrystalParams> = {
-  dendrite: { tempC: -15, beta: 0.44 },
-  fern: { tempC: -19, beta: 0.37 },
-  plate: { tempC: -4, beta: 0.68 },
+  dendrite: { tempC: -15, beta: 0.54 },
+  fern: { tempC: -19, beta: 0.48 },
+  plate: { tempC: -4, beta: 0.72 },
 };
 
 /** Map cloud temperature (°C) and supersaturation β into Reiter's (α, γ)
@@ -27,12 +27,12 @@ export const NAKAYA_PRESETS: Record<NakayaRegime, CrystalParams> = {
 export function reiterConstants(params: CrystalParams): { alpha: number; beta: number; gamma: number } {
   const t = Math.max(-22, Math.min(-2, params.tempC));
   const beta = Math.max(0.32, Math.min(0.82, params.beta));
-  // Near -15..-20 °C dendritic instability peaks (high α, low γ);
-  // near -2..-6 °C faceted hexagonal plates dominate (lower α, higher γ).
+  // Classic Reiter (2005) branching regime: near -15..-19 °C low γ (~0.0002-0.0006)
+  // and high α (~1.0-1.5) triggers rich lacy secondary side-branches!
   const coldness = (-2 - t) / 20; // 0 at -2 °C, 1 at -22 °C
-  const dendritePeak = Math.exp(-Math.pow((t + 16) / 5.5, 2));
-  const alpha = 0.58 + coldness * 0.55 + dendritePeak * 0.42;
-  const gamma = 0.0005 + (1 - dendritePeak) * 0.0042 + (1 - coldness) * 0.0055;
+  const dendritePeak = Math.exp(-Math.pow((t + 16) / 5.2, 2));
+  const alpha = 0.65 + coldness * 0.45 + dendritePeak * 0.42;
+  const gamma = 0.00018 + (1 - dendritePeak) * 0.0038 + (1 - coldness) * 0.0072;
   return { alpha, beta, gamma };
 }
 

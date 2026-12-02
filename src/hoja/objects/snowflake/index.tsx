@@ -41,8 +41,9 @@ function hexPolygonPoints(cx: number, cy: number, r: number, flatTop = false): s
 
 function makeInitialCrystal() {
   const lat = createSnowLattice(NAKAYA_PRESETS.dendrite, HEX_RADIUS);
-  // Pre-grow an iconic lacy dendritic crystal so rest view is immediately striking
-  stepSnowLattice(lat, { tempC: -15, beta: 0.45 }, 165);
+  // Multi-cloud flight profile: brief plate core -> rich lacy stellar branches!
+  stepSnowLattice(lat, { tempC: -6, beta: 0.62 }, 22);
+  stepSnowLattice(lat, { tempC: -15, beta: 0.56 }, 190);
   return lat;
 }
 
@@ -54,12 +55,12 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
   const readoutRef = useRef<HTMLOutputElement | null>(null);
   const latticeRef = useRef(makeInitialCrystal());
 
-  const [tempC, setTempC] = useState(-15);
-  const [beta, setBeta] = useState(0.44);
+  const [tempC, setTempC] = useState(NAKAYA_PRESETS.dendrite.tempC);
+  const [beta, setBeta] = useState(NAKAYA_PRESETS.dendrite.beta);
   const [regime, setRegime] = useState<NakayaRegime>('dendrite');
   const [growing, setGrowing] = useState(false);
 
-  const paramsRef = useRef({ tempC: -15, beta: 0.44 });
+  const paramsRef = useRef({ ...NAKAYA_PRESETS.dendrite });
   const rafRef = useRef<number | null>(null);
 
   const outerHex = useMemo(() => hexPolygonPoints(CX, CY, HEX_OUTER_R, false), []);
@@ -393,16 +394,17 @@ export default function SnowflakeStage({ lang, active, pxPerMm, reducedMotion, t
         <polygon points={bevelHex} fill="none" stroke={isUv ? INK.blue : TINT.fieldLine} strokeWidth={0.25} />
         <polygon points={stageHex} fill={isUv ? INK.navy : TINT.paperSoft} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.25} />
 
-        {/* Engraved crystallographic 60° angle mark on upper bezel */}
+        {/* Engraved crystallographic 60° mark tucked neatly along upper-left bevel */}
         <text
-          x={CX}
-          y={5.8}
+          x={29.5}
+          y={15.2}
           textAnchor="middle"
+          transform="rotate(-30 29.5 15.2)"
           fontFamily={FONT.code}
-          fontSize={pt(7)}
+          fontSize={pt(6.2)}
           fill={isUv ? TINT.blueSoft : TINT.muted}
         >
-          {tx({ es: 'CRIOESTADIO · D₆ · 60°', en: 'CRYO-STAGE · D₆ · 60°' }, lang)}
+          D₆ · 60°
         </text>
         <text
           x={11}
