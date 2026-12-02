@@ -1,0 +1,37 @@
+.hoja-evo-slider {
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  margin: 0;
+}
+
+.hoja-evo-slider::-webkit-slider-runnable-track {
+  height: calc(var(--mm) * 0.85);
+  border: calc(var(--mm) * 0.25) solid var(--ink-navy);
+  background: var(--tint-paper-soft);
+}
+
+.hoja-evo-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(var(--mm) * 2.5);
+  height: calc(var(--mm) * 2.5);
+  margin-top: calc(var(--mm) * -1.05);
+  border: calc(var(--mm) * 0.25) solid var(--ink-navy);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.hoja-evo-slider[data-uv]::-webkit-slider-runnable-track {
+  border-color: var(--tint-blue-soft);
+  background: var(--ink-navy);
+}
+
+.hoja-evo-slider[data-uv]::-webkit-slider-thumb {
+  border-color: var(--ink-lime);
+  background: var(--ink-navy);
+}
+
+.hoja-evo-focus:focus-visible {
+  outline: calc(var(--mm) * 0.25) solid var(--ink-blue);
+  outline-offset: var(--mm);
+}
