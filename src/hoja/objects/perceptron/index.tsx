@@ -833,9 +833,9 @@ export default function Perceptron({ lang, active, pxPerMm, reducedMotion, table
         onPointerDown={(e) => e.stopPropagation()}
         style={{
           position: 'absolute',
-          left: 6 * MM,
-          right: 6 * MM,
-          bottom: 5 * MM,
+          left: 9.2 * MM,
+          right: 9.2 * MM,
+          bottom: 4.8 * MM,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
