@@ -587,7 +587,7 @@ export default function MechanicalOrrery({ lang, active: hostActive, pxPerMm, re
           right: 20 * MM,
           top: 94.3 * MM,
           fontFamily: FONT.code,
-          fontSize: pt(6.2) * MM,
+          fontSize: 2.54 * MM,
           color: isUv ? TINT.blueSoft : TINT.muted,
           fontVariantNumeric: 'tabular-nums',
           pointerEvents: 'none',

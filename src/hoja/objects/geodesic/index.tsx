@@ -203,7 +203,7 @@ export default function GeodesicGlobe({ lang, active, pxPerMm, reducedMotion, ta
       ctx.stroke();
 
       // Code pill next to pin
-      ctx.font = `700 ${pt(6.2)}px ${FONT.code}`;
+      ctx.font = `700 2.74px ${FONT.code}`;
       ctx.textAlign = px > CX + 20 ? 'right' : 'left';
       ctx.textBaseline = 'middle';
       const txPos = px > CX + 20 ? px - 3.0 : px + 3.0;
@@ -469,7 +469,7 @@ export default function GeodesicGlobe({ lang, active, pxPerMm, reducedMotion, ta
         <text x={11} y={109.2} fontFamily={FONT.display} fontWeight={700} fontSize={pt(7.8)} fill={fg}>
           {`AGP → ${dest.code} (${lang === 'es' ? dest.es : dest.en})`}
         </text>
-        <text x={W - 11} y={109.1} textAnchor="end" fontFamily={FONT.code} fontSize={pt(6.2)} fill={fg}>
+        <text x={W - 11} y={109.1} textAnchor="end" fontFamily={FONT.code} fontSize={2.74} fill={fg}>
           {`${Math.round(route.geodesicKm).toLocaleString('en-US')}\u2009km`}
           <tspan fill={isUv ? TINT.blueSoft : INK.blue}>
             {` · ${label('ahorra', 'saves')} ${Math.round(route.savedKm)}\u2009km`}
@@ -482,7 +482,7 @@ export default function GeodesicGlobe({ lang, active, pxPerMm, reducedMotion, ta
         ref={canvasRef}
         width={canvasW}
         height={canvasH}
-        data-exhibit-canvas-font={(pt(6.2) * canvasW) / W}
+        data-exhibit-canvas-font={(2.74 * canvasW) / W}
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -549,7 +549,7 @@ export default function GeodesicGlobe({ lang, active, pxPerMm, reducedMotion, ta
               style={{
                 minHeight: 6.2 * MM,
                 padding: `0 ${0.4 * MM}px`,
-                fontSize: pt(6.2) * MM,
+                fontSize: 2.74 * MM,
                 background: on ? (isUv ? INK.blue : TINT.selectedSoft) : bg,
                 color: isUv ? PAPER : on ? INK.blue : muted,
                 borderColor: isUv ? TINT.blueSoft : on ? INK.blue : INK.navy,

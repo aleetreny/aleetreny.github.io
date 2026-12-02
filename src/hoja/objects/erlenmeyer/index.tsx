@@ -533,7 +533,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           y={14.5}
           textAnchor="end"
           fontFamily={FONT.code}
-          fontSize={pt(7)}
+          fontSize={2.95}
           fill={isUv ? TINT.blueSoft : TINT.muted}
         >
           NaOH
@@ -606,7 +606,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
         <text x={43} y={114.8} fontFamily={FONT.display} fontWeight={600} fontSize={pt(8.5)} fill={isUv ? PAPER : INK.navy}>
           {tx({ es: 'AZUL BROMOTIMOL', en: 'BROMOTHYMOL BLUE' }, lang)}
         </text>
-        <text x={82.5} y={114.8} textAnchor="end" fontFamily={FONT.code} fontSize={pt(7.2)} fill={isUv ? TINT.blueSoft : INK.blue}>
+        <text x={82.5} y={114.8} textAnchor="end" fontFamily={FONT.code} fontSize={2.95} fill={isUv ? TINT.blueSoft : INK.blue}>
           {zoneLabel}
         </text>
       </svg>
@@ -666,7 +666,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
                 y={tick.y + 0.9}
                 textAnchor="end"
                 fontFamily={FONT.code}
-                fontSize={pt(7.2)}
+                fontSize={2.95}
                 fill={isUv ? PAPER : INK.navy}
                 stroke={isUv ? INK.navy : PAPER}
                 strokeWidth={0.85}
@@ -682,7 +682,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           y={57.5}
           textAnchor="middle"
           fontFamily={FONT.code}
-          fontSize={pt(6.8)}
+          fontSize={2.95}
           fill={isUv ? TINT.blueSoft : TINT.muted}
         >
           100 mL
@@ -718,8 +718,10 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
         tabIndex={0}
         data-nodrag
         aria-label={tx({
-          es: 'Matraz Erlenmeyer. Pulsa o da a Espacio para echar una gota; mueve el puntero para agitar.',
-          en: 'Erlenmeyer flask. Click or press Space to add one drop; move pointer across to swirl.',
+          es: reducedMotion ? 'Matraz Erlenmeyer. Pulsa o da a Espacio para echar una gota.'
+            : 'Matraz Erlenmeyer. Pulsa para echar una gota. Mueve el puntero o pulsa S para agitar.',
+          en: reducedMotion ? 'Erlenmeyer flask. Click or press Space to add one drop.'
+            : 'Erlenmeyer flask. Click to add a drop. Move the pointer or press S to swirl.',
         }, lang)}
         onClick={() => addDrops(DROP_ML)}
         onKeyDown={(e) => {
@@ -729,7 +731,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
             e.preventDefault();
             addDrops(1.0);
-          } else if (e.key === 's' || e.key === 'S') {
+          } else if (!reducedMotion && e.key.toLowerCase() === 's') {
             e.preventDefault();
             swirl();
           } else if (e.key === 'r' || e.key === 'R') {
@@ -768,11 +770,12 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           position: 'absolute',
           left: 43 * MM,
           top: 116.3 * MM,
-          width: 40 * MM,
+          width: 41 * MM,
           fontFamily: FONT.code,
-          fontSize: pt(7.6) * MM,
+          fontSize: 2.95 * MM,
           color: isUv ? PAPER : INK.navy,
           fontVariantNumeric: 'tabular-nums',
+          letterSpacing: '-.02em',
           pointerEvents: 'none',
           whiteSpace: 'nowrap',
         }}
@@ -797,7 +800,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           type="button"
           className="erl-btn"
           data-uv={isUv ? '' : undefined}
-          style={{ fontSize: pt(7.5) * MM }}
+          style={{ fontSize: 2.95 * MM }}
           onClick={() => addDrops(DROP_ML)}
         >
           {tx({ es: '+1 gota', en: '+1 drop' }, lang)}
@@ -806,7 +809,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           type="button"
           className="erl-btn"
           data-uv={isUv ? '' : undefined}
-          style={{ fontSize: pt(7.5) * MM }}
+          style={{ fontSize: 2.95 * MM }}
           onClick={() => addDrops(1.0)}
         >
           +1{'\u2009'}mL
@@ -816,7 +819,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           className="erl-btn"
           data-uv={isUv ? '' : undefined}
           aria-pressed={effectiveValveOpen}
-          style={{ fontSize: pt(7.5) * MM }}
+          style={{ fontSize: 2.95 * MM }}
           onClick={toggleValve}
         >
           {effectiveValveOpen ? tx({ es: 'Parar', en: 'Stop' }, lang) : tx({ es: 'Gotear', en: 'Drip' }, lang)}
@@ -825,7 +828,7 @@ export default function Erlenmeyer({ lang, active, pxPerMm, reducedMotion, table
           type="button"
           className="erl-btn"
           data-uv={isUv ? '' : undefined}
-          style={{ fontSize: pt(7.5) * MM }}
+          style={{ fontSize: 2.95 * MM }}
           onClick={reset}
           title={tx({ es: 'Agitar y reiniciar a pH ácido', en: 'Reset to acidic sample' }, lang)}
         >

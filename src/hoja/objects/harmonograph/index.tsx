@@ -392,7 +392,7 @@ export default function Harmonograph({ lang, active: hostActive, pxPerMm, reduce
               y={t.y + 9.3}
               textAnchor="middle"
               fontFamily={FONT.code}
-              fontSize={pt(5.3)}
+              fontSize={2.36}
               fill={isUv ? TINT.blueSoft : TINT.muted}
             >
               {idx === 0 ? 'X' : 'Y'}
@@ -484,7 +484,7 @@ export default function Harmonograph({ lang, active: hostActive, pxPerMm, reduce
           right: 9 * MM,
           top: 86.8 * MM,
           fontFamily: FONT.code,
-          fontSize: pt(6.2) * MM,
+          fontSize: 2.36 * MM,
           color: isUv ? TINT.blueSoft : TINT.muted,
           fontVariantNumeric: 'tabular-nums',
           pointerEvents: 'none',

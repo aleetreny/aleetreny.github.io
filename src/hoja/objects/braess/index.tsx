@@ -230,7 +230,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
           </button>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: 1.5 * MM, fontFamily: FONT.code, fontSize: pt(7.25) * MM, color: INK.navy }}>
-            <span>c {cost}m</span>
+            <span>{bridgeOpen ? `c ${cost}m` : label('Atajo cerrado', 'Shortcut closed')}</span>
             <input
               type="range"
               className="science-focus"
@@ -239,6 +239,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
               max={30}
               step={1}
               value={cost}
+              disabled={!bridgeOpen}
               onChange={(e) => setCost(Number(e.target.value))}
               style={{ width: 26 * MM, margin: 0, minHeight: 5.6 * MM }}
             />

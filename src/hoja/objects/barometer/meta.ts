@@ -10,12 +10,12 @@ export const meta: ObjectMeta = {
   },
   info: {
     what: {
-      es: 'La presión atmosférica es el peso del aire sobre tu cabeza: unas 10 toneladas por metro cuadrado. En Málaga, unos pocos hectopascales deciden entre levante fresco o terral.',
-      en: 'Air pressure is the weight of the sky above you: ~10 tonnes per square metre. In Málaga, a small swing separates a cool Levante breeze from the scorching Terral wind.',
+      es: 'La presión atmosférica es el peso del aire sobre tu cabeza: unas 10 toneladas por metro cuadrado. El instrumento muestra cuatro situaciones de Málaga y simula el rozamiento de la aguja.',
+      en: 'Air pressure is the weight of the sky above you: ~10 tonnes per square metre. The instrument shows four examples from Málaga and models friction at the needle pivot.',
     },
     how: {
-      es: 'Arrastra la aguja o elige un viento de Málaga, fija la aguja testigo y dale un golpecito al cristal.',
-      en: 'Drag around the dial or pick a Málaga wind regime, set the reference hand, and tap the glass.',
+      es: 'Arrastra la aguja o elige un viento de Málaga, fija el testigo y da un golpecito para liberar la aguja.',
+      en: 'Drag around the dial or pick a Málaga wind regime, set the reference hand, and tap the glass to free the needle.',
     },
   },
   size: { w: 104, h: 118 },

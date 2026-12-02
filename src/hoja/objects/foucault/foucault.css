@@ -6,7 +6,7 @@
   padding: calc(var(--mm) * 0.35) calc(var(--mm) * 0.9);
   background: var(--paper);
   color: var(--ink-navy);
-  font: 600 calc(var(--pt) * 6.6) / 1 var(--font-display);
+  font: 600 calc(var(--mm) * 2.65) / 1 var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;

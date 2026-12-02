@@ -438,13 +438,13 @@ export default function FoucaultPendulum({ lang, active: hostActive, pxPerMm, re
         <line x1={CX} y1={CY - PIT_R + 2} x2={CX} y2={CY + PIT_R - 2} stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.2} />
 
         {/* Cardinal markers centred cleanly inside the wide octagonal brass bezel */}
-        <text x={CX} y={CY - 39.2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={pt(6.2)} fill={isUv ? PAPER : INK.navy}>N</text>
-        <text x={CX} y={CY + 39.2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={pt(6.2)} fill={isUv ? TINT.blueSoft : TINT.muted}>S</text>
-        <text x={CX - 39.6} y={CY} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={pt(6.2)} fill={isUv ? TINT.blueSoft : TINT.muted}>{lang === 'es' ? 'O' : 'W'}</text>
-        <text x={CX + 39.6} y={CY} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={pt(6.2)} fill={isUv ? TINT.blueSoft : TINT.muted}>E</text>
+        <text x={CX} y={CY - 39.2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={2.65} fill={isUv ? PAPER : INK.navy}>N</text>
+        <text x={CX} y={CY + 39.2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={2.65} fill={isUv ? TINT.blueSoft : TINT.muted}>S</text>
+        <text x={CX - 39.6} y={CY} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={2.65} fill={isUv ? TINT.blueSoft : TINT.muted}>{lang === 'es' ? 'O' : 'W'}</text>
+        <text x={CX + 39.6} y={CY} textAnchor="middle" dominantBaseline="central" fontFamily={FONT.code} fontSize={2.65} fill={isUv ? TINT.blueSoft : TINT.muted}>E</text>
 
         {/* Centre medallion engraved with station coordinate */}
-        <text x={CX} y={CY - 17.5} textAnchor="middle" fontFamily={FONT.code} fontSize={pt(6)} fill={isUv ? TINT.blueSoft : TINT.muted}>
+        <text x={CX} y={CY - 17.5} textAnchor="middle" fontFamily={FONT.code} fontSize={2.65} fill={isUv ? TINT.blueSoft : TINT.muted}>
           {`${station.coordLabel} · ${periodLabel}`}
         </text>
         <circle cx={CX} cy={CY} r={1.6} fill={fill} stroke={stroke} strokeWidth={0.25} />
@@ -510,7 +510,7 @@ export default function FoucaultPendulum({ lang, active: hostActive, pxPerMm, re
           right: 8.5 * MM,
           top: 97.6 * MM,
           fontFamily: FONT.code,
-          fontSize: pt(6.2) * MM,
+          fontSize: 2.65 * MM,
           color: isUv ? TINT.blueSoft : TINT.muted,
           fontVariantNumeric: 'tabular-nums',
           pointerEvents: 'none',

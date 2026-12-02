@@ -349,8 +349,8 @@ export default function OpticalPrism({ lang, active, table }: ObjectProps) {
           {RAMP.map((c, idx) => (
             <rect key={idx} x={idx * 5.6} y={0} width={5.6} height={1.4} fill={c} stroke={stroke} strokeWidth={0.14} />
           ))}
-          <text x={0} y={4.4} fontFamily={FONT.code} fontSize={pt(5.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>656</text>
-          <text x={28} y={4.4} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.5)} fill={isUv ? TINT.blueSoft : TINT.muted}>405 nm</text>
+          <text x={0} y={4.4} fontFamily={FONT.code} fontSize={2.25} fill={isUv ? TINT.blueSoft : TINT.muted}>656</text>
+          <text x={28} y={4.4} textAnchor="end" fontFamily={FONT.code} fontSize={2.25} fill={isUv ? TINT.blueSoft : TINT.muted}>405 nm</text>
         </g>
 
         {/* Live telemetry readout printed cleanly on apron header */}

@@ -338,7 +338,7 @@ export default function HalfLifeChamber({ lang, active, pxPerMm, reducedMotion, 
         <path d="M 86.8,11.6 A 8.2,8.2 0 0 1 103.2,11.6" fill="none" stroke={isUv ? TINT.blueSoft : TINT.fieldLine} strokeWidth={0.32} />
         <line ref={meterNeedleRef} x1={95} y1={11.6} x2={95} y2={4.6} stroke={isUv ? INK.lime : INK.blue} strokeWidth={0.42} strokeLinecap="round" transform="rotate(-12 95 11.6)" />
         <circle cx={95} cy={11.6} r={1.05} fill={isUv ? PAPER : INK.navy} />
-        <text x={78.5} y={11.2} fontFamily={FONT.code} fontSize={pt(5.8)} fill={isUv ? TINT.blueSoft : TINT.muted}>CPM</text>
+        <text x={78.5} y={11.2} fontFamily={FONT.code} fontSize={2.25} fill={isUv ? TINT.blueSoft : TINT.muted}>CPM</text>
 
         {/* Main chamfered shielded instrument chassis */}
         <path
