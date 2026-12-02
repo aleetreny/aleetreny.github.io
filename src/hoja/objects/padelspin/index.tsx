@@ -28,7 +28,7 @@ import {
 
 const CX = W / 2; // 41
 // Side-view court viewport nestled inside the teardrop racket face
-const COURT = { x: 10.5, y: 21.5, w: 61, h: 35.5 };
+const COURT = { x: 11.5, y: 21.5, w: 59, h: 34.0 };
 const MAX_X_M = COURT_LEN + 1.6; // room past x=20m to show Por 3 clearing the 3 m glass!
 const MAX_Y_M = 5.4;
 
@@ -46,12 +46,11 @@ const RACKET_OUTER =
 const THROAT_CUTOUT = 'M 33.8,89.2 H 48.2 L 41,99.4 Z';
 const RACKET_BODY = `${RACKET_OUTER} ${THROAT_CUTOUT}`;
 
-// Decorative authentic padel face drilling pattern around upper rim
+// Decorative authentic padel face drilling pattern clear of court and buttons
 const DRILL_HOLES: ReadonlyArray<[number, number]> = [
   [21, 10.5], [27, 8.2], [33.5, 6.8], [41, 6.4], [48.5, 6.8], [55, 8.2], [61, 10.5],
   [14.5, 15.8], [67.5, 15.8],
-  [9.5, 22.5], [72.5, 22.5],
-  [14.5, 76.5], [20.5, 81.2], [61.5, 81.2], [67.5, 76.5],
+  [22.5, 82.0], [29.5, 84.5], [52.5, 84.5], [59.5, 82.0],
 ];
 
 function sampleAtTime(sim: SimulationResult, t: number) {
@@ -439,10 +438,10 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         </text>
 
         {/* Spin readout above slider */}
-        <text x={12} y={61.2} fontFamily={FONT.code} fontSize={pt(5.2)} fill={muted}>
+        <text x={13.5} y={59.5} fontFamily={FONT.code} fontSize={pt(5.2)} fill={muted}>
           {`${spinTag} · ${spinRpm > 0 ? '+' : ''}${spinRpm}\u2009rpm`}
         </text>
-        <text x={70} y={61.2} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.2)} fill={muted}>
+        <text x={68.5} y={59.5} textAnchor="end" fontFamily={FONT.code} fontSize={pt(5.2)} fill={muted}>
           {`${Math.round(preset.speed * 3.6)}\u2009km/h`}
         </text>
 
@@ -524,9 +523,9 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         onPointerDown={(e) => e.stopPropagation()}
         style={{
           position: 'absolute',
-          left: 11.5 * MM,
-          right: 11.5 * MM,
-          top: 62.5 * MM,
+          left: 13 * MM,
+          right: 13 * MM,
+          top: 60.8 * MM,
           display: 'flex',
           alignItems: 'center',
         }}
@@ -542,7 +541,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
           style={{
             width: '100%',
             margin: 0,
-            minHeight: 5.5 * MM,
+            minHeight: 5.2 * MM,
             accentColor: INK.blue,
             cursor: 'ew-resize',
           }}
@@ -557,9 +556,9 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         aria-label={label('Golpes de pádel', 'Padel shots')}
         style={{
           position: 'absolute',
-          left: 13.5 * MM,
-          right: 13.5 * MM,
-          top: 68.8 * MM,
+          left: 16.5 * MM,
+          right: 16.5 * MM,
+          top: 66.8 * MM,
           display: 'grid',
           gridTemplateColumns: 'repeat(2, 1fr)',
           gap: 1.2 * MM,
