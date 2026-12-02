@@ -25,6 +25,7 @@ import {
   log10Viscosity,
   magmaTempC,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 128 mm
 const H = meta.size.h; // 104 mm
@@ -69,6 +70,7 @@ function makeInitialBubbles(): Bubble[] {
 }
 
 export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, table }: ObjectProps) {
+  const awake = useAwake('volcano', active);
   const hatchId = `volc-h-${useId().replace(/:/g, '')}`;
   const subscribeLight = useCallback((onChange: () => void) => table.on('light', onChange), [table]);
   const isUv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
@@ -349,7 +351,7 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
   }, [draw, reducedMotion, syncReadout]);
 
   const ensureLoop = useCallback(() => {
-    if (!active || reducedMotion || rafRef.current !== null) return;
+    if (!awake || reducedMotion || rafRef.current !== null) return;
     lastTsRef.current = null;
     const tick = (ts: number) => {
       const prev = lastTsRef.current ?? ts;
@@ -477,7 +479,7 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
       syncReadout();
       draw();
 
-      const keepRunning = active && (s.erupting || s.ejecta.length > 0 || s.lava.length > 0 || pxPerMm >= 1.2);
+      const keepRunning = awake && (s.erupting || s.ejecta.length > 0 || s.lava.length > 0 || pxPerMm >= 1.2);
       if (keepRunning) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
@@ -485,13 +487,13 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [active, draw, pxPerMm, reducedMotion, stopLoop, syncReadout]);
+  }, [awake, draw, pxPerMm, reducedMotion, stopLoop, syncReadout]);
 
   useEffect(() => {
     stateRef.current.silica = silica;
     syncReadout();
     draw();
-    if (!active || reducedMotion) {
+    if (!awake || reducedMotion) {
       stopLoop();
       return;
     }
@@ -501,7 +503,7 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
       stopLoop();
     }
     return stopLoop;
-  }, [active, draw, ensureLoop, isUv, pxPerMm, reducedMotion, silica, stopLoop, syncReadout]);
+  }, [awake, draw, ensureLoop, isUv, pxPerMm, reducedMotion, silica, stopLoop, syncReadout]);
 
   const pumpMagma = useCallback(() => {
     if (!active) return;

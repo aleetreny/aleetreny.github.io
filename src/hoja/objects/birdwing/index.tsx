@@ -31,6 +31,7 @@ import {
   WING_W,
   evaluateWingAero,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const PIVOT_X = 54;
 const PIVOT_Y = 39;
@@ -242,6 +243,7 @@ export default function BirdWing({ lang, active: enabled, pxPerMm, reducedMotion
   }, [enabled]);
 
   const active = enabled && onScreen;
+  const awake = useAwake('birdwing', active);
 
   const alphaTargetRef = useRef(alphaDeg);
   const alphaSmoothRef = useRef(alphaDeg);
@@ -425,7 +427,7 @@ export default function BirdWing({ lang, active: enabled, pxPerMm, reducedMotion
   }, [draw, isUv, alphaDeg, alulaOpen]);
 
   useEffect(() => {
-    if (!active || reducedMotion) return;
+    if (!awake || reducedMotion) return;
     let id = 0;
     let last = 0;
     const step = (now: number) => {
@@ -441,7 +443,7 @@ export default function BirdWing({ lang, active: enabled, pxPerMm, reducedMotion
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [active, draw, reducedMotion]);
+  }, [awake, draw, reducedMotion]);
 
   const onDragStart = (e: PointerEvent<HTMLDivElement>) => {
     if (!active || !e.isPrimary || e.button !== 0) return;

@@ -37,6 +37,7 @@ import {
   stepColony,
   type ColonyState,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 // Sculpted arched laboratory formicarium silhouette (transparent surround!)
 const OUTER_DOME =
@@ -77,6 +78,7 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
   }, [enabled]);
 
   const active = enabled && onScreen;
+  const awake = useAwake('antcolony', active);
 
   const colonyRef = useRef<ColonyState | null>(null);
   const uvRef = useRef(isUv);
@@ -324,7 +326,7 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
   }, [draw, isUv]);
 
   useEffect(() => {
-    if (!active || reducedMotion) return;
+    if (!awake || reducedMotion) return;
     let id = 0;
     const tick = () => {
       const colony = ensureColony();
@@ -335,7 +337,7 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [active, draw, ensureColony, reducedMotion]);
+  }, [awake, draw, ensureColony, reducedMotion]);
 
   const applyToolAt = (e: PointerEvent<HTMLCanvasElement>) => {
     const box = e.currentTarget.getBoundingClientRect();

@@ -24,6 +24,7 @@ import {
   type LaunchSpec,
   type RefFrame,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 108 mm
 const H = meta.size.h; // 122 mm
@@ -35,6 +36,7 @@ const DISC_R = 40.5;
 const DEFAULT_TARGET = { x: 0, y: 1 };
 
 export default function CoriolisTurntable({ lang, active, pxPerMm, reducedMotion, table }: ObjectProps) {
+  const awake = useAwake('coriolis', active);
   const subscribeLight = useCallback((onChange: () => void) => table.on('light', onChange), [table]);
   const isUv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
 
@@ -311,7 +313,7 @@ export default function CoriolisTurntable({ lang, active, pxPerMm, reducedMotion
   }, []);
 
   const ensureLoop = useCallback(() => {
-    if (!active || reducedMotion || rafRef.current !== null) return;
+    if (!awake || reducedMotion || rafRef.current !== null) return;
     lastTsRef.current = null;
     const tick = (ts: number) => {
       const prev = lastTsRef.current ?? ts;
@@ -337,7 +339,7 @@ export default function CoriolisTurntable({ lang, active, pxPerMm, reducedMotion
 
       draw();
 
-      const keepGoing = active && (s.flying || pxPerMm >= 1.2);
+      const keepGoing = awake && (s.flying || pxPerMm >= 1.2);
       if (keepGoing) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
@@ -345,7 +347,7 @@ export default function CoriolisTurntable({ lang, active, pxPerMm, reducedMotion
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [active, draw, pxPerMm, reducedMotion, stopLoop]);
+  }, [awake, draw, pxPerMm, reducedMotion, stopLoop]);
 
   const launch = useCallback((targetVec = stateRef.current.target) => {
     const s = stateRef.current;
@@ -378,7 +380,7 @@ export default function CoriolisTurntable({ lang, active, pxPerMm, reducedMotion
     stateRef.current.omegaMul = omegaMul;
     syncReadout();
     draw();
-    if (!active || reducedMotion) {
+    if (!awake || reducedMotion) {
       stopLoop();
       return;
     }
@@ -388,7 +390,7 @@ export default function CoriolisTurntable({ lang, active, pxPerMm, reducedMotion
       stopLoop();
     }
     return stopLoop;
-  }, [active, draw, ensureLoop, frame, hemisphere, isUv, omegaMul, pxPerMm, reducedMotion, stopLoop, syncReadout]);
+  }, [awake, draw, ensureLoop, frame, hemisphere, isUv, omegaMul, pxPerMm, reducedMotion, stopLoop, syncReadout]);
 
   const onDiscPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!active || !e.isPrimary || e.button !== 0) return;

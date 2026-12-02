@@ -35,6 +35,7 @@ import {
   type Moth,
   type PopulationState,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const LAYOUT = cardLayout('A6', false);
 const FIG_W = LAYOUT.figure.w; // 97 mm
@@ -164,6 +165,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
   }, [enabled]);
 
   const active = enabled && onScreen;
+  const awake = useAwake('evolution', active);
 
   const popRef = useRef<PopulationState | null>(null);
   const sootRef = useRef(soot);
@@ -367,7 +369,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
   }, [draw, isUv, soot, genTick]);
 
   useEffect(() => {
-    if (!active || reducedMotion) return;
+    if (!awake || reducedMotion) return;
     let id = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -397,7 +399,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [active, autoEvolve, draw, ensurePop, reducedMotion]);
+  }, [awake, autoEvolve, draw, ensurePop, reducedMotion]);
 
   const onHuntClick = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!active || !e.isPrimary || e.button !== 0) return;

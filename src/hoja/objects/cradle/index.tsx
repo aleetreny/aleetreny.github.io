@@ -23,6 +23,7 @@ import {
   pullSphere,
   stepCradle,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 114 mm
 const H = meta.size.h; // 88 mm
@@ -63,6 +64,7 @@ export default function NewtonsCradle({ lang, active: hostActive, pxPerMm, reduc
     };
   }, [hostActive]);
   const active = hostActive && inView;
+  const awake = useAwake('cradle', active);
 
   const [pattern, setPattern] = useState<PatternId>('1');
   const [running, setRunning] = useState(true);
@@ -243,7 +245,7 @@ export default function NewtonsCradle({ lang, active: hostActive, pxPerMm, reduc
   }, [draw, isUv, pxPerMm]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !running) return;
+    if (!awake || reducedMotion || !running) return;
     let rafId = 0;
     let last = 0;
     let acc = 0;
@@ -272,7 +274,7 @@ export default function NewtonsCradle({ lang, active: hostActive, pxPerMm, reduc
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running]);
 
   const launchPattern = (next: PatternId) => {
     setPattern(next);

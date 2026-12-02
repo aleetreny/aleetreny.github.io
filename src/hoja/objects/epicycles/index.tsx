@@ -23,6 +23,7 @@ import {
   type Point2,
   type ShapePreset,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = 120;
 const CX = 60;
@@ -34,6 +35,7 @@ const PRESETS: readonly ShapePreset[] = ['square', 'trefoil', 'figure8'];
 export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reducedMotion }: ObjectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const active = useInstrumentActivity(canvasRef, enabled);
+  const awake = useAwake('epicycles', active);
 
   const [preset, setPreset] = useState<ShapePreset>('square');
   const [samples, setSamples] = useState<Point2[]>(() => presetCurve('square', 25, SAMPLE_N));
@@ -172,7 +174,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
   }, [draw]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !running) return;
+    if (!awake || reducedMotion || !running) return;
     let id = 0;
     let last = 0;
     const step = (now: number) => {
@@ -186,7 +188,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [active, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running]);
 
   const toDialPoint = (e: PointerEvent<HTMLCanvasElement>): Point2 | null => {
     const box = e.currentTarget.getBoundingClientRect();

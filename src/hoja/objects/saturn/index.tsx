@@ -18,6 +18,7 @@ import {
   orbitalPeriodHours,
   tidalDisruption,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const { w, h } = cardLayout('A6', false).figure; // 97 × 123 mm
 const VIEW_W = w;
@@ -29,6 +30,7 @@ const RS_MM = 14.2; // 1 Saturn radius in mm
 export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMotion, table }: ObjectProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const active = useInstrumentActivity(canvasRef, enabled);
+  const awake = useAwake('saturn', active);
   const subscribeLight = useCallback((onChange: () => void) => table.on('light', onChange), [table]);
   const isUv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
 
@@ -234,7 +236,7 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
   }, [draw]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !running) return;
+    if (!awake || reducedMotion || !running) return;
     let id = 0;
     let last = 0;
     const step = (now: number) => {
@@ -246,7 +248,7 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [active, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running]);
 
   return (
     <Card

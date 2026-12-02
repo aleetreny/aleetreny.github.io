@@ -31,6 +31,7 @@ import {
   vaporizationLogP,
   type PhasePresetId,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 124 mm
 const H = meta.size.h; // 96 mm
@@ -87,6 +88,7 @@ function createMolecules(): Molecule[] {
 }
 
 export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, table }: ObjectProps) {
+  const awake = useAwake('triplepoint', active);
   const subscribeLight = useCallback((onChange: () => void) => table.on('light', onChange), [table]);
   const isUv = useSyncExternalStore(subscribeLight, () => table.light) === 'uv';
 
@@ -373,7 +375,7 @@ export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, 
   }, [draw, point, isUv, pxPerMm, reducedMotion, stepMolecules]);
 
   useEffect(() => {
-    if (!active || reducedMotion || pxPerMm < 1.2) {
+    if (!awake || reducedMotion || pxPerMm < 1.2) {
       stopLoop();
       return;
     }
@@ -388,7 +390,7 @@ export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, 
     };
     rafRef.current = requestAnimationFrame(tick);
     return stopLoop;
-  }, [active, draw, pxPerMm, reducedMotion, stepMolecules, stopLoop]);
+  }, [awake, draw, pxPerMm, reducedMotion, stepMolecules, stopLoop]);
 
   const updateFromPointer = (clientX: number, clientY: number, el: Element) => {
     const box = el.getBoundingClientRect();

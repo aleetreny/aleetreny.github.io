@@ -19,6 +19,7 @@ import {
   orbitContour,
   planetPosition,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 126 mm
 const H = meta.size.h; // 114 mm
@@ -72,6 +73,7 @@ export default function MechanicalOrrery({ lang, active: hostActive, pxPerMm, re
     };
   }, [hostActive]);
   const active = hostActive && inView;
+  const awake = useAwake('orrery', active);
 
   const [mode, setMode] = useState<ViewMode>('orbits');
   const [running, setRunning] = useState(true);
@@ -393,7 +395,7 @@ export default function MechanicalOrrery({ lang, active: hostActive, pxPerMm, re
   }, [draw, isUv, mode, pxPerMm]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !running) return;
+    if (!awake || reducedMotion || !running) return;
     let rafId = 0;
     let last = 0;
     let lastDraw = 0;
@@ -418,7 +420,7 @@ export default function MechanicalOrrery({ lang, active: hostActive, pxPerMm, re
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running]);
 
   const toMm = (e: PointerEvent<HTMLCanvasElement>) => {
     const box = e.currentTarget.getBoundingClientRect();

@@ -20,6 +20,7 @@ import {
   stepCell,
   type CellState,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const LAYOUT = cardLayout('A6', true);
 const FIG_W = LAYOUT.figure.w; // 140 mm
@@ -331,6 +332,7 @@ function drawTray(
 }
 
 export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: ObjectProps) {
+  const awake = useAwake('garden', active);
   const subscribeLight = useCallback(
     (onChange: () => void) => table.on('light', onChange),
     [table],
@@ -425,7 +427,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
 
   // Simulation loop: strictly pauses whenever `active` is false or `reducedMotion` is true.
   useEffect(() => {
-    if (!active || reducedMotion) return undefined;
+    if (!awake || reducedMotion) return undefined;
     let raf = 0;
     let last = performance.now();
     let hudTimer = 0;
@@ -457,7 +459,7 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
 
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [active, paint, pxPerMm, reducedMotion, syncHud]);
+  }, [awake, paint, pxPerMm, reducedMotion, syncHud]);
 
   const handleCanvasPointerDown = useCallback(
     (event: React.PointerEvent<HTMLCanvasElement>) => {

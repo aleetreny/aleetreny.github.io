@@ -33,6 +33,7 @@ import {
   lifetimeBillions,
   surfaceWatts,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const LAYOUT = cardLayout('A6', true);
 const FIG_W = LAYOUT.figure.w; // 140 mm
@@ -91,6 +92,7 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
   }, [enabled]);
 
   const active = enabled && onScreen;
+  const awake = useAwake('kleiber', active);
 
   const activeData = useMemo(() => {
     if (selectedIdx !== null) {
@@ -229,7 +231,7 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
   }, [drawPulse, isUv, selectedIdx, logMass]);
 
   useEffect(() => {
-    if (!active || reducedMotion) return;
+    if (!awake || reducedMotion) return;
     let id = 0;
     let last = 0;
     const step = (now: number) => {
@@ -243,7 +245,7 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [active, drawPulse, reducedMotion]);
+  }, [awake, drawPulse, reducedMotion]);
 
   // Kleiber 3/4 line and naive 2/3 line endpoints in plot coordinates
   const kStart = { x: mapX(LOG_MASS_MIN), y: mapY(Math.log10(kleiberWatts(Math.pow(10, LOG_MASS_MIN)))) };

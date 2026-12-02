@@ -7,6 +7,7 @@ import { useInstrumentActivity } from '../petri/useInstrumentActivity';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import { BASELINE_TIME, TOTAL_FLOW, solveBraess, type RoutingRegime } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const { w, h } = cardLayout('A6', true).figure; // 140 × 80 mm
 const SVG_W = w;
@@ -38,6 +39,7 @@ const EDGES: readonly EdgeDef[] = [
 export default function BraessParadox({ lang, active: enabled, reducedMotion }: ObjectProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const active = useInstrumentActivity(rootRef, enabled);
+  const awake = useAwake('braess', active);
   const [bridgeOpen, setBridgeOpen] = useState(true);
   const [cost, setCost] = useState(0);
   const [regime, setRegime] = useState<RoutingRegime>('selfish');
@@ -47,7 +49,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
   const sol = useMemo(() => solveBraess(bridgeOpen, cost, regime), [bridgeOpen, cost, regime]);
 
   useEffect(() => {
-    if (!active || reducedMotion) return;
+    if (!awake || reducedMotion) return;
     let id = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -58,7 +60,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [active, reducedMotion]);
+  }, [awake, reducedMotion]);
 
   const edgeWidth = (flow: number) => 0.35 + (flow / TOTAL_FLOW) * 1.9;
 

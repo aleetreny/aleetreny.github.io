@@ -20,6 +20,7 @@ import {
   stepRK4,
   type DoublePendulumState,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 96 mm
 const H = meta.size.h; // 120 mm
@@ -77,6 +78,7 @@ export default function DoublePendulum({ lang, active: hostActive, pxPerMm, redu
     };
   }, [hostActive]);
   const active = hostActive && inView;
+  const awake = useAwake('pendulum', active);
 
   const [running, setRunning] = useState(true);
   const [showTwin, setShowTwin] = useState(true);
@@ -289,7 +291,7 @@ export default function DoublePendulum({ lang, active: hostActive, pxPerMm, redu
   }, [draw, isUv, pxPerMm, showTwin]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !running) return;
+    if (!awake || reducedMotion || !running) return;
     let rafId = 0;
     let last = 0;
     let acc = 0;
@@ -335,7 +337,7 @@ export default function DoublePendulum({ lang, active: hostActive, pxPerMm, redu
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running]);
 
   const relaunch = () => {
     variantRef.current = (variantRef.current + 1) % 3;

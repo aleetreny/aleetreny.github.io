@@ -21,6 +21,7 @@ import {
   precessionDegPerHour,
   type StationId,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 112 mm
 const H = meta.size.h; // 118 mm
@@ -97,6 +98,7 @@ export default function FoucaultPendulum({ lang, active: hostActive, pxPerMm, re
     };
   }, [hostActive]);
   const active = hostActive && inView;
+  const awake = useAwake('foucault', active);
 
   const [stationId, setStationId] = useState<StationId>('malaga');
   const [running, setRunning] = useState(true);
@@ -290,7 +292,7 @@ export default function FoucaultPendulum({ lang, active: hostActive, pxPerMm, re
   }, [draw, isUv, pxPerMm, stationId]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !running) return;
+    if (!awake || reducedMotion || !running) return;
     let rafId = 0;
     let last = 0;
     let lastDraw = 0;
@@ -328,7 +330,7 @@ export default function FoucaultPendulum({ lang, active: hostActive, pxPerMm, re
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running]);
 
   const resetPit = (newLatDeg = station.latDeg, startAngle = -Math.PI / 2) => {
     simRef.current = {

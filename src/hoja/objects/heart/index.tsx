@@ -30,6 +30,7 @@ import {
   samplePolyline,
   type Pt,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 // Anatomical cutaway outer silhouette (in mm, 0..100 × 0..96)
 const OUTER_SILHOUETTE =
@@ -132,6 +133,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
   }, [enabled]);
 
   const active = enabled && onScreen;
+  const awake = useAwake('heart', active);
 
   // Mutable simulation refs (zero per-frame React state updates)
   const bpmRef = useRef(bpm);
@@ -477,7 +479,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
   }, [draw, isUv, showNerves, bpm, reducedStep]);
 
   useEffect(() => {
-    if (!active || reducedMotion) return;
+    if (!awake || reducedMotion) return;
     let id = 0;
     let last = 0;
     const step = (now: number) => {
@@ -512,7 +514,7 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [active, draw, reducedMotion]);
+  }, [awake, draw, reducedMotion]);
 
   const triggerManualBeat = useCallback(() => {
     if (!active) return;

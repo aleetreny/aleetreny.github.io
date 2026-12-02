@@ -26,6 +26,7 @@ import {
   stepRippleGrid,
   type TankMode,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 118 mm
 const H = meta.size.h; // 98 mm
@@ -88,6 +89,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
     };
   }, [hostActive]);
   const active = hostActive && inView;
+  const awake = useAwake('rippletank', active);
 
   const [mode, setMode] = useState<TankMode>('two');
   const [freq, setFreq] = useState(0.34);
@@ -240,7 +242,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
   }, [draw, isUv, mode, freq, pxPerMm]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !running) return;
+    if (!awake || reducedMotion || !running) return;
     let rafId = 0;
     let lastDraw = 0;
 
@@ -256,7 +258,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, draw, reducedMotion, running]);
+  }, [awake, draw, reducedMotion, running]);
 
   const switchMode = (next: TankMode) => {
     setMode(next);

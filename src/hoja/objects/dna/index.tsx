@@ -36,6 +36,7 @@ import {
   translateSequence,
   type DnaBase,
 } from './model';
+import { useAwake } from '../kit/useAwake';
 
 const LAYOUT = cardLayout('A6', false);
 const FIG_W = LAYOUT.figure.w; // 97 mm
@@ -78,6 +79,7 @@ export default function DnaPlate({ lang, active: enabled, pxPerMm, reducedMotion
   }, [enabled]);
 
   const active = enabled && onScreen;
+  const awake = useAwake('dna', active);
 
   const spinRef = useRef(0.55);
   const unzipRef = useRef(unzip);
@@ -268,7 +270,7 @@ export default function DnaPlate({ lang, active: enabled, pxPerMm, reducedMotion
   }, [draw, isUv, unzip, coding, presetIdx]);
 
   useEffect(() => {
-    if (!active || reducedMotion || !autoSpin) return;
+    if (!awake || reducedMotion || !autoSpin) return;
     let id = 0;
     let last = 0;
     const step = (now: number) => {
@@ -282,7 +284,7 @@ export default function DnaPlate({ lang, active: enabled, pxPerMm, reducedMotion
     };
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
-  }, [active, autoSpin, draw, reducedMotion]);
+  }, [awake, autoSpin, draw, reducedMotion]);
 
   const mutateCodon = (codonIndex: number) => {
     const i = codonIndex * 3;
