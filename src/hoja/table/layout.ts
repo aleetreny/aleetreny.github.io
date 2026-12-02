@@ -16,54 +16,75 @@ type Rail = { axis: 'x' | 'y'; length: number; far: boolean; span: number; mass:
 
 export const PORTRAIT: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 
-/** Knoll the objects around the open sheet `paper`. Around the landscape
- *  poster they sit on four rails, one per side. Around the tall recto they sit
- *  in columns only, two on each side, so the whole set stays in view beside
- *  the page instead of running off above and below it. */
+/** How deep a row above or below the landscape poster may be, in mm: one
+ *  row only, so the whole table keeps the framing it had with 35 objects. */
+const BAND_DEPTH = 167;
+/** How long a row above or below the poster may run, in mm. Wider than the
+ *  poster: the corners beyond the columns are free table. */
+const BAND_LENGTH = 1960;
+/** Between two columns of objects, in mm: a little tighter than the page's
+ *  own clearance, so the open front keeps its framing with every object. */
+const COLUMN_GAP = 30;
+
+/** Knoll the objects around the open sheet `paper`, in rails along its edges.
+ *  Around the landscape poster: one row above, one below and as many columns
+ *  each side as the collection needs. Around the tall recto: columns only.
+ *  A new column opens only when every rail is full, so the table grows
+ *  sideways, where a wide screen has room, and never in height, which would
+ *  make the camera pull back. Columns stand as far apart as the first one
+ *  stands from the page. */
 export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT, columns = paper.h > paper.w): Placement[] {
-  const rails: Rail[] = columns ? [
-    { axis: 'y', length: paper.h, far: false, span: 0, mass: 0, items: [] },
-    { axis: 'y', length: paper.h, far: true, span: 0, mass: 0, items: [] },
-    { axis: 'y', length: paper.h, far: false, span: 0, mass: 0, items: [] },
-    { axis: 'y', length: paper.h, far: true, span: 0, mass: 0, items: [] },
-  ] : [
-    { axis: 'x', length: paper.w, far: false, span: 0, mass: 0, items: [] },
-    { axis: 'x', length: paper.w, far: true, span: 0, mass: 0, items: [] },
-    { axis: 'y', length: paper.h, far: false, span: 0, mass: 0, items: [] },
-    { axis: 'y', length: paper.h, far: true, span: 0, mass: 0, items: [] },
+  const column = (far: boolean): Rail => ({ axis: 'y', length: paper.h, far, span: 0, mass: 0, items: [] });
+  const rails: Rail[] = columns ? [column(false), column(true)] : [
+    { axis: 'x', length: BAND_LENGTH, far: false, span: 0, mass: 0, items: [] },
+    { axis: 'x', length: BAND_LENGTH, far: true, span: 0, mass: 0, items: [] },
+    column(false), column(true),
   ];
-  const sizes = [...metas].sort((a, b) => b.size.w * b.size.h - a.size.w * a.size.h || a.kind.localeCompare(b.kind));
+  const length = (meta: ObjectMeta, axis: 'x' | 'y') => axis === 'x' ? Math.max(40, meta.size.w) : meta.size.h + caption;
+  const fitsBand = (meta: ObjectMeta) => meta.size.h + caption <= BAND_DEPTH;
+  // Widest first, so each column holds objects of a similar width and no
+  // column is as wide as its one widest object for nothing.
+  const sizes = [...metas].sort((a, b) => Math.max(40, b.size.w) - Math.max(40, a.size.w)
+    || b.size.w * b.size.h - a.size.w * a.size.h || a.kind.localeCompare(b.kind));
   for (const meta of sizes) {
-    const length = (axis: 'x' | 'y') => axis === 'x' ? Math.max(40, meta.size.w) : meta.size.h + caption;
-    const score = (rail: Rail) => (rail.span + ceil(length(rail.axis) + gap)) / rail.length + rail.mass / 220_000;
-    const rail = [...rails].sort((a, b) => score(a) - score(b))[0];
+    const room = (rail: Rail) => rail.span + ceil(length(meta, rail.axis) + gap) <= rail.length + gap
+      && (rail.axis === 'y' || fitsBand(meta));
+    const score = (rail: Rail) => (rail.span + ceil(length(meta, rail.axis) + gap)) / rail.length + rail.mass / 220_000;
+    // Fill the open columns before opening a new one; rows take what fits.
+    let rail = rails.filter(room).sort((a, b) => score(a) - score(b))[0];
+    if (!rail) {
+      // Open the next column on the side with fewer, keeping both even. A
+      // tie opens on the right, so the last column, the short one, stands
+      // outermost on the left and leaves the corner under the index free.
+      const left = rails.filter((r) => r.axis === 'y' && !r.far).length;
+      const right = rails.filter((r) => r.axis === 'y' && r.far).length;
+      rail = column(right <= left);
+      rails.push(rail);
+    }
     rail.items.push(meta);
-    rail.span += ceil(length(rail.axis) + gap);
+    rail.span += ceil(length(meta, rail.axis) + gap);
     rail.mass += meta.size.w * meta.size.h;
   }
 
   const wide = (rail: Rail) => Math.max(0, ...rail.items.map(({ size }) => Math.max(40, size.w)));
-  const [first, second, third, fourth] = rails;
-  // Columns: the inner pair hugs the page, the outer pair stands beyond it.
-  const inner = columns ? { near: first, far: second } : undefined;
-  const sides = columns ? [first, second, third, fourth] : [third, fourth];
-  const edgeBleed = Math.max(0, (Math.max(...sides.map(({ span }) => span)) - paper.h) / 2);
+  const offsets = new Map<Rail, number>();
+  for (const far of [false, true]) {
+    let offset = 0;
+    for (const rail of rails.filter((r) => r.axis === 'y' && r.far === far && r.items.length)) {
+      offsets.set(rail, offset);
+      offset += wide(rail) + COLUMN_GAP;
+    }
+  }
   return rails.flatMap((rail) => {
-    let along = snap((rail.axis === 'x' ? paper.x : paper.y) + (rail.length - rail.span + gap) / 2);
-    // A row only needs to stand clear of the columns when it is long enough
-    // to reach past the page corners; otherwise it sits as close as they do.
-    const reach = rail.axis === 'x' && (rail.span - gap - rail.length) / 2 > clear - gap;
-    const bleed = reach ? edgeBleed : 0;
-    const outer = Boolean(inner) && rail !== inner!.near && rail !== inner!.far;
-    // The outer column stands as far from the inner one as the inner one
-    // stands from the page, so both sides read as two even columns.
-    const offset = outer ? wide(rail.far ? inner!.far : inner!.near) + clear : 0;
+    const start = rail.axis === 'x' ? paper.x + (paper.w - rail.length) / 2 : paper.y;
+    let along = snap(start + (rail.length - rail.span + gap) / 2);
+    const offset = offsets.get(rail) ?? 0;
     return rail.items.map((meta) => {
       const { w, h } = meta.size;
       if (rail.axis === 'x') {
         const x = along;
         along += ceil(Math.max(40, w) + gap);
-        const y = rail.far ? ceil(paper.y + paper.h + clear + bleed) : floor(paper.y - clear - bleed - h - caption);
+        const y = rail.far ? ceil(paper.y + paper.h + clear) : floor(paper.y - clear - h - caption);
         return { meta, rect: { x, y, w, h } };
       }
       const y = along;
@@ -74,8 +95,13 @@ export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT, colu
   });
 }
 
+/** What each object occupies on the table, its caption included. */
+export function footprints(layout: readonly Placement[]): Rect[] {
+  return layout.map(({ rect }) => ({ ...rect, w: Math.max(40, rect.w), h: rect.h + caption }));
+}
+
 export function tableBounds(layout: readonly Placement[], paper: Rect = PORTRAIT): Rect {
-  const points = layout.flatMap(({ rect }) => rectQuad({ ...rect, w: Math.max(40, rect.w), h: rect.h + caption }));
+  const points = footprints(layout).flatMap(rectQuad);
   if (points.length === 0) points.push({ x: paper.x - 45, y: paper.y - 45 }, { x: paper.x + paper.w + 45, y: paper.y + paper.h + 45 });
   return bounds([...points, { x: paper.x, y: paper.y }, { x: paper.x + paper.w, y: paper.y + paper.h }]);
 }
@@ -85,6 +111,9 @@ export class ObjectPositions {
   private readonly entries: Map<string, Position>;
   private readonly layouts: Record<'portrait' | 'landscape', Placement[]>;
   readonly frames: Record<'portrait' | 'landscape', Rect>;
+  /** The paper and every object in each knoll: what a framing must keep
+   *  clear of the screen's corner clusters, its empty corners aside. */
+  readonly contents: Record<'portrait' | 'landscape', Rect[]>;
   layout: Placement[];
   orientation: 'portrait' | 'landscape' = 'portrait';
 
@@ -94,6 +123,10 @@ export class ObjectPositions {
     this.frames = {
       portrait: tableBounds(this.layouts.portrait),
       landscape: tableBounds(this.layouts.landscape, landscape),
+    };
+    this.contents = {
+      portrait: [PORTRAIT, ...footprints(this.layouts.portrait)],
+      landscape: [landscape, ...footprints(this.layouts.landscape)],
     };
     this.layout = this.layouts.portrait;
     this.entries = new Map(this.layout.map((placement) => [

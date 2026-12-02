@@ -9,7 +9,9 @@ This is the document to read before touching v3. The design contract is in [BRIE
 The portfolio is one A0 sheet (1 m²). It is printed in three inks (navy `#172959`, ultramarine `#0c4aea`, lime `#daef37`) and folded down to A4.
 - **The front** has 16 A4 pages, A1 to D4. They are read in the tour order A1, B1, A2, B2, C1, D1, C2, D2, A3, B3, C3, D3, A4, B4, C4, D4.
 - **The back** is one landscape poster, «Lo demás».
-- **The objects:** 35 interactive science objects lie on a table around the sheet. Two of them keep each front page company.
+- **The objects:** 67 interactive science objects lie on a table around the sheet. Two of them keep each front page company.
+  - Layout (`table/layout.ts` `knoll`): around the landscape poster, one row above, one below (each at most 167 mm deep, 1960 mm long) and as many columns each side as needed; around the open front, columns only. A new column opens only when every rail is full, so the table grows sideways and never in height. The owner does not want the whole-table or open-front framing to zoom out further (scales at 1440×900: table 0.556, open front 0.587). If new objects would force that, propose dropping the weakest ones.
+  - The last, short column stands outermost on the left, so the corner under the chapter index stays empty. The corner check in `scene.ts` `frameAround` tests the drawn objects (`positions.contents`), not the bounding box, so that empty corner costs no zoom.
 
 The camera is directed: one wheel gesture or arrow press is one page, and there is no free zoom.
 
@@ -89,7 +91,7 @@ On phones (`(max-width: 720px)` or coarse-pointer landscape with `max-height: 50
 - **18-stop fixed-viewport tour:** the 16 recto faces in the phone reading order (`A1, B1, B2, C1, D1, D2, C2, A3, A2, B3, D3, A4, C3, B4, C4, D4`: work, studies, research, projects and lab first, then competitions, scholarships and the company, then mobility and languages, the personal pages last; desktop keeps the unfolding order) followed by two «Lo demás» screens: `R1` (`#/reverso`, lede + 3×2 pinned-photo grid) and `R2` (`#/reverso/mapa`, flat vector world map + full-screen `WorldExplorer`). Every screen fits inside `100dvh` with zero horizontal scrolling anywhere; larger collections (`C2` Lab, `D2` Projects, `A3` Competitions) show 5 curated entries plus a portaled full-list sheet so every dossier stays one tap away.
 - **Navigation & shell:** safe-area-aware `100dvh` shell (`viewport-fit=cover`) with flat top bar (`Alejandro Treny Ortega`, `CV`, `UV`, `ES/EN`), horizontal touch swipe reserved strictly for page-to-page navigation, and bottom bar with 2px progress rule, previous/next buttons, and full-screen `PhoneIndex` jump grid.
 - **Dossiers & history:** `Galley` (`phone` prop, flat square-corner `[data-phone]` rules in `src/hoja/reader/galley.css`) opens as a full-screen reading sheet with sticky Back/Close bar and 2px reading-progress rule. Opening pushes history so browser back closes the sheet; stepping to sibling dossiers replaces state so one back gesture still returns to the parent page. Deep links (`#/B3`, `#/B3/<slug>`, `#/E1/<stamp>`, `#/cv`) work directly; removed `#/mesa` and `#/reverso/archivo` fall back to `#/reverso`.
-- **Removed on phone:** the table («Mesa»), the 35-object ring, horizontal photo strips, filmstrips, year-filter scrollers, and the 60-item archive screen. Only the flat touch-native cover greetings board (`PhoneSplitFlap.tsx`) stays on `A1`.
+- **Removed on phone:** the table («Mesa»), the object ring, horizontal photo strips, filmstrips, year-filter scrollers, and the 60-item archive screen. Only the flat touch-native cover greetings board (`PhoneSplitFlap.tsx`) stays on `A1`.
 - **UV night shift:** toggled from the top bar or index sheet, switching to Arraigo dark navy (`#0f1f4a`) with crisp white text, lime `#daef37` actions/highlights, a single short marginalia whisper per face, and matching dark dossier sheets.
 
 ## Open items

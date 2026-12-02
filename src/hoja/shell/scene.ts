@@ -570,12 +570,15 @@ export class Scene {
       zoom: 3.6,
       pitch: arc ? (toPoster ? 0.08 : 0.19) * above : 0,
       lean: arc ? (toPoster ? -0.10 : arc.axis === 'y' ? -0.22 : -0.06) * above : 0,
-    }, this.readingInset, camera, tabletop || openFront ? TOOLS_TOP : 0);
+    }, this.readingInset, camera, tabletop || openFront ? TOOLS_TOP : 0,
+    tabletop ? this.positions.contents.landscape : openFront ? this.positions.contents.portrait : undefined);
   }
 
   /** Frame `subject`, then step clear of any corner cluster it would run
-   *  under. Corners only cost room when the subject actually reaches them. */
-  private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0, camera = this.camera, top = 0) {
+   *  under. Corners only cost room when the subject actually reaches them:
+   *  with `content`, only what is drawn counts, not the empty table between. */
+  private frameAround(subject: Rect, options: Parameters<Camera['frame']>[1], right = 0, camera = this.camera, top = 0,
+    content: readonly Rect[] = [subject]) {
     const base = this.immersive ? { top: 12, right: 12, bottom: 12, left: 12 } : this.baseInsets;
     const insets = { ...base, top: Math.max(base.top, top), right: right ? Math.max(base.right, right) : base.right };
     camera.insets = insets;
@@ -584,10 +587,10 @@ export class Scene {
     const { h } = camera.viewport;
     for (let pass = 0; pass < 3; pass++) {
       const target = camera.projection(true);
-      const box = bounds(rectQuad(subject).map((p) => target.project(vec(p.x, p.y))));
+      const boxes = content.map((rect) => bounds(rectQuad(rect).map((p) => target.project(vec(p.x, p.y)))));
       let moved = false;
       for (const corner of corners) {
-        if (!overlaps(box, corner, 8)) continue;
+        if (!boxes.some((box) => overlaps(box, corner, 8))) continue;
         if (corner.y + corner.h / 2 < h / 2) {
           const top = Math.ceil(corner.y + corner.h) + 12;
           if (top > insets.top) { insets.top = top; moved = true; }
