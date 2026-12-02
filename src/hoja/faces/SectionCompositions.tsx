@@ -129,9 +129,9 @@ function WorkLanes({ entries, photo, onRead, lang }: CompositionProps & { lang: 
         </ol>
       </div>
     </figure>
-    <ol className="hf-jobs">
+    <ol className="hf-jobgrid">
       {jobs.map(({ entry }, i) => <li key={entry.slug} data-list-line>
-        <p className="hf-jobs-key"><code>{String(i + 1).padStart(2, '0')}</code>{entry.kicker && <span>{entry.kicker}</span>}</p>
+        <p className="hf-jobgrid-key"><code>{String(i + 1).padStart(2, '0')}</code>{entry.kicker && <span>{entry.kicker}</span>}</p>
         <Caption entry={entry} onRead={onRead} />
         <p className="hf-entry-meta">{entry.when} · <strong>{entry.where}</strong></p>
       </li>)}
@@ -247,7 +247,7 @@ export const volunteeringSpans: Record<string, ReturnType<typeof bi>> = {
 
 function Volunteering({ entries, photo, onRead, lang }: CompositionProps) {
   return <>
-    <table className="hf-jobs">
+    <table className="hf-ledger">
       <thead>
         <tr><th scope="col">{tx(bi('Lugar / año', 'Place / year'), lang)}</th>
           <th scope="col">{tx(bi('Actividad', 'Activity'), lang)}</th><th scope="col">{tx(bi('Duración', 'Duration'), lang)}</th></tr>

@@ -103,14 +103,14 @@ export const chapters = (() => {
 /** Memories pinned to the Europe map, by stamp number (oldest is 1), at a
  *  spot in open sea or empty land, in millimetres from the map's top-left
  *  corner. Every card is the same print: the photograph fills its frame. */
-export const CALLOUT = { w: 88, photo: 56, caption: 32 };
+export const CALLOUT = { w: 88, photo: 56, caption: 19 };
 export const CALLOUTS: readonly { n: number; x: number; y: number }[] = [
   { n: 35, x: 10, y: 12 },   // Iceland
   { n: 59, x: 300, y: 10 },  // Bergen and the fjords
   { n: 58, x: 600, y: 12 },  // Helsinki, Rovaniemi and Levi
   { n: 15, x: 690, y: 170 }, // Vilnius and Kaunas, in the empty east
   { n: 27, x: 150, y: 175 }, // Amsterdam, the Dam
-  { n: 11, x: 120, y: 330 }, // Strasbourg and Colmar
+  { n: 25, x: 120, y: 330 }, // Brussels and Bruges
   { n: 13, x: 16, y: 452 },  // the Azores
   { n: 1, x: 252, y: 500 },  // Sardinia
   { n: 36, x: 700, y: 470 }, // Cyprus

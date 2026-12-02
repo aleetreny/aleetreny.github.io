@@ -221,6 +221,6 @@ describe('UV graffiti', () => {
     expect(selectors).toContain('.hf-lanes-total span');
     expect(selectors).toContain('.hf-lanes-axis');
     expect(selectors).toContain('.hf-lanes-track i');
-    expect(selectors).toContain('.hf-jobs li');
+    expect(selectors).toContain('.hf-jobgrid li');
   });
 });

@@ -45,7 +45,7 @@
 
 .hp-title { display: grid; align-content: start; }
 .hp-title h1 { font: 700 calc(80 * var(--mm)) / .86 var(--font-display); letter-spacing: -.03em; }
-.hp-title .hp-lede { margin-top: calc(13 * var(--mm)); font: 400 calc(8.2 * var(--mm)) / 1.32 var(--font-text); color: var(--ink-navy); }
+.hp-title .hp-lede { margin-top: calc(13 * var(--mm)); font: 400 calc(9.2 * var(--mm)) / 1.32 var(--font-text); color: var(--ink-navy); }
 
 .hp-map-title, .hp-index h2 {
   display: flex;

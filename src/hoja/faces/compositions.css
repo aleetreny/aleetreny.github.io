@@ -265,17 +265,17 @@
 .hf-lanes-axis i { position: absolute; bottom: 0; height: calc(var(--mm) * 1.6); border-left: var(--hf-hair) solid var(--tint-muted); }
 .hf-lanes-axis i[data-year] { top: 0; height: auto; border-left: var(--hf-hair) solid var(--ink-navy); }
 .hf-lanes-axis code { position: absolute; bottom: calc(var(--hf-b) * -1.15); translate: -50% 0; font-size: var(--hf-pt-90); color: var(--ink-navy); }
-.hf-jobs {
+.hf-jobgrid {
   flex: none; align-content: start;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--hf-gutter); row-gap: var(--hf-b);
 }
-.hf-face .hf-jobs { margin-top: calc(var(--hf-b) * 1.8); }
-.hf-jobs li { display: flex; flex-direction: column; gap: calc(var(--hf-b) * .2); padding-top: calc(var(--hf-b) * .4); border-top: var(--hf-hair) solid var(--ink-navy); }
-.hf-jobs-key { display: flex; align-items: baseline; gap: calc(var(--mm) * 2.5); font-size: var(--hf-pt-90); line-height: var(--hf-b); }
-.hf-jobs-key code { color: var(--ink-blue); }
-.hf-jobs-key span { text-transform: uppercase; letter-spacing: .06em; font: 500 var(--hf-pt-75) / 1 var(--font-code); color: var(--tint-muted); }
-.hf-jobs .hf-caption h3 { font-size: var(--hf-pt-140); line-height: calc(1.15 * var(--hf-b)); }
-.hf-jobs .hf-entry-meta strong { color: var(--ink-navy); }
+.hf-face .hf-jobgrid { margin-top: calc(var(--hf-b) * 1.8); }
+.hf-jobgrid li { display: flex; flex-direction: column; gap: calc(var(--hf-b) * .2); padding-top: calc(var(--hf-b) * .4); border-top: var(--hf-hair) solid var(--ink-navy); }
+.hf-jobgrid-key { display: flex; align-items: baseline; gap: calc(var(--mm) * 2.5); font-size: var(--hf-pt-90); line-height: var(--hf-b); }
+.hf-jobgrid-key code { color: var(--ink-blue); }
+.hf-jobgrid-key span { text-transform: uppercase; letter-spacing: .06em; font: 500 var(--hf-pt-75) / 1 var(--font-code); color: var(--tint-muted); }
+.hf-jobgrid .hf-caption h3 { font-size: var(--hf-pt-140); line-height: calc(1.15 * var(--hf-b)); }
+.hf-jobgrid .hf-entry-meta strong { color: var(--ink-navy); }
 
 /* C1 · Dimensioned time scale */
 [data-recto="C1"] { --hf-body-top: calc(20 * var(--hf-b)); --hf-intro-y: calc(12.5 * var(--hf-b)); }
@@ -485,18 +485,18 @@
 /* Every entry on every page · The whole box is the way in: its title's hit
    area covers it, and the box turns lime under the pointer. Table rows light
    their cells too, so a tinted cell cannot keep its own ground. */
-:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li,
+:is(.hf-cabinet li, .hf-jobgrid li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-market article > [data-list-line]:first-child) { position: relative; }
-:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobgrid li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child),
 :is(.hf-parts, .hf-results, .hf-ledger) tbody tr > * { transition: background-color 140ms; }
-:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobgrid li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child)
   .hf-read-title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobgrid li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child)
   .hf-read-title:is(:hover, :focus-visible) { background: none; }
-:is(.hf-cabinet li, .hf-jobs li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
+:is(.hf-cabinet li, .hf-jobgrid li, .hf-specimen-grid li, .hf-bibliography li, .hf-study-spans li, .hf-route-labels li, .hf-ruler-label,
   .hf-parts tbody tr, .hf-results tbody tr, .hf-ledger tbody tr, .hf-letter, .hf-record, .hf-market article > [data-list-line]:first-child):has(.hf-read-title:is(:hover, :focus-visible)),
 :is(.hf-parts, .hf-results, .hf-ledger) tbody tr:has(.hf-read-title:is(:hover, :focus-visible)) > * { background: var(--ink-lime); }
 .hf-cabinet-glyph { display: flex; align-items: center; color: var(--ink-blue); margin-bottom: calc(var(--hf-b) / 2); }
