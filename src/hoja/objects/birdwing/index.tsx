@@ -323,7 +323,7 @@ export default function BirdWing({ lang, active: enabled, pxPerMm, reducedMotion
 
       const isSlotStream = curAlula > 0.4 && l === 2;
       ctx.strokeStyle = isSlotStream
-        ? INK.lime
+        ? (uv ? TINT.blueSoft : INK.blue)
         : isUpper && sep > 0.45
           ? uv
             ? INK.lime
@@ -587,9 +587,9 @@ export default function BirdWing({ lang, active: enabled, pxPerMm, reducedMotion
             minHeight: 5.6 * MM,
             padding: `0 ${1.8 * MM}px`,
             fontSize: pt(7.2) * MM,
-            background: alulaOpen ? INK.lime : 'transparent',
-            borderColor: alulaOpen ? INK.navy : barBorder,
-            color: alulaOpen ? INK.navy : isUv ? PAPER : INK.navy,
+            background: alulaOpen && !isUv ? TINT.selectedSoft : 'transparent',
+            borderColor: alulaOpen ? (isUv ? TINT.blueSoft : INK.blue) : barBorder,
+            color: alulaOpen ? (isUv ? TINT.blueSoft : INK.blue) : isUv ? PAPER : INK.navy,
           }}
         >
           {alulaOpen ? label('ÁLULA ON', 'ALULA ON') : label('ÁLULA', 'ALULA')}
