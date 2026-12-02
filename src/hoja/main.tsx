@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './shell/App';
+import App, { PHONE_MEDIA, preloadDesktopApp, preloadPhoneApp } from './shell/App';
 import './styles/fonts.css';
 import './styles/base.css';
 
@@ -18,12 +18,14 @@ window.addEventListener('vite:preloadError', (event) => {
 window.addEventListener('load', () => {
   try { sessionStorage.removeItem(PRELOAD_RETRY_KEY); } catch { /* Optional storage. */ }
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    const register = () => {
-      void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' }).catch(() => {});
-    };
-    const ric = window.requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
-    if (typeof ric === 'function') ric(register, { timeout: 3000 });
-    else window.setTimeout(register, 1000);
+    window.setTimeout(() => {
+      const register = () => {
+        void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' }).catch(() => {});
+      };
+      const ric = window.requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
+      if (typeof ric === 'function') ric(register, { timeout: 3000 });
+      else register();
+    }, 2500);
   }
 }, { once: true });
 
@@ -54,10 +56,20 @@ function Root() {
   return <App />;
 }
 
-// The stylesheet's font-display policy can show the first print while the
-// browser fetches just the font faces that the current page actually uses.
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Root />
-  </StrictMode>,
-);
+// Resolve the active shell chunk (already modulepreloaded from index.html at
+// t=0ms) before the first React mount so we avoid React 19's 300ms Suspense
+// fallback-reveal throttle on initial paint.
+const isLab = /^#\/lab(?:\/|$)/.test(window.location.hash);
+const warmInitialShell: Promise<unknown> = isLab
+  ? Promise.resolve()
+  : matchMedia(PHONE_MEDIA).matches
+    ? preloadPhoneApp()
+    : preloadDesktopApp();
+
+void warmInitialShell.catch(() => undefined).then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Root />
+    </StrictMode>,
+  );
+});
