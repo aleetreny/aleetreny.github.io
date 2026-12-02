@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { imageSource } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
 import {
   boxes, CALLOUTS, placeMarks, posterText, stampMarks, type StampMark,
 } from '../poster/landscape';
-import { drawWorld, WorldExplorer, type Drawing } from '../poster/WorldExplorer';
-import type { VersoSection } from '../shell/routes';
+import type { Drawing } from '../poster/worldDrawing';
+import { loadWorldExplorer, prefetchWorldExplorer } from '../shell/prefetch';
+import type { VersoSection } from '../shell/routeCore';
 import type { Light } from '../table/types';
 import { PHONE_TOUR } from './tour';
+
+const WorldExplorer = lazy(() => loadWorldExplorer().then((m) => ({ default: m.WorldExplorer })));
 
 export type PhoneVersoProps = {
   section?: VersoSection;
@@ -107,7 +110,7 @@ function WorldScreen({
 
   useEffect(() => {
     let live = true;
-    void drawWorld().then((drawing) => { if (live) setWorld(drawing); });
+    void loadWorldExplorer().then(({ drawWorld }) => drawWorld()).then((drawing) => { if (live) setWorld(drawing); });
     return () => { live = false; };
   }, []);
 
@@ -166,6 +169,7 @@ function WorldScreen({
         <button
           type="button"
           className="pm-btn pm-btn--primary"
+          onPointerEnter={prefetchWorldExplorer}
           onClick={() => setExploring(true)}
         >
           <span>{tx(bi('Explorar el mapa', 'Explore the map'), lang)}</span>
@@ -176,11 +180,13 @@ function WorldScreen({
       <VersoUv code="R2" lang={lang} light={light} />
 
       {exploring && (
-        <WorldExplorer
-          lang={lang}
-          onRead={(slug) => onReadStamp(slug)}
-          onClose={() => setExploring(false)}
-        />
+        <Suspense fallback={null}>
+          <WorldExplorer
+            lang={lang}
+            onRead={(slug) => onReadStamp(slug)}
+            onClose={() => setExploring(false)}
+          />
+        </Suspense>
       )}
     </article>
   );

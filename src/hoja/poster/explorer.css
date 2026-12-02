@@ -1,0 +1,57 @@
+.hp-explorer {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 14px;
+  background: rgba(23, 41, 89, .42); backdrop-filter: blur(3px);
+  animation: hp-explorer-in 220ms ease-out both;
+  font-family: var(--font-text); color: var(--ink-navy);
+}
+@keyframes hp-explorer-in { from { opacity: 0; } }
+.hp-explorer-panel {
+  width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  background: var(--paper); box-shadow: 0 24px 80px -24px rgba(23, 41, 89, .6);
+  animation: hp-explorer-rise 320ms cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes hp-explorer-rise { from { transform: translateY(18px) scale(.98); opacity: 0; } }
+.hp-explorer-panel header { display: flex; align-items: baseline; gap: 20px; padding: 18px 20px 14px 24px; border-bottom: 1px solid var(--ink-navy); }
+.hp-explorer-panel h2 { margin: 0; font: 700 30px/1 var(--font-display); }
+.hp-explorer-panel h2 code { font: 500 14px/1 var(--font-code); color: var(--ink-blue); }
+.hp-explorer-panel header p { margin: 0; flex: 1; font-size: 13px; color: var(--tint-muted); }
+.hp-explorer-zoom { display: flex; gap: 6px; align-self: center; }
+.hp-explorer-zoom button {
+  width: 36px; height: 36px; border: 1px solid var(--ink-navy); background: var(--paper); color: var(--ink-navy);
+  font: 600 18px/1 var(--font-text); cursor: pointer;
+}
+.hp-explorer-zoom button:is(:hover, :focus-visible) { background: var(--ink-lime); }
+.hp-explorer-zoom .hp-explorer-reset { width: auto; padding: 0 12px; font-size: 13px; }
+.hp-explorer-zoom .hp-explorer-close { margin-left: 10px; background: var(--ink-navy); color: var(--paper); }
+.hp-explorer-frame { position: relative; overflow: hidden; cursor: grab; touch-action: none; background: #fff; }
+.hp-explorer-frame:active { cursor: grabbing; }
+.hp-explorer-plate { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hp-explorer-plate svg { position: absolute; inset: 0; display: block; }
+.hp-explorer-graticule { fill: none; stroke: var(--ink-blue); stroke-width: .6px; opacity: .22; }
+.hp-explorer-land { fill: #e3e9f8; stroke: var(--ink-navy); stroke-width: .8px; stroke-linejoin: round; }
+.hp-explorer-borders { fill: none; stroke: var(--ink-navy); stroke-width: .5px; opacity: .4; stroke-linejoin: round; }
+.hp-explorer-mark {
+  position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--ink-navy); box-shadow: 0 0 0 2px var(--paper); cursor: pointer;
+}
+.hp-explorer-mark[data-recent] { background: var(--ink-blue); }
+.hp-explorer-mark::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.hp-explorer-mark span {
+  position: absolute; left: 14px; top: 50%; translate: 0 -50%; white-space: nowrap; pointer-events: none;
+  padding: 3px 7px; font: 400 12px/1.2 var(--font-text); color: var(--paper); background: var(--ink-navy);
+  opacity: 0; transition: opacity 120ms;
+}
+.hp-explorer-mark span b { font-weight: 600; }
+.hp-explorer-mark:is(:hover, :focus-visible) { z-index: 2; background: var(--ink-lime); box-shadow: 0 0 0 2px var(--ink-navy); }
+.hp-explorer-mark:is(:hover, :focus-visible) span { opacity: 1; background: var(--ink-navy); }
+@media (max-width: 720px), ((pointer: coarse) and (max-height: 500px)) {
+  .hp-explorer { padding: 0; }
+  .hp-explorer-panel header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: calc(12px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
+  }
+  .hp-explorer-panel header p { flex-basis: 100%; order: 3; font-size: 13px; }
+  .hp-explorer-zoom { margin-left: auto; }
+  .hp-explorer-zoom button { min-width: 44px; min-height: 44px; }
+}

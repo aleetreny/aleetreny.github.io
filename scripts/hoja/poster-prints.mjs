@@ -9,9 +9,10 @@ const root = new URL('../../', import.meta.url);
 const assets = new URL('src/hoja/poster/assets/', root);
 const manifest = JSON.parse(await readFile(new URL('src/hoja/content/snapshot/images.json', root), 'utf8'));
 const atlas = JSON.parse(await readFile(new URL(import.meta.resolve('world-atlas/countries-50m.json')), 'utf8'));
+const worldAtlas = JSON.parse(await readFile(new URL(import.meta.resolve('world-atlas/countries-110m.json')), 'utf8'));
 const vite = await createServer({
   root: fileURLToPath(root),
-  configFile: false,
+  configFile: fileURLToPath(new URL('vite.config.ts', root)),
   server: { middlewareMode: true, watch: null, ws: false },
   appType: 'custom',
 });
@@ -19,11 +20,11 @@ try {
   await mkdir(assets, { recursive: true });
   const { buildPosterSvg } = await vite.ssrLoadModule('/src/hoja/poster/plateArtwork.ts');
   const { stampMarks } = await vite.ssrLoadModule('/src/hoja/poster/landscape.ts');
-  const svg = buildPosterSvg(atlas).replace(/[ \t]+$/gm, '') + '\n';
+  const svg = buildPosterSvg(atlas, 4, worldAtlas).replace(/[ \t]+$/gm, '') + '\n';
   // Static view uses the exact vector artwork. The lossless moving print
   // avoids vector rasterization as the camera and sheet matrices change.
   await writeFile(new URL('plate.svg', assets), svg);
-  await sharp(Buffer.from(buildPosterSvg(atlas, 2))).flatten({ background: '#fff' }).webp({ lossless: true })
+  await sharp(Buffer.from(buildPosterSvg(atlas, 2, worldAtlas))).flatten({ background: '#fff' }).webp({ lossless: true, effort: 6 })
     .toFile(fileURLToPath(new URL('plate-motion.webp', assets)));
   const films = new Set();
   for (const { stamp: { assetUrl } } of stampMarks) {

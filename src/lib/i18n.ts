@@ -10,9 +10,9 @@
 // language slot without disturbing the others.
 
 import siteSettingsFixture from '../../fixtures/site-settings.json';
+import { isLanguageMap, pickText, type Localised } from './i18n-text';
 
-/** A string, or the same string in several languages. */
-export type Localised = string | Record<string, string>;
+export { isLanguageMap, pickText, type Localised };
 
 export type LanguageOption = { code: string; label: string };
 
@@ -95,25 +95,6 @@ export const DEFAULT_I18N: I18nConfig = parseI18n(fixtureI18n, BASE_I18N);
 
 // ---------------------------------------------------------------- resolving
 
-/** Read one language out of a localised value.
- *
- *  A plain string is the primary language by definition — that is what every
- *  document written before this feature contains. An empty slot falls back to
- *  the primary, then to any language that has something, so a half-translated
- *  board never shows a hole. */
-export function pickText(value: unknown, lang: string, primary = lang): string {
-  if (typeof value === 'string') return value;
-  if (!isRecord(value)) return '';
-  const wanted = value[lang];
-  if (typeof wanted === 'string' && wanted.trim()) return wanted;
-  const base = value[primary];
-  if (typeof base === 'string' && base.trim()) return base;
-  for (const candidate of Object.values(value)) {
-    if (typeof candidate === 'string' && candidate.trim()) return candidate;
-  }
-  return '';
-}
-
 /** Is this value carrying text for `lang` of its own? */
 export function hasText(value: unknown, lang: string, primary = lang): boolean {
   if (typeof value === 'string') return lang === primary && value.trim().length > 0;
@@ -152,16 +133,6 @@ export function textEntries(value: unknown): Array<[string, string]> {
  *  entry once per language change and everything below sees plain strings. */
 export function localise<T>(document: T, lang: string, primary: string): T {
   return walk(document, lang, primary) as T;
-}
-
-/** A language map is an object whose every value is a string and whose every
- *  key looks like a language code. That is narrow enough that ordinary content
- *  objects — `{ url, alt, caption }` — are never mistaken for one. */
-export function isLanguageMap(value: unknown): value is Record<string, string> {
-  if (!isRecord(value)) return false;
-  const keys = Object.keys(value);
-  if (keys.length === 0) return false;
-  return keys.every((key) => /^[a-z]{2}(-[a-zA-Z0-9]{2,8})?$/.test(key) && typeof value[key] === 'string');
 }
 
 function walk(value: unknown, lang: string, primary: string): unknown {

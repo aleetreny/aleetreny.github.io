@@ -1,4 +1,4 @@
-import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, memo, startTransition, useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { HINGES, PANELS } from '../engine/folding';
 import { TABLE_VIEW } from '../engine/camera';
 import { visibleFaces, type ProjectedFace } from '../engine/projection';
@@ -10,7 +10,9 @@ import { ALL_FACES, RECTO_FACES, cellOf, faceId, type FaceId } from '../sheet/id
 import type { PlacedSplat } from '../table/services';
 import { MM, SHEET } from '../tokens';
 import { PopUpLayer } from './PaperPopUps';
-import { PosterSheet } from '../poster/faces';
+import { loadPoster } from './prefetch';
+
+const LazyPosterSheet = lazy(() => loadPoster().then((m) => ({ default: m.PosterSheet })));
 
 export const CREASE_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 const { faceW: W, faceH: H } = SHEET;
@@ -110,7 +112,13 @@ function createPrints(sheet: Sheet) {
 }
 
 export const paperPrints = new WeakMap<HTMLElement, ReturnType<typeof createPrints>>();
-const PosterPrint = memo(PosterSheet);
+const PosterPrint = memo(function PosterPrint(props: { lang: ArtProps['lang']; onRead: (slug: string | null) => void }) {
+  return (
+    <Suspense fallback={null}>
+      <LazyPosterSheet {...props} />
+    </Suspense>
+  );
+});
 const WARM_BATCH = 4;
 const warmOrder = new Map<FaceId, number>(RECTO_FACES.map((id, i) => [id, i]));
 

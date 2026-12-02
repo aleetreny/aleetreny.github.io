@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { tx, bi, type Lang } from '../i18n';
 import { boxes, placeMarks, type PlaceMark } from './landscape';
 import type { Drawing } from './worldDrawing';
+import './explorer.css';
 export type { Drawing } from './worldDrawing';
 
 const MIN = 1;

@@ -1,19 +1,209 @@
-import { defineConfig } from 'vitest/config';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+
+const SNAPSHOT_DIR = resolve(process.cwd(), 'src/hoja/content/snapshot');
+const ENTRIES_PATH = resolve(SNAPSHOT_DIR, 'entries.json');
+const SETTINGS_PATH = resolve(SNAPSHOT_DIR, 'settings.json');
+const CORE_SETTINGS_KEYS = new Set(['board', 'board.tour', 'site.i18n']);
+
+type RawEntry = {
+  id: string;
+  slug: string;
+  status: string;
+  title: unknown;
+  summary: unknown;
+  metadata: Record<string, unknown>;
+  blocks?: Array<{ id: string; type: string; position: number; props: Record<string, unknown> }>;
+};
+
+const VIRTUAL_IDS = new Set([
+  'virtual:hoja-entries-lite',
+  'virtual:hoja-entries-bodies',
+  'virtual:hoja-settings-core',
+  'virtual:hoja-settings-passport',
+]);
+
+/** Splits the frozen v3 snapshot at build time without duplicating files on disk:
+ *  - faces and phone only ship entry metadata + image blocks (`entries-lite`),
+ *    keeping ~240 KB of full dossier prose out of the entry until Galley loads.
+ *  - `board.passport` (60 stamps) loads only with the verso poster / reader. */
+function hojaSnapshotSplitPlugin(): Plugin {
+  return {
+    name: 'hoja-snapshot-split',
+    resolveId(id) {
+      if (VIRTUAL_IDS.has(id)) return `\0${id}`;
+      return null;
+    },
+    load(id) {
+      if (id === '\0virtual:hoja-entries-lite') {
+        this.addWatchFile(ENTRIES_PATH);
+        const entries = JSON.parse(readFileSync(ENTRIES_PATH, 'utf8')) as RawEntry[];
+        const lite = entries.map(({ id: entryId, slug, status, title, summary, metadata, blocks }) => ({
+          id: entryId,
+          slug,
+          status,
+          title,
+          summary,
+          metadata,
+          blocks: (blocks ?? [])
+            .filter((block) => block.type === 'image')
+            .sort((a, b) => a.position - b.position),
+        }));
+        return `export default ${JSON.stringify(lite)};`;
+      }
+      if (id === '\0virtual:hoja-entries-bodies') {
+        this.addWatchFile(ENTRIES_PATH);
+        const entries = JSON.parse(readFileSync(ENTRIES_PATH, 'utf8')) as RawEntry[];
+        const bodies: Record<string, NonNullable<RawEntry['blocks']>> = {};
+        for (const entry of entries) {
+          if (entry.status === 'published') {
+            bodies[entry.slug] = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
+          }
+        }
+        return `export default ${JSON.stringify(bodies)};`;
+      }
+      if (id === '\0virtual:hoja-settings-core') {
+        this.addWatchFile(SETTINGS_PATH);
+        const rows = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8')) as Array<{ key: string; value: unknown }>;
+        const core = Object.fromEntries(rows.filter((row) => CORE_SETTINGS_KEYS.has(row.key)).map((row) => [row.key, row.value]));
+        return `export default ${JSON.stringify(core)};`;
+      }
+      if (id === '\0virtual:hoja-settings-passport') {
+        this.addWatchFile(SETTINGS_PATH);
+        const rows = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8')) as Array<{ key: string; value: unknown }>;
+        const passport = rows.find((row) => row.key === 'board.passport')?.value ?? [];
+        return `export default ${JSON.stringify(passport)};`;
+      }
+      return null;
+    },
+  };
+}
+
+type BundleEntry = {
+  type: string;
+  fileName: string;
+  facadeModuleId?: string | null;
+  imports?: string[];
+  viteMetadata?: { importedCss?: Set<string> };
+};
+
+/** Eliminates the extra waterfall RTT for adaptive Phone vs Desktop lazy shells
+ *  and deep-linked routes by emitting a tiny inline head script that preloads
+ *  only the active shell's JS + CSS chunks at t=0ms. */
+function hojaAdaptivePreloadPlugin(): Plugin {
+  let base = '/';
+  return {
+    name: 'hoja-adaptive-preload',
+    configResolved(config) {
+      base = config.base.endsWith('/') ? config.base : `${config.base}/`;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle || !ctx.filename.endsWith('/index.html')) return html;
+        if (ctx.filename.endsWith('/v2/index.html') || ctx.filename.endsWith('/hoja/index.html')) return html;
+
+        const chunks = (Object.values(ctx.bundle) as BundleEntry[]).filter((item) => item.type === 'chunk');
+        const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+        const alreadyPreloaded = new Set(
+          [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]),
+        );
+
+        const findChunk = (suffix: string) =>
+          chunks.find((c) => c.facadeModuleId?.replaceAll('\\', '/').endsWith(suffix));
+
+        const collect = (entry: BundleEntry | undefined) => {
+          if (!entry) return { js: [] as string[], css: [] as string[] };
+          const js = new Set<string>();
+          const css = new Set<string>();
+          const visit = (chunk: BundleEntry) => {
+            const url = `${base}${chunk.fileName}`;
+            if (js.has(url)) return;
+            if (!alreadyPreloaded.has(url)) js.add(url);
+            for (const style of chunk.viteMetadata?.importedCss ?? []) {
+              const styleUrl = `${base}${style}`;
+              if (!alreadyPreloaded.has(styleUrl)) css.add(styleUrl);
+            }
+            for (const dep of chunk.imports ?? []) {
+              const next = byFile.get(dep);
+              if (next) visit(next);
+            }
+          };
+          visit(entry);
+          return { js: [...js], css: [...css] };
+        };
+
+        const manifest = {
+          phone: collect(findChunk('/src/hoja/phone/PhoneApp.tsx')),
+          desktop: collect(findChunk('/src/hoja/shell/DesktopApp.tsx')),
+          galley: collect(findChunk('/src/hoja/reader/Galley.tsx')),
+          cv: collect(findChunk('/src/hoja/shell/CvView.tsx')),
+          poster: collect(findChunk('/src/hoja/poster/faces.tsx')),
+          phoneVerso: collect(findChunk('/src/hoja/phone/PhoneVerso.tsx')),
+        };
+
+        // Preload only the two hero latin font weights (cover display H1 + body
+        // copy) so they travel in parallel with JS over the same HTTP/2 origin.
+        const heroFontPatterns = [/\/barlow-condensed-700-latin-(?!ext-)[^/]+\.woff2$/, /\/barlow-400-latin-(?!ext-)[^/]+\.woff2$/];
+        const assets = (Object.values(ctx.bundle) as BundleEntry[]).filter((item) => item.type === 'asset');
+        const fontPreloads = assets
+          .filter((item) => heroFontPatterns.some((re) => re.test(`/${item.fileName}`)))
+          .map((item) => `    <link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${item.fileName}" />`)
+          .join('\n');
+        const posterPlate = assets.find((item) => /\/plate-[^/]+\.svg$/.test(`/${item.fileName}`));
+        const posterPlateUrl = posterPlate ? `${base}${posterPlate.fileName}` : '';
+
+        const script = `<script>(function(){var m=${JSON.stringify(manifest)};var h=document.head;var p=matchMedia('(max-width: 720px), ((pointer: coarse) and (max-height: 500px))').matches;var r=location.hash||'';var list=[p?m.phone:m.desktop];if(/^#\\/cv(?:\\?|$)/.test(r))list.push(m.cv);else if(/^#\\/(?:reverso|mesa)(?:\\/|\\?|$)/.test(r)){list.push(p?m.phoneVerso:m.poster);if(!p&&${JSON.stringify(posterPlateUrl)}){var pl=document.createElement('link');pl.rel='preload';pl.as='image';pl.fetchPriority='high';pl.href=${JSON.stringify(posterPlateUrl)};h.appendChild(pl);}}else if(/^#\\/[A-Ha-h][1-4]\\/[^?]+/.test(r))list.push(m.galley);var seen={};for(var i=0;i<list.length;i++){var b=list[i];if(!b)continue;for(var j=0;j<b.css.length;j++){var u=b.css[j];if(seen[u])continue;seen[u]=1;var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=u;h.appendChild(l);}for(var k=0;k<b.js.length;k++){var s=b.js[k];if(seen[s])continue;seen[s]=1;var ml=document.createElement('link');ml.rel='modulepreload';ml.crossOrigin='';ml.href=s;h.appendChild(ml);}}})();</script>`;
+
+        // Place the font preloads and adaptive preload script BEFORE Vite's
+        // stylesheet/module tags so the inline script runs immediately at t=0ms
+        // without blocking on main.css first.
+        const injection = `${fontPreloads ? `${fontPreloads}\n` : ''}    ${script}\n    `;
+        const marker = '<script type="module"';
+        return html.includes(marker)
+          ? html.replace(marker, `${injection}${marker}`)
+          : html.replace('</head>', `${injection}</head>`);
+      },
+    },
+  };
+}
 
 export default defineConfig({
   base: process.env.GITHUB_PAGES_BASE_PATH ?? '/',
-  plugins: [react()],
+  plugins: [react(), hojaSnapshotSplitPlugin(), hojaAdaptivePreloadPlugin()],
   build: {
     outDir: 'dist',
     sourcemap: true,
-    rollupOptions: {
+    rolldownOptions: {
       // v3 "Una hoja" at /, the v2 dashboard archived at /v2/, and /hoja/
       // (its address before v3) redirecting to /.
       input: {
         main: 'index.html',
         v2: 'v2/index.html',
         hoja: 'hoja/index.html',
+      },
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+              priority: 40,
+            },
+            {
+              name: 'hoja-core',
+              test: /(?:src[\\/]lib[\\/](?:i18n-text|entry-storage)\.ts|src[\\/]hoja[\\/](?:i18n|tokens|sheet[\\/]ids|content[\\/](?:imposition|model|snapshot[\\/]index)|shell[\\/](?:routeCore|prefetch|uvLazy)|uv[\\/]notes|faces[\\/](?:awards|sectionData)|pictograms[\\/]Specimens|poster[\\/]meta)\.[a-z]+|virtual:hoja-(?:entries-lite|settings-core)|src[\\/]hoja[\\/]content[\\/]snapshot[\\/]images\.json)$/,
+              priority: 25,
+            },
+            {
+              name: 'hoja-desktop',
+              test: /src[\\/]hoja[\\/](?:engine[\\/]|physics[\\/]|table[\\/]|objects[\\/](?:kit[\\/]|registry\.ts)|faces[\\/](?:registry|RectoFace|Plates|SectionCompositions|Furniture|grid)\.[a-z]+|shell[\\/](?:Paper|PaperPopUps|Locator|Exhibit|scene|drawing|framing|companions|routes|loupe)\.[a-z]+)/,
+              priority: 20,
+            },
+          ],
+        },
       },
     },
   },

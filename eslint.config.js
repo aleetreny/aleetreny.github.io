@@ -23,6 +23,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['public/sw.js'],
+    languageOptions: {
+      globals: globals.serviceworker,
+    },
+  },
+  {
     files: ['functions/**/*.ts', 'scripts/**/*.mjs', 'content/**/*.mjs', 'vite.config.ts', 'neon.ts'],
     languageOptions: {
       globals: globals.node,

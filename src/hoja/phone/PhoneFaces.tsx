@@ -4,13 +4,13 @@ import { plateOf, type Plate } from '../content/imposition';
 import {
   cardById, cardsOnPlate, describeEntry, entriesForGroup, entryBySlug, imageSource, marginalia, photoOf, type Card,
 } from '../content/model';
-import { AWARDS, ownerIdentity } from '../faces/Plates';
-import { COMPETITION_RESULTS, sentenceCase } from '../faces/SectionCompositions';
+import { AWARDS, ownerIdentity } from '../faces/awards';
+import { COMPETITION_RESULTS, sentenceCase } from '../faces/sectionData';
 import { bi, tx, type Bi, type Lang } from '../i18n';
 import { CabinetGlyph } from '../pictograms/Specimens';
 import type { RectoFaceId } from '../sheet/ids';
 import type { Light } from '../table/types';
-import { NOTE_FACES } from '../uv/recipes';
+import { NOTE_FACES } from '../uv/notes';
 import { PhoneSplitFlap } from './PhoneSplitFlap';
 import { PHONE_TOUR } from './tour';
 

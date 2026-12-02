@@ -1,4 +1,4 @@
-import { pickText } from '../lib/i18n';
+import { pickText } from '../lib/i18n-text';
 
 export type Lang = 'es' | 'en';
 export const LANGS: Lang[] = ['es', 'en'];

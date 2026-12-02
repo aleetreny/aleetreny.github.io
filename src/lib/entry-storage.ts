@@ -1,4 +1,4 @@
-import { isLanguageMap, type Localised } from './i18n';
+import { isLanguageMap, type Localised } from './i18n-text';
 
 /** The boundary between a dossier as the database stores it and as the app
  *  holds it.

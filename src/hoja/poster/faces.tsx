@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { Suspense, lazy, useState, type CSSProperties } from 'react';
 import type { FaceDef, FaceProps } from '../faces/types';
 import { tx, type Lang } from '../i18n';
 import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
@@ -9,9 +9,11 @@ import {
   type Box, type PlaceMark, type StampMark,
 } from './landscape';
 import filmPhotos from './assets/film.json';
-import { PosterGraffiti } from '../uv/Graffiti';
-import { WorldExplorer } from './WorldExplorer';
+import { LazyPosterGraffiti } from '../shell/uvLazy';
+import { loadWorldExplorer, prefetchWorldExplorer } from '../shell/prefetch';
 import './poster.css';
+
+const WorldExplorer = lazy(() => loadWorldExplorer().then((m) => ({ default: m.WorldExplorer })));
 
 type Read = (slug: string | null) => void;
 
@@ -107,10 +109,11 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
     </h2>}
 
     {shows(boxes.world) && <button type="button" className="hp-world-open" style={place(boxes.world, crop)}
+      onPointerEnter={prefetchWorldExplorer} onFocus={prefetchWorldExplorer}
       onClick={() => setExploring(true)} aria-label={tx(posterText.explore, lang)}>
       <span>{tx(posterText.explore, lang)} ⤢</span>
     </button>}
-    {exploring && <WorldExplorer lang={lang} onRead={(slug) => onRead(slug)} onClose={() => setExploring(false)} />}
+    {exploring && <Suspense fallback={null}><WorldExplorer lang={lang} onRead={(slug) => onRead(slug)} onClose={() => setExploring(false)} /></Suspense>}
 
     <Leaders crop={crop} />
 
@@ -158,13 +161,13 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
       </div>
     </section>}
 
-    <PosterGraffiti lang={lang} crop={crop} />
+    <LazyPosterGraffiti lang={lang} crop={crop} />
   </>;
 }
 
 /** A verso face: its crop of the landscape poster, turned a quarter so that
  *  it reads upright once the sheet has been turned over and laid landscape. */
-function PosterFace({ id, lang, onRead }: FaceProps) {
+export function PosterFace({ id, lang, onRead }: FaceProps) {
   const crop = cropOf(id as VersoFaceId);
   return <section className="hp-face" lang={lang} aria-label={`${tx(posterText.title, lang)} · ${id}`}>
     <div className="hp-crop" style={{

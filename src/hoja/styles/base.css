@@ -20,8 +20,8 @@
   /* one typographic point in world units */
   --pt: calc(var(--mm) * 0.352778);
 
-  --font-display: 'Barlow Condensed', 'Barlow', sans-serif;
-  --font-text: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow Condensed Fallback', 'Barlow', sans-serif;
+  --font-text: 'Barlow', 'Barlow Fallback', system-ui, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, monospace;
 
   color-scheme: light;
@@ -63,6 +63,38 @@ body {
 #root {
   min-height: 100%;
 }
+
+.hoja-app {
+  --hoja-face-w: calc(210.25 * var(--mm));
+  --hoja-face-h: calc(297.25 * var(--mm));
+  --desk-ink: var(--ink-navy);
+  --desk-note: var(--tint-muted);
+  --desk-line: var(--tint-field-line);
+  --desk-surface: var(--table);
+  --desk-control: var(--paper);
+  --desk-hover: var(--tint-selected-soft);
+  --desk-action: var(--ink-blue);
+  --desk-crease: #60709a;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--desk-ink);
+  background: var(--desk-surface);
+  isolation: isolate;
+}
+
+.hoja-app[data-light="uv"] {
+  --desk-ink: #eef2ff;
+  --desk-note: #b2bfdf;
+  --desk-line: #43547e;
+  --desk-surface: #090f24;
+  --desk-control: #121e3e;
+  --desk-hover: #1c2d5a;
+  --desk-action: var(--tint-blue-soft);
+  --desk-crease: #9db4f6;
+  color-scheme: dark;
+}
+.hoja-app[data-light="uv"] :focus-visible { outline-color: var(--ink-lime); }
 
 @media (prefers-reduced-motion: reduce) {
   *,

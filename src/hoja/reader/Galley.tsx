@@ -6,10 +6,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
 import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHref, type TextLink } from '../../lib/rich-text';
-import { describeEntry, entryBySlug, faceForEntry, imageSource, photoOf } from '../content/model';
+import entryBodies from 'virtual:hoja-entries-bodies';
+import { describeEntry, entryBySlug, faceForEntry, imageSource, imageSrcSet, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
-import { stampMarks } from '../poster/landscape';
-import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/recipes';
+import { POSTER_SLUGS, stampMarks } from '../poster/landscape';
+import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/notes';
 import './galley.css';
 
 type Read = (slug: string | null) => void;
@@ -55,7 +56,8 @@ function Block({ block, lang, onRead, lede = false }: { block: ContentBlock; lan
       const photo = photoOf(block, lang);
       if (!photo.url) return null;
       return <figure className="hg-figure">
-        <img src={imageSource(photo.url, 'large')} alt={photo.alt || photo.caption} loading="lazy" decoding="async"
+        <img src={imageSource(photo.url, 'large')} srcSet={imageSrcSet(photo.url)} sizes="(max-width: 720px) 94vw, 540px"
+          alt={photo.alt || photo.caption} loading="lazy" decoding="async"
           onError={(event) => { event.currentTarget.hidden = true; }} />
         <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
         {photo.caption && <figcaption>{photo.caption}</figcaption>}
@@ -130,7 +132,7 @@ export type GalleyProps = {
   phone?: boolean;
 };
 
-export function Galley({ slug, siblings, face, lang, onRead, phone = false }: GalleyProps) {
+export function Galley({ slug, siblings: rawSiblings, face, lang, onRead, phone = false }: GalleyProps) {
   const entry = entryBySlug(slug);
   const strip = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -140,6 +142,7 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
   }, [slug]);
   const poster = !entry && /^(stamp|photo):/.test(slug);
   if (!entry && !poster) return null;
+  const siblings = rawSiblings.length > 0 ? rawSiblings : poster ? POSTER_SLUGS : rawSiblings;
   const siblingIndex = siblings.indexOf(slug);
   return <aside className="hg-galley" data-phone={phone ? '' : undefined} role={phone ? 'dialog' : undefined}
     aria-modal={phone ? true : undefined} aria-labelledby={titleId}
@@ -191,7 +194,7 @@ export function Galley({ slug, siblings, face, lang, onRead, phone = false }: Ga
 function Proof({ entry, siblings, face, lang, onRead, titleId }: {
   entry: StoredPortfolioEntry; siblings: string[]; face: string; lang: Lang; onRead: Read; titleId: string;
 }) {
-  const { title, kicker, when, where, blocks } = describeEntry(entry, lang);
+  const { title, kicker, when, where, blocks } = describeEntry(entry, lang, entryBodies[entry.slug]);
   const index = siblings.indexOf(entry.slug);
   const lede = blocks.find(({ type, props }) => type === 'text' && tx(props.text, lang).trim());
   const before = index > 0 ? entryBySlug(siblings[index - 1]) : undefined;
@@ -249,7 +252,8 @@ function PosterProof({ slug, siblings, lang, onRead, titleId }: {
     </header>
     <div className="hg-body">
       {url && <figure className="hg-figure">
-        <img src={imageSource(url, 'large')} alt={title} decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
+        <img src={imageSource(url, 'large')} srcSet={imageSrcSet(url)} sizes="(max-width: 720px) 94vw, 540px"
+          alt={title} decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
         <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
       </figure>}
       {note && <p className="hg-lede">{note}</p>}

@@ -1,4 +1,5 @@
 import { snapshotSettings } from '../content/snapshot';
+import { snapshotPassport } from '../content/snapshot/passport';
 import imageManifest from '../../content/board-images.json';
 import { bi, type Bi } from '../i18n';
 export type LonLat = [longitude: number, latitude: number];
@@ -28,7 +29,7 @@ type Scrap = { id: string; kind: string };
 
 const fixture = snapshotSettings;
 const board = fixture.board as { polaroids: Photograph[]; marginalia: MarginalNote[]; cards: (Scrap & { type: string })[] };
-export const stamps = fixture['board.passport'] as Stamp[];
+export const stamps = snapshotPassport as Stamp[];
 export const photos = board.polaroids;
 export const notes = board.marginalia;
 export const scraps = board.cards.filter(({ type }) => type === 'scrap');
