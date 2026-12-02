@@ -245,10 +245,10 @@
 
 /* B2 · option B: one month axis, a lane per employer, then a ledger */
 .hf-face .hf-lanes { margin-top: var(--hf-b); }
-.hf-lanes-total { display: flex; align-items: baseline; gap: calc(var(--mm) * 2); font-size: var(--hf-pt-110); color: var(--tint-muted); }
+.hf-lanes-total { margin-top: calc(var(--hf-b) * -.6); display: flex; align-items: baseline; gap: calc(var(--mm) * 2); font-size: var(--hf-pt-110); color: var(--tint-muted); }
 .hf-lanes-total strong { font: 700 var(--hf-pt-360) / calc(2.6 * var(--hf-b)) var(--font-display); color: var(--ink-blue); letter-spacing: -.02em; }
 .hf-lanes-total span { color: var(--tint-muted); }
-.hf-lanes-plot { position: relative; margin-top: calc(var(--hf-b) * .5); padding-bottom: calc(var(--hf-b) * 1.6); }
+.hf-lanes-plot { position: relative; margin-top: calc(var(--hf-b) * 1.2); padding-bottom: calc(var(--hf-b) * 1.6); }
 .hf-lanes-plot ol { display: grid; gap: calc(var(--hf-b) * .5); }
 .hf-lanes-plot li { display: grid; grid-template-columns: calc(3 * var(--hf-col)) minmax(0, 1fr); align-items: center; min-height: calc(var(--hf-b) * 1.5); }
 .hf-lanes-name { font: 700 var(--hf-pt-140) / 1 var(--font-display); color: var(--ink-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: var(--hf-gutter); }
