@@ -16,25 +16,27 @@ type Rail = { axis: 'x' | 'y'; length: number; far: boolean; span: number; mass:
 
 export const PORTRAIT: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 
-/** How deep a row above or below the landscape poster may be, in mm: one
- *  row only, so the whole table keeps the framing it had with 35 objects. */
-const BAND_DEPTH = 167;
-/** How long a row above or below the poster may run, in mm. Wider than the
- *  poster: the corners beyond the columns are free table. */
-const BAND_LENGTH = 1960;
+/** Rows above and below the landscape poster: how deep (mm, caption
+ *  included) and how long they may be. Shallow, so the tall objects stand in
+ *  the columns and the table stays low: the whole-table view is limited by
+ *  height, and every mm cut there is zoom. */
+const BAND_DEPTH = 130;
+const BAND_LENGTH = 1300;
+/** How far the poster's side columns reach past its top and bottom edges, in
+ *  mm, into the corners the short rows leave free. */
+const COLUMN_REACH = 80;
 /** Between two columns of objects, in mm: a little tighter than the page's
  *  own clearance, so the open front keeps its framing with every object. */
 const COLUMN_GAP = 30;
 
 /** Knoll the objects around the open sheet `paper`, in rails along its edges.
- *  Around the landscape poster: one row above, one below and as many columns
- *  each side as the collection needs. Around the tall recto: columns only.
- *  A new column opens only when every rail is full, so the table grows
- *  sideways, where a wide screen has room, and never in height, which would
- *  make the camera pull back. Columns stand as far apart as the first one
- *  stands from the page. */
+ *  Around the landscape poster: one shallow row above, one below, and
+ *  mirrored columns each side for everything else. Around the tall recto:
+ *  columns only; a new one opens only when every rail is full, so the table
+ *  grows sideways and never in height, which would make the camera pull
+ *  back. Columns stand as far apart as the first one stands from the page. */
 export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT, columns = paper.h > paper.w): Placement[] {
-  const column = (far: boolean): Rail => ({ axis: 'y', length: paper.h, far, span: 0, mass: 0, items: [] });
+  const column = (far: boolean): Rail => ({ axis: 'y', length: paper.h + (columns ? 0 : 2 * COLUMN_REACH), far, span: 0, mass: 0, items: [] });
   const rails: Rail[] = columns ? [column(false), column(true)] : [
     { axis: 'x', length: BAND_LENGTH, far: false, span: 0, mass: 0, items: [] },
     { axis: 'x', length: BAND_LENGTH, far: true, span: 0, mass: 0, items: [] },
@@ -46,7 +48,42 @@ export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT, colu
   // column is as wide as its one widest object for nothing.
   const sizes = [...metas].sort((a, b) => Math.max(40, b.size.w) - Math.max(40, a.size.w)
     || b.size.w * b.size.h - a.size.w * a.size.h || a.kind.localeCompare(b.kind));
-  for (const meta of sizes) {
+  if (!columns) {
+    // Around the poster: the rows take the short objects that fit them, the
+    // rest stand in columns that mirror each other. Widest first, each goes
+    // to the side with less height so far, and each side fills its columns
+    // from the poster outwards, so both sides hold the same columns and the
+    // poster stays on the centre line.
+    const [top, bottom] = rails.splice(0, 2);
+    rails.length = 0;
+    rails.push(top, bottom);
+    const rest: ObjectMeta[] = [];
+    for (const meta of sizes) {
+      const step = ceil(length(meta, 'x') + gap);
+      const row = fitsBand(meta) ? [top, bottom].filter((r) => r.span + step <= r.length + gap)
+        .sort((a, b) => a.span - b.span)[0] : undefined;
+      if (!row) { rest.push(meta); continue; }
+      row.items.push(meta);
+      row.span += step;
+    }
+    const sides: [ObjectMeta[], ObjectMeta[]] = [[], []];
+    const heights = [0, 0];
+    for (const meta of rest) {
+      const side = heights[0] <= heights[1] ? 0 : 1;
+      sides[side].push(meta);
+      heights[side] += ceil(length(meta, 'y') + gap);
+    }
+    sides.forEach((list, side) => {
+      let rail: Rail | undefined;
+      for (const meta of list) {
+        const step = ceil(length(meta, 'y') + gap);
+        if (!rail || rail.span + step > rail.length + gap) rails.push(rail = column(side === 1));
+        rail.items.push(meta);
+        rail.span += step;
+      }
+    });
+  }
+  for (const meta of columns ? sizes : []) {
     const room = (rail: Rail) => rail.span + ceil(length(meta, rail.axis) + gap) <= rail.length + gap
       && (rail.axis === 'y' || fitsBand(meta));
     const score = (rail: Rail) => (rail.span + ceil(length(meta, rail.axis) + gap)) / rail.length + rail.mass / 220_000;
@@ -76,7 +113,7 @@ export function knoll(metas: readonly ObjectMeta[], paper: Rect = PORTRAIT, colu
     }
   }
   return rails.flatMap((rail) => {
-    const start = rail.axis === 'x' ? paper.x + (paper.w - rail.length) / 2 : paper.y;
+    const start = rail.axis === 'x' ? paper.x + (paper.w - rail.length) / 2 : paper.y - (rail.length - paper.h) / 2;
     let along = snap(start + (rail.length - rail.span + gap) / 2);
     const offset = offsets.get(rail) ?? 0;
     return rail.items.map((meta) => {
