@@ -64,7 +64,6 @@
   border-radius: 50%;
   background: var(--ink-navy);
   box-shadow: 0 0 0 calc(.9 * var(--mm)) var(--paper);
-  transition: background-color 120ms;
 }
 .hp-mark[data-recent] { background: var(--ink-blue); }
 .hp-mark::before { content: ""; position: absolute; inset: calc(-3 * var(--mm)); border-radius: 50%; }
@@ -85,8 +84,11 @@
   background: var(--ink-navy);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 120ms;
 }
+/* No fades on the marks: an opacity transition runs on the compositor, and
+   while it runs Chrome splits the poster into extra layers (four for one
+   label) and redraws the map's frame and the world map from them, so their
+   thin lines change texture for a moment. The ring and label just appear. */
 .hp-mark:hover .hp-mark-label, .hp-mark:focus-visible .hp-mark-label { opacity: 1; }
 
 /* Memories pinned to the map: a print with a white border, his words under

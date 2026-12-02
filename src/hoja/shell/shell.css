@@ -110,7 +110,9 @@
 }
 
 [data-route="face"] .hoja-paper-face,
-[data-route="cv"] .hoja-paper-face { cursor: auto; }
+[data-route="cv"] .hoja-paper-face,
+[data-immersive] .hoja-paper-face,
+[data-loupe] .hoja-paper-face { cursor: auto; }
 
 .hoja-paper-face[data-culled] {
   visibility: hidden;

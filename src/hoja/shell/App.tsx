@@ -214,6 +214,8 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
     && displayed && !exhibit && !zoomed && !phone;
   if (loupe && !loupeReady) setLoupe(false);
   const magnifying = loupe && loupeReady;
+  // «Ver solo el póster» is offered on the whole back, nothing brought close.
+  const posterOnly = ((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone;
   const lensRef = useRef<HTMLDivElement>(null);
   const lensViewRef = useRef<HTMLDivElement>(null);
   const lensStageRef = useRef<HTMLDivElement>(null);
@@ -520,7 +522,10 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
       data-immersive={zoomed ? '' : undefined} data-loupe={magnifying ? '' : undefined}>
       <CvPrint lang={lang} />
       <Desk scene={scene} art={art} reduced={reduced} onStep={onStep} onPick={pick}
-        onSelect={(face) => route.kind === 'packet' ? next() : face !== selected && cellOf(face).side === 'recto' && chooseFace(face)} />
+        onSelect={(face) => route.kind === 'packet' ? next()
+          // Touching the poster does what «Ver solo el póster» does.
+          : cellOf(face).side === 'verso' ? posterOnly && !magnifying && setImmersive(true)
+          : face !== selected && chooseFace(face)} />
 
       <header className="hoja-corner hoja-corner-tl">
         <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}
@@ -597,8 +602,8 @@ export default function App({ lab = false, objects = OBJECTS, Controls }: Option
         </div>
       </aside>
 
-      {(((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone || loupeReady) && <div className="hoja-back-tools">
-        {((route.kind === 'verso' && displayed) || (tablePath && !exhibit)) && !zoomed && !phone && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
+      {(posterOnly || loupeReady) && <div className="hoja-back-tools">
+        {posterOnly && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
           title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
           <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}
         </button>}
