@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { imageSource } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
 import {
-  boxes, CALLOUTS, placeMarks, posterText, stampMarks, type StampMark,
+  boxes, CALLOUTS, COUNTRY_COUNT, placeMarks, posterText, stampMarks, type StampMark,
 } from '../poster/landscape';
 import type { Drawing } from '../poster/worldDrawing';
 import { loadWorldExplorer, prefetchWorldExplorer } from '../shell/prefetch';
@@ -121,8 +121,8 @@ function WorldScreen({
         order={order}
         title={tx(posterText.world, lang)}
         lede={tx(bi(
-          `${placeMarks.length} lugares marcados en ${stampMarks.length} sellos.`,
-          `${placeMarks.length} places pinned across ${stampMarks.length} stamps.`,
+          `${placeMarks.length} ciudades en ${COUNTRY_COUNT} países.`,
+          `${placeMarks.length} cities in ${COUNTRY_COUNT} countries.`,
         ), lang)}
       />
 
@@ -146,24 +146,14 @@ function WorldScreen({
                 <path className="pm-world-borders" d={world.borders} vectorEffect="non-scaling-stroke" />
               </>
             )}
-            {placeMarks.map((mark) => {
-              const recent = mark.stamps.some(({ year }) => year >= '2026');
-              return (
-                <circle
-                  key={mark.key}
-                  cx={mark.world.x}
-                  cy={mark.world.y}
-                  r={recent ? 3.8 : 2.9}
-                  className={recent ? 'pm-world-pin pm-world-pin--recent' : 'pm-world-pin'}
-                />
-              );
-            })}
+            {placeMarks.map((mark) => (
+              <circle key={mark.key} cx={mark.world.x} cy={mark.world.y} r={2.9} className="pm-world-pin" />
+            ))}
           </svg>
         </button>
 
         <div className="pm-world-legend" aria-hidden="true">
           <span><i className="pm-legend-dot" /> {tx(bi('Visitado', 'Visited'), lang)}</span>
-          <span><i className="pm-legend-dot pm-legend-dot--recent" /> 2026</span>
         </div>
 
         <button

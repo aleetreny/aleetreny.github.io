@@ -8,7 +8,7 @@
 
 import { bi, type Bi } from '../i18n';
 import { boxes, europeProjection } from '../poster/plateGeometry';
-import { stampMarks } from '../poster/landscape';
+import { COUNTRY_COUNT, stampMarks } from '../poster/landscape';
 import type { DoodleName } from './doodles';
 import type { At, Hand, Piece, Ref, Target, Tone } from './kinds';
 
@@ -22,7 +22,7 @@ const on = (target: Target, x = 0.5, y = 0.5, dx = 0, dy = 0): Ref => ({ on: tar
 
 /** Málaga on the Europe map; the house sits out in the Atlantic, west of it. */
 const MALAGA = at(europeProjection, -4.42, 36.72);
-const COUNTRIES = new Set(stampMarks.map(({ stamp }) => stamp.code)).size;
+const COUNTRIES = COUNTRY_COUNT;
 
 /** A stamp's photograph, wherever its card is pinned. */
 const cardPhoto = (n: number): Target | undefined =>

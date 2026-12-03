@@ -16,7 +16,7 @@ import { cellOf, type VersoFaceId } from '../sheet/ids';
 import { SHEET } from '../tokens';
 import { bi, type Bi } from '../i18n';
 import { anchors, stamps, type LonLat } from './data';
-import { PLACES } from './places';
+import { CITIES, COUNTRY_NAMES } from './cities';
 
 import { boxes, europeProjection, worldProjection, type Box } from './plateGeometry';
 
@@ -58,40 +58,38 @@ export const stampMarks: StampMark[] = byDate.flatMap((stamp, i) => {
 
 export const MARK = { europe: 6.4, world: 2.6 };
 
-/** One disc per place named on a stamp; a place visited on several trips is
- *  one disc that lists every year. */
+/** One disc per city, each with its own photograph (cities.ts). */
 export type PlaceMark = {
   key: string;
   name: Bi;
-  stamps: Stamp[];
+  /** Country, ISO alpha-2, and its name. */
+  code: string;
+  country: Bi;
+  /** Image key for imageSource: a stored stamp photograph or a local one. */
+  photo: string;
   slug: string;
   europe?: { x: number; y: number };
   world: { x: number; y: number };
 };
 const inside = (at: { x: number; y: number } | undefined, box: Box) =>
   at && at.x >= box.x && at.x <= box.x + box.w && at.y >= box.y && at.y <= box.y + box.h ? at : undefined;
-export const placeMarks: PlaceMark[] = (() => {
-  const marks = new Map<string, PlaceMark>();
-  for (const { stamp, slug } of stampMarks) {
-    const places = PLACES[stamp.id] ?? [];
-    for (const [es, en, lon, lat] of places) {
-      const key = `${lon.toFixed(2)},${lat.toFixed(2)}`;
-      const known = marks.get(key);
-      if (known) {
-        known.stamps.push(stamp);
-        known.slug = slug;
-        continue;
-      }
-      const world = project(worldProjection, [lon, lat]);
-      if (!world) continue;
-      marks.set(key, {
-        key, name: { es, en }, stamps: [stamp], slug, world: inside(world, boxes.world) ?? world,
-        europe: inside(project(europeProjection, [lon, lat]), boxes.europe),
-      });
-    }
-  }
-  return [...marks.values()];
-})();
+const countryNames: Record<string, Bi> = {
+  ...Object.fromEntries(stamps.map((stamp) => [stamp.code, stamp.place])),
+  ...COUNTRY_NAMES,
+};
+const slugOf = (es: string) => `place:${es.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+export const placeMarks: PlaceMark[] = CITIES.flatMap((city) => {
+  const photo = 'file' in city.photo ? `local:places/${city.photo.file}` : stamps.find(({ id }) => id === (city.photo as { stamp: string }).stamp)?.assetUrl;
+  const world = project(worldProjection, [city.lon, city.lat]);
+  if (!photo || !world) return [];
+  const slug = slugOf(city.es);
+  return [{
+    key: slug, slug, name: { es: city.es, en: city.en ?? city.es }, code: city.code, country: countryNames[city.code] ?? { es: city.code, en: city.code },
+    photo, world: inside(world, boxes.world) ?? world, europe: inside(project(europeProjection, [city.lon, city.lat]), boxes.europe),
+  }];
+});
+export const PLACE_SLUGS = placeMarks.map(({ slug }) => slug);
+export const COUNTRY_COUNT = new Set(placeMarks.map(({ code }) => code)).size;
 
 /** Years in order, each with its stamps oldest first: the chapters. */
 export const chapters = (() => {

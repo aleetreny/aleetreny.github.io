@@ -29,20 +29,13 @@ const place = ({ x, y, w, h }: Box, crop: Box): CSSProperties =>
 const markBox = (at: { x: number; y: number }, size: number): Box =>
   ({ x: at.x - size / 2, y: at.y - size / 2, w: size, h: size });
 
-function markLabel(mark: PlaceMark, lang: Lang) {
-  const name = tx(mark.name, lang);
-  const country = tx(mark.stamps[0].place, lang);
-  const years = [...new Set(mark.stamps.map(({ year }) => year))].sort().join(', ');
-  return [name === country ? name : `${name}, ${country}`, years].join(' · ');
-}
+const markLabel = (mark: PlaceMark, lang: Lang) => tx(mark.name, lang);
 
 function Mark({ mark, at, size, crop, lang, onRead, kind }: {
   mark: PlaceMark; at: { x: number; y: number }; size: number; crop: Box; lang: Lang; onRead: Read; kind: 'europe' | 'world';
 }) {
   const label = markLabel(mark, lang);
-  const recent = mark.stamps.some(({ year }) => year >= '2026');
-  return <button type="button" className="hp-mark" data-kind={kind} data-country={mark.stamps[0].code}
-    data-recent={recent ? '' : undefined}
+  return <button type="button" className="hp-mark" data-kind={kind} data-country={mark.code}
     style={place(markBox(at, size), crop)} aria-label={label} onClick={() => onRead(mark.slug)}>
     <span className="hp-mark-label" aria-hidden="true">{label}</span>
   </button>;

@@ -9,7 +9,7 @@ import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHre
 import entryBodies from 'virtual:hoja-entries-bodies';
 import { describeEntry, entryBySlug, faceForEntry, imageSource, imageSrcSet, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
-import { POSTER_SLUGS, stampMarks } from '../poster/landscape';
+import { PLACE_SLUGS, placeMarks, POSTER_SLUGS, stampMarks } from '../poster/landscape';
 import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/notes';
 import './galley.css';
 // The UV stamp and closing note on the galley (desktop and phone) are styled
@@ -143,9 +143,10 @@ export function Galley({ slug, siblings: rawSiblings, face, lang, onRead, phone 
     strip.current?.scrollTo({ top: 0 });
     strip.current?.focus({ preventScroll: true });
   }, [slug]);
-  const poster = !entry && /^(stamp|photo):/.test(slug);
+  const poster = !entry && /^(stamp|photo|place):/.test(slug);
   if (!entry && !poster) return null;
-  const siblings = rawSiblings.length > 0 ? rawSiblings : poster ? POSTER_SLUGS : rawSiblings;
+  const siblings = slug.startsWith('place:') ? PLACE_SLUGS
+    : rawSiblings.length > 0 ? rawSiblings : poster ? POSTER_SLUGS : rawSiblings;
   const siblingIndex = siblings.indexOf(slug);
   return <aside className="hg-galley" data-phone={phone ? '' : undefined} role={phone ? 'dialog' : undefined}
     aria-modal={phone ? true : undefined} aria-labelledby={titleId}
@@ -165,7 +166,7 @@ export function Galley({ slug, siblings: rawSiblings, face, lang, onRead, phone 
             <span>{tx(bi('Volver', 'Back'), lang)}</span>
           </button>
           <code className="hg-phone-pos">
-            {entry ? face : tx(bi('Sello', 'Stamp'), lang)}
+            {entry ? face : slug.startsWith('place:') ? tx(bi('Ciudad', 'City'), lang) : tx(bi('Sello', 'Stamp'), lang)}
             {siblingIndex >= 0 ? ` · ${String(siblingIndex + 1).padStart(2, '0')}/${String(siblings.length).padStart(2, '0')}` : ''}
           </code>
           <button type="button" className="hg-phone-x" onClick={() => onRead(null)}
@@ -234,21 +235,24 @@ function PosterProof({ slug, siblings, lang, onRead, titleId }: {
   slug: string; siblings: string[]; lang: Lang; onRead: Read; titleId: string;
 }) {
   const mark = stampMarks.find((item) => item.slug === slug);
+  const city = placeMarks.find((item) => item.slug === slug);
   const index = siblings.indexOf(slug);
   const step = (by: number) => siblings[(index + by + siblings.length) % siblings.length];
   const nameOf = (other: string) => {
+    const place = placeMarks.find((item) => item.slug === other);
+    if (place) return tx(place.name, lang);
     const stamp = stampMarks.find((item) => item.slug === other)?.stamp;
     return stamp ? tx(stamp.city, lang) || tx(stamp.place, lang) : '';
   };
   const stamp = mark?.stamp;
-  const title = stamp ? tx(stamp.city, lang) || tx(stamp.place, lang) : nameOf(slug);
-  const url = stamp?.assetUrl;
+  const title = city ? tx(city.name, lang) : stamp ? tx(stamp.city, lang) || tx(stamp.place, lang) : nameOf(slug);
+  const url = city ? city.photo : stamp?.assetUrl;
   const note = stamp ? tx(stamp.note, lang) : '';
   return <article className="hg-proof" lang={lang}>
     <header className="hg-head">
       <p className="hg-kicker">
-        <code>{stamp ? `${stamp.code} · ${stamp.year}` : ''}</code>
-        <span>{tx(bi('Sello de pasaporte', 'Passport stamp'), lang)}</span>
+        <code>{city ? city.code : stamp ? `${stamp.code} · ${stamp.year}` : ''}</code>
+        <span>{city ? tx(city.country, lang) : tx(bi('Sello de pasaporte', 'Passport stamp'), lang)}</span>
       </p>
       <h2 id={titleId}>{title}</h2>
       {stamp && <p className="hg-meta"><span>{tx(stamp.place, lang)}</span><span>{stamp.year}</span></p>}

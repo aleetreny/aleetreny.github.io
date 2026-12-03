@@ -40,12 +40,7 @@ export function drawWorld() {
   return drawing;
 }
 
-function label(mark: PlaceMark, lang: Lang) {
-  const name = tx(mark.name, lang);
-  const country = tx(mark.stamps[0].place, lang);
-  const years = [...new Set(mark.stamps.map(({ year }) => year))].sort().join(', ');
-  return { place: name === country ? name : `${name}, ${country}`, years };
-}
+const label = (mark: PlaceMark, lang: Lang) => tx(mark.name, lang);
 
 export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (slug: string) => void; onClose: () => void }) {
   const frame = useRef<HTMLDivElement | null>(null);
@@ -190,13 +185,12 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
               <path className="hp-explorer-borders" d={world.borders} vectorEffect="non-scaling-stroke" />
             </svg>}
             {placeMarks.map((mark) => {
-              const { place, years } = label(mark, lang);
-              const recent = mark.stamps.some(({ year }) => year >= '2026');
-              return <button key={mark.key} type="button" className="hp-explorer-mark" data-recent={recent ? '' : undefined}
+              const place = label(mark, lang);
+              return <button key={mark.key} type="button" className="hp-explorer-mark"
                 style={{ left: (mark.world.x - box.x) * scale, top: (mark.world.y - box.y) * scale }}
-                aria-label={`${place} · ${years}`}
+                aria-label={place}
                 onClick={() => { onClose(); onRead(mark.slug); }}>
-                <span><b>{place}</b> {years}</span>
+                <span><b>{place}</b></span>
               </button>;
             })}
           </div>}

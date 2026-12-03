@@ -730,5 +730,311 @@
   "h": 3150,
   "small": "hoja/img/e97c7bb5dbbf12c8-s.webp",
   "large": "hoja/img/e97c7bb5dbbf12c8-l.webp"
+ },
+ "local:places/IMG_0063.jpeg": {
+  "w": 2048,
+  "h": 1536,
+  "small": "hoja/img/24d36f5c515349df-s.webp",
+  "large": "hoja/img/24d36f5c515349df-l.webp"
+ },
+ "local:places/IMG_0106.jpeg": {
+  "w": 2048,
+  "h": 1536,
+  "small": "hoja/img/1107cc5de1fba00f-s.webp",
+  "large": "hoja/img/1107cc5de1fba00f-l.webp"
+ },
+ "local:places/IMG_0977.jpeg": {
+  "w": 1536,
+  "h": 2048,
+  "small": "hoja/img/e413189ac7b7e62a-s.webp",
+  "large": "hoja/img/e413189ac7b7e62a-l.webp"
+ },
+ "local:places/IMG_1032.jpeg": {
+  "w": 2316,
+  "h": 3088,
+  "small": "hoja/img/3819a00c42ecad49-s.webp",
+  "large": "hoja/img/3819a00c42ecad49-l.webp"
+ },
+ "local:places/IMG_1211.jpeg": {
+  "w": 4032,
+  "h": 2268,
+  "small": "hoja/img/23a81627aba1c752-s.webp",
+  "large": "hoja/img/23a81627aba1c752-l.webp"
+ },
+ "local:places/IMG_1582.jpeg": {
+  "w": 4032,
+  "h": 3024,
+  "small": "hoja/img/1d5fff4364fe4283-s.webp",
+  "large": "hoja/img/1d5fff4364fe4283-l.webp"
+ },
+ "local:places/IMG_1605.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/cf23003ee616c238-s.webp",
+  "large": "hoja/img/cf23003ee616c238-l.webp"
+ },
+ "local:places/IMG_1685365622573.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/613856c8a4d83a3d-s.webp",
+  "large": "hoja/img/613856c8a4d83a3d-l.webp"
+ },
+ "local:places/IMG_1689406223815.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/a1322078abd0bd20-s.webp",
+  "large": "hoja/img/a1322078abd0bd20-l.webp"
+ },
+ "local:places/IMG_1689759810858.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/30dfa915b380d7ca-s.webp",
+  "large": "hoja/img/30dfa915b380d7ca-l.webp"
+ },
+ "local:places/IMG_1689822848568.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/e5741acb6543a045-s.webp",
+  "large": "hoja/img/e5741acb6543a045-l.webp"
+ },
+ "local:places/IMG_1689838812111.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/19428be1b1f37789-s.webp",
+  "large": "hoja/img/19428be1b1f37789-l.webp"
+ },
+ "local:places/IMG_1690455885253.jpeg": {
+  "w": 2000,
+  "h": 3000,
+  "small": "hoja/img/1d5f3303beb31dd6-s.webp",
+  "large": "hoja/img/1d5f3303beb31dd6-l.webp"
+ },
+ "local:places/IMG_1693418099620.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/442c9a2ba9991c57-s.webp",
+  "large": "hoja/img/442c9a2ba9991c57-l.webp"
+ },
+ "local:places/IMG_1697905718708.jpeg": {
+  "w": 2666,
+  "h": 3150,
+  "small": "hoja/img/d2a96b3862268c0e-s.webp",
+  "large": "hoja/img/d2a96b3862268c0e-l.webp"
+ },
+ "local:places/IMG_1700319515597.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/75a2aff97523a9eb-s.webp",
+  "large": "hoja/img/75a2aff97523a9eb-l.webp"
+ },
+ "local:places/IMG_1700923609305.jpeg": {
+  "w": 2666,
+  "h": 4000,
+  "small": "hoja/img/ebfd8b7706dc3352-s.webp",
+  "large": "hoja/img/ebfd8b7706dc3352-l.webp"
+ },
+ "local:places/IMG_1702917729068.jpeg": {
+  "w": 3024,
+  "h": 3780,
+  "small": "hoja/img/e6f5e9f1fb0831e7-s.webp",
+  "large": "hoja/img/e6f5e9f1fb0831e7-l.webp"
+ },
+ "local:places/IMG_1708083147408.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/e3daa6bf4ffe7223-s.webp",
+  "large": "hoja/img/e3daa6bf4ffe7223-l.webp"
+ },
+ "local:places/IMG_1710429645319.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/ca2b1a750df05e1d-s.webp",
+  "large": "hoja/img/ca2b1a750df05e1d-l.webp"
+ },
+ "local:places/IMG_1710477677945.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/a77800fda57f6dce-s.webp",
+  "large": "hoja/img/a77800fda57f6dce-l.webp"
+ },
+ "local:places/IMG_1712962905626.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/c3bc5b227b191d82-s.webp",
+  "large": "hoja/img/c3bc5b227b191d82-l.webp"
+ },
+ "local:places/IMG_1713312231553.jpeg": {
+  "w": 3024,
+  "h": 3780,
+  "small": "hoja/img/ae12688e5f9eb9dc-s.webp",
+  "large": "hoja/img/ae12688e5f9eb9dc-l.webp"
+ },
+ "local:places/IMG_1713394342543.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/29bab7a46640407f-s.webp",
+  "large": "hoja/img/29bab7a46640407f-l.webp"
+ },
+ "local:places/IMG_1713567869825.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/b794e3db1c2bc986-s.webp",
+  "large": "hoja/img/b794e3db1c2bc986-l.webp"
+ },
+ "local:places/IMG_1713652166132.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/3c3479ab16b05467-s.webp",
+  "large": "hoja/img/3c3479ab16b05467-l.webp"
+ },
+ "local:places/IMG_1717672895010.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/cc763dcf5185f9fc-s.webp",
+  "large": "hoja/img/cc763dcf5185f9fc-l.webp"
+ },
+ "local:places/IMG_1718109596882.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/2deefce2b770e6c9-s.webp",
+  "large": "hoja/img/2deefce2b770e6c9-l.webp"
+ },
+ "local:places/IMG_1722725347583.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/46de81c328bed659-s.webp",
+  "large": "hoja/img/46de81c328bed659-l.webp"
+ },
+ "local:places/IMG_1733606974437.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/68b9891e1cc50382-s.webp",
+  "large": "hoja/img/68b9891e1cc50382-l.webp"
+ },
+ "local:places/IMG_1755.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/3f0213948d492543-s.webp",
+  "large": "hoja/img/3f0213948d492543-l.webp"
+ },
+ "local:places/IMG_1755978109284.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/2477cb173ad9a72a-s.webp",
+  "large": "hoja/img/2477cb173ad9a72a-l.webp"
+ },
+ "local:places/IMG_1757364211306.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/568db4bbd775091d-s.webp",
+  "large": "hoja/img/568db4bbd775091d-l.webp"
+ },
+ "local:places/IMG_1757610405329.jpeg": {
+  "w": 2688,
+  "h": 4032,
+  "small": "hoja/img/558a47b9f3e31a6a-s.webp",
+  "large": "hoja/img/558a47b9f3e31a6a-l.webp"
+ },
+ "local:places/IMG_1819.jpeg": {
+  "w": 3456,
+  "h": 2304,
+  "small": "hoja/img/3c53f07f51fd6478-s.webp",
+  "large": "hoja/img/3c53f07f51fd6478-l.webp"
+ },
+ "local:places/IMG_2239.jpeg": {
+  "w": 2268,
+  "h": 4032,
+  "small": "hoja/img/49d42f6defaae7d6-s.webp",
+  "large": "hoja/img/49d42f6defaae7d6-l.webp"
+ },
+ "local:places/IMG_2316.jpeg": {
+  "w": 4032,
+  "h": 3024,
+  "small": "hoja/img/7288faaa56cde4d9-s.webp",
+  "large": "hoja/img/7288faaa56cde4d9-l.webp"
+ },
+ "local:places/IMG_2739.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/511c0c70b80b0f3d-s.webp",
+  "large": "hoja/img/511c0c70b80b0f3d-l.webp"
+ },
+ "local:places/IMG_3194.jpeg": {
+  "w": 2268,
+  "h": 4032,
+  "small": "hoja/img/0db40ed76f7be07b-s.webp",
+  "large": "hoja/img/0db40ed76f7be07b-l.webp"
+ },
+ "local:places/IMG_3637.jpeg": {
+  "w": 4032,
+  "h": 3024,
+  "small": "hoja/img/577d96bf2a8f4d69-s.webp",
+  "large": "hoja/img/577d96bf2a8f4d69-l.webp"
+ },
+ "local:places/IMG_3690.jpeg": {
+  "w": 2316,
+  "h": 3088,
+  "small": "hoja/img/d2e12121c52b6356-s.webp",
+  "large": "hoja/img/d2e12121c52b6356-l.webp"
+ },
+ "local:places/IMG_4868.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/5990ef806902469d-s.webp",
+  "large": "hoja/img/5990ef806902469d-l.webp"
+ },
+ "local:places/IMG_5149.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/0e3772d34d609dea-s.webp",
+  "large": "hoja/img/0e3772d34d609dea-l.webp"
+ },
+ "local:places/IMG_5611.jpeg": {
+  "w": 3024,
+  "h": 4032,
+  "small": "hoja/img/7d3398ea925d9ecd-s.webp",
+  "large": "hoja/img/7d3398ea925d9ecd-l.webp"
+ },
+ "local:places/IMG_7098.jpeg": {
+  "w": 2316,
+  "h": 3088,
+  "small": "hoja/img/164cd68129bcc281-s.webp",
+  "large": "hoja/img/164cd68129bcc281-l.webp"
+ },
+ "local:places/IMG_7691.jpeg": {
+  "w": 4032,
+  "h": 3024,
+  "small": "hoja/img/e6155a081f69ad93-s.webp",
+  "large": "hoja/img/e6155a081f69ad93-l.webp"
+ },
+ "local:places/IMG_8135.jpeg": {
+  "w": 4032,
+  "h": 3024,
+  "small": "hoja/img/571c9bc628839530-s.webp",
+  "large": "hoja/img/571c9bc628839530-l.webp"
+ },
+ "local:places/IMG_8516.jpeg": {
+  "w": 3089,
+  "h": 2048,
+  "small": "hoja/img/4bd90acc42853dd0-s.webp",
+  "large": "hoja/img/4bd90acc42853dd0-l.webp"
+ },
+ "local:places/IMG_8529.jpeg": {
+  "w": 3089,
+  "h": 2048,
+  "small": "hoja/img/0e301b76ae5545b0-s.webp",
+  "large": "hoja/img/0e301b76ae5545b0-l.webp"
+ },
+ "local:places/IMG_8724.jpeg": {
+  "w": 1536,
+  "h": 2048,
+  "small": "hoja/img/390356b4103f7f15-s.webp",
+  "large": "hoja/img/390356b4103f7f15-l.webp"
+ },
+ "local:places/IMG_8769.jpeg": {
+  "w": 2316,
+  "h": 3088,
+  "small": "hoja/img/9ab4245b18f04e44-s.webp",
+  "large": "hoja/img/9ab4245b18f04e44-l.webp"
  }
 }

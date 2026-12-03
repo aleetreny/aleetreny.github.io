@@ -86,3 +86,14 @@ describe('the landscape verso', () => {
     }
   });
 });
+
+describe('cities on the maps', () => {
+  it('gives every city one photograph with local copies, and each city once', async () => {
+    const { placeMarks } = await import('./landscape');
+    const { CITIES } = await import('./cities');
+    const images = (await import('../content/snapshot/images.json')).default as Record<string, { small?: string }>;
+    expect(placeMarks).toHaveLength(CITIES.length);
+    expect(new Set(placeMarks.map(({ slug }) => slug)).size).toBe(placeMarks.length);
+    for (const mark of placeMarks) expect(images[mark.photo]?.small, mark.slug).toBeTruthy();
+  });
+});
