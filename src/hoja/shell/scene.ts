@@ -18,7 +18,7 @@ import { createTable, type SplatSurface } from '../table/services';
 import type { Light, Rect, Vec2 } from '../table/types';
 import { MM, SHEET, SPRING, TABLE_GRID } from '../tokens';
 import { DesktopDrawing, flatMatrix } from './drawing';
-import { LENS_POWER } from './loupe';
+import { LENS_POWER, type LoupeCallback } from './loupe';
 import { aheadOf, readChrome } from './framing';
 import { configuration, faceLabel, pathOf, routeFace, titleOf, type Route } from './routes';
 
@@ -35,8 +35,10 @@ type DesktopMount = {
   app: HTMLElement | null;
   ink: HTMLElement;
   objects: HTMLElement;
+  instruments: HTMLElement;
   plate: HTMLElement;
   nodes: Map<string, HTMLElement>;
+  transforms: WeakMap<HTMLElement, string>;
   stage: Rect;
   corners: Rect[];
   dock?: Rect;
@@ -69,7 +71,7 @@ const TOOLS_TOP = 76;
 const CAMERA_AXES = ['x', 'y', 'z', 'logScale', 'pitch', 'lean'] as const;
 const TURNOVER_DURATION = 1.58;
 const COMPANION_FADE_OUT = 0.24;
-const TABLE_WARM_AT = 0.58;
+const TABLE_WARM_AT = 0.28;
 // Leave room for antialiasing fine diagram strokes at the optical scale.
 const LENS_RASTER_POWER = LENS_POWER * 1.25;
 const FULL_RECTO: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
@@ -100,7 +102,27 @@ function statistics(samples: number[]): FrameStats {
 }
 
 function writeText(element: HTMLElement, text: string) {
-  if (element.textContent !== text) element.textContent = text;
+  if (element.textContent === text) return;
+  if (element.firstChild && element.firstChild.nodeType === Node.TEXT_NODE && !element.firstChild.nextSibling) {
+    element.firstChild.nodeValue = text;
+  } else {
+    element.textContent = text;
+  }
+}
+
+function setFlag(element: HTMLElement, name: string, on: boolean) {
+  if (element.hasAttribute(name) !== on) element.toggleAttribute(name, on);
+}
+
+function setTransform(cache: WeakMap<HTMLElement, string>, element: HTMLElement, value: string) {
+  if (cache.get(element) === value) return;
+  cache.set(element, value);
+  element.style.transform = value;
+}
+
+function chromeSignature(route: Route, exhibit?: string) {
+  const reading = route.kind === 'face' && Boolean(route.slug);
+  return `${reading ? 1 : 0}:${exhibit ? 1 : 0}:${route.kind === 'table' ? 1 : 0}:${route.kind === 'cv' ? 1 : 0}`;
 }
 
 function platePose(base: Projection, live: Projection) {
@@ -168,6 +190,8 @@ export class Scene {
   private readingInset = 0;
   /** The verso blown up to the whole window: no chrome, no objects around it. */
   private immersive = false;
+  private loupeActive = false;
+  private loupeNear: ReadonlySet<string> = new Set();
   private lensObjects: ReadonlySet<string> = new Set();
   private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** The object brought close on /mesa/<kind>, and the room its card takes. */
@@ -183,6 +207,7 @@ export class Scene {
   /** Snap the next orientation switch when objects were previously hidden. */
   private snapOrient = false;
   private wasSettled = true;
+  private lastChrome = '';
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
@@ -234,17 +259,69 @@ export class Scene {
     for (const fn of this.watchers) fn();
   }
 
-  /** Prepare the back after the front has had time to paint. */
+  /** Prepare the back after the front has had time to paint: warm the poster
+   *  plates and gradually pre-mount offscreen table instruments on idle so
+   *  turning over never mounts 65 cold components mid-flight. */
   prepareTurn() {
     let idle: number | undefined;
-    const warm = () => warmPosterPlates(this.desk?.app);
+    let cancelled = false;
+    let nextObj = 0;
+    const ric = window.requestIdleCallback as ((cb: (d: IdleDeadline) => void, opts?: { timeout: number }) => number) | undefined;
+    const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
+
+    const scheduleNext = () => {
+      if (cancelled || nextObj >= this.objects.length) return;
+      if (typeof ric === 'function') {
+        idle = ric(warmStep, { timeout: 600 });
+      } else {
+        idle = window.setTimeout(() => warmStep({ didTimeout: false, timeRemaining: () => 8 } as IdleDeadline), 80);
+      }
+    };
+
+    const warmStep = (deadline: IdleDeadline) => {
+      idle = undefined;
+      if (cancelled) return;
+      if (this.getPhase() !== 'rest' || document.hidden) {
+        scheduleNext();
+        return;
+      }
+      // Compute the resting landscape table scale so pre-mounted canvases
+      // rasterize once at their exact final resolution.
+      const tableScale = Math.max(0.25, Math.ceil(
+        Math.min(
+          (this.camera.viewport.w || 1440) / Math.max(1, this.positions.frames.landscape.w),
+          (this.camera.viewport.h || 900) / Math.max(1, this.positions.frames.landscape.h),
+        ) * 4,
+      ) / 4);
+      let warmed = 0;
+      while (nextObj < this.objects.length && warmed < 2 && (deadline.timeRemaining() > 4 || warmed === 0)) {
+        const kind = this.objects[nextObj++].meta.kind;
+        const activity = this.activities.get(kind)!;
+        const state = activity.get();
+        if (!state.visible && !state.warm) {
+          activity.set({ ...state, pxPerMm: tableScale, warm: true });
+          warmed++;
+        }
+      }
+      scheduleNext();
+    };
+
+    const warm = () => {
+      if (cancelled) return;
+      warmPosterPlates(this.desk?.app);
+      scheduleNext();
+    };
     const delay = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(warm, { timeout: 400 });
+      if (typeof ric === 'function') idle = ric(warm, { timeout: 400 });
       else warm();
     }, 900);
     return () => {
+      cancelled = true;
       window.clearTimeout(delay);
-      if (idle !== undefined) window.cancelIdleCallback(idle);
+      if (idle !== undefined) {
+        if (typeof cic === 'function') cic(idle);
+        else window.clearTimeout(idle);
+      }
     };
   }
 
@@ -289,9 +366,13 @@ export class Scene {
       this.setReady('');
     }
     if (!this.turnover) this.updateCompanions();
-    // The first observer delivery measures the committed desktop. Subsequent
-    // routes can change the chrome without resizing the stage itself.
-    if (this.desk?.stage.w) this.remeasure?.();
+    // Only force a synchronous chrome measurement when chrome visibility or
+    // dock structure actually changed (reading galley, exhibit card, table, CV).
+    // ResizeObserver already handles geometry changes without stalling turnover clicks.
+    const nextChrome = chromeSignature(route, this.exhibit);
+    const chromeChanged = nextChrome !== this.lastChrome;
+    this.lastChrome = nextChrome;
+    if (this.desk?.stage.w && chromeChanged) this.remeasure?.();
     this.wake();
   }
 
@@ -388,16 +469,39 @@ export class Scene {
     this.wake();
   }
 
-  /** Refine only instruments near the glass without reprojecting the table. */
-  setLensObjects = (objects: ReadonlySet<string>) => {
-    const update = (kind: string, power: number) => {
+  /** Keep instruments near the glass live and crisp; pause distant ambient
+   *  loops while the loupe is gliding so the glass never fights them. */
+  setLoupeState: LoupeCallback = ({ active, near, raster }) => {
+    const toggled = this.loupeActive !== active;
+    const prevNear = this.loupeNear;
+    const prevRaster = this.lensObjects;
+    this.loupeActive = active;
+    this.loupeNear = near;
+    this.lensObjects = raster;
+    const baseZoom = this.canvasScale(1);
+    const lensZoom = this.canvasScale(LENS_RASTER_POWER);
+    const sync = (kind: string) => {
       const activity = this.activities.get(kind)!;
       const state = activity.get();
-      activity.set({ ...state, pxPerMm: this.canvasScale(power) });
+      if (!state.visible) return;
+      const wantActive = !this.immersive && !document.hidden && (!active || near.has(kind));
+      const pxPerMm = raster.has(kind) ? lensZoom : baseZoom;
+      activity.set({ ...state, active: wantActive, pxPerMm });
     };
-    for (const kind of this.lensObjects) if (!objects.has(kind)) update(kind, 1);
-    for (const kind of objects) if (!this.lensObjects.has(kind)) update(kind, LENS_RASTER_POWER);
-    this.lensObjects = objects;
+    if (toggled) {
+      if (active) {
+        // Immediately suspend distant ambient loops so loupe motion is 100% smooth.
+        for (const { meta } of this.objects) sync(meta.kind);
+      } else {
+        // Stagger waking all objects back up via placeObjects' wakeBudget.
+        for (const kind of prevRaster) sync(kind);
+        this.objectFramePending = true;
+        this.wake();
+      }
+      return;
+    }
+    const touched = new Set<string>([...prevNear, ...near, ...prevRaster, ...raster]);
+    for (const kind of touched) sync(kind);
   };
 
   private canvasScale(power: number) {
@@ -525,7 +629,7 @@ export class Scene {
     const folds = target.kind === 'packet' ? 4 : target.kind === 'spread' ? 4 - opennessOf(target) : 0;
     const current = !resting || this.sheet.settled ? pose.bounds : folds ? foldPlan(0, 'recto').steps[folds - 1].to
       : target.kind === 'open' && target.side === 'verso' ? LANDSCAPE : FULL_RECTO;
-    const height = resting ? 0 : pose.height;
+    const height = resting ? SHEET.thickness * (1 << folds) : pose.height;
     const arc = resting ? undefined : this.sheet.movement;
     if (this.dragging && !resting) return;
     const shown = this.exhibit && this.objectRect(this.exhibit);
@@ -650,10 +754,15 @@ export class Scene {
     } else {
       this.sheet.step(dt);
     }
-    const immediateOrient = this.reduced || this.snapOrient;
-    if (this.positions.orient(this.sheet.spun ? 'landscape' : 'portrait', immediateOrient)) {
-      this.snapOrient = false;
-      this.objectFramePending = true;
+    if (!turnover || turnover.repinned) {
+      const targetOrient = turnover
+        ? (turnover.toVerso ? 'landscape' : 'portrait')
+        : (this.sheet.spun ? 'landscape' : 'portrait');
+      const immediateOrient = this.reduced || this.snapOrient || Boolean(turnover && turnover.elapsed < 0.94);
+      if (this.positions.orient(targetOrient, immediateOrient)) {
+        this.snapOrient = false;
+        this.objectFramePending = true;
+      }
     }
     if (!this.wasSettled && this.sheet.settled) {
       this.snapOrient = false;
@@ -681,8 +790,11 @@ export class Scene {
       this.camera.keepInView(pose.panels.flatMap(({ top, bottom }) => [...top, ...bottom]), 5);
     }
     const moving = this.camera.moving || !this.sheet.settled || Boolean(this.turnover);
-    const objectOpacity = turnover && this.turnover ? (turnover.objectOpacity * (1 - ease(turnover.elapsed / COMPANION_FADE_OUT))
-      + ease((turnover.elapsed - 0.94) / 0.55)).toFixed(3) : '';
+    const turning = Boolean(turnover && this.turnover);
+    const objectOpacity = turning ? (turnover!.objectOpacity * (1 - ease(turnover!.elapsed / COMPANION_FADE_OUT))
+      + ease((turnover!.elapsed - 0.94) / 0.55)).toFixed(3) : '';
+    const objectWillChange = turning && !this.reduced ? 'opacity' : '';
+    if (desk.objects.style.willChange !== objectWillChange) desk.objects.style.willChange = objectWillChange;
     if (desk.objects.style.opacity !== objectOpacity) desk.objects.style.opacity = objectOpacity;
     const live = this.camera.projection();
     const plate = this.drawPullBack(desk, live);
@@ -709,13 +821,13 @@ export class Scene {
       this.objectFramePending = true;
     } else if (projectionChanged || floating || this.objectFramePending) {
       this.objectFramePending = false;
-      this.placeObjects(projection, moving || plate.enabled);
+      this.placeObjects(projection, moving || plate.enabled, undefined, !plate.enabled && moving && !this.reduced);
     } else if (moved?.size) {
-      this.placeObjects(projection, moving || plate.enabled, moved);
+      this.placeObjects(projection, moving || plate.enabled, moved, !plate.enabled && moving && !this.reduced);
     }
 
     desk.hudProjection = { live, plate };
-    if (!plate.enabled || now - this.lastHud >= 80) {
+    if ((!moving && !plate.enabled) || now - this.lastHud >= 80) {
       this.paintHud(desk, live, plate);
       this.lastHud = now;
     }
@@ -770,25 +882,67 @@ export class Scene {
     }
   }
 
-  private placeObjects(projection: Projection, moving: boolean, only?: ReadonlySet<string>) {
+  private destinationProjection(): Projection | undefined {
+    const dest = this.turnover?.framing?.destination;
+    if (!dest) return undefined;
+    const guide = this.turnoverCamera;
+    guide.resize(this.camera.viewport, dest.insets);
+    for (const [i, axis] of CAMERA_AXES.entries()) guide[axis].set(dest.axes[i]);
+    return guide.projection();
+  }
+
+  private placeObjects(projection: Projection, moving: boolean, only?: ReadonlySet<string>, promoteLayer = false) {
     const desk = this.desk!;
     const origin = projection.project(vec());
     const right = projection.project(vec(1));
     const down = projection.project(vec(0, 1));
     const plane = flatMatrix(origin, right, down, MM);
-    if (desk.ink.style.transform !== plane) desk.ink.style.transform = plane;
+    setTransform(desk.transforms, desk.ink, plane);
+
+    // Changing CSS transform scale on an ancestor of 67 SVGs forces Blink to
+    // re-layout ~500 SVG <text> elements every frame. When the full 67-object
+    // table is fading out/in during turnover or immersive view, hold its plane
+    // at the resting table projection so only GPU opacity animates.
+    const tableTurnover = Boolean(this.turnover) && !this.pinned;
+    const holdFadeOut = tableTurnover && this.turnover!.elapsed < COMPANION_FADE_OUT && desk.transforms.has(desk.instruments);
+    const holdImmersive = this.immersive && !this.pinned && desk.transforms.has(desk.instruments);
+    const useDestinationPlane = !this.pinned && !this.exhibit && !this.inspection && !this.dragging && !this.ending && (
+      (tableTurnover && this.turnover!.elapsed >= TABLE_WARM_AT)
+      || (!this.turnover && !this.immersive && moving && (this.route.kind === 'verso' || this.route.kind === 'table' || this.route.kind === 'recto'))
+    );
+    const instProjection = useDestinationPlane
+      ? (this.destinationProjection() ?? this.camera.projection(true))
+      : projection;
+    if (!holdFadeOut && !holdImmersive) {
+      const iOrigin = instProjection === projection ? origin : instProjection.project(vec());
+      const iRight = instProjection === projection ? right : instProjection.project(vec(1));
+      const iDown = instProjection === projection ? down : instProjection.project(vec(0, 1));
+      const q = (n: number) => n.toFixed(5);
+      const instMatrix = `matrix(${q((iRight.x - iOrigin.x) / MM)},${q((iRight.y - iOrigin.y) / MM)},${q((iDown.x - iOrigin.x) / MM)},${q((iDown.y - iOrigin.y) / MM)},${iOrigin.x.toFixed(2)},${iOrigin.y.toFixed(2)})`;
+      setTransform(desk.transforms, desk.instruments, instMatrix);
+    }
+    const instMoving = promoteLayer && !holdFadeOut && !holdImmersive && !useDestinationPlane;
+    setFlag(desk.instruments, 'data-moving', instMoving);
+    setFlag(desk.instruments, 'data-raised-layer', this.pinned || Boolean(this.dragging || this.exhibit || this.inspection));
 
     const flying = clamp(this.lift.value);
-    const zoom = this.canvasScale(1);
-    const grabScale = String(MM / this.camera.pxPerMm);
+    const scaleAt = CAMERA_AXES.indexOf('logScale');
+    const destinationPxPerMm = this.turnover?.framing
+      ? Math.exp(this.turnover.framing.destination.axes[scaleAt])
+      : this.camera.pxPerMm;
+    const zoom = Math.max(0.25, Math.ceil(destinationPxPerMm * 4) / 4);
     const settle = (this.route.kind === 'table' || this.route.kind === 'verso' || this.route.kind === 'recto') && !this.ending;
     // On a turnover, prepare newly framed instruments in small batches
     // while the table plane is still transparent.
     const preparingTable = this.turnover && this.turnover.elapsed >= TABLE_WARM_AT;
     const sheetBusy = !this.sheet.settled && !preparingTable;
-    // Pace newly-revealed table objects across a few frames so Blink never
-    // lays out and paints 15–34 off-screen instruments in a single frame.
-    let revealBudget = this.reduced ? Infinity : 3;
+    // Pace newly-revealed table objects 1 per frame so Blink never unlocks
+    // multiple heavy content-visibility subtrees in a single frame.
+    let revealBudget = this.reduced ? Infinity : 1;
+    // Also stagger waking and pausing ambient instruments so starting or
+    // landing a turnover never triggers 67 React updates in one frame.
+    let wakeBudget = this.reduced || moving ? Infinity : 4;
+    let sleepBudget = this.reduced || !moving ? Infinity : 6;
     let sheetBox: Rect | undefined;
     for (const face of desk.paper.visible) {
       sheetBox = sheetBox ? union(sheetBox, face.bounds) : face.bounds;
@@ -809,7 +963,7 @@ export class Scene {
         if (currentActivity.visible) activity.set({ ...currentActivity, visible: false, active: false });
         continue;
       }
-      el.toggleAttribute('data-companion', companion);
+      setFlag(el, 'data-companion', companion);
       const rect = this.objectRect(meta.kind)!;
       const phase = i * 2.39996 + this.drift * 1.25;
       const h = flying ? flying * (9 + 4 * Math.sin(phase)) : 0;
@@ -836,9 +990,9 @@ export class Scene {
         }
         revealBudget--;
       }
-      el.toggleAttribute('data-offscreen', !inView);
-      el.toggleAttribute('data-raised', raised || this.exhibit === meta.kind);
-      el.toggleAttribute('data-exhibited', this.exhibit === meta.kind);
+      setFlag(el, 'data-offscreen', !inView);
+      setFlag(el, 'data-raised', raised || this.exhibit === meta.kind);
+      setFlag(el, 'data-exhibited', this.exhibit === meta.kind);
       // A closed object's own controls stay out of the tab order until it is
       // brought close; the tile itself is the keyboard's way in.
       const inner = el.firstElementChild as HTMLElement | null;
@@ -849,19 +1003,17 @@ export class Scene {
       }
       if (this.exhibit === meta.kind && el.tabIndex === 0) el.tabIndex = -1;
       else if (this.exhibit !== meta.kind && pickable && el.tabIndex !== 0) el.tabIndex = 0;
-      el.toggleAttribute('data-receded', Boolean(this.exhibit) && this.exhibit !== meta.kind);
+      setFlag(el, 'data-receded', Boolean(this.exhibit) && this.exhibit !== meta.kind);
       if (!inView) {
         if (currentActivity.visible) activity.set({ ...currentActivity, visible: false, active: false });
         continue;
       }
 
-      const at = projection.project(vec(x, y, h));
-      const dx = vec(at.x + right.x - origin.x, at.y + right.y - origin.y);
-      const dy = vec(at.x + down.x - origin.x, at.y + down.y - origin.y);
+      const local = flying ? projection.table(projection.project(vec(x, y, h))) : { x, y };
       const turn = flying ? ` rotate(${(flying * 0.052 * Math.cos(phase * 1.17)).toFixed(4)}rad)` : '';
-      const transform = flatMatrix(at, dx, dy, MM) + turn;
-      if (el.style.transform !== transform) el.style.transform = transform;
-      el.toggleAttribute('data-floating', flying > 0);
+      const transform = `translate3d(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px,0)${turn}`;
+      setTransform(desk.transforms, el, transform);
+      setFlag(el, 'data-floating', flying > 0);
       if (flying) {
         const shadow = shadowOffset(h);
         el.style.setProperty('--float-shadow', `${shadow.dx * MM}px ${shadow.dy * MM}px ${shadow.blur * MM}px`);
@@ -872,12 +1024,25 @@ export class Scene {
       const visible = !covered;
       // The poster-only view fades the instruments out. Keep the last print
       // during its glide and avoid waking or rerasterizing it behind the poster.
-      const active = visible && !this.immersive && !document.hidden && (!moving || raised);
-      const pxPerMm = moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom;
-      if (!currentActivity.visible || (!moving && el.style.getPropertyValue('--object-grab-scale') !== grabScale)) {
-        el.style.setProperty('--object-grab-scale', grabScale);
+      const wantActive = visible && !this.immersive && !document.hidden && (!moving || raised)
+        && (!this.loupeActive || this.loupeNear.has(meta.kind));
+      const wantPxPerMm = !currentActivity.visible
+        ? (this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom)
+        : (moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom);
+      const needsWake = (wantActive && !currentActivity.active) || (wantPxPerMm !== currentActivity.pxPerMm && currentActivity.visible);
+      const needsSleep = !wantActive && currentActivity.active && visible === currentActivity.visible;
+      if (needsWake && !raised && wakeBudget <= 0) {
+        this.objectFramePending = true;
+        if (visible !== currentActivity.visible) activity.set({ ...currentActivity, visible });
+        continue;
       }
-      activity.set({ active, visible, pxPerMm });
+      if (needsSleep && !raised && sleepBudget <= 0) {
+        this.objectFramePending = true;
+        continue;
+      }
+      if (needsWake && !raised) wakeBudget--;
+      if (needsSleep && !raised) sleepBudget--;
+      activity.set({ active: wantActive, visible, pxPerMm: wantPxPerMm });
     }
   }
 
@@ -891,7 +1056,9 @@ export class Scene {
       plate: root.querySelector<HTMLElement>('.hoja-scene-plate')!,
       ink: root.querySelector<HTMLElement>('.hoja-table-ink')!,
       objects: root.querySelector<HTMLElement>('.hoja-table-plane')!,
+      instruments: root.querySelector<HTMLElement>('.hoja-table-instruments')!,
       nodes: new Map([...root.querySelectorAll<HTMLElement>('[data-table-object]')].map((node) => [node.dataset.tableObject!, node])),
+      transforms: new WeakMap(),
       stage: { x: 0, y: 0, w: 0, h: 0 },
       corners: [] as Rect[],
       formatLabel: root.parentElement?.querySelector('[data-hoja-format-label]') as HTMLElement | null,
@@ -965,6 +1132,7 @@ export class Scene {
       unsubscribe();
       document.removeEventListener('visibilitychange', visibility);
       if (this.raf) cancelAnimationFrame(this.raf);
+      desk.paper.dispose();
       this.raf = 0;
       this.last = 0;
       this.desk = undefined;

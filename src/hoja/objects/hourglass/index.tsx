@@ -8,6 +8,7 @@ import { mulberry32 } from '../../../lib/world/rng';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import { canvasPainted } from '../kit/canvasPaint';
+import { useAwake } from '../kit/useAwake';
 import type { ObjectProps } from '../types';
 import {
   BULB_BOT_Y,
@@ -90,6 +91,10 @@ function buildSpecularArc(topHalf: boolean, inset: number): string {
 }
 
 export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table }: ObjectProps) {
+  const awake = useAwake('hourglass', active);
+  const pxRef = useRef(pxPerMm);
+  useEffect(() => { pxRef.current = pxPerMm; }, [pxPerMm]);
+  const lastDrawRef = useRef(0);
   const uid = useId().replace(/:/g, '');
   const metalHatchId = `hg-metal-${uid}`;
   const rodHatchId = `hg-rod-${uid}`;
@@ -372,7 +377,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
   }, []);
 
   const ensureLoop = useCallback(() => {
-    if (!active || rafRef.current !== null) return;
+    if (!awake || rafRef.current !== null) return;
     lastTsRef.current = null;
     const tick = (ts: number) => {
       const prev = lastTsRef.current ?? ts;
@@ -443,24 +448,27 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         setIsFlowing(flowingNow);
       }
 
-      // Draw sand canvas (hide vertical falling jet while tilted > 18° mid-flip)
-      if (!reducedMotion || refreshReadout) {
+      // Draw sand canvas (hide vertical falling jet while tilted > 18° mid-flip).
+      // Pace redraws when shrunk on the distant full table; stay full-rate up close or under the loupe.
+      const minInterval = pxRef.current < 1.2 && Math.abs(fl.angle) <= 0.1 ? 50 : 0;
+      if ((!reducedMotion && nowMs - lastDrawRef.current >= minInterval) || refreshReadout) {
+        lastDrawRef.current = nowMs;
         drawSand(fractionRef.current, reducedMotion ? 0 : simTimeRef.current, isRev, Math.abs(fl.angle) > 18);
       }
 
-      if (keepGoing && active) {
+      if (keepGoing && awake) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         stopLoop();
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-  }, [active, drawSand, reducedMotion, stopLoop]);
+  }, [awake, drawSand, reducedMotion, stopLoop]);
 
-  // Initial paint + pause/resume strictly on `active` and `pxPerMm`
+  // Initial paint + pause/resume strictly on `awake` and `pxPerMm`
   useEffect(() => {
     drawSand(fractionRef.current, simTimeRef.current, reverseUntilRef.current > performance.now());
-    if (!active) {
+    if (!awake) {
       stopLoop();
       return;
     }
@@ -468,7 +476,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       ensureLoop();
     }
     return stopLoop;
-  }, [active, drawSand, ensureLoop, pxPerMm, stopLoop]);
+  }, [awake, drawSand, ensureLoop, pxPerMm, stopLoop]);
 
   const flip = useCallback(() => {
     table.emit({

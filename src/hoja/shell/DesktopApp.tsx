@@ -17,8 +17,9 @@ import {
 } from './routes';
 import {
   loadCv, loadCvPrint, loadGalley, loadLoupe, prefetchCv, prefetchGalley, prefetchLoupe, prefetchPoster, prefetchUv,
-  runOnIdle,
+  prefetchUvModule, runOnIdle,
 } from './prefetch';
+import { setUvActive } from './uvLazy';
 import './shell.css';
 
 const Galley = lazy(() => loadGalley().then((m) => ({ default: m.Galley })));
@@ -48,23 +49,24 @@ function toHash(path: string, lab: Workbench) {
 }
 
 function Desk({
-  scene, art, reduced, onSelect, onStep, onPick,
+  scene, art, reduced, cursorAuto, tablePick, onSelect, onStep, onPick,
 }: {
-  scene: Scene; art: ArtProps; reduced: boolean; onSelect: (face: FaceId) => void;
-  onStep: (direction: 1 | -1) => void; onPick: (kind: string) => void;
+  scene: Scene; art: ArtProps; reduced: boolean; cursorAuto: boolean; tablePick: boolean;
+  onSelect: (face: FaceId) => void; onStep: (direction: 1 | -1) => void; onPick: (kind: string) => void;
 }) {
   const view = useRef<HTMLDivElement>(null);
   const select = useEffectEvent((face: FaceId) => onSelect(face));
   const step = useEffectEvent((direction: 1 | -1) => onStep(direction));
   const reducedMotion = useEffectEvent(() => reduced);
+  const busy = useCallback(() => scene.getPhase() === 'turnover', [scene]);
   useLayoutEffect(() => scene.connect(view.current!, (face) => select(face), (direction) => step(direction), reducedMotion()), [scene]);
   return (
     <div ref={view} className="hoja-desk" aria-label={art.lang === 'es' ? 'Hoja y objetos sobre la mesa' : 'Sheet and objects on the table'}>
       <div className="hoja-scene-plate">
         <canvas data-hoja-shadow aria-hidden="true" />
         <ObjectLayer objects={scene.objects} activities={scene.activities} table={scene.table}
-          lang={art.lang} marks={art.marks} reduced={reduced} onPick={onPick} />
-        <Paper {...art} sheet={scene.sheet} />
+          lang={art.lang} marks={art.marks} reduced={reduced} tablePick={tablePick} busy={busy} onPick={onPick} />
+        <Paper {...art} sheet={scene.sheet} cursorAuto={cursorAuto} />
         <canvas data-hoja-debug aria-hidden="true" />
       </div>
     </div>
@@ -219,7 +221,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     let cancelled = false;
     void loadLoupe().then(({ Loupe }) => {
       if (cancelled) return;
-      const glass = new Loupe(desk, lens, lensView, lensStage, scene.setLensObjects);
+      const glass = new Loupe(desk, lens, lensView, lensStage, scene.setLoupeState);
       activeGlass = glass;
       glass.start();
     });
@@ -236,7 +238,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
       prefetchGalley();
       prefetchPoster();
       prefetchCv();
-      prefetchUv();
+      prefetchUvModule();
       setCvPrintReady(true);
     }, 1500);
     const onBeforePrint = () => {
@@ -255,6 +257,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
   }, [loupeReady]);
 
   useEffect(() => {
+    setUvActive(light === 'uv');
     if (light === 'uv') prefetchUv();
   }, [light]);
 
@@ -308,10 +311,10 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     scene.configure(readRoute(path), ending, false, reduced, readObject(path));
   }, [scene, path, ending, reduced]);
 
-  const openFront = side === 'recto' && (route.kind === 'recto' || route.kind === 'face');
+  const warmTurn = (side === 'recto' && (route.kind === 'recto' || route.kind === 'face')) || onVerso;
   useEffect(() => {
-    if (openFront && displayed && !reduced) return scene.prepareTurn();
-  }, [scene, openFront, displayed, reduced]);
+    if (warmTurn && displayed && !reduced) return scene.prepareTurn();
+  }, [scene, warmTurn, displayed, reduced]);
 
   useEffect(() => {
     if (!companions) return;
@@ -474,8 +477,15 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     </div>
   );
 
+  const cursorAuto = route.kind === 'face' || route.kind === 'cv' || zoomed || magnifying || (onVerso && !displayed);
+  const uvHintOff = light === 'uv' && (
+    Boolean(reading) || Boolean(exhibit) || zoomed || posterOnly || loupeReady
+    || route.kind === 'recto' || route.kind === 'verso' || route.kind === 'table'
+  );
+
   return (
     <main className="hoja-app" data-light={light} data-route={route.kind} data-weightless={weightless ? '' : undefined}
+      data-cv={route.kind === 'cv' ? '' : undefined} data-uv-hint-off={uvHintOff ? '' : undefined}
       data-reading={reading ? '' : undefined} data-exhibit={exhibit ? '' : undefined} data-hoja-format={formatOf(route)}
       data-immersive={zoomed ? '' : undefined} data-loupe={magnifying ? '' : undefined}>
       {(cvPrintReady || route.kind === 'cv') && (
@@ -483,7 +493,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
           <CvPrint lang={lang} />
         </Suspense>
       )}
-      <Desk scene={scene} art={art} reduced={reduced} onStep={onStep} onPick={pick}
+      <Desk scene={scene} art={art} reduced={reduced} cursorAuto={cursorAuto} tablePick={tablePath && !exhibit} onStep={onStep} onPick={pick}
         onSelect={(face) => route.kind === 'packet' ? next()
           // Touching the poster does what «Ver solo el póster» does.
           : cellOf(face).side === 'verso' ? posterOnly && !magnifying && setImmersive(true)
@@ -565,7 +575,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
         </div>
       </aside>
 
-      {(posterOnly || loupeReady) && <div className="hoja-back-tools">
+      {(posterOnly || loupeReady) && <div className="hoja-back-tools" data-no-delay={route.kind === 'verso' ? '' : undefined}>
         {posterOnly && <button type="button" className="hoja-zoom" onClick={() => setImmersive(true)}
           title={es ? 'Quita todo lo demás y deja solo el póster, más grande' : 'Clears everything else and shows only the poster, larger'}>
           <span aria-hidden="true">⤢</span> {es ? 'Ver solo el póster' : 'Show only the poster'}

@@ -16,14 +16,18 @@ type Print = {
   mirror?: Mirror;
   parked?: boolean;
 };
-// The sections keep their layout. Isolate paintable pieces inside the film
-// and index as well, so the loupe doesn't promote the whole contact sheet.
-const POSTER_PARTS = '.hp-title, .hp-map-title, .hp-world-open, .hp-leaders, .hp-mark, .hp-callout, .hp-film, .hp-film li, .hp-index, .hp-index-columns > section';
-const POSTER_PAINT_MARGIN = 16;
 
-type PosterPart = { image: Element; box: DOMRect; shown?: boolean };
-type Photo = { image: HTMLImageElement; box?: DOMRect };
+type Photo = { image: HTMLImageElement; box?: DOMRect; upgraded?: boolean; loading?: boolean };
 type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: () => void; x?: number; y?: number };
+export type LoupeCallback = (state: { active: boolean; near: ReadonlySet<string>; raster: ReadonlySet<string> }) => void;
+
+const EMPTY_SET: ReadonlySet<string> = new Set();
+
+function sameSet(a: ReadonlySet<string>, b: ReadonlySet<string>) {
+  if (a.size !== b.size) return false;
+  for (const item of a) if (!b.has(item)) return false;
+  return true;
+}
 
 function inside(box: DOMRect, { x, y }: Point, reach: number) {
   return box.right >= x - reach && box.left <= x + reach && box.bottom >= y - reach && box.top <= y + reach;
@@ -60,13 +64,23 @@ function release(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = 0;
 }
 
+function upgradedSource(source: HTMLImageElement, box?: DOMRect): string | undefined {
+  const src = source.getAttribute('src') ?? '';
+  const high = src.replace(/-film\.webp(?=\?|$)/, '-s.webp');
+  if (high !== src) return high;
+  if (box && source.closest('.hp-film')) {
+    const density = LENS_POWER * window.devicePixelRatio;
+    if (source.naturalWidth >= box.width * density && source.naturalHeight >= box.height * density) return undefined;
+  }
+  const large = src.replace(/-s\.(webp|jpe?g)(?=\?|$)/, '-l.$1');
+  return large === src ? undefined : large;
+}
+
 class Mirror {
   readonly image: HTMLElement;
   readonly photos = new Map<HTMLImageElement, Photo>();
   private photosDirty = true;
-  private posterParts?: PosterPart[];
-  private posterDirty = true;
-  private posterCentre?: Point;
+  private stopped = false;
   readonly canvases = new Map<HTMLCanvasElement, () => void>();
   private readonly nodes = new WeakMap<Node, Node>();
   private readonly observer = new MutationObserver((records) => {
@@ -83,9 +97,11 @@ class Mirror {
     this.observer.observe(source, { attributes: true, childList: true, characterData: true, subtree: true });
     source.addEventListener('scroll', this.scroll, true);
     source.addEventListener('input', this.input);
+    if (source.hasAttribute('data-poster-overlay')) this.prewarmCallouts();
   }
 
   stop() {
+    this.stopped = true;
     this.observer.disconnect();
     this.source.removeEventListener('scroll', this.scroll, true);
     this.source.removeEventListener('input', this.input);
@@ -141,55 +157,50 @@ class Mirror {
     }
     if (parents.size) {
       this.syncScroll();
-      this.posterDirty = true;
       this.wake();
     }
     if (parents.size || attributes.size) this.photosDirty = true;
   }
 
-  posterChanges(pointer: Point, reach: number, geometryChanged: boolean, changes: PosterPart[]) {
-    if (!this.source.hasAttribute('data-poster-overlay')) return;
-    const measure = this.posterDirty || geometryChanged;
-    const centre = this.posterCentre;
-    if (!measure && centre && Math.abs(centre.x - pointer.x) < POSTER_PAINT_MARGIN
-      && Math.abs(centre.y - pointer.y) < POSTER_PAINT_MARGIN) return;
-    this.posterCentre = pointer;
-    if (measure) {
-      this.posterDirty = false;
-      this.posterParts = Array.from(this.source.querySelectorAll(POSTER_PARTS)).flatMap(source => {
-        const image = this.nodes.get(source);
-        return image instanceof Element ? [{ image, box: source.getBoundingClientRect() }] : [];
-      });
-    }
-    for (const part of this.posterParts ?? []) {
-      // Extra ink for shadows, tilt and hints that extend outside the box.
-      // Hysteresis keeps an edge from repeatedly cycling on mouse jitter.
-      const shown = inside(part.box, pointer, reach + 15 + POSTER_PAINT_MARGIN + (part.shown ? 16 : 0));
-      if (shown === part.shown) continue;
-      part.shown = shown;
-      changes.push(part);
+  /** Pre-decode the pinned Europe map callout photos off-DOM so crossing them
+   *  under the glass never triggers a synchronous decode or layout shift. */
+  private prewarmCallouts() {
+    for (const [source, photo] of this.photos) {
+      if (!source.closest('.hp-callout')) continue;
+      const large = upgradedSource(source);
+      if (large) this.decodeAndSwap(photo, large);
     }
   }
 
-  photoUpgrades(pointer: Point, reach: number, geometryChanged: boolean, upgrades: [HTMLImageElement, string][]) {
+  private decodeAndSwap(photo: Photo, large: string) {
+    if (photo.upgraded || photo.loading) return;
+    photo.loading = true;
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.src = large;
+    void pre.decode().then(() => {
+      photo.loading = false;
+      if (this.stopped) return;
+      photo.upgraded = true;
+      photo.image.loading = 'eager';
+      photo.image.setAttribute('src', large);
+    }, () => {
+      photo.loading = false;
+    });
+  }
+
+  photoUpgrades(pointer: Point, reach: number, geometryChanged: boolean) {
     if (!this.photos.size) return;
     const measure = geometryChanged || this.photosDirty;
     this.photosDirty = false;
     for (const [source, photo] of this.photos) {
-      const { image } = photo;
-      const src = source.getAttribute('src') ?? '';
-      if (image.getAttribute('src') !== src) continue;
+      if (photo.upgraded || photo.loading) continue;
       if (measure || !photo.box) photo.box = source.getBoundingClientRect();
       const box = photo.box;
       if (!box.width || !inside(box, pointer, reach)) continue;
-      const density = LENS_POWER * window.devicePixelRatio;
-      const high = src.replace(/-film\.webp(?=\?|$)/, '-s.webp');
-      // Under the glass use the existing full print for a film thumbnail.
-      // A film frame whose source is already the full print seldom needs
-      // the postcard variant.
-      if (high === src && source.closest('.hp-film')
-        && source.naturalWidth >= box.width * density && source.naturalHeight >= box.height * density) continue;
-      upgrades.push([image, high === src ? src.replace(/-s\.(webp|jpe?g)(?=\?|$)/, '-l.$1') : high]);
+      const large = upgradedSource(source, box);
+      if (large) this.decodeAndSwap(photo, large);
+      else photo.upgraded = true;
     }
   }
 
@@ -208,8 +219,11 @@ class Mirror {
   private link(source: Node, image: Node) {
     this.nodes.set(source, image);
     if (source instanceof Element && image instanceof Element) prepareElement(source, image);
-    if (source instanceof HTMLImageElement && image instanceof HTMLImageElement && /-(?:s|film)\.(webp|jpe?g)(?=\?|$)/.test(source.getAttribute('src') ?? '')) {
-      this.photos.set(source, { image });
+    if (source instanceof HTMLImageElement && image instanceof HTMLImageElement) {
+      if (source.complete && source.naturalWidth > 0 && image.loading === 'lazy') image.loading = 'eager';
+      if (/-(?:s|film)\.(webp|jpe?g)(?=\?|$)/.test(source.getAttribute('src') ?? '')) {
+        this.photos.set(source, { image });
+      }
     }
     if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
       const unobserve = observeCanvasPaint(source, () => {
@@ -288,15 +302,19 @@ export class Loupe {
   private pointer: Point | undefined;
   private dirty = true;
   private raf = 0;
+  private prewarmRaf = 0;
   private poster?: Print;
   private flatPoster?: DOMRect;
+  private lastActive = false;
+  private lastNear: ReadonlySet<string> = EMPTY_SET;
+  private lastRaster: ReadonlySet<string> = EMPTY_SET;
 
   constructor(
     private readonly desk: HTMLElement,
     private readonly lens: HTMLElement,
     private readonly view: HTMLElement,
     private readonly stage: HTMLElement,
-    private readonly raster: (objects: ReadonlySet<string>) => void,
+    private readonly onState: LoupeCallback,
   ) {}
 
   start() {
@@ -307,9 +325,25 @@ export class Loupe {
     document.addEventListener('pointerleave', this.hide);
     window.addEventListener('blur', this.hide);
     window.addEventListener('resize', this.resize);
+    this.notifyState(true, EMPTY_SET, EMPTY_SET);
+    // Pre-clone the poster print on the next frame so the first crossing onto
+    // the Europe map never stalls to clone and lay out the entire poster.
+    this.prewarmRaf = requestAnimationFrame(() => {
+      this.prewarmRaf = 0;
+      if (this.needsMeasure) this.measure();
+      const poster = this.poster;
+      if (!poster || poster.mirror || poster.source.hasAttribute('data-culled')) return;
+      poster.mirror = new Mirror(poster.source, this.schedule);
+      poster.mirror.image.toggleAttribute('data-parked', true);
+      poster.parked = true;
+      poster.slot.after(poster.mirror.image);
+      poster.mirror.seed();
+    });
   }
 
   stop() {
+    cancelAnimationFrame(this.prewarmRaf);
+    this.prewarmRaf = 0;
     this.roots.disconnect();
     this.sizes.disconnect();
     window.removeEventListener(this.moveEvent, this.move);
@@ -318,6 +352,12 @@ export class Loupe {
     window.removeEventListener('blur', this.hide);
     window.removeEventListener('resize', this.resize);
     this.hide();
+    for (const print of this.prints) {
+      print.mirror?.stop();
+      print.mirror = undefined;
+      print.parked = false;
+    }
+    this.notifyState(false, EMPTY_SET, EMPTY_SET);
     this.stage.replaceChildren();
     this.structure.clear();
     for (const patch of this.patches) { patch.unobserve(); release(patch.image); }
@@ -327,8 +367,16 @@ export class Loupe {
     this.flatPoster = undefined;
   }
 
+  private notifyState(active: boolean, near: ReadonlySet<string>, raster: ReadonlySet<string>) {
+    if (active === this.lastActive && sameSet(near, this.lastNear) && sameSet(raster, this.lastRaster)) return;
+    this.lastActive = active;
+    this.lastNear = near;
+    this.lastRaster = raster;
+    this.onState({ active, near, raster });
+  }
+
   private build(source: HTMLElement): Node {
-    this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat'] });
+    this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat', 'data-raised-layer'] });
     if (source.matches(PRINTS)) {
       const slot = document.createComment('');
       const print = { source, slot };
@@ -369,7 +417,7 @@ export class Loupe {
     this.radius = parseFloat(getComputedStyle(this.lens).width) / 2;
     this.stage.style.width = `${width}px`;
     this.stage.style.height = `${height}px`;
-  };
+  }
 
   private invalidate() {
     this.dirty = true;
@@ -393,8 +441,13 @@ export class Loupe {
     this.lens.hidden = true;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.raster(new Set());
+    this.notifyState(this.lastActive, EMPTY_SET, EMPTY_SET);
     for (const print of this.prints) {
+      if (print.source.hasAttribute('data-poster-overlay') && print.mirror) {
+        if (!print.parked) print.mirror.image.toggleAttribute('data-parked', true);
+        print.parked = true;
+        continue;
+      }
       print.mirror?.stop();
       print.mirror = undefined;
       print.parked = false;
@@ -440,40 +493,32 @@ export class Loupe {
       if (source.classList.contains('hoja-table-ink')) return !!source.childElementCount;
       return inside(box, pointer, reach + EDGE + (print.mirror && !print.parked ? EDGE : 0));
     });
-    // Measure the near print before inserting or moving its paintable nodes.
-    const photos: [HTMLImageElement, string][] = [];
-    const posterChanges: PosterPart[] = [];
+
     this.prints.forEach((print, i) => {
       if (!wanted[i]) return;
-      if (print.source.hasAttribute('data-poster-overlay')) print.mirror ??= new Mirror(print.source, this.schedule);
-      print.mirror?.posterChanges(pointer, reach, geometryChanged, posterChanges);
-      print.mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged, photos);
+      print.mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged);
     });
-    for (const part of posterChanges) part.image.toggleAttribute('data-outside-loupe', !part.shown);
-    for (const [image, large] of photos) {
-      image.loading = 'eager';
-      image.setAttribute('src', large);
-    }
 
-    this.lens.hidden = false;
-    const objects = new Set<string>();
+    if (this.lens.hidden) this.lens.hidden = false;
+    const nearObjects = new Set<string>();
+    const rasterObjects = new Set<string>();
     this.prints.forEach((print, i) => {
       if (!wanted[i]) {
         if (print.mirror && print.source.hasAttribute('data-poster-overlay')) {
-          // The poster is the largest print and gets crossed repeatedly. Its
-          // DOM stays warm while its hidden paint surface can be discarded.
-          if (!print.parked) print.mirror.image.hidden = true;
+          // The poster is the largest print and gets crossed repeatedly. Keep
+          // its layout warm with visibility: hidden so re-entering never reflows.
+          if (!print.parked) print.mirror.image.toggleAttribute('data-parked', true);
           print.mirror.flush();
           print.parked = true;
-        } else {
-          print.mirror?.stop();
+        } else if (print.mirror) {
+          print.mirror.stop();
           print.mirror = undefined;
         }
         return;
       }
       if (print.mirror?.image.isConnected) {
         if (print.parked) {
-          print.mirror.image.hidden = false;
+          print.mirror.image.toggleAttribute('data-parked', false);
           print.parked = false;
         }
         print.mirror.flush();
@@ -484,10 +529,13 @@ export class Loupe {
         if (print.mirror.photos.size) this.schedule();
       }
       const kind = print.source.dataset.tableObject;
-      if (kind && print.mirror.canvases.size) objects.add(kind);
+      if (kind) {
+        nearObjects.add(kind);
+        if (print.mirror.canvases.size) rasterObjects.add(kind);
+      }
     });
 
-    this.raster(objects);
+    this.notifyState(true, nearObjects, rasterObjects);
     // The full opaque print covers the desk shadow in the glass. Leave the
     // canvas backing alone until the aperture reaches the edge of the paper.
     const shadowCovered = this.flatPoster && !this.poster?.source.hasAttribute('data-moving')

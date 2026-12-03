@@ -312,10 +312,14 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
 
     ctx.restore();
 
-    if (readoutRef.current) {
+    if (readoutRef.current && (frameCountRef.current % 12 === 0)) {
       const carriers = carryingCount(colony);
       const txt = `${colony.delivered} · ${carriers}/${ANT_COUNT}`;
-      if (readoutRef.current.textContent !== txt) readoutRef.current.textContent = txt;
+      const el = readoutRef.current;
+      if (el.textContent !== txt) {
+        if (el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE) el.firstChild.nodeValue = txt;
+        else el.textContent = txt;
+      }
     }
 
     canvasPainted(canvas);
@@ -328,16 +332,21 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
   useEffect(() => {
     if (!awake || reducedMotion) return;
     let id = 0;
-    const tick = () => {
-      const colony = ensureColony();
-      stepColony(colony);
-      frameCountRef.current += 1;
-      draw();
+    let lastDraw = 0;
+    const tick = (now: number) => {
+      const minInterval = pxPerMm < 1.2 ? 50 : 0;
+      if (now - lastDraw >= minInterval) {
+        lastDraw = now;
+        const colony = ensureColony();
+        stepColony(colony);
+        frameCountRef.current += 1;
+        draw();
+      }
       id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [awake, draw, ensureColony, reducedMotion]);
+  }, [awake, draw, ensureColony, pxPerMm, reducedMotion]);
 
   const applyToolAt = (e: PointerEvent<HTMLCanvasElement>) => {
     const box = e.currentTarget.getBoundingClientRect();

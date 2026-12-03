@@ -46,6 +46,7 @@ export const prefetchPoster = once(loadPoster);
 export const prefetchWorldExplorer = once(loadWorldExplorer);
 export const prefetchLoupe = once(loadLoupe);
 export const prefetchPhoneVerso = once(loadPhoneVerso);
+export const prefetchUvModule = once(preloadUv);
 export const prefetchUv = once(() => {
   prefetchUvFonts();
   return preloadUv();

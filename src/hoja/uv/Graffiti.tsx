@@ -327,11 +327,15 @@ function useBoxes(ref: RefObject<SVGSVGElement | null>, pieces: readonly Piece[]
       const boxes = measure(root, targets, lang, frameRef.current(root));
       setState((previous) => previous.lang === lang && sameBoxes(previous.boxes, boxes) ? previous : { boxes, lang });
     };
+    let raf = 0;
     let timers: number[] = [];
     let observer: MutationObserver | undefined;
     const measurePrint = () => {
       observer?.disconnect();
-      run();
+      // Measure on the next animation frame so toggling UV paints the lamp
+      // switch immediately instead of forcing layout inside the click turn;
+      // graffiti marks stay hidden for 120 ms anyway (uvg-spray delay).
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); });
       timers = [window.setTimeout(run, 450), window.setTimeout(run, 1400)];
       void document.fonts?.ready.then(run);
     };
@@ -345,6 +349,7 @@ function useBoxes(ref: RefObject<SVGSVGElement | null>, pieces: readonly Piece[]
     } else measurePrint();
     return () => {
       live = false;
+      if (raf) cancelAnimationFrame(raf);
       observer?.disconnect();
       timers.forEach(clearTimeout);
     };

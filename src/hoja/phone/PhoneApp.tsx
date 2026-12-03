@@ -6,8 +6,9 @@ import {
   facePath, initialLanguage, locationOf, pathOf, readRoute, routeFace,
 } from '../shell/routeCore';
 import {
-  loadCv, loadCvPrint, loadGalley, prefetchCv, prefetchGalley, prefetchPhoneVerso, prefetchUvFonts, runOnIdle,
+  loadCv, loadCvPrint, loadGalley, prefetchCv, prefetchGalley, prefetchPhoneVerso, prefetchUv, prefetchUvModule, runOnIdle,
 } from '../shell/prefetch';
+import { setUvActive } from '../shell/uvLazy';
 import type { Light } from '../table/types';
 import { PhoneShell } from './PhoneShell';
 import { phoneStep, phoneStopIndex } from './tour';
@@ -91,6 +92,11 @@ export default function PhoneApp({ reduced }: { reduced: boolean }) {
   }, []);
 
   useEffect(() => {
+    setUvActive(light === 'uv');
+    if (light === 'uv') prefetchUv();
+  }, [light]);
+
+  useEffect(() => {
     document.documentElement.lang = lang;
     document.title = 'Alejandro Treny Ortega';
     try { localStorage.setItem('una-hoja-lang', lang); } catch { /* Optional storage. */ }
@@ -103,7 +109,7 @@ export default function PhoneApp({ reduced }: { reduced: boolean }) {
       prefetchGalley();
       prefetchPhoneVerso();
       prefetchCv();
-      prefetchUvFonts();
+      prefetchUvModule();
       setCvPrintReady(true);
     }, 1400);
     const onBeforePrint = () => {

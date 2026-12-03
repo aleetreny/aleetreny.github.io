@@ -38,12 +38,13 @@ const EDGES: readonly EdgeDef[] = [
 
 export default function BraessParadox({ lang, active: enabled, reducedMotion }: ObjectProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const phaseRef = useRef(0);
   const active = useInstrumentActivity(rootRef, enabled);
   const awake = useAwake('braess', active);
   const [bridgeOpen, setBridgeOpen] = useState(true);
   const [cost, setCost] = useState(0);
   const [regime, setRegime] = useState<RoutingRegime>('selfish');
-  const [phase, setPhase] = useState(0);
   const label = (es: string, en: string) => tx(bi(es, en), lang);
 
   const sol = useMemo(() => solveBraess(bridgeOpen, cost, regime), [bridgeOpen, cost, regime]);
@@ -52,10 +53,23 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
     if (!awake || reducedMotion) return;
     let id = 0;
     let last = 0;
+    let frame = 0;
     const tick = (now: number) => {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      setPhase((p) => (p + dt * 0.42) % 1);
+      phaseRef.current = (phaseRef.current + dt * 0.42) % 1;
+      // Update commuter dot positions directly via SVG transform without
+      // triggering a 60 Hz React re-render of the whole instrument card.
+      if ((++frame & 1) === 0 && svgRef.current) {
+        const phase = phaseRef.current;
+        for (const dot of svgRef.current.querySelectorAll<SVGCircleElement>('[data-braess-dot]')) {
+          const edgeIdx = Number(dot.dataset.edge);
+          const offset = Number(dot.dataset.offset);
+          const e = EDGES[edgeIdx];
+          const t = (phase + offset) % 1;
+          dot.setAttribute('transform', `translate(${(e.from.x + (e.to.x - e.from.x) * t).toFixed(2)},${(e.from.y + (e.to.y - e.from.y) * t).toFixed(2)})`);
+        }
+      }
       id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
@@ -82,6 +96,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
         onPointerDown={(e) => e.stopPropagation()}
       >
         <svg
+          ref={svgRef}
           width={SVG_W * MM}
           height={SVG_H * MM}
           viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -96,7 +111,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
           <rect x={0.2} y={0.2} width={SVG_W - 0.4} height={SVG_H - 0.4} fill={TINT.paperSoft} fillOpacity={0.45} stroke={TINT.line} strokeWidth={0.25} />
 
           {/* Edges */}
-          {EDGES.map((e) => {
+          {EDGES.map((e, edgeIdx) => {
             const isBridge = e.id === 'ab';
             if (isBridge && !bridgeOpen) {
               return (
@@ -149,10 +164,24 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
                 })()}
                 {/* Moving commuter tokens scaled by flow */}
                 {Array.from({ length: dots }, (_, k) => {
-                  const t = (phase + k / Math.max(1, dots)) % 1;
-                  const cx = e.from.x + (e.to.x - e.from.x) * t;
-                  const cy = e.from.y + (e.to.y - e.from.y) * t;
-                  return <circle key={k} cx={cx} cy={cy} r={1.05} fill={PAPER} stroke={stroke} strokeWidth={0.35} />;
+                  const offset = k / Math.max(1, dots);
+                  const cx = e.from.x + (e.to.x - e.from.x) * offset;
+                  const cy = e.from.y + (e.to.y - e.from.y) * offset;
+                  return (
+                    <circle
+                      key={k}
+                      data-braess-dot=""
+                      data-edge={edgeIdx}
+                      data-offset={offset}
+                      cx={0}
+                      cy={0}
+                      transform={`translate(${cx.toFixed(2)},${cy.toFixed(2)})`}
+                      r={1.05}
+                      fill={PAPER}
+                      stroke={stroke}
+                      strokeWidth={0.35}
+                    />
+                  );
                 })}
                 <text
                   x={e.labelPos.x}

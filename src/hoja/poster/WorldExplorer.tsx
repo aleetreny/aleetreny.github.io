@@ -3,7 +3,7 @@
 // It draws the same vector plate the poster uses, so it stays sharp at any
 // zoom, and keeps the discs a constant size on screen so they never merge.
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type WheelEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { tx, bi, type Lang } from '../i18n';
 import { imageSource } from '../content/model';
@@ -47,8 +47,16 @@ const label = (mark: PlaceMark, lang: Lang) => tx(mark.name, lang);
  *  for callers but the explorer no longer hands a city back to the page. */
 export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: string) => void; onClose: () => void }) {
   const frame = useRef<HTMLDivElement | null>(null);
+  const plateRef = useRef<HTMLDivElement | null>(null);
+  const marksRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [view, setView] = useState<View>({ k: 1, x: NaN, y: NaN });
+  const viewRef = useRef<View>({ k: 1, x: NaN, y: NaN });
+  // Committed vector raster scale: pan/zoom runs purely on GPU transforms in
+  // rAF without React re-renders, then re-commits the crisp SVG box on settle.
+  const [rasterK, setRasterK] = useState(1);
+  const rasterKRef = useRef(1);
+  const rafRef = useRef(0);
+  const settleRef = useRef(0);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; k: number } | null>(null);
@@ -57,7 +65,6 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
 
   // At k = 1 the map covers the whole frame, so nothing floats in white.
   const base = Math.max(size.w / box.w, size.h / box.h);
-  const scale = base * view.k;
   const clamp = useCallback((next: View): View => {
     const k = Math.min(MAX, Math.max(MIN, next.k));
     const w = box.w * base * k;
@@ -69,12 +76,66 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
     return { k, x, y };
   }, [base, size]);
 
-  const zoomAt = useCallback((px: number, py: number, factor: number) => setView((stored) => {
-    const current = clamp(stored);
+  const paintDom = useCallback(() => {
+    rafRef.current = 0;
+    const plate = plateRef.current;
+    const marks = marksRef.current;
+    if (!plate || !size.w || !size.h) return;
+    const shown = clamp(viewRef.current);
+    viewRef.current = shown;
+    const ratio = shown.k / rasterKRef.current;
+    plate.style.transform = Math.abs(ratio - 1) < 1e-4
+      ? `translate3d(${shown.x.toFixed(2)}px,${shown.y.toFixed(2)}px,0)`
+      : `translate3d(${shown.x.toFixed(2)}px,${shown.y.toFixed(2)}px,0) scale(${ratio.toFixed(6)})`;
+    if (marks) {
+      const scale = base * shown.k;
+      const children = marks.children;
+      for (let i = 0; i < placeMarks.length; i++) {
+        const el = children[i] as HTMLElement | undefined;
+        if (!el) continue;
+        const mark = placeMarks[i];
+        const mx = shown.x + (mark.world.x - box.x) * scale;
+        const my = shown.y + (mark.world.y - box.y) * scale;
+        el.style.transform = `translate3d(${mx.toFixed(2)}px,${my.toFixed(2)}px,0)`;
+      }
+    }
+  }, [base, clamp, size.h, size.w]);
+
+  const schedulePaint = useCallback((zoomed: boolean) => {
+    plateRef.current?.toggleAttribute('data-gesturing', true);
+    if (!rafRef.current) rafRef.current = requestAnimationFrame(paintDom);
+    window.clearTimeout(settleRef.current);
+    settleRef.current = window.setTimeout(() => {
+      plateRef.current?.toggleAttribute('data-gesturing', false);
+      if (zoomed || Math.abs(viewRef.current.k / rasterKRef.current - 1) > 0.01) {
+        const nextK = viewRef.current.k;
+        rasterKRef.current = nextK;
+        setRasterK(nextK);
+      }
+    }, 140);
+  }, [paintDom]);
+
+  const setViewDirect = useCallback((updater: (current: View) => View, zoomed = false) => {
+    const current = clamp(viewRef.current);
+    viewRef.current = clamp(updater(current));
+    schedulePaint(zoomed);
+  }, [clamp, schedulePaint]);
+
+  const zoomAt = useCallback((px: number, py: number, factor: number) => setViewDirect((current) => {
     const k = Math.min(MAX, Math.max(MIN, current.k * factor));
     const ratio = k / current.k;
-    return clamp({ k, x: px - (px - current.x) * ratio, y: py - (py - current.y) * ratio });
-  }), [clamp]);
+    return { k, x: px - (px - current.x) * ratio, y: py - (py - current.y) * ratio };
+  }, true), [setViewDirect]);
+
+  useLayoutEffect(() => {
+    rasterKRef.current = rasterK;
+    paintDom();
+  }, [paintDom, rasterK, size]);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(rafRef.current);
+    window.clearTimeout(settleRef.current);
+  }, []);
 
   useEffect(() => {
     const el = frame.current;
@@ -85,7 +146,6 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
 
   const [open, setOpen] = useState<PlaceMark | null>(null);
   const openRef = useRef(open);
@@ -102,7 +162,7 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
       if (event.key === 'Escape') { if (openRef.current) setOpen(null); else onClose(); }
       else if (event.key === '+' || event.key === '=') zoomAt(size.w / 2, size.h / 2, 1.5);
       else if (event.key === '-') zoomAt(size.w / 2, size.h / 2, 1 / 1.5);
-      else if (moves[event.key]) setView((stored) => { const current = clamp(stored); return clamp({ ...current, x: current.x + moves[event.key][0], y: current.y + moves[event.key][1] }); });
+      else if (moves[event.key]) setViewDirect((current) => ({ ...current, x: current.x + moves[event.key][0], y: current.y + moves[event.key][1] }));
       else if (event.key !== 'Enter' && event.key !== ' ') return;
       if (event.key !== 'Enter' && event.key !== ' ') event.preventDefault();
     };
@@ -116,7 +176,6 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
     return () => { document.body.style.overflow = overflow; };
   }, []);
 
-
   const onWheel = (event: WheelEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     zoomAt(event.clientX - rect.left, event.clientY - rect.top, Math.exp(-event.deltaY * 0.0022));
@@ -128,7 +187,7 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
-      pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), k: view.k };
+      pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), k: viewRef.current.k };
       drag.current = null;
     } else {
       drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
@@ -137,12 +196,12 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!pointers.current.has(event.pointerId)) return;
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    const rect = event.currentTarget.getBoundingClientRect();
     if (pinch.current && pointers.current.size === 2) {
+      const rect = event.currentTarget.getBoundingClientRect();
       const [a, b] = [...pointers.current.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       const target = pinch.current.k * (d / pinch.current.d);
-      zoomAt((a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top, target / view.k);
+      zoomAt((a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top, target / viewRef.current.k);
       return;
     }
     const start = drag.current;
@@ -152,7 +211,7 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
     start.x = event.clientX;
     start.y = event.clientY;
     start.moved ||= Math.abs(dx) + Math.abs(dy) > 2;
-    setView((stored) => { const current = clamp(stored); return clamp({ ...current, x: current.x + dx, y: current.y + dy }); });
+    setViewDirect((current) => ({ ...current, x: current.x + dx, y: current.y + dy }));
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId);
@@ -160,12 +219,7 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
     if (drag.current?.id === event.pointerId) drag.current = null;
   };
 
-  const shown = clamp(view);
-  const plate: CSSProperties = {
-    width: box.w * scale,
-    height: box.h * scale,
-    transform: `translate(${shown.x}px, ${shown.y}px)`,
-  };
+  const plateScale = base * rasterK;
 
   return createPortal(
     <div className="hp-explorer" data-nodrag role="dialog" aria-modal="true" aria-label={tx(bi('El mundo, en grande', 'The world, up close'), lang)}
@@ -177,7 +231,10 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
             'Scroll or pinch to zoom · drag to move · hover a disc to see where it is, press it to see its photo'), lang)}</p>
           <div className="hp-explorer-zoom">
             <button type="button" onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.6)} aria-label={tx(bi('Alejar', 'Zoom out'), lang)}>−</button>
-            <button type="button" className="hp-explorer-reset" onClick={() => setView({ k: 1, x: NaN, y: NaN })}
+            <button type="button" className="hp-explorer-reset" onClick={() => {
+              viewRef.current = { k: 1, x: NaN, y: NaN };
+              schedulePaint(true);
+            }}
               title={tx(bi('Volver a ver el mundo entero', 'Back to the whole world'), lang)}>{tx(bi('Mundo entero', 'Whole world'), lang)}</button>
             <button type="button" onClick={() => zoomAt(size.w / 2, size.h / 2, 1.6)} aria-label={tx(bi('Acercar', 'Zoom in'), lang)}>+</button>
             <button type="button" className="hp-explorer-close" onClick={onClose} aria-label={tx(bi('Cerrar', 'Close'), lang)}>×</button>
@@ -185,23 +242,26 @@ export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: s
         </header>
         <div className="hp-explorer-frame" ref={frame} onWheel={onWheel}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
-          {size.w > 0 && <div className="hp-explorer-plate" style={plate}>
-            {world && <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} width="100%" height="100%" aria-hidden="true">
-              <path className="hp-explorer-graticule" d={world.graticule} vectorEffect="non-scaling-stroke" />
-              <path className="hp-explorer-land" d={world.land} vectorEffect="non-scaling-stroke" />
-              <path className="hp-explorer-borders" d={world.borders} vectorEffect="non-scaling-stroke" />
-            </svg>}
-            {placeMarks.map((mark) => {
-              const place = label(mark, lang);
-              return <button key={mark.key} type="button" className="hp-explorer-mark"
-                data-open={open?.key === mark.key ? '' : undefined}
-                style={{ left: (mark.world.x - box.x) * scale, top: (mark.world.y - box.y) * scale }}
-                aria-label={place}
-                onClick={() => setOpen(mark)}>
-                <span><b>{place}</b></span>
-              </button>;
-            })}
-          </div>}
+          {size.w > 0 && <>
+            <div className="hp-explorer-plate" ref={plateRef} style={{ width: box.w * plateScale, height: box.h * plateScale }}>
+              {world && <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} width="100%" height="100%" aria-hidden="true">
+                <path className="hp-explorer-graticule" d={world.graticule} vectorEffect="non-scaling-stroke" />
+                <path className="hp-explorer-land" d={world.land} vectorEffect="non-scaling-stroke" />
+                <path className="hp-explorer-borders" d={world.borders} vectorEffect="non-scaling-stroke" />
+              </svg>}
+            </div>
+            <div className="hp-explorer-marks" ref={marksRef}>
+              {placeMarks.map((mark) => {
+                const place = label(mark, lang);
+                return <button key={mark.key} type="button" className="hp-explorer-mark"
+                  data-open={open?.key === mark.key ? '' : undefined}
+                  aria-label={place}
+                  onClick={() => setOpen(mark)}>
+                  <span><b>{place}</b></span>
+                </button>;
+              })}
+            </div>
+          </>}
           {open && <figure className="hp-explorer-card" key={open.key} lang={lang}
             onPointerDown={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
             <img src={imageSource(open.photo, 'large')} alt={tx(open.name, lang)} decoding="async" />

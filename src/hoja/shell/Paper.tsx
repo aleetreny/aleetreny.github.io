@@ -122,7 +122,7 @@ const PosterPrint = memo(function PosterPrint(props: { lang: ArtProps['lang']; o
 const WARM_BATCH = 4;
 const warmOrder = new Map<FaceId, number>(RECTO_FACES.map((id, i) => [id, i]));
 
-export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
+export function Paper({ sheet, cursorAuto = false, ...props }: ArtProps & { sheet: Sheet; cursorAuto?: boolean }) {
   const [prints] = useState(() => createPrints(sheet));
   const { printed, poster } = useSyncExternalStore(prints.subscribe, prints.get);
   const [warmCount, setWarmCount] = useState(0);
@@ -158,7 +158,7 @@ export function Paper({ sheet, ...props }: ArtProps & { sheet: Sheet }) {
     return () => { paperPrints.delete(node); };
   }, [prints]);
   return (
-    <div className="hoja-paper-layer" ref={attach}>
+    <div className="hoja-paper-layer" ref={attach} data-cursor-auto={cursorAuto ? '' : undefined}>
       {ALL_FACES.map((id) => (
         <div key={id} className="hoja-paper-face" data-sheet-face={id} data-culled="" inert>
           {(printed.has(id) || (warmOrder.get(id) ?? Infinity) < warmCount)
