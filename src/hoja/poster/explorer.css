@@ -55,3 +55,23 @@
   .hp-explorer-zoom { margin-left: auto; }
   .hp-explorer-zoom button { min-width: 44px; min-height: 44px; }
 }
+
+.hp-explorer-mark[data-open] { z-index: 2; background: var(--ink-lime); box-shadow: 0 0 0 2px var(--ink-navy); }
+/* A city opened from the explorer: its photograph over the map, in place. */
+.hp-explorer-card {
+  position: absolute; right: 16px; bottom: 16px; z-index: 5; margin: 0;
+  width: min(420px, calc(100% - 32px)); padding: 10px; background: var(--paper);
+  box-shadow: 0 2px 4px #17295933, 0 24px 48px -16px #17295999;
+  animation: hp-explorer-card-in 220ms cubic-bezier(.2, .8, .2, 1) both; cursor: default;
+}
+@keyframes hp-explorer-card-in { from { transform: translateY(10px); opacity: 0; } }
+.hp-explorer-card img { display: block; width: 100%; max-height: min(52vh, 420px); object-fit: cover; background: #e3e9f8; }
+.hp-explorer-card figcaption { display: grid; gap: 4px; padding: 10px 2px 2px; }
+.hp-explorer-card code { font: 500 11px/1 var(--font-code); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-blue); }
+.hp-explorer-card strong { font: 700 26px/1.05 var(--font-display); color: var(--ink-navy); }
+.hp-explorer-card-close {
+  position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border: 1px solid var(--ink-navy);
+  background: var(--paper); color: var(--ink-navy); font: 600 18px/1 var(--font-text); cursor: pointer;
+}
+.hp-explorer-card-close:is(:hover, :focus-visible) { background: var(--ink-lime); }
+@media (prefers-reduced-motion: reduce) { .hp-explorer-card { animation: none; } }

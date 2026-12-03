@@ -5,7 +5,7 @@ import { VERSO_FACES, type VersoFaceId } from '../sheet/ids';
 import { SHEET, mm } from '../tokens';
 import { imageSource } from '../content/model';
 import {
-  boxes, CALLOUT, CALLOUTS, chapters, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks,
+  boxes, CALLOUT, CALLOUTS, cardCity, chapters, cropOf, MARK, overlaps, placeMarks, POSTER, POSTER_SLUGS, posterText, stampMarks, tierList,
   type Box, type PlaceMark, type StampMark,
 } from './landscape';
 import filmPhotos from './assets/film.json';
@@ -41,24 +41,27 @@ function Mark({ mark, at, size, crop, lang, onRead, kind }: {
   </button>;
 }
 
+
 const placeName = (mark: StampMark, lang: Lang) => tx(mark.stamp.city, lang) || tx(mark.stamp.place, lang);
-const shortName = (mark: StampMark, lang: Lang) => placeName(mark, lang).split(/,| y | and /)[0].trim();
 
 const cardBox = (x: number, y: number): Box =>
   ({ x: boxes.europe.x + x, y: boxes.europe.y + y, w: CALLOUT.w, h: CALLOUT.photo + CALLOUT.caption });
 
 /** A memory pinned to its place on the Europe map: a print of the photograph,
  *  what he said at the time, and a thread to the stamp's disc. */
-function Callout({ mark, x, y, crop, lang, onRead }: {
-  mark: StampMark; x: number; y: number; crop: Box; lang: Lang; onRead: Read;
+function Callout({ n, x, y, crop, lang, onRead }: {
+  n: number; x: number; y: number; crop: Box; lang: Lang; onRead: Read;
 }) {
-  const tilt = ((mark.n * 37) % 5 - 2) * 0.6;
-  const note = tx(mark.stamp.note, lang).trim();
-  return <button type="button" className="hp-callout" data-stamp-n={mark.n} style={{ ...place(cardBox(x, y), crop), rotate: `${tilt}deg` }}
-    onClick={() => onRead(mark.slug)} aria-label={`${placeName(mark, lang)} · ${mark.stamp.year}`}>
-    <img alt="" src={imageSource(mark.stamp.assetUrl, 'small')} loading="lazy" decoding="async"
+  const card = cardCity(n)!;
+  const { city } = card;
+  const tilt = ((n * 37) % 5 - 2) * 0.6;
+  const note = tx(card.note, lang).trim();
+  const name = tx(city.name, lang);
+  return <button type="button" className="hp-callout" data-stamp-n={n} data-city={city.slug} style={{ ...place(cardBox(x, y), crop), rotate: `${tilt}deg` }}
+    onClick={() => onRead(city.slug)} aria-label={name}>
+    <img alt="" src={imageSource(city.photo, 'small')} loading="lazy" decoding="async"
       style={{ height: mm(CALLOUT.photo - 4) }} />
-    <b><span>{shortName(mark, lang)}</span><code>{mark.stamp.year}</code></b>
+    <b><span>{name}</span><code>{city.code}</code></b>
     {note && <i>«{note}»</i>}
   </button>;
 }
@@ -66,10 +69,9 @@ function Callout({ mark, x, y, crop, lang, onRead }: {
 /** The threads from each card to its disc, drawn under both. */
 function Leaders({ crop }: { crop: Box }) {
   const lines = CALLOUTS.flatMap(({ n, x, y }) => {
-    const mark = stampMarks.find((m) => m.n === n);
-    if (!mark?.europe) return [];
+    const to = cardCity(n)?.city.europe;
+    if (!to) return [];
     const card = cardBox(x, y);
-    const to = mark.europe;
     const from = { x: Math.max(card.x, Math.min(to.x, card.x + card.w)), y: Math.max(card.y, Math.min(to.y, card.y + card.h)) };
     return [{ n, from, to }];
   });
@@ -118,13 +120,12 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
     </span>)}
 
     {CALLOUTS.map(({ n, x, y }) => {
-      const mark = stampMarks.find((m) => m.n === n);
-      if (!mark || !shows(cardBox(x, y))) return null;
-      return <Callout key={n} mark={mark} x={x} y={y} crop={crop} lang={lang} onRead={onRead} />;
+      if (!cardCity(n) || !shows(cardBox(x, y))) return null;
+      return <Callout key={n} n={n} x={x} y={y} crop={crop} lang={lang} onRead={onRead} />;
     })}
 
     {shows(boxes.film) && <section className="hp-film" style={place(boxes.film, crop)}>
-      <h2>{tx(posterText.film, lang)} <code>{tx(posterText.filmNote, lang)}</code></h2>
+      <h2><span>{tx(posterText.film, lang)}</span></h2>
       <ol style={{ height: mm(boxes.film.h - film.top) }}>
         {stampMarks.map((mark, i) => {
           const row = Math.floor(i / film.cols);
@@ -142,14 +143,12 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
 
     {shows(boxes.index) && <section className="hp-index" style={place(boxes.index, crop)}>
       <h2>{tx(posterText.index, lang)}</h2>
-      <div className="hp-index-columns">
-        {chapters.map(({ year, marks }) => <section key={year}>
-          <h3>{year}</h3>
-          <ol>{marks.map((mark) => <li key={mark.slug}>
-            <button type="button" onClick={() => onRead(mark.slug)}>
-              <code>{String(mark.n).padStart(2, '0')}</code><span>{placeName(mark, lang)}</span>
-            </button>
-          </li>)}</ol>
+      <div className="hp-tiers">
+        {tierList.map(({ tier, label, countries }) => <section key={tier} data-tier={tier}>
+          <h3><b>{tier}</b><span>{tx(label, lang)}</span></h3>
+          <ul>{countries.map(({ code, name, city }) => <li key={code}>
+            {city ? <button type="button" onClick={() => onRead(city.slug)}>{tx(name, lang)}</button> : <span>{tx(name, lang)}</span>}
+          </li>)}</ul>
         </section>)}
       </div>
     </section>}

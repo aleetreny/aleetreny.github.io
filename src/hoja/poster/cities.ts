@@ -24,7 +24,19 @@ const c = (es: string, code: string, lon: number, lat: number, photo: CityDef['p
 
 export const COUNTRY_NAMES: Readonly<Record<string, { es: string; en: string }>> = {
   ES: { es: 'España', en: 'Spain' },
+  MA: { es: 'Marruecos', en: 'Morocco' },
 };
+
+/** The owner's country tier list, best first. Spain is home and stays out. */
+export const TIERS: readonly { tier: string; label: { es: string; en: string }; codes: readonly string[] }[] = [
+  { tier: 'S', label: { es: 'Me mudaba mañana', en: 'Moving there tomorrow' }, codes: ['NO', 'IS', 'CH'] },
+  { tier: 'A', label: { es: 'Tremendo', en: 'Unreal' }, codes: ['AR', 'TH', 'BR', 'HR', 'SI', 'FI', 'JP'] },
+  { tier: 'B', label: { es: 'Fino', en: 'Decent' },
+    codes: ['CA', 'AW', 'MT', 'CW', 'BS', 'NL', 'US', 'PT', 'LI', 'SK', 'IT', 'GR', 'AT', 'KR'] },
+  { tier: 'C', label: { es: 'Mid', en: 'Mid' },
+    codes: ['BE', 'DE', 'PL', 'LT', 'FR', 'HU', 'MA', 'SE', 'TR', 'RO', 'LV', 'GB', 'CZ', 'DK'] },
+  { tier: 'D', label: { es: 'Ni regalado', en: 'Not even for free' }, codes: ['CY', 'PY', 'BG', 'AE', 'GE', 'AM'] },
+];
 
 export const CITIES: readonly CityDef[] = [
   // Spain

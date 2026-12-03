@@ -16,7 +16,7 @@ import { cellOf, type VersoFaceId } from '../sheet/ids';
 import { SHEET } from '../tokens';
 import { bi, type Bi } from '../i18n';
 import { anchors, stamps, type LonLat } from './data';
-import { CITIES, COUNTRY_NAMES } from './cities';
+import { CITIES, COUNTRY_NAMES, TIERS } from './cities';
 
 import { boxes, europeProjection, worldProjection, type Box } from './plateGeometry';
 
@@ -91,6 +91,13 @@ export const placeMarks: PlaceMark[] = CITIES.flatMap((city) => {
 export const PLACE_SLUGS = placeMarks.map(({ slug }) => slug);
 export const COUNTRY_COUNT = new Set(placeMarks.map(({ code }) => code)).size;
 
+/** The tier list, each country with its name and the first of its cities
+ *  (none for a country without a photograph). */
+export const tierList = TIERS.map(({ tier, label, codes }) => ({
+  tier, label,
+  countries: codes.map((code) => ({ code, name: countryNames[code] ?? { es: code, en: code }, city: placeMarks.find((mark) => mark.code === code) })),
+}));
+
 /** Years in order, each with its stamps oldest first: the chapters. */
 export const chapters = (() => {
   const byYear = new Map<string, StampMark[]>();
@@ -116,6 +123,14 @@ export const CALLOUTS: readonly { n: number; x: number; y: number }[] = [
 
 export const POSTER_SLUGS = stampMarks.map(({ slug }) => slug);
 
+/** The city a pinned card shows: the one that kept that stamp's photograph,
+ *  with the note written for it. */
+export function cardCity(n: number) {
+  const stamp = stampMarks.find((mark) => mark.n === n)?.stamp;
+  const city = stamp && placeMarks.find(({ photo }) => photo === stamp.assetUrl);
+  return city ? { city, note: stamp.note } : undefined;
+}
+
 export const posterText = {
   title: bi('Lo demás', 'The rest'),
   lede: bi(
@@ -124,7 +139,6 @@ export const posterText = {
   ),
   world: bi('El mundo', 'The world'),
   explore: bi('Explorar el mapa', 'Explore the map'),
-  index: bi('Los 60, en orden', 'All 60, in order'),
+  index: bi('Tier list de países', 'Country tier list'),
   film: bi('La película', 'The film'),
-  filmNote: bi('60 fotos, del primer sello al último', '60 photos, from the first stamp to the last'),
 } satisfies Record<string, Bi>;

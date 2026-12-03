@@ -5,7 +5,7 @@ import { SHEET } from '../tokens';
 import { anchors, stamps } from './data';
 import { VERSO_FACE_DEFS } from './faces';
 import {
-  boxes, CALLOUTS, chapters, cropOf, europeProjection, MARK, overlaps, POSTER, POSTER_SLUGS, stampMarks,
+  boxes, CALLOUTS, cardCity, chapters, cropOf, europeProjection, MARK, overlaps, POSTER, POSTER_SLUGS, stampMarks,
   worldProjection, type Box,
 } from './landscape';
 
@@ -78,10 +78,9 @@ describe('the landscape verso', () => {
     expect(VERSO_FACE_DEFS.E1.entries).toEqual(POSTER_SLUGS);
   });
 
-  it('pins each memory inside the Europe map to a European stamp', () => {
+  it('pins each memory inside the Europe map to the European city that keeps its photograph', () => {
     for (const { n, x, y } of CALLOUTS) {
-      const mark = stampMarks.find((m) => m.n === n);
-      expect(mark?.europe, `stamp ${n}`).toBeDefined();
+      expect(cardCity(n)?.city.europe, `stamp ${n}`).toBeDefined();
       expect(x >= 0 && y >= 0 && x + 88 <= boxes.europe.w && y + 88 <= boxes.europe.h, `stamp ${n}`).toBe(true);
     }
   });

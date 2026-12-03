@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { tx, bi, type Lang } from '../i18n';
+import { imageSource } from '../content/model';
 import { boxes, placeMarks, type PlaceMark } from './landscape';
 import type { Drawing } from './worldDrawing';
 import './explorer.css';
@@ -42,7 +43,9 @@ export function drawWorld() {
 
 const label = (mark: PlaceMark, lang: Lang) => tx(mark.name, lang);
 
-export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (slug: string) => void; onClose: () => void }) {
+/** A disc opens its city's photograph here, over the map; `onRead` is kept
+ *  for callers but the explorer no longer hands a city back to the page. */
+export function WorldExplorer({ lang, onClose }: { lang: Lang; onRead?: (slug: string) => void; onClose: () => void }) {
   const frame = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View>({ k: 1, x: NaN, y: NaN });
@@ -84,6 +87,10 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
   }, []);
 
 
+  const [open, setOpen] = useState<PlaceMark | null>(null);
+  const openRef = useRef(open);
+  useEffect(() => { openRef.current = open; }, [open]);
+
   // While it is open the explorer owns the keyboard: Escape closes it, the
   // arrows pan, + and − zoom; nothing reaches the page underneath.
   useEffect(() => {
@@ -92,7 +99,7 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
       const moves: Record<string, [number, number]> = { ArrowLeft: [pan, 0], ArrowRight: [-pan, 0], ArrowUp: [0, pan], ArrowDown: [0, -pan] };
       if (event.key === 'Tab') return;
       event.stopPropagation();
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') { if (openRef.current) setOpen(null); else onClose(); }
       else if (event.key === '+' || event.key === '=') zoomAt(size.w / 2, size.h / 2, 1.5);
       else if (event.key === '-') zoomAt(size.w / 2, size.h / 2, 1 / 1.5);
       else if (moves[event.key]) setView((stored) => { const current = clamp(stored); return clamp({ ...current, x: current.x + moves[event.key][0], y: current.y + moves[event.key][1] }); });
@@ -166,8 +173,8 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
       <div className="hp-explorer-panel">
         <header>
           <h2>{tx(bi('El mundo', 'The world'), lang)} <code>{placeMarks.length}</code></h2>
-          <p>{tx(bi('Rueda o pellizca para acercar · arrastra para moverte · pasa por un punto para ver dónde es y púlsalo para ver su sello',
-            'Scroll or pinch to zoom · drag to move · hover a disc to see where it is, press it to see its stamp'), lang)}</p>
+          <p>{tx(bi('Rueda o pellizca para acercar · arrastra para moverte · pasa por un punto para ver dónde es y púlsalo para ver su foto',
+            'Scroll or pinch to zoom · drag to move · hover a disc to see where it is, press it to see its photo'), lang)}</p>
           <div className="hp-explorer-zoom">
             <button type="button" onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.6)} aria-label={tx(bi('Alejar', 'Zoom out'), lang)}>−</button>
             <button type="button" className="hp-explorer-reset" onClick={() => setView({ k: 1, x: NaN, y: NaN })}
@@ -187,13 +194,24 @@ export function WorldExplorer({ lang, onRead, onClose }: { lang: Lang; onRead: (
             {placeMarks.map((mark) => {
               const place = label(mark, lang);
               return <button key={mark.key} type="button" className="hp-explorer-mark"
+                data-open={open?.key === mark.key ? '' : undefined}
                 style={{ left: (mark.world.x - box.x) * scale, top: (mark.world.y - box.y) * scale }}
                 aria-label={place}
-                onClick={() => { onClose(); onRead(mark.slug); }}>
+                onClick={() => setOpen(mark)}>
                 <span><b>{place}</b></span>
               </button>;
             })}
           </div>}
+          {open && <figure className="hp-explorer-card" key={open.key} lang={lang}
+            onPointerDown={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
+            <img src={imageSource(open.photo, 'large')} alt={tx(open.name, lang)} decoding="async" />
+            <figcaption>
+              <code>{open.code} · {tx(open.country, lang)}</code>
+              <strong>{tx(open.name, lang)}</strong>
+            </figcaption>
+            <button type="button" className="hp-explorer-card-close" onClick={() => setOpen(null)}
+              aria-label={tx(bi('Cerrar la foto', 'Close the photo'), lang)}>×</button>
+          </figure>}
         </div>
       </div>
     </div>,

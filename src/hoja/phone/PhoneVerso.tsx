@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { imageSource } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
 import {
-  boxes, CALLOUTS, COUNTRY_COUNT, placeMarks, posterText, stampMarks, type StampMark,
+  boxes, CALLOUTS, cardCity, COUNTRY_COUNT, placeMarks, posterText,
 } from '../poster/landscape';
 import type { Drawing } from '../poster/worldDrawing';
 import { loadWorldExplorer, prefetchWorldExplorer } from '../shell/prefetch';
@@ -20,9 +20,6 @@ export type PhoneVersoProps = {
   onReadStamp: (slug: string) => void;
 };
 
-const placeName = (mark: StampMark, lang: Lang) => tx(mark.stamp.city, lang) || tx(mark.stamp.place, lang);
-const shortPlace = (mark: StampMark, lang: Lang) =>
-  placeName(mark, lang).split(',')[0].split(/\s+(?:y|and)\s+/i)[0].trim();
 
 const GRID_COUNT = 6;
 
@@ -56,8 +53,7 @@ function PostalesScreen({
 }: Pick<PhoneVersoProps, 'order' | 'lang' | 'light' | 'onReadStamp'>) {
   const featured = CALLOUTS
     .slice(0, GRID_COUNT)
-    .map(({ n }) => stampMarks.find((mark) => mark.n === n))
-    .filter((mark): mark is StampMark => Boolean(mark));
+    .flatMap(({ n }) => cardCity(n)?.city ?? []);
 
   return (
     <article className="pm-page" data-verso="postales" lang={lang}>
@@ -79,18 +75,18 @@ function PostalesScreen({
             >
               <span className="pm-photo-crop">
                 <img
-                  src={imageSource(mark.stamp.assetUrl, 'small')}
-                  alt={placeName(mark, lang)}
+                  src={imageSource(mark.photo, 'small')}
+                  alt={tx(mark.name, lang)}
                   loading="lazy"
                   decoding="async"
                 />
               </span>
-              <span className="pm-photo-label">{shortPlace(mark, lang)}</span>
+              <span className="pm-photo-label">{tx(mark.name, lang)}</span>
             </button>
           ))}
         </div>
         <p className="pm-footnote">
-          {tx(bi(`Pulsa una foto para abrir su sello (${stampMarks.length} en total).`, `Tap a photo to open its stamp (${stampMarks.length} in total).`), lang)}
+          {tx(bi(`Pulsa una foto para abrir su ciudad (${placeMarks.length} en total).`, `Tap a photo to open its city (${placeMarks.length} in total).`), lang)}
         </p>
       </div>
 

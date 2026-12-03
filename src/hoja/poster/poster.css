@@ -118,7 +118,6 @@
 
 /* The film: every photograph, oldest first, three rows of twenty. */
 .hp-film h2 { display: flex; gap: calc(4 * var(--mm)); align-items: baseline; font: 700 calc(14 * var(--mm)) / 1 var(--font-display); }
-.hp-film h2 code { font: 500 calc(6 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
 .hp-film ol {
   position: absolute; left: 0; right: 0; bottom: 0; list-style: none;
   background: var(--ink-navy);
@@ -136,16 +135,29 @@
 /* The sixty in order, by year, in two columns. */
 .hp-index { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); gap: calc(10 * var(--mm)); }
 .hp-index h2 { font: 700 calc(11 * var(--mm)) / 1 var(--font-display); }
-.hp-index-columns { min-width: 0; columns: 2; column-gap: calc(9 * var(--mm)); }
-.hp-index-columns li, .hp-index-columns button { min-width: 0; max-width: 100%; overflow: hidden; }
-.hp-index-columns > section + section { margin-top: calc(4 * var(--mm)); }
-.hp-index h3 { margin: 0; padding-bottom: calc(1.4 * var(--mm)); border-bottom: calc(.4 * var(--mm)) solid var(--ink-navy); font: 700 calc(11 * var(--mm)) / 1 var(--font-display); break-after: avoid; }
-.hp-index ol { list-style: none; margin: 0; padding: 0; }
-.hp-index li { border-bottom: calc(.3 * var(--mm)) solid var(--tint-paper-soft); break-inside: avoid; }
-.hp-index li button { display: flex; align-items: center; gap: calc(2.6 * var(--mm)); width: 100%; height: calc(12 * var(--mm)); text-align: left; }
-.hp-index li code { flex: none; width: calc(9 * var(--mm)); font: 500 calc(5.6 * var(--mm)) / 1 var(--font-code); color: var(--ink-blue); }
-.hp-index li span { min-width: 0; font: 500 calc(8.2 * var(--mm)) / 1 var(--font-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hp-index li button:is(:hover, :focus-visible) { background: var(--ink-lime); }
+.hp-tiers { min-width: 0; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: calc(5 * var(--mm)); }
+/* Every tier gets the same height; the letter fills it and the countries sit centred beside it. */
+.hp-tiers > section { display: grid; grid-template-columns: calc(32 * var(--mm)) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: calc(6 * var(--mm)); }
+.hp-tiers h3 { display: contents; }
+.hp-tiers h3 b {
+  grid-column: 1; grid-row: 1 / -1; display: grid; place-items: center;
+  font: 700 calc(26 * var(--mm)) / 1 var(--font-display); background: var(--ink-navy); color: var(--paper);
+}
+.hp-tiers [data-tier="S"] h3 b { background: var(--ink-lime); color: var(--ink-navy); }
+.hp-tiers [data-tier="A"] h3 b { background: var(--ink-blue); }
+.hp-tiers [data-tier="C"] h3 b { background: var(--tint-muted); }
+.hp-tiers [data-tier="D"] h3 b { background: var(--paper); color: var(--ink-navy); box-shadow: inset 0 0 0 calc(.6 * var(--mm)) var(--ink-navy); }
+.hp-tiers h3 span {
+  grid-column: 2; grid-row: 2; padding-bottom: calc(2 * var(--mm)); border-bottom: calc(.5 * var(--mm)) solid var(--ink-navy);
+  font: 700 calc(13 * var(--mm)) / 1.1 var(--font-display); color: var(--ink-navy);
+}
+.hp-tiers ul { grid-column: 2; grid-row: 3; list-style: none; margin: calc(3 * var(--mm)) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(2 * var(--mm)) calc(2.2 * var(--mm)); }
+.hp-tiers li :is(button, span) {
+  display: block; padding: calc(1.4 * var(--mm)) calc(2.6 * var(--mm));
+  font: 500 calc(10 * var(--mm)) / 1.2 var(--font-text); color: var(--ink-navy); background: var(--tint-paper-soft); white-space: nowrap;
+}
+.hp-tiers li span { color: var(--tint-muted); }
+.hp-tiers li button:is(:hover, :focus-visible) { background: var(--ink-lime); }
 
 /* Under the lamp the discs glow lime; a navy ring keeps each one legible. */
 /* The same paper as the recto under the lamp: the white goes violet. */
