@@ -9,7 +9,7 @@ import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHre
 import entryBodies from 'virtual:hoja-entries-bodies';
 import { describeEntry, entryBySlug, faceForEntry, imageSource, imageSrcSet, photoOf } from '../content/model';
 import { bi, tx, type Lang } from '../i18n';
-import { PLACE_SLUGS, placeMarks, POSTER_SLUGS, stampMarks } from '../poster/landscape';
+import { COUNTRY_SLUGS, countryBySlug, PLACE_SLUGS, placeMarks, POSTER_SLUGS, stampMarks } from '../poster/landscape';
 import { GALLEY_NOTE, GALLEY_STAMP_NOTE } from '../uv/notes';
 import './galley.css';
 // The UV stamp and closing note on the galley (desktop and phone) are styled
@@ -143,9 +143,9 @@ export function Galley({ slug, siblings: rawSiblings, face, lang, onRead, phone 
     strip.current?.scrollTo({ top: 0 });
     strip.current?.focus({ preventScroll: true });
   }, [slug]);
-  const poster = !entry && /^(stamp|photo|place):/.test(slug);
+  const poster = !entry && /^(stamp|photo|place|country):/.test(slug);
   if (!entry && !poster) return null;
-  const siblings = slug.startsWith('place:') ? PLACE_SLUGS
+  const siblings = slug.startsWith('country:') ? COUNTRY_SLUGS : slug.startsWith('place:') ? PLACE_SLUGS
     : rawSiblings.length > 0 ? rawSiblings : poster ? POSTER_SLUGS : rawSiblings;
   const siblingIndex = siblings.indexOf(slug);
   return <aside className="hg-galley" data-phone={phone ? '' : undefined} role={phone ? 'dialog' : undefined}
@@ -166,7 +166,7 @@ export function Galley({ slug, siblings: rawSiblings, face, lang, onRead, phone 
             <span>{tx(bi('Volver', 'Back'), lang)}</span>
           </button>
           <code className="hg-phone-pos">
-            {entry ? face : slug.startsWith('place:') ? tx(bi('Ciudad', 'City'), lang) : tx(bi('Sello', 'Stamp'), lang)}
+            {entry ? face : slug.startsWith('country:') ? tx(bi('País', 'Country'), lang) : slug.startsWith('place:') ? tx(bi('Ciudad', 'City'), lang) : tx(bi('Sello', 'Stamp'), lang)}
             {siblingIndex >= 0 ? ` · ${String(siblingIndex + 1).padStart(2, '0')}/${String(siblings.length).padStart(2, '0')}` : ''}
           </code>
           <button type="button" className="hg-phone-x" onClick={() => onRead(null)}
@@ -183,6 +183,7 @@ export function Galley({ slug, siblings: rawSiblings, face, lang, onRead, phone 
       <div className="hg-strip" ref={strip} tabIndex={-1} data-native-scroll>
         {entry
           ? <Proof entry={entry} siblings={siblings} face={face} lang={lang} onRead={onRead} titleId={titleId} />
+          : slug.startsWith('country:') ? <CountryProof slug={slug} siblings={siblings} lang={lang} onRead={onRead} titleId={titleId} />
           : <PosterProof slug={slug} siblings={siblings} lang={lang} onRead={onRead} titleId={titleId} />}
       </div>
       {!phone && (
@@ -264,6 +265,49 @@ function PosterProof({ slug, siblings, lang, onRead, titleId }: {
         <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
       </figure>}
       {note && <p className="hg-lede">{note}</p>}
+    </div>
+    <footer className="hg-foot">
+      <button type="button" onClick={() => onRead(step(-1))}>
+        <span>{tx(bi('← Anterior', '← Previous'), lang)}</span><strong>{nameOf(step(-1))}</strong>
+      </button>
+      <button type="button" className="hg-next" onClick={() => onRead(step(1))}>
+        <span>{tx(bi('Siguiente →', 'Next →'), lang)}</span><strong>{nameOf(step(1))}</strong>
+      </button>
+    </footer>
+    <p className="hg-uv-note" aria-hidden="true">{tx(GALLEY_STAMP_NOTE, lang)}</p>
+  </article>;
+}
+
+/** A country from the tier list: every one of its cities, each titled, one
+ *  photograph after another in a single article. */
+function CountryProof({ slug, siblings, lang, onRead, titleId }: {
+  slug: string; siblings: string[]; lang: Lang; onRead: Read; titleId: string;
+}) {
+  const country = countryBySlug(slug);
+  if (!country) return null;
+  const index = siblings.indexOf(slug);
+  const step = (by: number) => siblings[(index + by + siblings.length) % siblings.length];
+  const nameOf = (other: string) => { const item = countryBySlug(other); return item ? tx(item.name, lang) : ''; };
+  const title = tx(country.name, lang);
+  const count = country.cities.length;
+  return <article className="hg-proof" lang={lang}>
+    <header className="hg-head">
+      <p className="hg-kicker">
+        <code>{country.code} · {tx(bi('Tier', 'Tier'), lang)} {country.tier}</code>
+        <span>{tx(country.label, lang)}</span>
+      </p>
+      <h2 id={titleId}>{title}</h2>
+      <p className="hg-meta"><span>{count === 1 ? tx(bi('1 lugar', '1 place'), lang) : tx(bi(`${count} lugares`, `${count} places`), lang)}</span></p>
+    </header>
+    <div className="hg-body">
+      {country.cities.map((city) => <section key={city.slug} className="hg-place">
+        <h3>{tx(city.name, lang)}</h3>
+        <figure className="hg-figure">
+          <img src={imageSource(city.photo, 'large')} srcSet={imageSrcSet(city.photo)} sizes="(max-width: 720px) 94vw, 540px"
+            alt={tx(city.name, lang)} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />
+          <span className="hg-figure-fallback">{tx(unavailable, lang)}</span>
+        </figure>
+      </section>)}
     </div>
     <footer className="hg-foot">
       <button type="button" onClick={() => onRead(step(-1))}>

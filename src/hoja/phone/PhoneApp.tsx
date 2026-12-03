@@ -29,7 +29,7 @@ function entriesForFace(face: FaceId): string[] {
 }
 
 function faceForSlug(slug: string, preferred?: FaceId): FaceId | undefined {
-  if (/^(stamp|photo|place):/.test(slug)) return 'E1';
+  if (/^(stamp|photo|place|country):/.test(slug)) return 'E1';
   if (preferred && entriesForFace(preferred).includes(slug)) return preferred;
   return faceForEntry(slug) ?? preferred;
 }

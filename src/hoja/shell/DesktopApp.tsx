@@ -26,7 +26,7 @@ const CvView = lazy(() => loadCv().then((m) => ({ default: m.CvView })));
 const CvPrint = lazy(() => loadCvPrint().then((m) => ({ default: m.CvPrint })));
 
 function faceForSlug(slug: string, preferred?: FaceId) {
-  if (/^(stamp|photo|place):/.test(slug)) return 'E1';
+  if (/^(stamp|photo|place|country):/.test(slug)) return 'E1';
   if (preferred && FACES[preferred].entries.includes(slug)) return preferred;
   return Object.values(FACES).find((face) => face.entries.includes(slug))?.id ?? preferred;
 }

@@ -91,12 +91,20 @@ export const placeMarks: PlaceMark[] = CITIES.flatMap((city) => {
 export const PLACE_SLUGS = placeMarks.map(({ slug }) => slug);
 export const COUNTRY_COUNT = new Set(placeMarks.map(({ code }) => code)).size;
 
-/** The tier list, each country with its name and the first of its cities
- *  (none for a country without a photograph). */
+/** The tier list, each country with its name, its tier and all its cities
+ *  (none for a country without a photograph). A country with cities opens
+ *  as one article, `country:<code>`, with every city's photograph in turn. */
+export type TierCountry = { code: string; name: Bi; tier: string; label: Bi; slug?: string; cities: PlaceMark[] };
 export const tierList = TIERS.map(({ tier, label, codes }) => ({
   tier, label,
-  countries: codes.map((code) => ({ code, name: countryNames[code] ?? { es: code, en: code }, city: placeMarks.find((mark) => mark.code === code) })),
+  countries: codes.map((code): TierCountry => {
+    const cities = placeMarks.filter((mark) => mark.code === code);
+    return { code, name: countryNames[code] ?? { es: code, en: code }, tier, label, slug: cities.length ? `country:${code}` : undefined, cities };
+  }),
 }));
+export const tierCountries = tierList.flatMap(({ countries }) => countries.filter(({ slug }) => slug));
+export const COUNTRY_SLUGS = tierCountries.map(({ slug }) => slug as string);
+export const countryBySlug = (slug: string) => tierCountries.find((country) => country.slug === slug);
 
 /** Years in order, each with its stamps oldest first: the chapters. */
 export const chapters = (() => {

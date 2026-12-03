@@ -6,7 +6,7 @@ import { anchors, stamps } from './data';
 import { VERSO_FACE_DEFS } from './faces';
 import {
   boxes, CALLOUTS, cardCity, chapters, cropOf, europeProjection, MARK, overlaps, POSTER, POSTER_SLUGS, stampMarks,
-  worldProjection, type Box,
+  placeMarks, tierList, worldProjection, type Box,
 } from './landscape';
 
 const inside = (inner: Box, outer: Box) => inner.x >= outer.x - 1e-9 && inner.y >= outer.y - 1e-9
@@ -94,5 +94,16 @@ describe('cities on the maps', () => {
     expect(placeMarks).toHaveLength(CITIES.length);
     expect(new Set(placeMarks.map(({ slug }) => slug)).size).toBe(placeMarks.length);
     for (const mark of placeMarks) expect(images[mark.photo]?.small, mark.slug).toBeTruthy();
+  });
+
+  it('opens each tier-list country as one article with all of its cities', () => {
+    const countries = tierList.flatMap(({ countries }) => countries);
+    expect(countries.some(({ code }) => code === 'ES')).toBe(false);
+    for (const country of countries) {
+      const cities = placeMarks.filter(({ code }) => code === country.code);
+      expect(country.cities.map(({ slug }) => slug), country.code).toEqual(cities.map(({ slug }) => slug));
+      expect(country.slug, country.code).toBe(cities.length ? `country:${country.code}` : undefined);
+    }
+    expect(countries.find(({ code }) => code === 'MA')?.slug).toBeUndefined();
   });
 });

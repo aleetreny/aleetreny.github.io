@@ -146,8 +146,8 @@ export function PosterArtwork({ lang, onRead, crop = { x: 0, y: 0, ...POSTER } }
       <div className="hp-tiers">
         {tierList.map(({ tier, label, countries }) => <section key={tier} data-tier={tier}>
           <h3><b>{tier}</b><span>{tx(label, lang)}</span></h3>
-          <ul>{countries.map(({ code, name, city }) => <li key={code}>
-            {city ? <button type="button" onClick={() => onRead(city.slug)}>{tx(name, lang)}</button> : <span>{tx(name, lang)}</span>}
+          <ul>{countries.map(({ code, name, slug }) => <li key={code}>
+            {slug ? <button type="button" onClick={() => onRead(slug)}>{tx(name, lang)}</button> : <span>{tx(name, lang)}</span>}
           </li>)}</ul>
         </section>)}
       </div>
