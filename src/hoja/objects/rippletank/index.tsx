@@ -59,9 +59,9 @@ function buildPaletteLut(stops: readonly string[]): Uint8Array {
 const DAY_LUT = buildPaletteLut([INK.navy, INK.blue, TINT.blueSoft, TINT.paperSoft, PAPER, TINT.limePale]);
 const UV_LUT = buildPaletteLut(['#0b1636', INK.navy, INK.blue, TINT.blueSoft, INK.lime]);
 
-function makeWarmedGrid(mode: TankMode, freq: number) {
+function makeWarmedGrid(mode: TankMode, freq: number, steps = 120) {
   const g = createRippleGrid();
-  for (let i = 0; i < 120; i++) stepRippleGrid(g, mode, freq);
+  for (let i = 0; i < steps; i++) stepRippleGrid(g, mode, freq);
   return g;
 }
 
@@ -96,7 +96,8 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
   const [freq, setFreq] = useState(0.34);
   const [running, setRunning] = useState(true);
 
-  const gridRef = useLazyRef(() => makeWarmedGrid('two', 0.34));
+  const gridRef = useLazyRef(() => makeWarmedGrid('two', 0.34, reducedMotion ? 120 : 20));
+  const warmupLeftRef = useRef(reducedMotion ? 0 : 100);
   const modeRef = useRef<TankMode>('two');
   const freqRef = useRef(0.34);
   const uvRef = useRef(isUv);
@@ -240,7 +241,20 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
 
   useEffect(() => {
     draw();
-  }, [draw, isUv, mode, freq, pxPerMm]);
+    if (warmupLeftRef.current <= 0) return;
+    let warmId = 0;
+    const stepWarm = () => {
+      warmId = 0;
+      const batch = Math.min(20, warmupLeftRef.current);
+      if (batch <= 0) return;
+      for (let i = 0; i < batch; i++) stepRippleGrid(gridRef.current, modeRef.current, freqRef.current);
+      warmupLeftRef.current -= batch;
+      if (warmupLeftRef.current === 0 || warmupLeftRef.current % 40 < 20) draw();
+      if (warmupLeftRef.current > 0) warmId = requestAnimationFrame(stepWarm);
+    };
+    warmId = requestAnimationFrame(stepWarm);
+    return () => cancelAnimationFrame(warmId);
+  }, [draw, gridRef, isUv, mode, freq, pxPerMm]);
 
   useEffect(() => {
     if (!awake || reducedMotion || !running) return;

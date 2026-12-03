@@ -20,6 +20,7 @@ const measure = { fontFamily: FONT.code, fontSize: pt(6) * MM, lineHeight: 1 };
 export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const model = useRef<ReturnType<typeof createField> | null>(null);
+  const warmupLeft = useRef(620);
   const [selected, setSelected] = useState(INITIAL_REGIME);
   const [aim, setAim] = useState<[number, number] | null>(null);
   const [revision, redraw] = useState(0);
@@ -32,7 +33,13 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
     if (!el || !ctx) return;
     if (!model.current) {
       model.current = createField();
-      advance(model.current, REGIMES[INITIAL_REGIME], 620);
+      if (reducedMotion) {
+        advance(model.current, REGIMES[INITIAL_REGIME], 620);
+        warmupLeft.current = 0;
+      } else {
+        advance(model.current, REGIMES[INITIAL_REGIME], 40);
+        warmupLeft.current = 580;
+      }
     }
     const field = model.current;
     el.width = el.height = Math.min(1400, Math.max(N, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
@@ -57,7 +64,18 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
       canvasPainted(el);
     }
     draw();
-    if (!active || reducedMotion || !running) return;
+    let warmId = 0;
+    const stepWarmup = () => {
+      warmId = 0;
+      if (warmupLeft.current <= 0) return;
+      const batch = Math.min(48, warmupLeft.current);
+      advance(field, REGIMES[INITIAL_REGIME], batch);
+      warmupLeft.current -= batch;
+      if (warmupLeft.current === 0 || warmupLeft.current % 96 < 48) draw();
+      if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
+    };
+    if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
+    if (!active || reducedMotion || !running) return () => { cancelAnimationFrame(warmId); };
     let id = 0;
     let samples = 0;
     let sum = 0;
@@ -77,7 +95,7 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
       if (entry.isIntersecting) id = requestAnimationFrame(tick);
     });
     observer.observe(el);
-    return () => { observer.disconnect(); cancelAnimationFrame(id); };
+    return () => { observer.disconnect(); cancelAnimationFrame(id); cancelAnimationFrame(warmId); };
   }, [active, pxPerMm, reducedMotion, regime, revision, running]);
 
   function activate(index: number, point?: [number, number]) {

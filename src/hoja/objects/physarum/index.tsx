@@ -16,6 +16,7 @@ const arrows: Record<string, [number, number]> = { ArrowLeft: [-4, 0], ArrowRigh
 export default function Physarum({ lang, active, pxPerMm, reducedMotion }: ObjectProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const model = useRef<ReturnType<typeof createCulture> | null>(null);
+  const warmupLeft = useRef(110);
   const [aim, setAim] = useState<[number, number] | null>(null);
   const [revision, redraw] = useState(0);
 
@@ -25,7 +26,13 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
     if (!el || !ctx) return;
     if (!model.current) {
       model.current = createCulture();
-      for (let i = 0; i < 110; i += 1) advance(model.current);
+      if (reducedMotion) {
+        for (let i = 0; i < 110; i += 1) advance(model.current);
+        warmupLeft.current = 0;
+      } else {
+        for (let i = 0; i < 12; i += 1) advance(model.current);
+        warmupLeft.current = 98;
+      }
     }
     const culture = model.current;
     el.width = el.height = Math.min(1400, Math.max(GRID, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
@@ -61,7 +68,18 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
       canvasPainted(el);
     };
     draw();
-    if (!active || reducedMotion || !revision) return;
+    let warmId = 0;
+    const stepWarmup = () => {
+      warmId = 0;
+      if (warmupLeft.current <= 0) return;
+      const batch = Math.min(12, warmupLeft.current);
+      for (let i = 0; i < batch; i += 1) advance(culture);
+      warmupLeft.current -= batch;
+      if (warmupLeft.current === 0 || warmupLeft.current % 24 < 12) draw();
+      if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
+    };
+    if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
+    if (!active || reducedMotion || !revision) return () => { cancelAnimationFrame(warmId); };
     let id = 0;
     let samples = 0;
     let sum = 0;
@@ -82,7 +100,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
       if (entry.isIntersecting) id = requestAnimationFrame(tick);
     });
     observer.observe(el);
-    return () => { observer.disconnect(); cancelAnimationFrame(id); };
+    return () => { observer.disconnect(); cancelAnimationFrame(id); cancelAnimationFrame(warmId); };
   }, [active, pxPerMm, reducedMotion, revision]);
 
   function drop(x: number, y: number) {

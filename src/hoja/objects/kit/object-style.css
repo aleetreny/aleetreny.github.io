@@ -46,10 +46,8 @@ button.hoja-printed-tab {
   color: var(--paper);
 }
 
-/* Shared Card supplies the legend region; specimen inserts use the 0.25 mm hairline. */
-div:has(> .hoja-card-readout) {
-  border-top-width: calc(var(--mm) * 0.25) !important;
-}
+/* Shared Card sets the 0.25 mm legend hairline directly for .hoja-card-readout
+   inserts, avoiding a document-wide div:has() invalidation walk. */
 
 :is([data-t1-lab][data-light="uv"], [data-t2-light="uv"]) figure[data-object] figcaption {
   color: var(--tint-blue-soft) !important;

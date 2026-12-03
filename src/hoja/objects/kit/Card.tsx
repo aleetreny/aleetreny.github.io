@@ -5,7 +5,7 @@
 // Sizes are millimetres in world units (1 mm = MM px). Put the live figure
 // (canvas or SVG) in `children`; it is given the figure box exactly.
 
-import type { CSSProperties, ReactNode } from 'react';
+import { isValidElement, type CSSProperties, type ReactNode } from 'react';
 import { tx, type Bi, type Lang } from '../../i18n';
 import { FONT, INK, ISO, MM, PAPER, TINT, pt } from '../../tokens';
 import { TABLE_SHADOW } from './shadow';
@@ -53,6 +53,9 @@ export function Card({
     '--instrument-print': `${pt(printPt) * MM}px`,
     '--instrument-target': `${targetMm * MM}px`,
   } as CSSProperties;
+  const hasReadout = isValidElement<{ className?: string }>(legend)
+    && typeof legend.props.className === 'string'
+    && legend.props.className.split(/\s+/).includes('hoja-card-readout');
   return (
     <div
       style={{
@@ -109,7 +112,7 @@ export function Card({
             fontFamily: FONT.text,
             fontSize: pt(Math.max(6, printPt)) * MM,
             color: TINT.muted,
-            borderTop: `${0.18 * MM}px solid ${TINT.line}`,
+            borderTop: `${(hasReadout ? 0.25 : 0.18) * MM}px solid ${TINT.line}`,
           }}
         >
           {legend}
