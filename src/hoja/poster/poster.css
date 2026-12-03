@@ -35,7 +35,7 @@
 }
 /* Hidden print and crease scaffolding can warm without requesting its map. */
 .hoja-paper-face[data-culled] .hp-crop,
-.hoja-poster-overlay[data-culled] .hp-sheet { background-image: none; }
+.hoja-poster-overlay[data-culled]:not([data-plate-warm]) .hp-sheet { background-image: none; }
 .hp-crop :is(h1, h2, p, dl, dd, ol, figure), .hp-sheet :is(h1, h2, p, dl, dd, ol, figure) { margin: 0; padding: 0; }
 .hp-crop button, .hp-sheet button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .hp-crop .hp-mark, .hp-sheet .hp-mark { background: var(--ink-navy); }

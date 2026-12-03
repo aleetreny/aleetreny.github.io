@@ -38,8 +38,7 @@
   animation: uvg-buzz 6s 1.2s steps(1) infinite, uvg-spray 900ms 300ms ease-out both;
 }
 :root:lang(en) .hoja-app[data-light="uv"]::after { content: "THE NIGHT SHIFT  ·  UV TO EXIT"; }
-.hoja-app[data-light="uv"]:is([data-phone], [data-reading], [data-exhibit], [data-immersive], [data-route="recto"], [data-route="verso"], [data-route="table"])::after,
-.hoja-app[data-light="uv"]:has(.hoja-loupe, .hoja-zoom)::after { display: none; }
+.hoja-app[data-light="uv"]:is([data-phone], [data-uv-hint-off])::after { display: none; }
 
 /* ------------------------------------------------- marks on the paper */
 [data-light="uv"] .uvg {
@@ -56,10 +55,9 @@
     drop-shadow(0 0 var(--uvg-aura, 7px) rgb(96 116 255 / .55));
 }
 .hp-crop > .uvg, .hp-sheet > .uvg { --uvg-aura: 12px; inset: auto; }
-/* A culled face is only visibility: hidden and still carries its projected
-   transform, often edge-on; a filtered layer inside it can paint anyway, as
-   a sliver of lime across the page in front. */
-[data-culled] :is(.uvg, p[data-uv-ink]) { display: none !important; }
+/* A culled face still carries its DOM subtree; under UV light hide filtered
+   layers inside culled faces so a sliver never paints across the front page. */
+[data-light="uv"] [data-culled] :is(.uvg, p[data-uv-ink]) { display: none !important; }
 
 /* Each mark is sprayed in turn as the tube warms up. For marks whose resting
    opacity is 1, release the animation at its end along with its paint layer. */

@@ -2,6 +2,32 @@ import motion from './assets/plate-motion.webp';
 import still from './assets/plate.svg';
 
 let prepared: Promise<readonly HTMLImageElement[]> | undefined;
+let fontsWarmed = false;
+
+const SELF_HOSTED_FONTS = [
+  '400 12px Barlow',
+  'italic 400 12px Barlow',
+  '500 12px Barlow',
+  '600 12px Barlow',
+  '700 12px Barlow',
+  '500 12px "Barlow Condensed"',
+  'italic 500 12px "Barlow Condensed"',
+  '600 12px "Barlow Condensed"',
+  '700 12px "Barlow Condensed"',
+  '400 12px "JetBrains Mono"',
+  '500 12px "JetBrains Mono"',
+] as const;
+
+/** Load all self-hosted WOFF2 weights (both latin and latin-ext subsets) on idle
+ *  so revealing the poster or table instruments mid-turnover never triggers a
+ *  document-wide "Fonts changed" relayout. */
+export function warmSiteFonts() {
+  if (fontsWarmed || !document.fonts?.load) return;
+  fontsWarmed = true;
+  for (const spec of SELF_HOSTED_FONTS) {
+    void document.fonts.load(spec, 'A\u0100');
+  }
+}
 
 async function decodePlate(src: string) {
   const response = await fetch(src, { priority: 'low' });
@@ -22,6 +48,7 @@ async function decodePlate(src: string) {
  *  A detached preload of the HTTP URL alone can be revalidated when CSS
  *  makes a hidden side visible. Direct loads still use the static assets. */
 export function warmPosterPlates(app?: HTMLElement | null) {
+  warmSiteFonts();
   const overlay = app?.querySelector<HTMLElement>('.hoja-poster-overlay');
   if (!overlay || overlay.style.getPropertyValue('--hoja-poster-plate-motion')) return;
   prepared ??= Promise.allSettled([decodePlate(motion), decodePlate(still)]).then(results => {
@@ -35,5 +62,6 @@ export function warmPosterPlates(app?: HTMLElement | null) {
     if (!moving || !settled || !overlay.isConnected) return;
     overlay.style.setProperty('--hoja-poster-plate-motion', `url("${moving.src}")`);
     overlay.style.setProperty('--hoja-poster-plate', `url("${settled.src}")`);
+    overlay.toggleAttribute('data-plate-warm', true);
   });
 }

@@ -38,7 +38,7 @@ export function placePopUps(
     const bend = Math.abs(bond.angle);
     if (bend < 0.035 || bend > Math.PI - 0.035 || reduced
       || !visible.some(({ panel }) => panel === bond.hinge.a || panel === bond.hinge.b)) {
-      node.hidden = true;
+      if (!node.hidden) node.hidden = true;
       continue;
     }
     const [start, end] = bond.edgeA;
@@ -60,6 +60,6 @@ export function placePopUps(
     ];
     node.style.transform = `matrix3d(${[...axis(x), ...axis(e), ...axis(z), base.x, base.y, base.z, 1].join(',')})`;
     drawPopUp(node.firstElementChild as HTMLElement, phi, SPEC, { x: dot(LIGHT, x), y: dot(LIGHT, e), z: dot(LIGHT, z) });
-    node.hidden = false;
+    if (node.hidden) node.hidden = false;
   }
 }

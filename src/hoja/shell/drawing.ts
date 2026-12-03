@@ -147,15 +147,20 @@ type FaceNode = {
   shade: HTMLElement;
   creases: HTMLElement[];
   shown: boolean;
+  inert: boolean;
   /** The face is its own compositor layer while it moves, so a glide never
    *  repaints the print. `layerScale` is the scale that layer was made at. */
   layered: boolean;
   layerScale: number;
+  transform: string;
+  zIndex: string;
+  shadeHidden: boolean;
+  shadeOpacity: string;
+  lit: boolean;
+  dimmed: boolean;
+  creaseHidden: boolean[];
+  creaseOpacity: string[];
 };
-
-function set(element: HTMLElement, prop: keyof CSSStyleDeclaration, value: string) {
-  if (element.style[prop] !== value) (element.style as unknown as Record<string, string>)[String(prop)] = value;
-}
 
 export function flatMatrix(origin: Vec3, right: Vec3, down: Vec3, base: number, baseY = base): string {
   const f = (a: number) => a.toFixed(6);
@@ -174,7 +179,14 @@ export class DesktopDrawing {
   private readonly poster: HTMLElement | null;
   private readonly posterShade: HTMLElement | null;
   private posterShown = false;
+  private posterInert = true;
+  private posterMoving = false;
   private posterLayered = false;
+  private posterTransform = '';
+  private posterShadeHidden = false;
+  private posterShadeOpacity = '';
+  private debugOn = false;
+  private inertRaf = 0;
   private readonly paper: HTMLElement | null;
   rasterMiB = 0;
 
@@ -188,13 +200,23 @@ export class DesktopDrawing {
     this.posterShade = this.poster?.querySelector<HTMLElement>('.hoja-lambert') ?? null;
     this.paper = root.querySelector<HTMLElement>('.hoja-paper-layer');
     for (const element of root.querySelectorAll<HTMLElement>('[data-sheet-face]')) {
+      const creases = [...element.querySelectorAll<HTMLElement>('.hoja-crease')];
       this.faces.set(element.dataset.sheetFace as FaceId, {
         element,
         shade: element.querySelector<HTMLElement>('.hoja-lambert')!,
-        creases: [...element.querySelectorAll<HTMLElement>('.hoja-crease')],
+        creases,
         shown: false,
+        inert: true,
         layered: false,
         layerScale: 0,
+        transform: '',
+        zIndex: '',
+        shadeHidden: false,
+        shadeOpacity: '',
+        lit: false,
+        dimmed: false,
+        creaseHidden: creases.map(() => false),
+        creaseOpacity: creases.map(() => ''),
       });
     }
   }
@@ -230,6 +252,11 @@ export class DesktopDrawing {
       ? faces.find(({ id }) => id === 'H1') ?? projectFace(frame.surfaces.find(({ id }) => id === 'H1')!, camera)
       : undefined;
 
+    if (moving && this.inertRaf) {
+      cancelAnimationFrame(this.inertRaf);
+      this.inertRaf = 0;
+    }
+
     if (h1 && this.poster) {
       // Flat verso (mid-turn, camera glide, or rest): composite the single
       // landscape poster overlay instead of sixteen rotated face crops.
@@ -238,7 +265,6 @@ export class DesktopDrawing {
         if (node.shown) {
           node.shown = false;
           node.element.toggleAttribute('data-culled', true);
-          node.element.inert = true;
         }
         if (node.layered) this.unlayer(node);
       }
@@ -256,7 +282,6 @@ export class DesktopDrawing {
         if (show !== node.shown) {
           node.shown = show;
           node.element.toggleAttribute('data-culled', !show);
-          node.element.inert = !show;
         }
         if (!show && node.layered) this.unlayer(node);
       }
@@ -278,12 +303,53 @@ export class DesktopDrawing {
             element.style.willChange = 'transform';
           }
         } else if (node.layered) this.unlayer(node);
-        set(element, 'transform', flatMatrix(screen[0], screen[1], screen[3], W * MM, H * MM));
-        set(element, 'zIndex', String(i + 1));
-        set(node.shade, 'opacity', shade.toFixed(3));
-        element.toggleAttribute('data-lit', lit === id);
-        element.toggleAttribute('data-dimmed', Boolean(lit) && lit !== id);
-        node.creases.forEach((crease, k) => set(crease, 'opacity', (creases.get(`${id}:${CREASE_SIDES[k]}`) ?? 0).toFixed(3)));
+        const transform = flatMatrix(screen[0], screen[1], screen[3], W * MM, H * MM);
+        if (node.transform !== transform) {
+          node.transform = transform;
+          element.style.transform = transform;
+        }
+        const zIndex = String(i + 1);
+        if (node.zIndex !== zIndex) {
+          node.zIndex = zIndex;
+          element.style.zIndex = zIndex;
+        }
+        const shadeHidden = shade <= 0.001;
+        if (node.shadeHidden !== shadeHidden) {
+          node.shadeHidden = shadeHidden;
+          node.shade.style.visibility = shadeHidden ? 'hidden' : '';
+        }
+        if (!shadeHidden) {
+          const shadeOpacity = shade.toFixed(3);
+          if (node.shadeOpacity !== shadeOpacity) {
+            node.shadeOpacity = shadeOpacity;
+            node.shade.style.opacity = shadeOpacity;
+          }
+        }
+        const isLit = lit === id;
+        if (node.lit !== isLit) {
+          node.lit = isLit;
+          element.toggleAttribute('data-lit', isLit);
+        }
+        const isDimmed = Boolean(lit) && lit !== id;
+        if (node.dimmed !== isDimmed) {
+          node.dimmed = isDimmed;
+          element.toggleAttribute('data-dimmed', isDimmed);
+        }
+        node.creases.forEach((crease, k) => {
+          const op = creases.get(`${id}:${CREASE_SIDES[k]}`) ?? 0;
+          const hidden = op <= 0.001;
+          if (node.creaseHidden[k] !== hidden) {
+            node.creaseHidden[k] = hidden;
+            crease.style.visibility = hidden ? 'hidden' : '';
+          }
+          if (!hidden) {
+            const opacity = op.toFixed(3);
+            if (node.creaseOpacity[k] !== opacity) {
+              node.creaseOpacity[k] = opacity;
+              crease.style.opacity = opacity;
+            }
+          }
+        });
       });
       this.rasterMiB = faces.reduce((sum, { screen }) => {
         const w = Math.hypot(screen[1].x - screen[0].x, screen[1].y - screen[0].y);
@@ -293,32 +359,100 @@ export class DesktopDrawing {
     }
 
     placePopUps(this.popUps, frame, camera, faces, reduced);
-    if (debug || this.debug.canvas.dataset.on !== undefined) this.debug.clearRect(0, 0, viewport.w, viewport.h);
-    this.debug.canvas.toggleAttribute('data-on', debug);
+    if (debug || this.debugOn) this.debug.clearRect(0, 0, viewport.w, viewport.h);
+    if (this.debugOn !== debug) {
+      this.debugOn = debug;
+      this.debug.canvas.toggleAttribute('data-on', debug);
+    }
     if (debug) {
       this.drawDebug(frame, camera, light);
       canvasPainted(this.debug.canvas);
+    }
+    if (!moving) this.scheduleInertSync(reduced);
+  }
+
+  /** Sync inherited `inert` state on faces and the poster in small chunks
+   *  after motion settles, so landing from a turnover never triggers a single
+   *  5,000-element style recalculation on the final animation frame. */
+  private scheduleInertSync(immediate: boolean) {
+    const syncStep = () => {
+      this.inertRaf = 0;
+      let budget = immediate ? Infinity : 4;
+      for (const node of this.faces.values()) {
+        const want = !node.shown;
+        if (node.inert === want) continue;
+        if (budget <= 0) {
+          this.inertRaf = requestAnimationFrame(syncStep);
+          return;
+        }
+        node.inert = want;
+        node.element.inert = want;
+        budget--;
+      }
+      if (this.poster) {
+        const wantPoster = !this.posterShown;
+        if (this.posterInert !== wantPoster) {
+          if (!immediate && budget < 4) {
+            this.inertRaf = requestAnimationFrame(syncStep);
+            return;
+          }
+          this.posterInert = wantPoster;
+          this.poster.inert = wantPoster;
+        }
+      }
+    };
+    if (immediate) {
+      if (this.inertRaf) { cancelAnimationFrame(this.inertRaf); this.inertRaf = 0; }
+      syncStep();
+      return;
+    }
+    if (!this.inertRaf) this.inertRaf = requestAnimationFrame(syncStep);
+  }
+
+  dispose() {
+    if (this.inertRaf) {
+      cancelAnimationFrame(this.inertRaf);
+      this.inertRaf = 0;
     }
   }
 
   /** H1 holds the poster's top-left crop: its quad gives the whole plate's
    *  pose. Poster (0, 0) is H1's corner 1, (H, 0) corner 2, (0, W) corner 0. */
-  private placePoster(corner: ProjectedFace, moving: boolean) {
+  private placePoster(corner: ProjectedFace, movingLayer: boolean) {
     const overlay = this.poster!;
     if (!this.posterShown) {
       this.posterShown = true;
       overlay.toggleAttribute('data-culled', false);
-      overlay.inert = false;
       this.paper?.toggleAttribute('data-poster-flat', true);
     }
-    overlay.toggleAttribute('data-moving', moving);
-    if (moving !== this.posterLayered) {
-      this.posterLayered = moving;
-      overlay.style.willChange = moving ? 'transform' : '';
+    if (this.posterMoving !== movingLayer) {
+      this.posterMoving = movingLayer;
+      overlay.toggleAttribute('data-moving', movingLayer);
+    }
+    if (movingLayer !== this.posterLayered) {
+      this.posterLayered = movingLayer;
+      overlay.style.willChange = movingLayer ? 'transform' : '';
     }
     const [q0, q1, q2] = corner.screen;
-    set(overlay, 'transform', flatMatrix(q1, q2, q0, H * MM, W * MM));
-    if (this.posterShade) set(this.posterShade, 'opacity', corner.shade.toFixed(3));
+    const transform = flatMatrix(q1, q2, q0, H * MM, W * MM);
+    if (this.posterTransform !== transform) {
+      this.posterTransform = transform;
+      overlay.style.transform = transform;
+    }
+    if (this.posterShade) {
+      const shadeHidden = corner.shade <= 0.001;
+      if (this.posterShadeHidden !== shadeHidden) {
+        this.posterShadeHidden = shadeHidden;
+        this.posterShade.style.visibility = shadeHidden ? 'hidden' : '';
+      }
+      if (!shadeHidden) {
+        const shadeOpacity = corner.shade.toFixed(3);
+        if (this.posterShadeOpacity !== shadeOpacity) {
+          this.posterShadeOpacity = shadeOpacity;
+          this.posterShade.style.opacity = shadeOpacity;
+        }
+      }
+    }
   }
 
   private hidePoster() {
@@ -327,8 +461,10 @@ export class DesktopDrawing {
     if (this.posterShown) {
       this.posterShown = false;
       overlay.toggleAttribute('data-culled', true);
-      overlay.inert = true;
-      overlay.toggleAttribute('data-moving', false);
+      if (this.posterMoving) {
+        this.posterMoving = false;
+        overlay.toggleAttribute('data-moving', false);
+      }
       this.paper?.toggleAttribute('data-poster-flat', false);
     }
     if (this.posterLayered) {

@@ -14,15 +14,18 @@
 .hoja-scene-plate > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hoja-desk canvas[data-hoja-debug] { z-index: 4; }
 
-.hoja-table-plane, .hoja-table-ink, .hoja-paper-layer {
+.hoja-table-plane, .hoja-table-ink, .hoja-table-instruments, .hoja-paper-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   transform-origin: 0 0;
 }
 
-.hoja-table-plane, .hoja-table-ink { width: 0; height: 0; }
+.hoja-table-plane, .hoja-table-ink, .hoja-table-instruments { width: 0; height: 0; }
 .hoja-table-ink { z-index: 1; }
+.hoja-table-instruments { z-index: 1; }
+.hoja-table-instruments[data-raised-layer] { z-index: 3; }
+.hoja-table-instruments[data-moving] { will-change: transform; }
 .hoja-paper-layer { z-index: 2; contain: layout style; }
 
 .hoja-object {
@@ -36,8 +39,7 @@
   overflow: visible;
   contain: layout style;
 }
-.hoja-object[data-raised],
-[data-route="table"] .hoja-object:has([data-table-detail], [data-table-lifted]) { z-index: 3; }
+.hoja-object[data-raised] { z-index: 3; }
 .hoja-object[data-floating]::before {
   content: "";
   position: absolute;
@@ -77,15 +79,11 @@
   cursor: zoom-in;
 }
 
-[data-route="face"] .hoja-paper-face,
-[data-route="cv"] .hoja-paper-face,
-[data-immersive] .hoja-paper-face,
-[data-loupe] .hoja-paper-face { cursor: auto; }
+.hoja-paper-layer[data-cursor-auto] .hoja-paper-face { cursor: auto; }
 
 .hoja-paper-face[data-culled] {
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(-100000px, 0, 0);
+  opacity: 0;
+  transform: translate3d(-100000px, 0, 0) !important;
 }
 
 .hoja-bound-print { position: relative; }
@@ -102,9 +100,8 @@
   isolation: isolate;
 }
 .hoja-poster-overlay[data-culled] {
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(-100000px, 0, 0);
+  opacity: 0;
+  transform: translate3d(-100000px, 0, 0) !important;
 }
 .hoja-paper-layer[data-poster-flat] .hp-crop { visibility: hidden; }
 /* The lamp: on a face route the rest of the paper falls back into the table. */
@@ -384,6 +381,7 @@
   gap: 6px;
   text-align: right;
   pointer-events: none;
+  contain: layout style;
   font: 400 10px/1.25 var(--font-code);
   color: var(--desk-note);
 }
@@ -405,16 +403,16 @@
 .hoja-scale-mark span { font-size: 9px; }
 
 [data-reading] .hoja-index, [data-reading] .hoja-hud, [data-reading] .hoja-corner-tr { opacity: 0; pointer-events: none; }
-[data-route="cv"] :is(.hoja-dock, .hoja-index, .hoja-hud) { visibility: hidden; }
+[data-cv] :is(.hoja-dock, .hoja-index, .hoja-hud) { visibility: hidden; }
 [data-exhibit] .hoja-hud { opacity: 0; }
 
 /* The galley sits in its own port so the shell can set its width. */
 .hoja-galley-port { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 
 /* --------------------------------------------------------------- objects */
-[data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]),
+.hoja-table-instruments[data-table-pick] .hoja-object:not([data-direct]),
 .hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) { cursor: zoom-in; }
-[data-route="table"]:not([data-exhibit]) .hoja-object:not([data-direct]) > *,
+.hoja-table-instruments[data-table-pick] .hoja-object:not([data-direct]) > *,
 .hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) > * { pointer-events: none; }
 /* A page's two companions arrive once the camera has, and cannot be dragged off. */
 .hoja-object[data-companion] { animation: hoja-companion 420ms 160ms cubic-bezier(.2, .7, .2, 1) both; }
@@ -694,7 +692,7 @@
 .hoja-table-instruments { transition: opacity 260ms ease; }
 .hoja-object { transition: opacity 260ms ease; }
 .hoja-app[data-immersive] .hoja-table-instruments { opacity: 0; }
-.hoja-app[data-immersive] .hoja-object { pointer-events: none; }
+.hoja-app[data-immersive] .hoja-paper-layer::before { content: ""; position: absolute; inset: 0; pointer-events: auto; }
 .hoja-back-tools {
   position: absolute; z-index: 12; top: 18px; left: 50%; translate: -50% 0;
   display: flex; gap: 8px;
@@ -707,7 +705,7 @@
   animation: hoja-exit-in 260ms 400ms ease-out both;
 }
 .hoja-zoom span { font-size: 16px; }
-.hoja-app[data-route="verso"] :is(.hoja-zoom, .hoja-loupe) { animation-delay: 0ms; }
+.hoja-back-tools[data-no-delay] :is(.hoja-zoom, .hoja-loupe) { animation-delay: 0ms; }
 :is(.hoja-zoom, .hoja-loupe):is(:hover, :focus-visible) { background: var(--ink-navy); color: var(--paper); }
 .hoja-loupe[aria-pressed="true"] { background: var(--ink-navy); color: var(--ink-lime); }
 
@@ -723,7 +721,12 @@
   pointer-events: none; will-change: transform;
   box-shadow: 0 0 0 4px var(--ink-lime), 0 0 0 5.5px var(--ink-navy), 0 18px 40px -12px #17295999;
 }
-.hoja-lens[hidden] { display: none; }
+.hoja-lens[hidden] {
+  display: block;
+  visibility: hidden;
+  transform: translate3d(-10000px, 0, 0) !important;
+}
+.hoja-lens-stage [data-parked] { visibility: hidden; }
 .hoja-lens::after {
   /* The handle, down and to the right, as a hand would hold it. */
   content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 14px;
@@ -737,12 +740,9 @@
 .hoja-lens-stage * { will-change: auto !important; animation: none !important; transition: none !important; }
 .hoja-lens-stage .hoja-desk { view-transition-name: none; }
 .hoja-lens-stage [data-culled] { content-visibility: hidden; }
-/* Keep the print typeset. Toggling content visibility here rebuilds
-   layout on every crossing and changes the index's column balancing. */
-.hoja-lens-stage [data-outside-loupe] { visibility: hidden; }
 .hoja-lens-stage .hoja-poster-overlay .hp-sheet { background-image: none; }
 /* The geographical plate stays still in print coordinates. Keep it on its
-   own layer so crossing a caption does not invalidate the coastlines. */
+   own layer so the vector coastlines stay cached as the glass glides. */
 .hoja-lens-stage .hoja-poster-overlay .hp-sheet::before {
   content: "";
   position: absolute;
