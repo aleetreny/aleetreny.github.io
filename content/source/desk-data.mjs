@@ -115,7 +115,7 @@ export const ITEMS = {
     when: {"es":"Sep 2025 → Jun 2026","en":"Sep 2025 → Jun 2026"},
     where: {"es":"Madrid","en":"Madrid"},
     title: {"es":"Máster en Estadística para la Ciencia de Datos, UC3M","en":"MSc in Statistics for Data Science, UC3M"},
-    lede: {"es":"Un año de matemáticas serias.","en":"A year of serious maths."},
+    lede: {"es":"Un año de matemáticas duras.","en":"A year of hard maths."},
     group: "edu", order: 1,
     blocks: [
       { id: "3a13d587-6116-4636-a8be-c66f89b076e8", type: "text", props: {"text":{"es":"Esta aventura empieza con la pequeña obsesión por la econometría y la estadística que desarrolle en la carrera. Sentía que había descubierto mi pasión, y el uso de datos para anticipar decisiones tenía que ser mi foco laboral. La cosa es que me veía bastante primerizo en esta rama y quería aprender más. Me aceptaron en algunos programas de estadística a los que había aplicado en Ginebra, Copenhague y Londres, pero los tiempos se me echaron encima y recibí la noticia después de los plazos para aplicar a becas para el extranjero. ","en":"This adventure starts with the small obsession with econometrics and statistics I developed during my degree. I felt I had found my passion, and using data to anticipate decisions had to be my focus at work. The thing is I saw myself as pretty new to this branch and I wanted to learn more. I was accepted onto some statistics programmes I had applied to in Geneva, Copenhagen and London, but time caught up with me and I got the news after the deadlines for applying to grants to study abroad. "},"textLinks":{"es":[]}} },

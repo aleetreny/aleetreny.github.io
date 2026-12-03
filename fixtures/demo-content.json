@@ -1049,7 +1049,7 @@
     "version": 1,
     "slug": "uc3m",
     "title": "Máster en Estadística para la Ciencia de Datos, UC3M",
-    "summary": "Un año de matemáticas serias.",
+    "summary": "Un año de matemáticas duras.",
     "entryType": "education",
     "status": "published",
     "publishedAt": "2026-08-05T00:00:00.000Z",
@@ -1074,8 +1074,8 @@
           "en": "MSc in Statistics for Data Science, UC3M"
         },
         "summary": {
-          "es": "Un año de matemáticas serias.",
-          "en": "A year of serious maths."
+          "es": "Un año de matemáticas duras.",
+          "en": "A year of hard maths."
         }
       }
     },

@@ -15,8 +15,8 @@ export const AWARDS: Record<string, { logo: string; year: string; programme: Bi;
     year: '2025',
     programme: bi('Becas Talento · Fundación Kareema y Universidad de Málaga', 'Talent Scholarships · Fundación Kareema and University of Málaga'),
     line: bi(
-      'Un máster a tiempo completo en cualquier universidad del mundo para graduados de la UMA menores de 25. Dan tres al año y una fue a parar aquí.',
-      'A full-time master’s at any university in the world for University of Málaga graduates under 25. They award three a year, and one landed here.',
+      'Un máster a tiempo completo en cualquier universidad del mundo para graduados de la UMA. Dan tres al año y una fue a parar aquí.',
+      'A full-time master’s at any university in the world for University of Málaga graduates. They award three a year, and one landed here.',
     ),
   },
   'telefonica-scholarship': {

@@ -227,7 +227,7 @@ export const CARDS = [
     w: 620,
     kicker: {"es": "02 — Estudios", "en": "02 — Studies"},
     title: {"es": "Mi recorrido académico", "en": "My academic path"},
-    subtitle: {"es": "Aunque un poco rocambolesco, mi objetivo es especializarme en Machine Learning aplicado a la Economía o Empresa. Quiero tener los fundamentos matemáticos y algorítmicos para abordar cuestiones de sociedad, mercado, o finanzas.", "en": "A bit convoluted, but my aim is to specialise in Machine Learning applied to Economics or Business. I want the mathematical and algorithmic foundations to tackle questions of society, markets, or finance."},
+    subtitle: {"es": "Aunque un poco rocambolesco, mi objetivo es especializarme en Machine Learning aplicado a las Ciencias Sociales. Quiero tener los fundamentos matemáticos y algorítmicos para abordar cuestiones de sociedad, mercado, o finanzas.", "en": "A bit convoluted, but my aim is to specialise in Machine Learning applied to the Social Sciences. I want the mathematical and algorithmic foundations to tackle questions of society, markets, or finance."},
     layout: "list",
     maxItems: 4,
   },

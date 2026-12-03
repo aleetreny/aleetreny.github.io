@@ -25,6 +25,7 @@ export const COMPETITION_RESULTS: Record<string, CompetitionResult> = {
   'hackathon-de-cabify': { label: bi('Finalista', 'Finalist'), rank: 'final' },
   'hack-malaga': { label: bi('2.º', '2nd'), rank: 2 },
   'hack-accenture': { label: bi('Finalista', 'Finalist'), rank: 'final' },
+  'lse-generate-hackathon': { label: bi('Finalista', 'Finalist'), rank: 'final' },
   'hack-diputacion': { label: bi('Finalista', 'Finalist'), rank: 'final' },
   'photo-prize': { label: bi('2.º y 3.º', '2nd and 3rd'), rank: 2 },
   'mvp-hidro': { label: bi('2.º', '2nd'), rank: 2 },
