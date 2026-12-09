@@ -6336,8 +6336,8 @@
         "en": "2026"
       },
       "where": {
-        "es": "Por mi cuenta",
-        "en": "On my own"
+        "es": "University College London",
+        "en": "University College London"
       },
       "group": "research",
       "order": -4,
@@ -6359,8 +6359,8 @@
         "position": 0,
         "props": {
           "text": {
-            "es": "Después de tanto tiempo jugando con millones de papers, me empezó a mosquear una cosa. Cada vez salen más estudios diciendo que desde ChatGPT la ciencia ha cambiado, y muchos usan datos muy parecidos a los míos. Así que me puse a buscar en qué pasos del análisis te puedes fabricar ese cambio sin querer. Encontré cinco.",
-            "en": "After so long playing with millions of papers, something started to bug me. More and more studies say science has changed since ChatGPT, and many of them use data very much like mine. So I went looking for the steps in the analysis where you can manufacture that change without meaning to. I found five."
+            "es": "Después de tanto tiempo jugando con millones de papers, me empezó a rallar una cosa. Cada vez salen más estudios diciendo que desde ChatGPT la ciencia ha cambiado, y muchos usan datos parecidos a los míos, así que me puse a buscar en qué pasos del análisis te puedes fabricar ese cambio sin querer. Encontré cinco básicamente.",
+            "en": "After so long playing with millions of papers, something started to bug me. More and more studies say science has changed since ChatGPT, and many of them use data like mine, so I went looking for the steps in the analysis where you can manufacture that change without meaning to. I found five, basically."
           }
         },
         "layout": {}
@@ -6371,8 +6371,8 @@
         "position": 1,
         "props": {
           "text": {
-            "es": "Alguna da bastante miedo. En OpenAlex, si te quedas solo con las revistas que han publicado todos los años, un supuesto giro de la ciencia desde 2022 sale justo al revés. En PubMed, la frase típica para decir que algo es un ensayo aleatorizado sube un 67 %, pero los ensayos de verdad siguen igual. Con todo eso monté una especie de test de estrés para pasar cualquier análisis por las cinco trampas antes de publicarlo. Está en arXiv y se puede replicar entero sin conexión, por si alguien quiere pillarme en alguna.",
-            "en": "Some of them are quite scary. In OpenAlex, if you keep only the journals that have published every year, a supposed shift in science since 2022 comes out the other way round. In PubMed, the usual phrase for saying something is a randomised trial goes up 67%, but actual trials stay flat. With all that I put together a sort of stress test, to run any analysis through the five traps before publishing it. It is on arXiv and can be replicated entirely offline, in case anyone wants to catch me out."
+            "es": "Alguna da bastante miedo, como que en OpenAlex, si te quedas solo con las revistas que han publicado todos los años, un supuesto giro de la ciencia desde 2022 sale justo al revés. En PubMed, la frase típica para decir que algo es un ensayo aleatorizado sube un 67 %, pero los ensayos de verdad siguen igual... Está en arXiv y se puede replicar entero.",
+            "en": "Some of them are quite scary, like how in OpenAlex, if you keep only the journals that have published every year, a supposed shift in science since 2022 comes out the other way round. In PubMed, the usual phrase for saying something is a randomised trial goes up 67%, but actual trials stay flat... It is on arXiv and can be replicated in full."
           }
         },
         "layout": {}
@@ -6429,8 +6429,8 @@
         "en": "2026"
       },
       "where": {
-        "es": "Por mi cuenta",
-        "en": "On my own"
+        "es": "University College London",
+        "en": "University College London"
       },
       "group": "research",
       "order": -3,
@@ -6464,8 +6464,8 @@
         "position": 1,
         "props": {
           "text": {
-            "es": "Pues por cada 100 viajes dentro de una misma provincia, hay unos 60 que la cruzan. Lo bonito vino con Italia, que ha estrenado provincias en 1995 y 2009: las zonas que luego quedaron separadas ya se movían menos entre sí antes de la raya, y después, de media, algo menos todavía, aunque eso no está tan claro. Vamos, que la raya sigue a la gente más que al revés. Lo he subido a arXiv, está enviado a Regional Studies y los datos están abiertos para quien quiera curiosear.",
-            "en": "Well, for every 100 trips within the same province, about 60 cross it. The nice part came with Italy, which has created new provinces in 1995 and 2009: the areas that later ended up split already moved less between each other before the line, and afterwards, on average, a little less still, although that part is not so clear. So the line follows people more than the other way round. I have posted it on arXiv, it has been submitted to Regional Studies and the data are open for anyone who wants to have a look."
+            "es": "Pues por cada 100 viajes dentro de una misma provincia, hay unos 60 que la cruzan. Lo bonito vino con Italia, que ha estrenado provincias en 1995 y 2009: las zonas que luego quedaron separadas ya se movían menos entre sí antes de la raya, y después, de media, algo menos todavía, aunque eso no está tan claro. Vamos, que la raya sigue a la gente más que al revés. Está enviado a Regional Studies yupi.",
+            "en": "Well, for every 100 trips within the same province, about 60 cross it. The nice part came with Italy, which has created new provinces in 1995 and 2009: the areas that later ended up split already moved less between each other before the line, and afterwards, on average, a little less still, although that part is not so clear. So the line follows people more than the other way round. It has been submitted to Regional Studies, yay."
           }
         },
         "layout": {}

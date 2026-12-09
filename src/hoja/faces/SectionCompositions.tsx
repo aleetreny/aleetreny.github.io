@@ -58,8 +58,8 @@ function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry
 export const RESEARCH_MARKS: Record<string, string> = {
   // A trend that shoots up, and the dashed level it really kept.
   'investigacion-trampas': 'M3 3v18h18 M6 16l4-3 3 2 6-9 M16 6h3v3 M6 13h2M10 13h2M14 13h2M18 13h2',
-  // A dashed provincial line and a trip arcing across it.
-  'investigacion-provincias': 'M12 3v2M12 8v2M12 13v2M12 18v3 M4 17q8-12 16 0 M17.5 14.5l2.5 2.5-3.4.6',
+  // A map tile cut by a jagged provincial border, and a trip between two towns across it.
+  'investigacion-provincias': 'M3 3h18v18H3z M12 3L11.4 4.5 M10.9 5.8L10.6 6.5L11.1 7.2 M11.9 8.3L12.8 9.7 M12.6 10.9L11.9 12.4 M11.4 13.6L11 14.5L11.3 15.1 M12 16.3L12.8 17.7 M12.7 19L12.2 20.5 M6.5 15m-1.2 0a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0 M17.5 10m-1.2 0a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0 M7.2 14q3-9 9.6-3.2',
   // An optimiser's path that cuts the corner of the loss landscape.
   'investigacion-atajos': 'M3 21V3h18 M3 21 21 3 M7 21q2-9 14-14',
   // A spiral galaxy and the arrow of a rotation.
