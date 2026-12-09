@@ -56,6 +56,10 @@ function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry
 
 /** One drawn mark per research work, in the lab's line style. */
 export const RESEARCH_MARKS: Record<string, string> = {
+  // A trend that shoots up, and the dashed level it really kept.
+  'investigacion-trampas': 'M3 3v18h18 M6 16l4-3 3 2 6-9 M16 6h3v3 M6 13h2M10 13h2M14 13h2M18 13h2',
+  // A dashed provincial line and a trip arcing across it.
+  'investigacion-provincias': 'M12 3v2M12 8v2M12 13v2M12 18v3 M4 17q8-12 16 0 M17.5 14.5l2.5 2.5-3.4.6',
   // An optimiser's path that cuts the corner of the loss landscape.
   'investigacion-atajos': 'M3 21V3h18 M3 21 21 3 M7 21q2-9 14-14',
   // A spiral galaxy and the arrow of a rotation.

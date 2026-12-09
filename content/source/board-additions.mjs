@@ -26,8 +26,8 @@ export const ADDED_CARDS = [
     x: 1080, y: 2190, w: 470, rot: -1.2, tone: 'paperCream', layout: 'list', maxItems: 6,
     title: { es: 'Exploraciones de preguntas académicas', en: 'Exploring academic questions' },
     subtitle: {
-      es: 'Dos TFG, un TFM y tres papers.',
-      en: 'Two undergraduate theses, a master’s thesis and three papers.',
+      es: 'Dos TFG, un TFM y cinco papers.',
+      en: 'Two undergraduate theses, a master’s thesis and five papers.',
     },
   },
 ];
@@ -95,10 +95,11 @@ function applyReleaseCopy(documents) {
   if (research) {
     if (!research.kicker) research.kicker = '11';
     // Earlier releases said one paper (sometimes followed by a longer tail).
-    // Move both to three papers; any other wording is the owner's and stays.
-    const subtitles = { es: ['Dos TFG, un TFM y un paper.', 'Dos TFG, un TFM y tres papers.'], en: ['Two undergraduate theses, a master’s thesis and a paper.', 'Two undergraduate theses, a master’s thesis and three papers.'] };
-    for (const [lang, [before, after]] of Object.entries(subtitles)) {
-      if (research.subtitle?.[lang]?.startsWith(before)) research.subtitle[lang] = after;
+    // Move every earlier count to five papers; any other wording is the owner's and stays.
+    const subtitles = { es: [['Dos TFG, un TFM y un paper.', 'Dos TFG, un TFM y tres papers.'], 'Dos TFG, un TFM y cinco papers.'], en: [['Two undergraduate theses, a master’s thesis and a paper.', 'Two undergraduate theses, a master’s thesis and three papers.'], 'Two undergraduate theses, a master’s thesis and five papers.'] };
+    for (const [lang, [befores, after]] of Object.entries(subtitles)) {
+      const before = befores.find((text) => research.subtitle?.[lang]?.startsWith(text));
+      if (before) research.subtitle[lang] = after + research.subtitle[lang].slice(before.length);
     }
     // The drawer showed four dossiers; the two UCL papers make six.
     if (research.maxItems === 4) research.maxItems = 6;

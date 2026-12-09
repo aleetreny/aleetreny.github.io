@@ -612,8 +612,8 @@
      "layout": "list",
      "maxItems": 6,
      "subtitle": {
-      "en": "Two undergraduate theses, a master’s thesis and three papers.",
-      "es": "Dos TFG, un TFM y tres papers."
+      "en": "Two undergraduate theses, a master’s thesis and five papers.",
+      "es": "Dos TFG, un TFM y cinco papers."
      },
      "presentation": "research"
     }
