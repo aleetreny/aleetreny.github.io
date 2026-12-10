@@ -11,11 +11,13 @@
 // the 4D and 3D cameras). The orientation accumulates, so the rest of the
 // figure turns inside out on the way: that is the interdimensional part.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RECTO_FACE_DEFS } from '../faces/registry';
 import { RECTO_FACES, type RectoFaceId } from '../sheet/ids';
 import { tx, type Lang } from '../i18n';
 import { FONT, INK, MM, SHEET } from '../tokens';
+import { PosterSheet } from '../poster/faces';
+import { POSTER } from '../poster/landscape';
 
 export const title = 'Teseracto: las 16 páginas en un hipercubo';
 
@@ -24,7 +26,10 @@ type M4 = number[][]; // row-major 4 × 4
 
 const GRAY = [0, 1, 3, 2];
 const COLS = ['A', 'B', 'C', 'D'];
-const DURATION = 700;
+const DURATION = 600;   // one edge, one 60° turn
+const COLLAPSE = 650;   // the figure breathes in to its centre
+const GROW = 420;       // a page or the poster blooms out of a point
+const SHRINK = 220;
 
 function vertexOf(face: RectoFaceId): V4 {
   const col = COLS.indexOf(face[0]);
@@ -88,16 +93,59 @@ function path(from: RectoFaceId, to: RectoFaceId): RectoFaceId[] {
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const BLOOM = 'cubic-bezier(.2,.9,.25,1)';
+
+/** Quarter turn in the x–w plane: the inner cube swaps with the outer one. */
+function turnXW(v: V4, angle: number): V4 {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [v[0] * c - v[3] * s, v[1], v[2], v[0] * s + v[3] * c];
+}
+
+type Pose = { rot: M4; yaw: number; collapse: number };
+type Mode = 'pages' | 'closing' | 'poster' | 'opening';
+
+/** Grow `el` out of the screen point (x, y), or shrink it back into it. */
+function bloom(el: HTMLElement, frame: HTMLElement, x: number, y: number, out: boolean, duration: number) {
+  const r = frame.getBoundingClientRect();
+  const ox = x - r.left, oy = y - r.top;
+  el.style.transformOrigin = `${ox}px ${oy}px`;
+  // The clip opens from the card's edge nearest the point, like a bubble.
+  const cx = Math.max(0, Math.min(r.width, ox)), cy = Math.max(0, Math.min(r.height, oy));
+  const radius = Math.hypot(Math.max(cx, r.width - cx), Math.max(cy, r.height - cy));
+  const shut = { transform: 'scale(0.02)', clipPath: `circle(0px at ${cx}px ${cy}px)`, opacity: 0.4 };
+  const open = { transform: 'scale(1)', clipPath: `circle(${radius}px at ${cx}px ${cy}px)`, opacity: 1 };
+  el.getAnimations().forEach((a) => a.cancel());
+  return el.animate(out ? [shut, open] : [open, shut], { duration, easing: out ? BLOOM : 'cubic-bezier(.5,0,.75,0)', fill: out ? 'none' : 'forwards' });
+}
 
 export default function TesseractLab() {
   const [lang, setLang] = useState<Lang>('es');
   const [current, setCurrent] = useState<RectoFaceId>('A1');
-  const [pose, setPose] = useState<{ rot: M4; yaw: number }>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0 }));
+  const [shown, setShown] = useState<{ face: RectoFaceId; n: number }>({ face: 'A1', n: 0 });
+  const [mode, setMode] = useState<Mode>('pages');
+  const [pose, setPose] = useState<Pose>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0, collapse: 0 }));
   const base = useRef<M4>(rotTowards(VERTS.A1, FRONT, 1));
   const anim = useRef<{ from: RectoFaceId; to: RectoFaceId; start: number } | null>(null);
+  const breath = useRef<{ to: 0 | 1; start: number; done: () => void } | null>(null);
+  const collapse = useRef(0);
   const queue = useRef<RectoFaceId[]>([]);
   const at = useRef<RectoFaceId>('A1');
+  const modeRef = useRef<Mode>('pages');
+  const svg = useRef<SVGSVGElement>(null);
+  const frontPoint = useRef({ x: 0, y: 0 });
+  const cardFrame = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const posterFrame = useRef<HTMLDivElement>(null);
+  const poster = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
+
+  const setModeBoth = (m: Mode) => { modeRef.current = m; setMode(m); };
+
+  /** Where a point of the figure sits on screen. */
+  const screenOf = useCallback((x: number, y: number) => {
+    const r = svg.current!.getBoundingClientRect();
+    return { x: r.left + r.width / 2 + x, y: r.top + r.height / 2 + y };
+  }, []);
 
   useEffect(() => {
     const resize = () => setView({ w: window.innerWidth, h: window.innerHeight });
@@ -108,30 +156,91 @@ export default function TesseractLab() {
       if (a && now - a.start >= DURATION) {
         base.current = mul(base.current, rotTowards(VERTS[a.to], VERTS[a.from], 1));
         anim.current = null;
+        // Arrived and nothing else queued: the page blooms out of its vertex.
+        if (!queue.current.length) setShown(({ n }) => ({ face: at.current, n: n + 1 }));
       }
-      if (!anim.current && queue.current.length) {
+      if (!anim.current && queue.current.length && modeRef.current === 'pages') {
         const next = queue.current.shift()!;
+        if (card.current && cardFrame.current && !card.current.dataset.away) {
+          const p = frontPoint.current;
+          bloom(card.current, cardFrame.current, p.x, p.y, false, SHRINK);
+          card.current.dataset.away = '1';
+        }
         anim.current = { from: at.current, to: next, start: now };
         at.current = next;
         setCurrent(next);
       }
+      const b = breath.current;
+      if (b) {
+        const t = Math.min(1, (now - b.start) / COLLAPSE);
+        collapse.current = b.to ? ease(t) : 1 - ease(t);
+        if (t >= 1) { breath.current = null; b.done(); }
+      }
       const live = anim.current;
       const t = live ? ease(Math.min(1, (now - live.start) / DURATION)) : 1;
       const rot = live ? mul(base.current, rotTowards(VERTS[live.to], VERTS[live.from], t)) : base.current;
-      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12 });
+      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12, collapse: collapse.current });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
   }, []);
 
+  // A page arrives: it grows out of the lime vertex.
+  useLayoutEffect(() => {
+    if (!card.current || !cardFrame.current || modeRef.current !== 'pages') return;
+    delete card.current.dataset.away;
+    const p = frontPoint.current;
+    bloom(card.current, cardFrame.current, p.x, p.y, true, GROW);
+  }, [shown]);
+
+  // «Lo demás»: the figure breathes in to its centre, the poster blooms from it.
+  const toPoster = useCallback(() => {
+    if (modeRef.current !== 'pages' || anim.current || queue.current.length) return;
+    setModeBoth('closing');
+    if (card.current && cardFrame.current) {
+      const p = frontPoint.current;
+      bloom(card.current, cardFrame.current, p.x, p.y, false, SHRINK);
+      card.current.dataset.away = '1';
+    }
+    breath.current = { to: 1, start: performance.now(), done: () => setModeBoth('poster') };
+  }, []);
+
+  const toPages = useCallback(() => {
+    if (modeRef.current !== 'poster') return;
+    setModeBoth('opening');
+    const c = screenOf(0, 0);
+    const finish = () => {
+      breath.current = {
+        to: 0, start: performance.now(),
+        done: () => { setModeBoth('pages'); setShown(({ n }) => ({ face: at.current, n: n + 1 })); },
+      };
+    };
+    if (poster.current && posterFrame.current) bloom(poster.current, posterFrame.current, c.x, c.y, false, SHRINK + 60).finished.then(finish, finish);
+    else finish();
+  }, [screenOf]);
+
+  useLayoutEffect(() => {
+    if (mode !== 'poster' || !poster.current || !posterFrame.current) return;
+    const c = screenOf(0, 0);
+    bloom(poster.current, posterFrame.current, c.x, c.y, true, GROW + 80);
+  }, [mode, screenOf]);
+
   const go = useCallback((target: RectoFaceId) => {
+    if (modeRef.current !== 'pages') return;
     const from = queue.current.length ? queue.current[queue.current.length - 1] : at.current;
     if (target !== from) queue.current.push(...path(from, target));
   }, []);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.key === ' ' || e.key === 'Escape') {
+        e.preventDefault();
+        if (modeRef.current === 'poster') toPages();
+        else if (e.key === ' ') toPoster();
+        return;
+      }
+      if (modeRef.current !== 'pages') return;
       const last = queue.current.length ? queue.current[queue.current.length - 1] : at.current;
       const { col, row } = cellOf(last);
       const moves: Record<string, RectoFaceId> = {
@@ -142,77 +251,104 @@ export default function TesseractLab() {
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, []);
+  }, [toPages, toPoster]);
 
-  const { rot, yaw } = pose;
-
+  const { rot, yaw, collapse: c } = pose;
+  const shrinkBy = 1 - c;
   const narrow = view.w < 900;
   const stageW = narrow ? view.w : view.w * 0.56;
   const stageH = narrow ? view.w * 1.25 : view.h;
   const size = Math.min(stageW, stageH) * (narrow ? 0.13 : 0.16);
-  const pts = Object.fromEntries(RECTO_FACES.map((f) => [f, project(apply(rot, VERTS[f]), yaw, size)])) as Record<RectoFaceId, ReturnType<typeof project>>;
+  const pts = Object.fromEntries(RECTO_FACES.map((f) => {
+    const v = turnXW(apply(rot, VERTS[f]), c * Math.PI / 2).map((x) => x * shrinkBy) as V4;
+    return [f, project(v, yaw, size)];
+  })) as Record<RectoFaceId, ReturnType<typeof project>>;
   const { col, row } = cellOf(current);
   const neighbours = new Set([faceAt(col + 1, row), faceAt(col - 1, row), faceAt(col, row + 1), faceAt(col, row - 1)]);
   const depths = RECTO_FACES.map((f) => pts[f].depth);
   const dMin = Math.min(...depths), dMax = Math.max(...depths);
-  const near = (d: number) => (d - dMin) / (dMax - dMin || 1);
+  const near = (d: number) => (dMax - dMin < 1e-6 ? 1 : (d - dMin) / (dMax - dMin));
+  const fade = 1 - c;
+
+  // The front slot is where every page is born; remember it on screen.
+  useEffect(() => {
+    if (!svg.current) return;
+    const p = pts[current];
+    frontPoint.current = screenOf(p.x, p.y);
+  });
 
   const edges = [...EDGES].sort((p, q) => pts[p[0]].depth + pts[p[1]].depth - pts[q[0]].depth - pts[q[1]].depth);
   const verts = [...RECTO_FACES].sort((p, q) => pts[p].depth - pts[q].depth);
 
-  // The page beside it: the real face, scaled to fit.
   const faceW = SHEET.faceW * MM, faceH = SHEET.faceH * MM;
   const panelW = narrow ? view.w - 32 : view.w * 0.44 - 48;
   const panelH = narrow ? view.h * 0.9 : view.h - 120;
   const fScale = Math.min(panelW / faceW, panelH / faceH);
-  const { Component } = RECTO_FACE_DEFS[current];
-  const title = tx(RECTO_FACE_DEFS[current].title, lang);
+  const { Component } = RECTO_FACE_DEFS[shown.face];
+  const posterW = POSTER.w * MM, posterH = POSTER.h * MM;
+  const pScale = Math.min((view.w * 0.94) / posterW, (view.h * 0.84) / posterH);
+  const inPages = mode === 'pages';
+
+  const pill = (active: boolean) => ({
+    font: `600 12px ${FONT.code}`, padding: '5px 9px', cursor: 'pointer', border: '1px solid rgba(255,255,255,.3)',
+    background: active ? INK.lime : 'transparent', color: active ? INK.navy : '#fff',
+  });
 
   return (
     <main style={{
       minHeight: '100vh', background: INK.navy, color: '#fff', fontFamily: FONT.text,
-      display: 'flex', flexDirection: narrow ? 'column' : 'row', overflowX: 'hidden',
+      display: 'flex', flexDirection: narrow ? 'column' : 'row', overflowX: 'hidden', position: 'relative',
     }}>
       <section style={{ position: 'relative', width: stageW, height: stageH, flex: 'none' }}>
         <header style={{ position: 'absolute', top: 20, left: 24, right: 24, display: 'flex', alignItems: 'baseline', gap: 16, zIndex: 1 }}>
           <h1 style={{ margin: 0, font: `600 ${narrow ? 20 : 26}px/1 ${FONT.display}`, letterSpacing: '0.02em' }}>Alejandro Treny Ortega</h1>
-          {!narrow && <span style={{ font: `11px ${FONT.code}`, opacity: 0.6 }}>16 páginas · 16 vértices · 32 aristas</span>}
+          {!narrow && <span style={{ font: `11px ${FONT.code}`, opacity: 0.6 }}>16 páginas · 16 vértices · 32 aristas · 1 centro</span>}
           <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
             {(['es', 'en'] as Lang[]).map((l) => (
-              <button key={l} type="button" onClick={() => setLang(l)} style={{
-                font: `600 12px ${FONT.code}`, padding: '4px 8px', cursor: 'pointer', border: '1px solid rgba(255,255,255,.3)',
-                background: lang === l ? INK.lime : 'transparent', color: lang === l ? INK.navy : '#fff',
-              }}>{l.toUpperCase()}</button>
+              <button key={l} type="button" onClick={() => setLang(l)} style={pill(lang === l)}>{l.toUpperCase()}</button>
             ))}
           </span>
         </header>
-        <svg width={stageW} height={stageH} viewBox={`${-stageW / 2} ${-stageH / 2} ${stageW} ${stageH}`} style={{ display: 'block' }}>
+        <svg ref={svg} width={stageW} height={stageH} viewBox={`${-stageW / 2} ${-stageH / 2} ${stageW} ${stageH}`} style={{ display: 'block', overflow: 'visible', position: 'relative', zIndex: 2 }}>
+          {/* Spokes: every page is the same distance from the centre. They show while the figure breathes. */}
+          {c > 0.001 && verts.map((f) => (
+            <line key={`s${f}`} x1={0} y1={0} x2={pts[f].x} y2={pts[f].y} stroke={INK.lime}
+              strokeOpacity={0.55 * Math.sin(c * Math.PI) + 0.08} strokeWidth={0.8} strokeDasharray="2 4" />
+          ))}
           {edges.map(([p, q]) => {
             const hot = (p === current && neighbours.has(q)) || (q === current && neighbours.has(p));
             const n = near((pts[p].depth + pts[q].depth) / 2);
             return <line key={p + q} x1={pts[p].x} y1={pts[p].y} x2={pts[q].x} y2={pts[q].y}
-              stroke={hot ? INK.lime : INK.blue} strokeOpacity={hot ? 0.95 : 0.25 + 0.65 * n}
+              stroke={hot && fade > 0.5 ? INK.lime : INK.blue} strokeOpacity={(hot ? 0.95 : 0.25 + 0.65 * n) * (0.3 + 0.7 * fade)}
               strokeWidth={hot ? 2.4 : 0.8 + 1.6 * n} strokeLinecap="round" />;
           })}
           {verts.map((f) => {
             const p = pts[f];
             const isCur = f === current, isNb = neighbours.has(f);
             const n = near(p.depth);
-            const r = (isCur ? 9 : 3 + 3 * n) * Math.min(1.4, p.scale);
+            const r = ((isCur ? 9 : 3 + 3 * n) * Math.min(1.4, p.scale)) * (0.4 + 0.6 * fade);
             return (
-              <g key={f} transform={`translate(${p.x} ${p.y})`} style={{ cursor: 'pointer' }} onClick={() => go(f)}>
+              <g key={f} transform={`translate(${p.x} ${p.y})`} style={{ cursor: inPages ? 'pointer' : 'default' }} onClick={() => go(f)}>
                 <circle r={Math.max(r, 12)} fill="transparent" />
                 <circle r={r} fill={isCur ? INK.lime : isNb ? '#fff' : INK.blue} fillOpacity={isCur || isNb ? 1 : 0.35 + 0.65 * n}
                   stroke={isCur ? '#fff' : 'none'} strokeWidth={2} />
-                <text x={r + 6} y={4} fill={isCur ? INK.lime : '#fff'} fillOpacity={isCur ? 1 : isNb ? 0.95 : 0.2 + 0.5 * n}
+                {fade > 0.6 && <text x={r + 6} y={4} fill={isCur ? INK.lime : '#fff'} fillOpacity={(isCur ? 1 : isNb ? 0.95 : 0.2 + 0.5 * n) * fade}
                   style={{ font: `${isCur ? 600 : 500} ${isCur ? 14 : 11}px ${FONT.code}`, pointerEvents: 'none' }}>
                   {f}{(isCur || isNb) ? ` · ${tx(RECTO_FACE_DEFS[f].title, lang)}` : ''}
-                </text>
+                </text>}
               </g>
             );
           })}
+          {/* The centre: «Lo demás». One step from every page. */}
+          <g style={{ cursor: 'pointer' }} onClick={toPoster} opacity={mode === 'poster' ? 0 : 1}>
+            <circle r={16} fill="transparent" />
+            <circle r={4 + 6 * c} fill={c > 0.5 ? INK.lime : 'none'} stroke={INK.lime} strokeWidth={1.5} />
+            <circle r={10 + 4 * Math.sin(yaw * 20)} fill="none" stroke={INK.lime} strokeOpacity={0.35 * fade} />
+            {fade > 0.6 && <text x={0} y={30} textAnchor="middle" fill={INK.lime} fillOpacity={0.85 * fade}
+              style={{ font: `500 11px ${FONT.code}`, pointerEvents: 'none' }}>{lang === 'es' ? 'Lo demás · espacio' : 'The rest · space'}</text>}
+          </g>
         </svg>
-        <footer style={{ position: 'absolute', left: 24, bottom: 20, display: 'flex', alignItems: 'end', gap: 20 }}>
+        <footer style={{ position: 'absolute', left: 24, bottom: 20, display: 'flex', alignItems: 'end', gap: 20, opacity: fade }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 22px)', gap: 3 }}>
             {GRID.map((f) => {
               return <button key={f} type="button" onClick={() => go(f)} title={f} style={{
@@ -222,27 +358,41 @@ export default function TesseractLab() {
               }}>{f}</button>;
             })}
           </div>
-          {!narrow && <p style={{ margin: 0, font: `11px/1.6 ${FONT.code}`, opacity: 0.65, maxWidth: 360 }}>
+          {!narrow && <p style={{ margin: 0, font: `11px/1.6 ${FONT.code}`, opacity: 0.65, maxWidth: 380 }}>
             ← → columna · ↑ ↓ fila · clic en cualquier vértice.<br />
-            Los bordes se tocan: D sigue a A y 4 sigue a 1. Cada tecla es una arista; cada arista, un giro de 60° en 4D.
+            Espacio: todo se recoge en el centro y de ahí sale «Lo demás». Espacio o Esc para volver.
           </p>}
         </footer>
       </section>
       <section style={{ flex: 1, display: 'grid', placeItems: 'center', padding: narrow ? 16 : '24px 24px 24px 0' }}>
         <div style={{ display: 'grid', gap: 10 }}>
-          <div style={{ font: `12px ${FONT.code}`, color: INK.lime }}>{current} · {title}</div>
-          <div key={current} style={{
-            width: faceW * fScale, height: faceH * fScale, overflow: 'hidden', background: '#fff',
-            boxShadow: '0 20px 60px rgba(0,0,0,.35)', animation: 'tess-in 420ms cubic-bezier(.2,.8,.2,1)',
-          }}>
-            <div style={{ width: faceW, height: faceH, transform: `scale(${fScale})`, transformOrigin: '0 0', color: INK.navy }}>
-              <Component id={current} lang={lang} state="focus" reading={null} onRead={() => {}}
-                onGo={(target) => { if (target in RECTO_FACE_DEFS) go(target as RectoFaceId); }} light="day" />
+          <div style={{ font: `12px ${FONT.code}`, color: INK.lime, opacity: inPages ? 1 : 0, transition: 'opacity .2s' }}>
+            {shown.face} · {tx(RECTO_FACE_DEFS[shown.face].title, lang)}
+          </div>
+          <div ref={cardFrame} style={{ width: faceW * fScale, height: faceH * fScale }}>
+            <div ref={card} style={{ width: '100%', height: '100%', overflow: 'hidden', background: '#fff', boxShadow: '0 20px 60px rgba(0,0,0,.35)' }}>
+              <div style={{ width: faceW, height: faceH, transform: `scale(${fScale})`, transformOrigin: '0 0', color: INK.navy }}>
+                <Component id={shown.face} lang={lang} state="focus" reading={null} onRead={() => {}}
+                  onGo={(target) => { if (target in RECTO_FACE_DEFS) go(target as RectoFaceId); }} light="day" />
+              </div>
             </div>
           </div>
         </div>
       </section>
-      <style>{`@keyframes tess-in { from { opacity: 0; transform: perspective(900px) rotateY(-24deg) scale(.92); } to { opacity: 1; transform: none; } }`}</style>
+      {(mode === 'poster' || mode === 'opening') && (
+        <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', zIndex: 5 }}>
+          <div ref={posterFrame} style={{ width: posterW * pScale, height: posterH * pScale }}>
+            <div ref={poster} style={{ width: '100%', height: '100%', overflow: 'hidden', background: '#fff', boxShadow: '0 30px 80px rgba(0,0,0,.45)' }}>
+              <div style={{ width: posterW, height: posterH, transform: `scale(${pScale})`, transformOrigin: '0 0', color: INK.navy }}>
+                <PosterSheet lang={lang} onRead={() => {}} />
+              </div>
+            </div>
+          </div>
+          <button type="button" onClick={toPages} style={{ ...pill(false), position: 'fixed', top: 18, right: 18 }}>
+            {lang === 'es' ? 'Volver · esc' : 'Back · esc'}
+          </button>
+        </div>
+      )}
     </main>
   );
 }
