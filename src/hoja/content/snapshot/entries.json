@@ -8358,9 +8358,24 @@
     "layout": {}
    },
    {
+    "id": "c8e4b2a1-7d3f-4c9a-9e2b-6f51d8a34c10",
+    "type": "text",
+    "position": 5,
+    "props": {
+     "text": {
+      "en": "Update Dec '26: I have turned the old report into a full website on the evolution of flags across the whole planet for the 1848–2025 period, where you can see how they have changed, the shifting borders, and details about their shapes and origins. Incredible. Even the regional ones.",
+      "es": "Update diciembre 26': he convertido el reporte antiguo en una web completa de la evolución de las banderas en todo el planeta para el periodo 1848/2025 donde puedes ver cómo han cambiado, las fronteras y los detalles relativos a su forma y nacimiento. Increíble. Incluso las regionales."
+     },
+     "textLinks": {
+      "es": []
+     }
+    },
+    "layout": {}
+   },
+   {
     "id": "ba930d0d-4efb-57da-97cc-7b58e2a118f2",
     "type": "links",
-    "position": 5,
+    "position": 6,
     "props": {
      "items": [
       [
@@ -8368,8 +8383,12 @@
        "https://github.com/aleetreny/Computational-Vexillology"
       ],
       [
-       "Report",
-       "https://aleetreny.github.io/Computational-Vexillology/?v=force_refresh_1"
+       "Web",
+       "https://aleetreny.github.io/Computational-Vexillology/"
+      ],
+      [
+       "Zenodo",
+       "https://doi.org/10.5281/zenodo.25059681"
       ]
      ]
     },
@@ -8378,7 +8397,7 @@
    {
     "id": "53eedf48-041e-451f-bc8f-ffa4fc5a5c7e",
     "type": "image",
-    "position": 6,
+    "position": 7,
     "props": {
      "alt": "",
      "url": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/9c4b8503-13d4-4097-bb27-3994e71f47d5-cover_preview.png",
