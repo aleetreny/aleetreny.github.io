@@ -11,13 +11,18 @@
 // the 4D and 3D cameras). The orientation accumulates, so the rest of the
 // figure turns inside out on the way: that is the interdimensional part.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RECTO_FACE_DEFS } from '../faces/registry';
 import { RECTO_FACES, type RectoFaceId } from '../sheet/ids';
 import { tx, type Lang } from '../i18n';
 import { FONT, INK, MM, SHEET } from '../tokens';
 import { PosterSheet } from '../poster/faces';
 import { POSTER } from '../poster/landscape';
+import { Galley } from '../reader/Galley';
+import { objectByKind } from '../objects/registry';
+import { COMPANIONS } from '../shell/companions';
+import { exhibitScale } from '../table/exhibit';
+import { createStubTable } from '../table/stub';
 
 export const title = 'Teseracto: las 16 páginas en un hipercubo';
 
@@ -101,7 +106,7 @@ function turnXW(v: V4, angle: number): V4 {
   return [v[0] * c - v[3] * s, v[1], v[2], v[0] * s + v[3] * c];
 }
 
-type Pose = { rot: M4; yaw: number; collapse: number };
+type Pose = { rot: M4; yaw: number; collapse: number; phase: number; moving: boolean };
 type Mode = 'pages' | 'closing' | 'poster' | 'opening';
 
 /** Grow `el` out of the screen point (x, y), or shrink it back into it. */
@@ -123,7 +128,7 @@ export default function TesseractLab() {
   const [current, setCurrent] = useState<RectoFaceId>('A1');
   const [shown, setShown] = useState<{ face: RectoFaceId; n: number }>({ face: 'A1', n: 0 });
   const [mode, setMode] = useState<Mode>('pages');
-  const [pose, setPose] = useState<Pose>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0, collapse: 0 }));
+  const [pose, setPose] = useState<Pose>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0, collapse: 0, phase: 0, moving: false }));
   const base = useRef<M4>(rotTowards(VERTS.A1, FRONT, 1));
   const anim = useRef<{ from: RectoFaceId; to: RectoFaceId; start: number } | null>(null);
   const breath = useRef<{ to: 0 | 1; start: number; done: () => void } | null>(null);
@@ -138,6 +143,18 @@ export default function TesseractLab() {
   const posterFrame = useRef<HTMLDivElement>(null);
   const poster = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
+  // An article blooms from the title that was pressed; an object from its moon.
+  const [reading, setReading] = useState<{ slug: string; x: number; y: number } | null>(null);
+  const [exhibit, setExhibit] = useState<{ kind: string; x: number; y: number } | null>(null);
+  const readingRef = useRef(reading);
+  const exhibitRef = useRef(exhibit);
+  const press = useRef({ x: 0, y: 0 });
+  const readFrame = useRef<HTMLDivElement>(null);
+  const readEl = useRef<HTMLDivElement>(null);
+  const exFrame = useRef<HTMLDivElement>(null);
+  const exEl = useRef<HTMLDivElement>(null);
+  const [table] = useState(() => createStubTable());
+  useEffect(() => { readingRef.current = reading; exhibitRef.current = exhibit; });
 
   const setModeBoth = (m: Mode) => { modeRef.current = m; setMode(m); };
 
@@ -179,7 +196,7 @@ export default function TesseractLab() {
       const live = anim.current;
       const t = live ? ease(Math.min(1, (now - live.start) / DURATION)) : 1;
       const rot = live ? mul(base.current, rotTowards(VERTS[live.to], VERTS[live.from], t)) : base.current;
-      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12, collapse: collapse.current });
+      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12, collapse: collapse.current, phase: now / 5200, moving: !!live || queue.current.length > 0 });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -226,14 +243,46 @@ export default function TesseractLab() {
     bloom(poster.current, posterFrame.current, c.x, c.y, true, GROW + 80);
   }, [mode, screenOf]);
 
+  const closeArticle = useCallback(() => {
+    const r = readingRef.current;
+    if (!r || !readEl.current || !readFrame.current) { setReading(null); return; }
+    const done = () => setReading(null);
+    bloom(readEl.current, readFrame.current, r.x, r.y, false, SHRINK + 40).finished.then(done, done);
+  }, []);
+  const openArticle = useCallback((slug: string | null) => {
+    if (!slug) { closeArticle(); return; }
+    const was = readingRef.current;
+    setReading({ slug, x: was ? was.x : press.current.x, y: was ? was.y : press.current.y });
+  }, [closeArticle]);
+  useLayoutEffect(() => {
+    if (!reading || !readEl.current || !readFrame.current) return;
+    bloom(readEl.current, readFrame.current, reading.x, reading.y, true, GROW + 120);
+    // Only on opening; switching to a sibling keeps the strip where it is.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reading !== null]);
+
+  const closeExhibit = useCallback(() => {
+    const e = exhibitRef.current;
+    if (!e || !exEl.current || !exFrame.current) { setExhibit(null); return; }
+    const done = () => setExhibit(null);
+    bloom(exEl.current, exFrame.current, e.x, e.y, false, SHRINK + 40).finished.then(done, done);
+  }, []);
+  useLayoutEffect(() => {
+    if (!exhibit || !exEl.current || !exFrame.current) return;
+    bloom(exEl.current, exFrame.current, exhibit.x, exhibit.y, true, GROW + 80);
+  }, [exhibit]);
+
   const go = useCallback((target: RectoFaceId) => {
     if (modeRef.current !== 'pages') return;
+    if (readingRef.current) closeArticle();
     const from = queue.current.length ? queue.current[queue.current.length - 1] : at.current;
     if (target !== from) queue.current.push(...path(from, target));
-  }, []);
+  }, [closeArticle]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (exhibitRef.current) { if (e.key === 'Escape') { e.preventDefault(); closeExhibit(); } return; }
+      if (readingRef.current) { if (e.key === 'Escape') { e.preventDefault(); closeArticle(); } return; }
       if (e.key === ' ' || e.key === 'Escape') {
         e.preventDefault();
         if (modeRef.current === 'poster') toPages();
@@ -251,7 +300,7 @@ export default function TesseractLab() {
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [toPages, toPoster]);
+  }, [toPages, toPoster, closeExhibit, closeArticle]);
 
   const { rot, yaw, collapse: c } = pose;
   const shrinkBy = 1 - c;
@@ -269,6 +318,13 @@ export default function TesseractLab() {
   const dMin = Math.min(...depths), dMax = Math.max(...depths);
   const near = (d: number) => (dMax - dMin < 1e-6 ? 1 : (d - dMin) / (dMax - dMin));
   const fade = 1 - c;
+  const companions = COMPANIONS[current] ?? [];
+  const moonsOut = !pose.moving && c < 0.01 && !reading ? 1 : 0;
+  const moons = companions.map((kind, k) => {
+    const a = pose.phase + k * Math.PI;
+    const p = pts[current];
+    return { kind, x: p.x + Math.cos(a) * 46, y: p.y + Math.sin(a) * 30 };
+  });
 
   // The front slot is where every page is born; remember it on screen.
   useEffect(() => {
@@ -309,7 +365,7 @@ export default function TesseractLab() {
             ))}
           </span>
         </header>
-        <svg ref={svg} width={stageW} height={stageH} viewBox={`${-stageW / 2} ${-stageH / 2} ${stageW} ${stageH}`} style={{ display: 'block', overflow: 'visible', position: 'relative', zIndex: 2 }}>
+        <svg ref={svg} width={stageW} height={stageH} viewBox={`${-stageW / 2} ${-stageH / 2} ${stageW} ${stageH}`} style={{ display: 'block', overflow: 'visible', position: 'relative', zIndex: 2, opacity: reading ? 0.12 : 1, transition: 'opacity .35s' }}>
           {/* Spokes: every page is the same distance from the centre. They show while the figure breathes. */}
           {c > 0.001 && verts.map((f) => (
             <line key={`s${f}`} x1={0} y1={0} x2={pts[f].x} y2={pts[f].y} stroke={INK.lime}
@@ -339,6 +395,21 @@ export default function TesseractLab() {
               </g>
             );
           })}
+          {/* The page's two companions orbit its vertex, like moons. */}
+          {moons.map((m) => {
+            const meta = objectByKind(m.kind)?.meta;
+            return (
+              <g key={m.kind} transform={`translate(${m.x} ${m.y})`} opacity={moonsOut}
+                style={{ cursor: 'pointer', transition: 'opacity .3s', pointerEvents: moonsOut ? 'auto' : 'none' }}
+                onClick={() => { const p = screenOf(m.x, m.y); setExhibit({ kind: m.kind, x: p.x, y: p.y }); }}>
+                <line x1={0} y1={0} x2={pts[current].x - m.x} y2={pts[current].y - m.y} stroke={INK.lime} strokeOpacity={0.35} strokeDasharray="1 3" />
+                <circle r={14} fill="transparent" />
+                <rect x={-5} y={-5} width={10} height={10} fill={INK.navy} stroke={INK.lime} strokeWidth={1.5} transform="rotate(45)" />
+                <text x={0} y={22} textAnchor="middle" fill="#fff" fillOpacity={0.8}
+                  style={{ font: `500 10px ${FONT.code}`, pointerEvents: 'none' }}>{meta ? tx(meta.name, lang) : m.kind}</text>
+              </g>
+            );
+          })}
           {/* The centre: «Lo demás». One step from every page. */}
           <g style={{ cursor: 'pointer' }} onClick={toPoster} opacity={mode === 'poster' ? 0 : 1}>
             <circle r={16} fill="transparent" />
@@ -360,7 +431,7 @@ export default function TesseractLab() {
           </div>
           {!narrow && <p style={{ margin: 0, font: `11px/1.6 ${FONT.code}`, opacity: 0.65, maxWidth: 380 }}>
             ← → columna · ↑ ↓ fila · clic en cualquier vértice.<br />
-            Espacio: todo se recoge en el centro y de ahí sale «Lo demás». Espacio o Esc para volver.
+            Espacio: todo se recoge en el centro y de ahí sale «Lo demás». Los rombos que orbitan son los dos objetos de la página. Esc cierra.
           </p>}
         </footer>
       </section>
@@ -369,16 +440,57 @@ export default function TesseractLab() {
           <div style={{ font: `12px ${FONT.code}`, color: INK.lime, opacity: inPages ? 1 : 0, transition: 'opacity .2s' }}>
             {shown.face} · {tx(RECTO_FACE_DEFS[shown.face].title, lang)}
           </div>
-          <div ref={cardFrame} style={{ width: faceW * fScale, height: faceH * fScale }}>
+          <div ref={cardFrame} style={{ width: faceW * fScale, height: faceH * fScale }}
+            onPointerDownCapture={(e) => { press.current = { x: e.clientX, y: e.clientY }; }}>
             <div ref={card} style={{ width: '100%', height: '100%', overflow: 'hidden', background: '#fff', boxShadow: '0 20px 60px rgba(0,0,0,.35)' }}>
               <div style={{ width: faceW, height: faceH, transform: `scale(${fScale})`, transformOrigin: '0 0', color: INK.navy }}>
-                <Component id={shown.face} lang={lang} state="focus" reading={null} onRead={() => {}}
+                <Component id={shown.face} lang={lang} state={reading ? 'reading' : 'focus'} reading={reading?.slug ?? null} onRead={openArticle}
                   onGo={(target) => { if (target in RECTO_FACE_DEFS) go(target as RectoFaceId); }} light="day" />
               </div>
             </div>
           </div>
         </div>
       </section>
+      {reading && (
+        <div ref={readFrame} className="tess-galley" style={{
+          position: 'fixed', top: 16, bottom: 16, left: narrow ? 8 : 24, width: narrow ? view.w - 16 : Math.min(620, stageW - 48), zIndex: 4,
+          ['--galley-right' as string]: '0px', ['--galley-width' as string]: '100%',
+        }}>
+          <div ref={readEl} style={{ position: 'absolute', inset: 0 }}>
+            <Galley slug={reading.slug} siblings={RECTO_FACE_DEFS[shown.face].entries} face={shown.face} lang={lang} onRead={openArticle} />
+          </div>
+        </div>
+      )}
+      {exhibit && (() => {
+        const obj = objectByKind(exhibit.kind);
+        if (!obj) return null;
+        const { meta, Component: Obj } = obj;
+        const ppm = exhibitScale(meta.size, { w: view.w * 0.7, h: view.h });
+        return (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 6, display: 'grid', placeItems: 'center', background: 'rgba(23,41,89,.55)' }}
+            onClick={(e) => { if (e.target === e.currentTarget) closeExhibit(); }}>
+            <div ref={exFrame} style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', maxWidth: '94vw' }}>
+              <div ref={exEl} style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <div style={{ position: 'relative', width: meta.size.w * ppm, height: meta.size.h * ppm }}>
+                  <div style={{ position: 'absolute', width: meta.size.w * MM, height: meta.size.h * MM, transform: `scale(${ppm / MM})`, transformOrigin: '0 0' }}>
+                    <Suspense fallback={null}>
+                      <Obj lang={lang} active pxPerMm={ppm} reducedMotion={false} table={table} />
+                    </Suspense>
+                  </div>
+                </div>
+                <aside style={{ width: 260, background: '#fff', color: INK.navy, padding: '16px 18px', borderTop: `3px solid ${INK.lime}` }}>
+                  <h2 style={{ margin: '0 0 8px', font: `600 30px/1 ${FONT.display}` }}>{tx(meta.name, lang)}</h2>
+                  <p style={{ margin: '0 0 8px', font: `14px/1.45 ${FONT.text}` }}>{tx(meta.info.what, lang)}</p>
+                  <p style={{ margin: 0, font: `13px/1.45 ${FONT.text}`, opacity: 0.75 }}>{tx(meta.info.how, lang)}</p>
+                </aside>
+              </div>
+            </div>
+            <button type="button" onClick={closeExhibit} style={{ ...pill(false), position: 'fixed', top: 18, right: 18 }}>
+              {lang === 'es' ? 'Volver · esc' : 'Back · esc'}
+            </button>
+          </div>
+        );
+      })()}
       {(mode === 'poster' || mode === 'opening') && (
         <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', zIndex: 5 }}>
           <div ref={posterFrame} style={{ width: posterW * pScale, height: posterH * pScale }}>
@@ -393,6 +505,7 @@ export default function TesseractLab() {
           </button>
         </div>
       )}
+      <style>{`.tess-galley .hg-paper { animation: none !important; }`}</style>
     </main>
   );
 }
