@@ -145,7 +145,7 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
     if (!canvas || !ctx) return;
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(18, Math.max(3, pxPerMm * dpr));
+    const scale = Math.min(26, Math.max(4, pxPerMm * dpr));
     const cw = PULSE_BOX.w;
     const ch = 26;
     const tw = Math.round(cw * scale);

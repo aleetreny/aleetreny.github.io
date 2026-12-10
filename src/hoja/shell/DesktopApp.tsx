@@ -245,7 +245,19 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
   }, [magnifying, scene]);
 
   // Warm lazy features on idle after first paint so UV, Galley, CV, Poster,
-  // and Loupe open immediately without loading flashes.
+  // and Loupe open immediately without loading flashes. When landing directly
+  // on a full-table route (/reverso, /mesa, /abierta), start object clusters
+  // and poster plates immediately at t=0ms.
+  const fullTableRoute = route.kind === 'verso' || route.kind === 'table' || route.kind === 'recto';
+  useEffect(() => {
+    if (!fullTableRoute) return;
+    void preloadAllObjects();
+    if (route.kind !== 'recto') {
+      prefetchPoster();
+      void warmPosterPlates(undefined, 'high');
+    }
+  }, [fullTableRoute, route.kind]);
+
   useEffect(() => {
     const cancel = runOnIdle(() => {
       prefetchGalley();
@@ -300,6 +312,9 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     };
     const toVerso = isRectoRoute(prevRoute) && isVersoRoute(nextRoute);
     const toRecto = isVersoRoute(prevRoute) && isRectoRoute(nextRoute);
+    if (nextRoute.kind === 'verso' || nextRoute.kind === 'table' || nextRoute.kind === 'recto') {
+      void preloadAllObjects();
+    }
     if (!lab && !reduced && !readObject(next) && (toVerso || toRecto)) {
       const needsAllObjects = nextRoute.kind === 'verso' || nextRoute.kind === 'table' || nextRoute.kind === 'recto';
       void runWipeTransition({

@@ -36,7 +36,7 @@ export default function Dunes({ lang, active, pxPerMm, reducedMotion }: ObjectPr
       restingHeights(bedRef.current.heights);
     }
     const bed = bedRef.current;
-    const density = Math.min(24, Math.max(2, pxPerMm * window.devicePixelRatio));
+    const density = Math.min(26, Math.max(4, pxPerMm * window.devicePixelRatio));
     el.width = Math.round(FIELD_W * density);
     el.height = Math.round(FIELD_H * density);
     const small = document.createElement('canvas');
@@ -66,7 +66,7 @@ export default function Dunes({ lang, active, pxPerMm, reducedMotion }: ObjectPr
       }
       ink.putImageData(image, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'low';
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(small, 0, 0, el.width, el.height);
       canvasPainted(el);
     };

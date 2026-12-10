@@ -39,7 +39,7 @@ export default function LifeCard({ lang, active: enabled, pxPerMm, reducedMotion
   const [running, setRunning] = useState(false);
   const [pattern, setPattern] = useState<Pattern | null>(null);
   const [readout, setReadout] = useState({ ticks: 0, count: 19, detected: true });
-  const dpr = Math.min(28, pxPerMm * (window.devicePixelRatio || 1));
+  const dpr = Math.min(28, Math.max(4, pxPerMm * (window.devicePixelRatio || 1)));
   const label = tx({
     es: 'Cuadrícula de 26 por 26. Flechas para mover, espacio para dibujar o estampar, Intro para avanzar.',
     en: '26 by 26 grid. Arrow keys move, Space draws or stamps, Enter advances.',

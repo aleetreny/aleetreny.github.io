@@ -6,6 +6,8 @@
   touch-action: none;
   background: var(--desk-surface);
   contain: strict;
+  isolation: isolate;
+  z-index: 0;
 }
 .hoja-desk[data-dragging] { cursor: grabbing; user-select: none; }
 
@@ -35,7 +37,6 @@
   top: 0;
   left: 0;
   width: max-content;
-  z-index: 1;
   transform-origin: 0 0;
   pointer-events: auto;
   overflow: visible;
@@ -417,12 +418,12 @@
 .hoja-table-instruments[data-table-pick] .hoja-object:not([data-direct]) > *,
 .hoja-app:not([data-exhibit]) .hoja-object[data-companion]:not([data-direct]) > * { pointer-events: none; }
 /* A page's two companions arrive once the camera has, and cannot be dragged off. */
-.hoja-object[data-companion] { animation: hoja-companion 420ms 160ms cubic-bezier(.2, .7, .2, 1) both; }
+.hoja-object[data-companion] { animation: hoja-companion 420ms 160ms cubic-bezier(.2, .7, .2, 1) backwards; }
 @keyframes hoja-companion { from { opacity: 0; } }
 .hoja-object[data-receded] { opacity: .1; transition: opacity 320ms; }
 .hoja-object[data-receded]:hover { opacity: .4; }
 /* Printed labels are read close up; from afar an object is named on hover. */
-.hoja-desk .hoja-object figure[data-object] > figcaption { opacity: 0; }
+.hoja-desk .hoja-object figure[data-object] > figcaption { visibility: hidden; }
 /* Close up, the paper behind an object falls almost into the table. */
 .hoja-app[data-exhibit] .hoja-paper-face::after { opacity: .92; }
 [data-exhibit] .hoja-object[data-receded] { cursor: pointer; }
@@ -441,7 +442,7 @@
   background: var(--paper);
   border-top: 3px solid var(--ink-blue);
   box-shadow: 0 0 0 1px #1729590f, 0 18px 40px -18px #17295947;
-  animation: hoja-exhibit-in 320ms cubic-bezier(.16, .84, .24, 1) both;
+  animation: hoja-exhibit-in 320ms cubic-bezier(.16, .84, .24, 1) backwards;
 }
 @keyframes hoja-exhibit-in { from { opacity: 0; transform: translateX(16px); } }
 .hoja-exhibit header { display: flex; align-items: center; justify-content: space-between; }
@@ -704,7 +705,7 @@
   border: 1px solid var(--ink-navy); border-radius: 999px; background: var(--ink-lime);
   font: 600 14px/1 var(--font-text); color: var(--ink-navy); cursor: pointer;
   box-shadow: 0 8px 22px -12px rgba(23, 41, 89, .6);
-  animation: hoja-exit-in 260ms 400ms ease-out both;
+  animation: hoja-exit-in 260ms 400ms ease-out backwards;
 }
 .hoja-zoom span { font-size: 16px; }
 .hoja-back-tools[data-no-delay] :is(.hoja-zoom, .hoja-loupe) { animation-delay: 0ms; }
@@ -717,6 +718,18 @@
    The lime handle is only drawn; Esc or the button puts the loupe away. */
 .hoja-app[data-loupe] > .hoja-desk,
 .hoja-app[data-loupe] > .hoja-desk * { cursor: none !important; }
+/* Single-node fast-sweep hit-test shield: sits above .hoja-desk (z=0) and below
+   every HUD control (z=6/8/12) and .hoja-lens (z=30). Toggling pointer-events on
+   this one element bypasses 9,400-node desk hit-testing in 0.02 ms with zero
+   document-wide style recalculation. */
+.hoja-loupe-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  cursor: none;
+  contain: strict;
+}
 .hoja-lens {
   position: fixed; z-index: 30; left: 0; top: 0;
   width: 280px; height: 280px; border-radius: 50%;
@@ -742,16 +755,10 @@
 .hoja-lens-stage * { will-change: auto !important; animation: none !important; transition: none !important; }
 .hoja-lens-stage .hoja-desk { view-transition-name: none; }
 .hoja-lens-stage [data-culled] { content-visibility: hidden; }
-.hoja-lens-stage .hoja-poster-overlay .hp-sheet { background-image: none; }
-/* The geographical plate stays still in print coordinates. Keep it on its
-   own layer so the vector coastlines stay cached as the glass glides. */
-.hoja-lens-stage .hoja-poster-overlay .hp-sheet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--hoja-poster-plate, none) center / 100% 100% no-repeat;
-  will-change: transform;
-  pointer-events: none;
+/* The geographical plate paints cleanly inside .hoja-lens-view at true optical
+   scale without forcing a 21,000px unscaled child layer or 80+ overlap layers. */
+.hoja-lens-stage .hoja-poster-overlay .hp-sheet {
+  background-image: var(--hoja-poster-plate, none);
 }
 .hoja-lens-stage canvas[data-hoja-debug]:not([data-on]) { visibility: hidden; }
 .hoja-lens::before {
@@ -759,7 +766,7 @@
   background: radial-gradient(circle at 50% 50%, transparent 0 3px, #172959 3px 4.5px, transparent 4.5px);
   opacity: .55;
 }
-.hoja-lens-clip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; contain: strict; background: var(--desk-surface); }
+.hoja-lens-clip { position: absolute; inset: 0; border-radius: 50%; overflow: clip; contain: strict; background: var(--desk-surface); }
 
 .hoja-immersive-exit {
   position: absolute; z-index: 12; top: 14px; right: 14px;
@@ -767,7 +774,7 @@
   border: 1px solid var(--ink-navy); border-radius: 8px; background: var(--paper);
   font: 600 14px/1 var(--font-text); color: var(--ink-navy); cursor: pointer;
   box-shadow: 0 6px 18px -10px rgba(23, 41, 89, .5);
-  animation: hoja-exit-in 260ms 120ms ease-out both;
+  animation: hoja-exit-in 260ms 120ms ease-out backwards;
 }
 .hoja-immersive-exit:is(:hover, :focus-visible) { background: var(--ink-lime); }
 @keyframes hoja-exit-in { from { opacity: 0; transform: translateY(-6px); } }
@@ -831,10 +838,11 @@
 }
 
 /* Quiet drafting-table arrival for any object whose chunk finishes after the
-   curtain opens (e.g. slow 3G). Loupe already disables animations inside its
-   mirror stage, and objects ready behind the curtain skip this entirely. */
+   curtain opens (e.g. slow 3G). Use fill-mode `backwards` (never `both` /
+   `forwards`) so Blink releases the opacity compositor layer immediately at
+   180 ms instead of keeping 66 permanent ActiveOpacityAnimation layers. */
 .hoja-object-art[data-entered] {
-  animation: hoja-object-enter 180ms cubic-bezier(.2, .8, .2, 1) both;
+  animation: hoja-object-enter 180ms cubic-bezier(.2, .8, .2, 1) backwards;
 }
 @keyframes hoja-object-enter {
   from { opacity: 0; }

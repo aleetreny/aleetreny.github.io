@@ -59,13 +59,16 @@ button.hoja-printed-tab {
 
 [data-object-dimensions] {
   opacity: 0;
-  transition: opacity 220ms ease;
+  visibility: hidden;
+  transition: opacity 220ms ease, visibility 0s linear 220ms;
 }
 
 [data-object-dimensions][data-show],
 figure[data-object]:hover > [data-object-dimensions],
 .hoja-app:not([data-exhibit]) .hoja-object:not([data-offscreen]):hover > figure > [data-object-dimensions] {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 220ms ease, visibility 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {

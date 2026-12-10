@@ -67,7 +67,7 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
       if (!canvas || !ctx) return;
 
       const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-      const scale = Math.min(22, Math.max(3, pxPerMm * dpr));
+      const scale = Math.min(26, Math.max(4, pxPerMm * dpr));
       const res = Math.round(W * scale);
       if (canvas.width !== res || canvas.height !== res) {
         canvas.width = res;

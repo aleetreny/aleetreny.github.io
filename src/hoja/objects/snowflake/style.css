@@ -1,4 +1,4 @@
-.hoja-snow-growth { animation: hoja-snow-grow 420ms ease-out both; }
+.hoja-snow-growth { animation: hoja-snow-grow 420ms ease-out backwards; }
 @keyframes hoja-snow-grow {
   from { transform: scale(0.09); }
   to { transform: scale(1); }

@@ -135,6 +135,18 @@ function hojaAdaptivePreloadPlugin(): Plugin {
           return { js: [...js], css: [...css] };
         };
 
+        const objectChunks = chunks.filter((c) => /hoja-objects-[^/]+\.js$/.test(c.fileName));
+        const collectList = (entries: BundleEntry[]) => {
+          const js = new Set<string>();
+          const css = new Set<string>();
+          for (const entry of entries) {
+            const c = collect(entry);
+            for (const u of c.js) js.add(u);
+            for (const u of c.css) css.add(u);
+          }
+          return { js: [...js], css: [...css] };
+        };
+
         const manifest = {
           phone: collect(findChunk('/src/hoja/phone/PhoneApp.tsx')),
           desktop: collect(findChunk('/src/hoja/shell/DesktopApp.tsx')),
@@ -142,6 +154,7 @@ function hojaAdaptivePreloadPlugin(): Plugin {
           cv: collect(findChunk('/src/hoja/shell/CvView.tsx')),
           poster: collect(findChunk('/src/hoja/poster/faces.tsx')),
           phoneVerso: collect(findChunk('/src/hoja/phone/PhoneVerso.tsx')),
+          objects: collectList(objectChunks),
         };
 
         // Preload only the two hero latin font weights (cover display H1 + body
@@ -155,7 +168,7 @@ function hojaAdaptivePreloadPlugin(): Plugin {
         const posterPlate = assets.find((item) => /\/plate-[^/]+\.svg$/.test(`/${item.fileName}`));
         const posterPlateUrl = posterPlate ? `${base}${posterPlate.fileName}` : '';
 
-        const script = `<script>(function(){var m=${JSON.stringify(manifest)};var h=document.head;var p=matchMedia('(max-width: 720px), ((pointer: coarse) and (max-height: 500px))').matches;var r=location.hash||'';var list=[p?m.phone:m.desktop];if(/^#\\/cv(?:\\?|$)/.test(r))list.push(m.cv);else if(/^#\\/(?:reverso|mesa)(?:\\/|\\?|$)/.test(r)){list.push(p?m.phoneVerso:m.poster);if(!p&&${JSON.stringify(posterPlateUrl)}){var pl=document.createElement('link');pl.rel='preload';pl.as='image';pl.fetchPriority='high';pl.href=${JSON.stringify(posterPlateUrl)};h.appendChild(pl);}}else if(/^#\\/[A-Ha-h][1-4]\\/[^?]+/.test(r))list.push(m.galley);var seen={};for(var i=0;i<list.length;i++){var b=list[i];if(!b)continue;for(var j=0;j<b.css.length;j++){var u=b.css[j];if(seen[u])continue;seen[u]=1;var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=u;h.appendChild(l);}for(var k=0;k<b.js.length;k++){var s=b.js[k];if(seen[s])continue;seen[s]=1;var ml=document.createElement('link');ml.rel='modulepreload';ml.crossOrigin='';ml.href=s;h.appendChild(ml);}}})();</script>`;
+        const script = `<script>(function(){var m=${JSON.stringify(manifest)};var h=document.head;var p=matchMedia('(max-width: 720px), ((pointer: coarse) and (max-height: 500px))').matches;var r=location.hash||'';var list=[p?m.phone:m.desktop];if(/^#\\/cv(?:\\?|$)/.test(r))list.push(m.cv);else if(/^#\\/(?:reverso|mesa)(?:\\/|\\?|$)/.test(r)){list.push(p?m.phoneVerso:m.poster);if(!p){list.push(m.objects);if(${JSON.stringify(posterPlateUrl)}){var pl=document.createElement('link');pl.rel='preload';pl.as='image';pl.fetchPriority='high';pl.href=${JSON.stringify(posterPlateUrl)};h.appendChild(pl);}}}else if(!p&&/^#\\/abierta(?:\\/|\\?|$)/.test(r)){list.push(m.objects);}else if(/^#\\/[A-Ha-h][1-4]\\/[^?]+/.test(r))list.push(m.galley);var seen={};for(var i=0;i<list.length;i++){var b=list[i];if(!b)continue;for(var j=0;j<b.css.length;j++){var u=b.css[j];if(seen[u])continue;seen[u]=1;var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=u;h.appendChild(l);}for(var k=0;k<b.js.length;k++){var s=b.js[k];if(seen[s])continue;seen[s]=1;var ml=document.createElement('link');ml.rel='modulepreload';ml.crossOrigin='';ml.href=s;h.appendChild(ml);}}})();</script>`;
 
         // Place the font preloads and adaptive preload script BEFORE Vite's
         // stylesheet/module tags so the inline script runs immediately at t=0ms

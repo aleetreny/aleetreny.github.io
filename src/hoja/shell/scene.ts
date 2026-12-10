@@ -75,6 +75,7 @@ const COMPANION_FADE_OUT = 0.24;
 const TABLE_WARM_AT = 0.28;
 // Leave room for antialiasing fine diagram strokes at the optical scale.
 const LENS_RASTER_POWER = LENS_POWER * 1.25;
+const EXHIBIT_RASTER_POWER = 1.25;
 const FULL_RECTO: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 // Leave room for the diagonal of the paper as it rotates out of portrait.
 const TURNOVER_SWEEP: Rect = { x: SHEET.w / 2 - 655, y: SHEET.h / 2 - 655, w: 1310, h: 1310 };
@@ -352,12 +353,19 @@ export class Scene {
     const useInstantFlip = instantSideSwitch && sideSwitch;
     const from = sideSwitch && !useInstantFlip ? cameraPose(this.camera) : undefined;
     const motion = this.sheet.movement;
+    const prevExhibit = this.exhibit;
     this.exhibit = object && this.objects.some(({ meta }) => meta.kind === object) ? object : undefined;
     if (this.exhibitPaint?.kind !== this.exhibit) this.exhibitPaint = undefined;
     this.objectFramePending = true;
     const changed = pathOf(this.route) !== pathOf(route);
     const initial = this.ready === '' && !changed && !showEnding;
     const sameFace = routeFace(this.route) === routeFace(route) && this.route.kind === route.kind;
+    const fullTable = route.kind === 'verso' || route.kind === 'table' || route.kind === 'recto';
+    // Reveal all table objects in one cohesive beat when returning from an
+    // exhibit, opening the full recto (/abierta), or landing cold on a full table.
+    if ((prevExhibit && !this.exhibit) || (fullTable && !this.exhibit && (initial || changed))) {
+      this.snapReveal = true;
+    }
     this.reduced = reduced;
     if (reduced) this.lift.set(0);
     this.route = route;
@@ -499,6 +507,10 @@ export class Scene {
   setImmersive(on: boolean) {
     if (this.immersive === on) return;
     this.immersive = on;
+    if (!on) {
+      this.snapReveal = true;
+      this.objectFramePending = true;
+    }
     if (this.turnover) this.turnover.framing = undefined;
     this.wake();
   }
@@ -544,6 +556,10 @@ export class Scene {
 
   setReadingInset(px: number) {
     if (this.readingInset === px) return;
+    if (px === 0 && this.readingInset > 0) {
+      this.snapReveal = true;
+      this.objectFramePending = true;
+    }
     this.readingInset = px;
     if (this.turnover) this.turnover.framing = undefined;
     this.wake();
@@ -573,6 +589,8 @@ export class Scene {
 
   dismissInspection() {
     if (!this.inspection) return false;
+    this.snapReveal = true;
+    this.objectFramePending = true;
     this.reframe();
     return true;
   }
@@ -976,12 +994,17 @@ export class Scene {
     // new GPU snapshot is complete before the animation begins.
     const snapAll = this.snapReveal;
     this.snapReveal = false;
-    let revealBudget = this.reduced || snapAll ? Infinity : 1;
+    // Already-mounted objects unlock in one cohesive beat (never trickling
+    // 1-per-frame when returning from an exhibit, poster-only, or opening /abierta).
+    let revealBudget = this.reduced || snapAll ? Infinity : 12;
     // Also stagger waking and pausing ambient instruments so starting or
     // landing a turnover never triggers 67 React updates in one frame.
     // While a GPU wipe is animating, keep simulations quiet until it lands.
-    let wakeBudget = this.flipPaused ? 0 : (this.reduced || moving ? Infinity : 4);
+    let wakeBudget = this.flipPaused ? 0 : (this.reduced || moving ? Infinity : 6);
     let sleepBudget = this.reduced || !moving ? Infinity : 6;
+    const exhibitZoom = this.exhibit
+      ? Math.max(0.25, Math.ceil(Math.exp(this.camera.logScale.target) * EXHIBIT_RASTER_POWER * 4) / 4)
+      : zoom;
     let sheetBox: Rect | undefined;
     for (const face of desk.paper.visible) {
       sheetBox = sheetBox ? union(sheetBox, face.bounds) : face.bounds;
@@ -1012,10 +1035,10 @@ export class Scene {
       const y = flying ? rect.y + 6 * flying * Math.sin(phase * 0.8) - h * 0.34 : rect.y;
       const detail = this.inspection?.kind === meta.kind ? this.inspection.box : undefined;
       const footprint = detail ? { ...detail, x: x + detail.x, y: y + detail.y } : { ...rect, x, y };
-      const shape = rectQuad(footprint).map((p) => projection.project(vec(p.x, p.y, h))) as Quad<Vec3>;
+      const shape = rectQuad(footprint).map((p) => instProjection.project(vec(p.x, p.y, h))) as Quad<Vec3>;
       const screen = bounds(shape);
       const caption = bounds(rectQuad({ x, y, w: Math.max(40, rect.w), h: rect.h + 17 })
-        .map((p) => projection.project(vec(p.x, p.y, h))));
+        .map((p) => instProjection.project(vec(p.x, p.y, h))));
       const painted = union(screen, caption);
       const cropped = (!raised || (companion && !this.exhibit)) && !settle && (
         painted.y < desk.stage.y + 4 || painted.y + painted.h > desk.stage.y + desk.stage.h - 4
@@ -1024,7 +1047,8 @@ export class Scene {
         || (desk.dock ? overlaps(painted, desk.dock, 5) : false)
       );
       const inView = !cropped && overlaps(desk.stage, painted);
-      if (inView && !raised && wasOffscreen) {
+      const alreadyWarm = el.hasAttribute('data-warm') || Boolean(currentActivity.warm);
+      if (inView && !raised && wasOffscreen && !alreadyWarm) {
         if (revealBudget <= 0) {
           this.objectFramePending = true;
           continue;
@@ -1053,7 +1077,12 @@ export class Scene {
 
       const local = flying ? projection.table(projection.project(vec(x, y, h))) : { x, y };
       const turn = flying ? ` rotate(${(flying * 0.052 * Math.cos(phase * 1.17)).toFixed(4)}rad)` : '';
-      const transform = `translate3d(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px,0)${turn}`;
+      // Keep resting objects on 2D `translate` (not `translate3d`) so Blink/WebKit
+      // rasterizes SVG & text directly at exact screen pixels (razor-sharp afar
+      // and in close-up Exhibit) and skips 67 redundant GPU compositor layers.
+      const transform = flying || this.dragging === meta.kind
+        ? `translate3d(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px,0)${turn}`
+        : `translate(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px)`;
       setTransform(desk.transforms, el, transform);
       setFlag(el, 'data-floating', flying > 0);
       if (flying) {
@@ -1068,9 +1097,12 @@ export class Scene {
       // during its glide and avoid waking or rerasterizing it behind the poster.
       const wantActive = visible && !this.immersive && !document.hidden && (!moving || raised)
         && (!this.loupeActive || this.loupeNear.has(meta.kind));
-      const wantPxPerMm = !currentActivity.visible
-        ? (this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom)
-        : (moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom);
+      const isExhibited = this.exhibit === meta.kind;
+      const wantPxPerMm = isExhibited
+        ? exhibitZoom
+        : !currentActivity.visible
+          ? (this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom)
+          : (moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom);
       const needsWake = (wantActive && !currentActivity.active) || (wantPxPerMm !== currentActivity.pxPerMm && currentActivity.visible);
       const needsSleep = !wantActive && currentActivity.active && visible === currentActivity.visible;
       if (this.flipPaused) {
@@ -1204,9 +1236,10 @@ export class Scene {
       if (this.raf) return;
       const desk = this.desk;
       if (!desk?.hudProjection) return;
-      // The face readout needs hit-testing and can change the DOM text. Pace
-      // those updates separately while the glass keeps following raw input.
-      if (desk.app?.hasAttribute('data-loupe') && now - hudPaintedAt < 1000 / 30 - 1) {
+      // The face readout needs hit-testing and can change the DOM text. Skip
+      // while the loupe is sweeping fast and pace slowly while inspecting.
+      if (desk.app?.hasAttribute('data-loupe-fast')) return;
+      if (desk.app?.hasAttribute('data-loupe') && now - hudPaintedAt < 1000 / 15 - 1) {
         cursorFrame = requestAnimationFrame(paintCursor);
         return;
       }

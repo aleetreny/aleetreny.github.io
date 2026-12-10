@@ -1,5 +1,7 @@
 // A second, optically scaled view of the desk. Only the prints that intersect
-// the glass have a copy, and only those copies subscribe to live artwork.
+// the glass are active; recently visited mirrors stay parked in an LRU pool so
+// sweeping back and forth across objects costs near-zero layout or clone work,
+// and heavy photo/canvas upgrades wait until pointer motion slows down.
 import { observeCanvasPaint } from '../objects/kit/canvasPaint';
 
 export const LENS_POWER = 4.5;
@@ -7,6 +9,15 @@ const PRINTS = '[data-table-object], [data-sheet-face], [data-poster-overlay], [
 // A little off-glass room prewarms the next print and prevents it from
 // cycling in and out when the pointer rests on an edge.
 const EDGE = 12;
+/** Keep all visited table object mirrors parked (visibility: hidden, observers
+ *  disconnected, canvases released) so fast sweeps never clone, destroy, or reflow. */
+const MIRROR_POOL_MAX = 72;
+/** Pointer speed (CSS px/ms) above which hit-testing, photo decodes, and 5.6×
+ *  canvas reallocations pause until the hand slows down (~45–75 ms). */
+const FAST_SPEED = 0.45;
+const FAST_RELEASE_MS = 45;
+const SETTLE_MS = 75;
+const MAX_CONCURRENT_DECODES = 2;
 
 type Point = { x: number; y: number };
 type Print = {
@@ -15,10 +26,11 @@ type Print = {
   box?: DOMRect;
   mirror?: Mirror;
   parked?: boolean;
+  lastUsed?: number;
 };
 
 type Photo = { image: HTMLImageElement; box?: DOMRect; upgraded?: boolean; loading?: boolean };
-type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: () => void; x?: number; y?: number };
+type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: () => void; x?: number; y?: number; w?: number; h?: number };
 export type LoupeCallback = (state: { active: boolean; near: ReadonlySet<string>; raster: ReadonlySet<string> }) => void;
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
@@ -64,6 +76,16 @@ function release(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = 0;
 }
 
+function copyCanvasBitmap(source: HTMLCanvasElement, image: HTMLCanvasElement) {
+  if (!source.width || !source.height || source.hidden) return;
+  if (image.width !== source.width) image.width = source.width;
+  if (image.height !== source.height) image.height = source.height;
+  const ctx = image.getContext('2d');
+  if (!ctx) return;
+  ctx.globalCompositeOperation = 'copy';
+  ctx.drawImage(source, 0, 0);
+}
+
 function upgradedSource(source: HTMLImageElement, box?: DOMRect): string | undefined {
   const src = source.getAttribute('src') ?? '';
   const high = src.replace(/-film\.webp(?=\?|$)/, '-s.webp');
@@ -81,7 +103,9 @@ class Mirror {
   readonly photos = new Map<HTMLImageElement, Photo>();
   private photosDirty = true;
   private stopped = false;
-  readonly canvases = new Map<HTMLCanvasElement, () => void>();
+  private parkedState = false;
+  readonly canvasPairs = new Map<HTMLCanvasElement, HTMLCanvasElement>();
+  private readonly canvasUnsubs = new Map<HTMLCanvasElement, () => void>();
   private readonly nodes = new WeakMap<Node, Node>();
   private readonly observer = new MutationObserver((records) => {
     // Coalesce animated writes and reconcile each changed parent once, at the
@@ -91,25 +115,71 @@ class Mirror {
     this.wake();
   });
   private records: MutationRecord[] = [];
+  private activeDecodes = 0;
 
-  constructor(readonly source: HTMLElement, private readonly wake: () => void) {
+  constructor(readonly source: HTMLElement, private readonly wake: () => void, startParked = false) {
     this.image = this.clone(source) as HTMLElement;
-    this.observer.observe(source, { attributes: true, childList: true, characterData: true, subtree: true });
-    source.addEventListener('scroll', this.scroll, true);
-    source.addEventListener('input', this.input);
-    if (source.hasAttribute('data-poster-overlay')) this.prewarmCallouts();
+    if (startParked) {
+      this.parkedState = true;
+      this.image.toggleAttribute('data-parked', true);
+    } else {
+      this.attachLive();
+    }
+  }
+
+  get hasCanvases() {
+    return this.canvasPairs.size > 0;
+  }
+
+  private attachLive() {
+    this.observer.observe(this.source, { attributes: true, childList: true, characterData: true, subtree: true });
+    this.source.addEventListener('scroll', this.scroll, true);
+    this.source.addEventListener('input', this.input);
+    for (const [src, img] of this.canvasPairs) {
+      if (this.canvasUnsubs.has(src)) continue;
+      const unobserve = observeCanvasPaint(src, () => copyCanvasBitmap(src, img));
+      this.canvasUnsubs.set(src, unobserve);
+    }
+  }
+
+  private detachLive(releaseCanvases: boolean) {
+    this.observer.disconnect();
+    this.source.removeEventListener('scroll', this.scroll, true);
+    this.source.removeEventListener('input', this.input);
+    this.records = [];
+    for (const [src, unobserve] of this.canvasUnsubs) {
+      unobserve();
+      if (releaseCanvases) {
+        const img = this.canvasPairs.get(src);
+        if (img) release(img);
+      }
+    }
+    this.canvasUnsubs.clear();
+  }
+
+  park(detach = false) {
+    if (this.parkedState || this.stopped) return;
+    this.parkedState = true;
+    this.detachLive(true);
+    if (detach) this.image.remove();
+    else this.image.toggleAttribute('data-parked', true);
+  }
+
+  unpark(slot?: Comment) {
+    if (!this.parkedState || this.stopped) return;
+    this.parkedState = false;
+    if (!this.image.isConnected && slot) slot.after(this.image);
+    this.image.toggleAttribute('data-parked', false);
+    this.attachLive();
+    this.syncScroll();
   }
 
   stop() {
     this.stopped = true;
-    this.observer.disconnect();
-    this.source.removeEventListener('scroll', this.scroll, true);
-    this.source.removeEventListener('input', this.input);
+    this.detachLive(true);
     this.image.remove();
-    for (const dispose of this.canvases.values()) dispose();
-    this.canvases.clear();
+    this.canvasPairs.clear();
     this.photos.clear();
-    this.records = [];
   }
 
   flush() {
@@ -162,38 +232,48 @@ class Mirror {
     if (parents.size || attributes.size) this.photosDirty = true;
   }
 
-  /** Pre-decode the pinned Europe map callout photos off-DOM so crossing them
-   *  under the glass never triggers a synchronous decode or layout shift. */
-  private prewarmCallouts() {
+  /** Pre-decode one pending pinned Europe map callout photo at a time during
+   *  idle so crossing callouts never triggers a burst of 8 simultaneous decodes. */
+  prewarmNextCallout(): boolean {
+    if (this.activeDecodes >= 1) return true;
     for (const [source, photo] of this.photos) {
-      if (!source.closest('.hp-callout')) continue;
+      if (photo.upgraded || photo.loading || !source.closest('.hp-callout')) continue;
       const large = upgradedSource(source);
-      if (large) this.decodeAndSwap(photo, large);
+      if (large) {
+        this.decodeAndSwap(photo, large);
+        return true;
+      }
+      photo.upgraded = true;
     }
+    return false;
   }
 
   private decodeAndSwap(photo: Photo, large: string) {
-    if (photo.upgraded || photo.loading) return;
+    if (photo.upgraded || photo.loading || this.activeDecodes >= MAX_CONCURRENT_DECODES) return;
     photo.loading = true;
+    this.activeDecodes++;
     const pre = new Image();
     pre.decoding = 'async';
     pre.src = large;
     void pre.decode().then(() => {
       photo.loading = false;
+      this.activeDecodes = Math.max(0, this.activeDecodes - 1);
       if (this.stopped) return;
       photo.upgraded = true;
       photo.image.loading = 'eager';
       photo.image.setAttribute('src', large);
     }, () => {
       photo.loading = false;
+      this.activeDecodes = Math.max(0, this.activeDecodes - 1);
     });
   }
 
   photoUpgrades(pointer: Point, reach: number, geometryChanged: boolean) {
-    if (!this.photos.size) return;
+    if (!this.photos.size || this.activeDecodes >= MAX_CONCURRENT_DECODES) return;
     const measure = geometryChanged || this.photosDirty;
     this.photosDirty = false;
     for (const [source, photo] of this.photos) {
+      if (this.activeDecodes >= MAX_CONCURRENT_DECODES) break;
       if (photo.upgraded || photo.loading) continue;
       if (measure || !photo.box) photo.box = source.getBoundingClientRect();
       const box = photo.box;
@@ -226,16 +306,11 @@ class Mirror {
       }
     }
     if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
-      const unobserve = observeCanvasPaint(source, () => {
-        if (!source.width || !source.height || source.hidden) return;
-        if (image.width !== source.width) image.width = source.width;
-        if (image.height !== source.height) image.height = source.height;
-        const ctx = image.getContext('2d');
-        if (!ctx) return;
-        ctx.globalCompositeOperation = 'copy';
-        ctx.drawImage(source, 0, 0);
-      });
-      this.canvases.set(source, () => { unobserve(); release(image); });
+      this.canvasPairs.set(source, image);
+      if (!this.parkedState) {
+        const unobserve = observeCanvasPaint(source, () => copyCanvasBitmap(source, image));
+        this.canvasUnsubs.set(source, unobserve);
+      }
     }
     let imageChild = image.firstChild;
     for (let child = source.firstChild; child && imageChild; child = child.nextSibling) {
@@ -247,8 +322,11 @@ class Mirror {
   private forget(source: Node) {
     this.nodes.delete(source);
     if (source instanceof HTMLCanvasElement) {
-      this.canvases.get(source)?.();
-      this.canvases.delete(source);
+      this.canvasUnsubs.get(source)?.();
+      this.canvasUnsubs.delete(source);
+      const img = this.canvasPairs.get(source);
+      if (img) release(img);
+      this.canvasPairs.delete(source);
     } else if (source instanceof HTMLImageElement) {
       this.photos.delete(source);
     }
@@ -283,31 +361,61 @@ class Mirror {
 
 export class Loupe {
   private readonly prints: Print[] = [];
+  private readonly printBySource = new Map<Element, Print>();
   private readonly structure = new Map<Element, Element>();
   private readonly patches: Patch[] = [];
+  private readonly dirtyPrints = new Set<Print>();
   private readonly roots = new MutationObserver((records) => {
+    let structural = false;
     for (const { target, attributeName } of records) {
-      const image = this.structure.get(target as Element);
-      if (image && attributeName) syncAttribute(target as Element, image, attributeName);
+      const el = target as Element;
+      const image = this.structure.get(el);
+      if (image && attributeName) {
+        syncAttribute(el, image, attributeName);
+        structural = true;
+      } else {
+        const print = this.printBySource.get(el);
+        if (print) this.dirtyPrints.add(print);
+        else structural = true;
+      }
     }
-    this.invalidate();
+    if (structural) this.invalidate();
+    else if (this.dirtyPrints.size) this.schedule();
   });
-  private readonly sizes = new ResizeObserver(() => this.invalidate());
-  private readonly moveEvent = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
+  private readonly sizes = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const print = this.printBySource.get(target);
+      if (print) this.dirtyPrints.add(print);
+      else this.dirty = true;
+    }
+    this.schedule();
+  });
+  private readonly app: HTMLElement | null;
+  private shield: HTMLDivElement | null = null;
   private origin = { x: 0, y: 0 };
   private radius = 0;
   private needsMeasure = true;
   private width = 0;
   private height = 0;
   private pointer: Point | undefined;
+  private lastMove: { x: number; y: number; t: number } | undefined;
+  private fast = false;
+  private fastTimer = 0;
+  private settleTimer = 0;
   private dirty = true;
   private raf = 0;
   private prewarmRaf = 0;
+  private idleHandle = 0;
+  private idleTimer = 0;
+  private prewarmIdx = 0;
+  private useClock = 0;
   private poster?: Print;
   private flatPoster?: DOMRect;
   private lastActive = false;
   private lastNear: ReadonlySet<string> = EMPTY_SET;
   private lastRaster: ReadonlySet<string> = EMPTY_SET;
+  private pendingNear: ReadonlySet<string> = EMPTY_SET;
+  private pendingRaster: ReadonlySet<string> = EMPTY_SET;
 
   constructor(
     private readonly desk: HTMLElement,
@@ -315,39 +423,56 @@ export class Loupe {
     private readonly view: HTMLElement,
     private readonly stage: HTMLElement,
     private readonly onState: LoupeCallback,
-  ) {}
+  ) {
+    this.app = desk.closest<HTMLElement>('.hoja-app');
+  }
 
   start() {
     this.stage.style.zoom = String(LENS_POWER);
     this.stage.append(this.build(this.desk));
-    window.addEventListener(this.moveEvent, this.move, { passive: true });
-    window.addEventListener('pointerdown', this.move, { passive: true });
+    if (this.app) {
+      const shield = document.createElement('div');
+      shield.className = 'hoja-loupe-shield';
+      shield.setAttribute('aria-hidden', 'true');
+      this.app.appendChild(shield);
+      this.shield = shield;
+    }
+    // Use `pointermove` (vsync-aligned) instead of 1000Hz `pointerrawupdate`
+    // so high-polling mice don't thrash style writes multiple times per frame.
+    window.addEventListener('pointermove', this.move, { passive: true });
+    window.addEventListener('pointerdown', this.down, { passive: true });
     document.addEventListener('pointerleave', this.hide);
     window.addEventListener('blur', this.hide);
     window.addEventListener('resize', this.resize);
     this.notifyState(true, EMPTY_SET, EMPTY_SET);
-    // Pre-clone the poster print on the next frame so the first crossing onto
-    // the Europe map never stalls to clone and lay out the entire poster.
+    // Pre-clone the poster print on the next frame, then gently pre-clone
+    // visible objects detached in memory so sweeping across them skips cloneNode.
     this.prewarmRaf = requestAnimationFrame(() => {
       this.prewarmRaf = 0;
       if (this.needsMeasure) this.measure();
+      if (this.dirty) this.measurePrints();
       const poster = this.poster;
-      if (!poster || poster.mirror || poster.source.hasAttribute('data-culled')) return;
-      poster.mirror = new Mirror(poster.source, this.schedule);
-      poster.mirror.image.toggleAttribute('data-parked', true);
-      poster.parked = true;
-      poster.slot.after(poster.mirror.image);
-      poster.mirror.seed();
+      if (poster && !poster.mirror && !poster.source.hasAttribute('data-culled')) {
+        poster.mirror = new Mirror(poster.source, this.schedule, true);
+        poster.parked = true;
+        poster.slot.after(poster.mirror.image);
+      }
+      this.scheduleIdlePrewarm();
     });
   }
 
   stop() {
     cancelAnimationFrame(this.prewarmRaf);
     this.prewarmRaf = 0;
+    this.cancelIdlePrewarm();
+    this.clearTimers();
+    this.setFast(false);
+    this.shield?.remove();
+    this.shield = null;
     this.roots.disconnect();
     this.sizes.disconnect();
-    window.removeEventListener(this.moveEvent, this.move);
-    window.removeEventListener('pointerdown', this.move);
+    window.removeEventListener('pointermove', this.move);
+    window.removeEventListener('pointerdown', this.down);
     document.removeEventListener('pointerleave', this.hide);
     window.removeEventListener('blur', this.hide);
     window.removeEventListener('resize', this.resize);
@@ -360,11 +485,74 @@ export class Loupe {
     this.notifyState(false, EMPTY_SET, EMPTY_SET);
     this.stage.replaceChildren();
     this.structure.clear();
+    this.printBySource.clear();
+    this.dirtyPrints.clear();
     for (const patch of this.patches) { patch.unobserve(); release(patch.image); }
     this.patches.length = 0;
     this.prints.length = 0;
     this.poster = undefined;
     this.flatPoster = undefined;
+  }
+
+  private clearTimers() {
+    if (this.fastTimer) { window.clearTimeout(this.fastTimer); this.fastTimer = 0; }
+    if (this.settleTimer) { window.clearTimeout(this.settleTimer); this.settleTimer = 0; }
+  }
+
+  private setFast(on: boolean) {
+    if (this.fast === on) return;
+    this.fast = on;
+    if (this.shield) this.shield.style.pointerEvents = on ? 'auto' : 'none';
+    this.app?.toggleAttribute('data-loupe-fast', on);
+  }
+
+  private scheduleIdlePrewarm() {
+    const ric = window.requestIdleCallback as ((cb: (d: IdleDeadline) => void, opts?: { timeout: number }) => number) | undefined;
+    const step = (deadline: IdleDeadline) => {
+      this.idleHandle = 0;
+      this.idleTimer = 0;
+      if (this.fast || document.hidden) {
+        this.idleTimer = window.setTimeout(() => this.scheduleIdlePrewarm(), 250);
+        return;
+      }
+      // First prewarm poster callout photos one at a time while idle.
+      if (this.poster?.mirror?.prewarmNextCallout()) {
+        this.idleTimer = window.setTimeout(() => this.scheduleIdlePrewarm(), 120);
+        return;
+      }
+      // Then pre-clone & park visible table objects (up to MIRROR_POOL_MAX)
+      // in tiny slices so the first fast sweep over objects costs 0 ms clone time.
+      let cloned = 0;
+      let poolCount = 0;
+      for (const p of this.prints) {
+        if (p.mirror && p !== this.poster) poolCount++;
+      }
+      while (this.prewarmIdx < this.prints.length && poolCount < MIRROR_POOL_MAX && cloned < 2 && (deadline.timeRemaining() > 8 || cloned === 0)) {
+        const print = this.prints[this.prewarmIdx++];
+        if (print === this.poster || print.mirror) continue;
+        if (!print.source.dataset.tableObject || print.source.hasAttribute('data-offscreen')) continue;
+        print.mirror = new Mirror(print.source, this.schedule, true);
+        print.parked = true;
+        print.lastUsed = 0;
+        cloned++;
+        poolCount++;
+      }
+      if (this.prewarmIdx < this.prints.length && poolCount < MIRROR_POOL_MAX) {
+        this.scheduleIdlePrewarm();
+      }
+    };
+    if (typeof ric === 'function') {
+      this.idleHandle = ric(step, { timeout: 600 });
+    } else {
+      this.idleTimer = window.setTimeout(() => step({ didTimeout: false, timeRemaining: () => 10 } as IdleDeadline), 120);
+    }
+  }
+
+  private cancelIdlePrewarm() {
+    const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
+    if (this.idleHandle && typeof cic === 'function') cic(this.idleHandle);
+    this.idleHandle = 0;
+    if (this.idleTimer) { window.clearTimeout(this.idleTimer); this.idleTimer = 0; }
   }
 
   private notifyState(active: boolean, near: ReadonlySet<string>, raster: ReadonlySet<string>) {
@@ -376,15 +564,19 @@ export class Loupe {
   }
 
   private build(source: HTMLElement): Node {
-    this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat', 'data-raised-layer'] });
     if (source.matches(PRINTS)) {
+      // Only watch visibility/culling attributes on individual prints, never
+      // every style mutation on 67 objects, to avoid full-scene re-measurement.
+      this.roots.observe(source, { attributeFilter: ['data-culled', 'data-offscreen', 'hidden'] });
       const slot = document.createComment('');
-      const print = { source, slot };
+      const print: Print = { source, slot };
       this.prints.push(print);
+      this.printBySource.set(source, print);
       if (source.hasAttribute('data-poster-overlay')) this.poster = print;
       this.sizes.observe(source);
       return slot;
     }
+    this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat', 'data-raised-layer'] });
     const image = source.cloneNode(false) as HTMLElement;
     prepareElement(source, image);
     this.structure.set(source, image);
@@ -419,38 +611,91 @@ export class Loupe {
     this.stage.style.height = `${height}px`;
   }
 
+  private measurePrints() {
+    this.dirty = false;
+    this.dirtyPrints.clear();
+    for (const print of this.prints) {
+      const { source } = print;
+      print.box = source.matches('[data-offscreen], [data-culled], [hidden]') ? undefined : source.getBoundingClientRect();
+    }
+    this.updateFlatPoster();
+  }
+
+  private updateFlatPoster() {
+    this.flatPoster = undefined;
+    if (this.poster?.box) {
+      const transform = new DOMMatrixReadOnly(this.poster.source.style.transform || undefined);
+      if (transform.is2D && transform.b === 0 && transform.c === 0) this.flatPoster = this.poster.box;
+    }
+  }
+
   private invalidate() {
     this.dirty = true;
     this.schedule();
   }
 
-  private move = (event: Event) => {
-    if (!(event instanceof PointerEvent) || event.pointerType === 'touch') return;
-    if (!(event.target instanceof Node) || !this.desk.contains(event.target)) {
+  private down = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return;
+    // Immediately release fast-mode shield on any click intent.
+    this.setFast(false);
+    this.move(event);
+  };
+
+  private move = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return;
+    const target = event.target;
+    if (!(target instanceof Node) || (target !== this.shield && !this.desk.contains(target))) {
       this.hide();
       return;
     }
-    this.pointer = { x: event.clientX, y: event.clientY };
+    const now = performance.now();
+    const x = event.clientX;
+    const y = event.clientY;
+    if (this.lastMove) {
+      const dt = Math.max(1, now - this.lastMove.t);
+      const speed = Math.hypot(x - this.lastMove.x, y - this.lastMove.y) / dt;
+      if (speed > FAST_SPEED) {
+        this.setFast(true);
+        if (this.fastTimer) window.clearTimeout(this.fastTimer);
+        this.fastTimer = window.setTimeout(() => {
+          this.fastTimer = 0;
+          this.setFast(false);
+          this.schedule();
+        }, FAST_RELEASE_MS);
+      }
+    }
+    this.lastMove = { x, y, t: now };
+    this.pointer = { x, y };
     if (!this.needsMeasure) this.position(this.pointer);
     this.schedule();
+    // Defer expensive high-res canvas reallocations and photo upgrades until
+    // the hand pauses briefly (~75 ms) so fast sweeps stay locked at 60/120fps.
+    if (this.settleTimer) window.clearTimeout(this.settleTimer);
+    this.settleTimer = window.setTimeout(() => {
+      this.settleTimer = 0;
+      if (!this.pointer) return;
+      this.notifyState(true, this.pendingNear, this.pendingRaster);
+      this.schedule();
+    }, SETTLE_MS);
   };
 
   private hide = () => {
+    this.clearTimers();
+    this.setFast(false);
+    this.lastMove = undefined;
     if (!this.pointer && this.lens.hidden) return;
     this.pointer = undefined;
     this.lens.hidden = true;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.pendingNear = EMPTY_SET;
+    this.pendingRaster = EMPTY_SET;
     this.notifyState(this.lastActive, EMPTY_SET, EMPTY_SET);
     for (const print of this.prints) {
-      if (print.source.hasAttribute('data-poster-overlay') && print.mirror) {
-        if (!print.parked) print.mirror.image.toggleAttribute('data-parked', true);
+      if (print.mirror) {
+        print.mirror.park(print !== this.poster);
         print.parked = true;
-        continue;
       }
-      print.mirror?.stop();
-      print.mirror = undefined;
-      print.parked = false;
     }
   };
 
@@ -464,6 +709,25 @@ export class Loupe {
     this.view.style.transform = `translate3d(${radius - (x - origin.x) * LENS_POWER}px, ${radius - (y - origin.y) * LENS_POWER}px, 0)`;
   }
 
+  private evictPoolIfNeeded() {
+    const parkedObjects: Print[] = [];
+    let totalObjects = 0;
+    for (const print of this.prints) {
+      if (!print.mirror || print === this.poster) continue;
+      totalObjects++;
+      if (print.parked) parkedObjects.push(print);
+    }
+    if (totalObjects <= MIRROR_POOL_MAX || !parkedObjects.length) return;
+    parkedObjects.sort((a, b) => (a.lastUsed ?? 0) - (b.lastUsed ?? 0));
+    const evict = totalObjects - MIRROR_POOL_MAX;
+    for (let i = 0; i < evict && i < parkedObjects.length; i++) {
+      const victim = parkedObjects[i];
+      victim.mirror?.stop();
+      victim.mirror = undefined;
+      victim.parked = false;
+    }
+  }
+
   private frame = () => {
     this.raf = 0;
     const pointer = this.pointer;
@@ -475,16 +739,14 @@ export class Loupe {
     const reach = this.radius / LENS_POWER;
     const geometryChanged = this.dirty;
     if (geometryChanged) {
-      this.dirty = false;
-      for (const print of this.prints) {
+      this.measurePrints();
+    } else if (this.dirtyPrints.size) {
+      for (const print of this.dirtyPrints) {
         const { source } = print;
         print.box = source.matches('[data-offscreen], [data-culled], [hidden]') ? undefined : source.getBoundingClientRect();
+        if (print === this.poster) this.updateFlatPoster();
       }
-      this.flatPoster = undefined;
-      if (this.poster?.box) {
-        const transform = new DOMMatrixReadOnly(this.poster.source.style.transform || undefined);
-        if (transform.is2D && transform.b === 0 && transform.c === 0) this.flatPoster = this.poster.box;
-      }
+      this.dirtyPrints.clear();
     }
 
     const wanted = this.prints.map(print => {
@@ -494,48 +756,67 @@ export class Loupe {
       return inside(box, pointer, reach + EDGE + (print.mirror && !print.parked ? EDGE : 0));
     });
 
-    this.prints.forEach((print, i) => {
-      if (!wanted[i]) return;
-      print.mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged);
-    });
+    // Only upgrade callout/filmstrip photos when moving slowly or settled —
+    // never decode 60 filmstrip images mid-sweep.
+    if (!this.fast) {
+      this.prints.forEach((print, i) => {
+        if (!wanted[i]) return;
+        print.mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged);
+      });
+    }
 
     if (this.lens.hidden) this.lens.hidden = false;
     const nearObjects = new Set<string>();
     const rasterObjects = new Set<string>();
+    const tick = ++this.useClock;
+    let addedMirror = false;
+
     this.prints.forEach((print, i) => {
       if (!wanted[i]) {
-        if (print.mirror && print.source.hasAttribute('data-poster-overlay')) {
-          // The poster is the largest print and gets crossed repeatedly. Keep
-          // its layout warm with visibility: hidden so re-entering never reflows.
-          if (!print.parked) print.mirror.image.toggleAttribute('data-parked', true);
-          print.mirror.flush();
+        if (print.mirror && !print.parked) {
+          // Keep the poster connected with visibility: hidden (zero poster
+          // reflow on re-entry), and detach exited object mirrors into JS memory
+          // so .hoja-lens-stage only ever lays out & paints the 1–3 objects
+          // touching the glass while still avoiding cloneNode on revisits.
+          print.mirror.park(print !== this.poster);
           print.parked = true;
-        } else if (print.mirror) {
-          print.mirror.stop();
-          print.mirror = undefined;
         }
         return;
       }
-      if (print.mirror?.image.isConnected) {
+      print.lastUsed = tick;
+      if (print.mirror) {
         if (print.parked) {
-          print.mirror.image.toggleAttribute('data-parked', false);
+          print.mirror.unpark(print.slot);
           print.parked = false;
+        } else if (!print.mirror.image.isConnected) {
+          print.slot.after(print.mirror.image);
         }
         print.mirror.flush();
       } else {
-        print.mirror ??= new Mirror(print.source, this.schedule);
+        print.mirror = new Mirror(print.source, this.schedule, false);
+        print.parked = false;
         print.slot.after(print.mirror.image);
         print.mirror.seed();
-        if (print.mirror.photos.size) this.schedule();
+        addedMirror = true;
       }
       const kind = print.source.dataset.tableObject;
       if (kind) {
         nearObjects.add(kind);
-        if (print.mirror.canvases.size) rasterObjects.add(kind);
+        if (print.mirror.hasCanvases) rasterObjects.add(kind);
       }
     });
 
-    this.notifyState(true, nearObjects, rasterObjects);
+    if (addedMirror) this.evictPoolIfNeeded();
+
+    this.pendingNear = nearObjects;
+    this.pendingRaster = rasterObjects;
+    // During fast sweeps, keep distant objects quiet without thrashing React
+    // and 5.6× canvas reallocations on every grazed object. When settled
+    // (settleTimer === 0 && !fast), upgrade the focused objects immediately.
+    if (!this.fast && !this.settleTimer) {
+      this.notifyState(true, nearObjects, rasterObjects);
+    }
+
     // The full opaque print covers the desk shadow in the glass. Leave the
     // canvas backing alone until the aperture reaches the edge of the paper.
     const shadowCovered = this.flatPoster && !this.poster?.source.hasAttribute('data-moving')
@@ -554,14 +835,18 @@ export class Loupe {
     if (!densityX || !densityY) return;
     const sx = Math.floor((x - this.origin.x - reach) * densityX);
     const sy = Math.floor((y - this.origin.y - reach) * densityY);
-    if (sx === patch.x && sy === patch.y) return;
-    const width = Math.ceil(2 * reach * densityX) + 2;
-    const height = Math.ceil(2 * reach * densityY) + 2;
-    if (image.width !== width) image.width = width;
-    if (image.height !== height) image.height = height;
-    image.style.width = `${width / densityX}px`;
-    image.style.height = `${height / densityY}px`;
-    image.style.transform = `translate(${sx / densityX}px, ${sy / densityY}px)`;
+    if (patch.x !== undefined && patch.y !== undefined && Math.abs(sx - patch.x) < 2 && Math.abs(sy - patch.y) < 2) return;
+    const width = Math.ceil(2 * reach * densityX) + 4;
+    const height = Math.ceil(2 * reach * densityY) + 4;
+    if (patch.w !== width || patch.h !== height) {
+      patch.w = width;
+      patch.h = height;
+      image.width = width;
+      image.height = height;
+      image.style.width = `${width / densityX}px`;
+      image.style.height = `${height / densityY}px`;
+    }
+    image.style.transform = `translate3d(${sx / densityX}px, ${sy / densityY}px, 0)`;
     const ctx = image.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);

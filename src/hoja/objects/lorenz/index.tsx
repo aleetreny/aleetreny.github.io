@@ -26,7 +26,7 @@ export default function LorenzCup({ lang, active: enabled, pxPerMm, reducedMotio
   const measurement = useRef<HTMLOutputElement>(null);
   const cursor = useRef(LAST);
   const [running, setRunning] = useState(false);
-  const resolution = Math.max(1, Math.round(W * Math.min(26, pxPerMm * (window.devicePixelRatio || 1))));
+  const resolution = Math.max(1, Math.round(W * Math.min(28, Math.max(4, pxPerMm * (window.devicePixelRatio || 1)))));
 
   const draw = useCallback(() => {
     const begin = performance.now();

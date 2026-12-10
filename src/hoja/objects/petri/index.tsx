@@ -42,7 +42,7 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
       }
     }
     const field = model.current;
-    el.width = el.height = Math.min(1400, Math.max(N, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
+    el.width = el.height = Math.min(2048, Math.max(N * 2, Math.round(FIELD * Math.max(4, pxPerMm * window.devicePixelRatio))));
     const source = document.createElement('canvas');
     source.width = source.height = N;
     const ink = source.getContext('2d')!;
@@ -59,7 +59,7 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
       }
       ink.putImageData(image, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'low'; // bilinear
+      ctx.imageSmoothingQuality = 'high'; // bicubic
       ctx.drawImage(source, 0, 0, el.width, el.height);
       canvasPainted(el);
     }

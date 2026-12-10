@@ -59,7 +59,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
   }, [speed, isUv, lang]);
 
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  const scale = Math.min(18, Math.max(4, pxPerMm * dpr));
+  const scale = Math.min(26, Math.max(4, pxPerMm * dpr));
   const canvasW = Math.round(W * scale);
   const canvasH = Math.round(H * scale);
 

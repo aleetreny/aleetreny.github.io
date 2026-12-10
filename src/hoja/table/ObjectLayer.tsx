@@ -64,12 +64,12 @@ class ArtworkMounts {
       if (this.pending.size) this.frame = requestAnimationFrame(this.paint);
       return;
     }
-    const deadline = performance.now() + 4;
+    const deadline = performance.now() + 7;
     let count = 0;
     for (const mount of this.pending) {
       this.pending.delete(mount);
       startTransition(mount);
-      if (++count >= 4 || performance.now() >= deadline) break;
+      if (++count >= 16 || performance.now() >= deadline) break;
     }
     if (this.pending.size) this.frame = requestAnimationFrame(this.paint);
   };

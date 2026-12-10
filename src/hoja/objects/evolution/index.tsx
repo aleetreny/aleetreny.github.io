@@ -177,7 +177,7 @@ export default function EvolutionPlate({ lang, active: enabled, pxPerMm, reduced
     const uv = uvRef.current;
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(16, Math.max(3, pxPerMm * dpr));
+    const scale = Math.min(24, Math.max(4, pxPerMm * dpr));
     const canvasH = 102;
     const tw = Math.round(FIG_W * scale);
     const th = Math.round(canvasH * scale);

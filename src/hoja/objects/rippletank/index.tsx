@@ -117,7 +117,7 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
     if (!canvas || !ctx) return;
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(18, Math.max(2.5, pxRef.current * dpr));
+    const scale = Math.min(24, Math.max(4, pxRef.current * dpr));
     const targetW = Math.round(TANK.w * scale);
     const targetH = Math.round(TANK.h * scale);
     if (canvas.width !== targetW || canvas.height !== targetH) {

@@ -77,7 +77,7 @@ export default function Ferrofluid({ active, lang, pxPerMm, reducedMotion }: Obj
     const el = canvas.current;
     const ctx = el?.getContext('2d');
     if (!el || !ctx) return;
-    const density = Math.min(24, Math.max(2, pxPerMm * window.devicePixelRatio));
+    const density = Math.min(26, Math.max(4, pxPerMm * window.devicePixelRatio));
     el.width = el.height = Math.round(POOL * density);
     const stamps = coneStamps(density);
     const toPixel = (mm: number) => (mm - (DIAMETER - POOL) / 2) * el.width / POOL;

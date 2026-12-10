@@ -106,7 +106,7 @@ export default function DnaPlate({ lang, active: enabled, pxPerMm, reducedMotion
     if (!canvas || !ctx) return;
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(18, Math.max(3, pxPerMm * dpr));
+    const scale = Math.min(26, Math.max(4, pxPerMm * dpr));
     const targetW = Math.round(HELIX_W * scale);
     const targetH = Math.round(HELIX_H * scale);
     if (canvas.width !== targetW || canvas.height !== targetH) {

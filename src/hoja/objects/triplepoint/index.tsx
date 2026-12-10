@@ -132,7 +132,7 @@ export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, 
     if (!canvas || !ctx) return;
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(18, Math.max(4, pxPerMm * dpr));
+    const scale = Math.min(26, Math.max(4, pxPerMm * dpr));
     const sideMm = PORT.rGlass * 2;
     const target = Math.round(sideMm * scale);
     if (canvas.width !== target || canvas.height !== target) {

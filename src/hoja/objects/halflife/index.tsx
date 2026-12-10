@@ -80,7 +80,7 @@ export default function HalfLifeChamber({ lang, active, pxPerMm, reducedMotion, 
     if (!canvas || !ctx) return;
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(16, Math.max(4, pxPerMm * dpr));
+    const scale = Math.min(24, Math.max(4, pxPerMm * dpr));
     const targetW = Math.round(W * scale);
     const targetH = Math.round(H * scale);
     if (canvas.width !== targetW || canvas.height !== targetH) {

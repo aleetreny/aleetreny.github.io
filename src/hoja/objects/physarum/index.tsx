@@ -35,7 +35,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
       }
     }
     const culture = model.current;
-    el.width = el.height = Math.min(1400, Math.max(GRID, Math.round(FIELD * pxPerMm * window.devicePixelRatio)));
+    el.width = el.height = Math.min(2048, Math.max(GRID * 2, Math.round(FIELD * Math.max(4, pxPerMm * window.devicePixelRatio))));
     const source = document.createElement('canvas');
     source.width = source.height = GRID;
     const sourceCtx = source.getContext('2d')!;
@@ -53,7 +53,7 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
       sourceCtx.putImageData(image, 0, 0);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'low';
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(source, 0, 0, el.width, el.height);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.lineWidth = 0.25 / ratio;

@@ -123,7 +123,7 @@ export default function FoucaultPendulum({ lang, active: hostActive, pxPerMm, re
     if (!canvas || !ctx) return;
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const scale = Math.min(20, Math.max(2.5, pxRef.current * dpr));
+    const scale = Math.min(26, Math.max(4, pxRef.current * dpr));
     const targetW = Math.round(W * scale);
     const targetH = Math.round(H * scale);
     if (canvas.width !== targetW || canvas.height !== targetH) {
