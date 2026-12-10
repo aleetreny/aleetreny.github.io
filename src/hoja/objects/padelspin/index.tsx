@@ -396,7 +396,6 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
         width: W * MM,
         height: H * MM,
         userSelect: 'none',
-        filter: BODY_SHADOW_FILTER,
       }}
     >
       {/* Teardrop padel racket body with hollow throat cutout (transparent outside) */}
@@ -409,7 +408,7 @@ export default function PadelSpin({ lang, active, pxPerMm, reducedMotion, table 
           `Pala de pádel, golpe ${preset.es} con ${spinRpm} rpm. Resultado: ${outcomeLabel}.`,
           `Padel spin racket, ${preset.en} shot at ${spinRpm} rpm. Result: ${outcomeLabel}.`,
         )}
-        style={{ position: 'absolute', inset: 0, display: 'block' }}
+        style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER }}
       >
         {/* Racket outer silhouette + hollow throat bridge */}
         <path d={RACKET_BODY} fillRule="evenodd" fill={bg} stroke={edge} strokeWidth={0.42} />

@@ -13,11 +13,12 @@ const EDGE = 12;
  *  disconnected, canvases released) so fast sweeps never clone, destroy, or reflow. */
 const MIRROR_POOL_MAX = 72;
 /** Pointer speed (CSS px/ms) above which hit-testing, photo decodes, and 5.6×
- *  canvas reallocations pause until the hand slows down (~45–75 ms). */
-const FAST_SPEED = 0.45;
-const FAST_RELEASE_MS = 45;
-const SETTLE_MS = 75;
+ *  canvas reallocations pause until the hand slows down (~40–80 ms). */
+const FAST_SPEED = 0.18;
+const FAST_RELEASE_MS = 40;
+const SETTLE_MS = 80;
 const MAX_CONCURRENT_DECODES = 2;
+const IGNORED_MIRROR_ATTRS = new Set(['data-frame-ms', 'data-exhibit-canvas-font']);
 
 type Point = { x: number; y: number };
 type Print = {
@@ -108,16 +109,25 @@ class Mirror {
   private readonly canvasUnsubs = new Map<HTMLCanvasElement, () => void>();
   private readonly nodes = new WeakMap<Node, Node>();
   private readonly observer = new MutationObserver((records) => {
-    // Coalesce animated writes and reconcile each changed parent once, at the
-    // rendering opportunity. Neither a pointer event nor a mutation walks
-    // or measures the live desk.
-    this.records.push(...records);
-    this.wake();
+    // Coalesce animated writes and ignore diagnostic canvas metrics so live
+    // simulations never wake Mirror.flush() unnecessarily.
+    let added = false;
+    for (const record of records) {
+      if (record.type === 'attributes' && record.attributeName && IGNORED_MIRROR_ATTRS.has(record.attributeName)) continue;
+      this.records.push(record);
+      added = true;
+    }
+    if (added) this.wake();
   });
   private records: MutationRecord[] = [];
   private activeDecodes = 0;
 
-  constructor(readonly source: HTMLElement, private readonly wake: () => void, startParked = false) {
+  constructor(
+    readonly source: HTMLElement,
+    private readonly wake: () => void,
+    startParked = false,
+    private readonly isSliding?: () => boolean,
+  ) {
     this.image = this.clone(source) as HTMLElement;
     if (startParked) {
       this.parkedState = true;
@@ -131,14 +141,28 @@ class Mirror {
     return this.canvasPairs.size > 0;
   }
 
+  private watchCanvas(src: HTMLCanvasElement, img: HTMLCanvasElement) {
+    let lastCopy = 0;
+    let first = true;
+    return observeCanvasPaint(src, () => {
+      const now = performance.now();
+      // Always paint the initial snapshot immediately (never blank); while the
+      // user is actively sliding the glass, cap 60fps simulation blits to ~30fps
+      // so GPU texture uploads never compete with glass motion.
+      if (!first && this.isSliding?.() && now - lastCopy < 32) return;
+      first = false;
+      lastCopy = now;
+      copyCanvasBitmap(src, img);
+    });
+  }
+
   private attachLive() {
     this.observer.observe(this.source, { attributes: true, childList: true, characterData: true, subtree: true });
     this.source.addEventListener('scroll', this.scroll, true);
     this.source.addEventListener('input', this.input);
     for (const [src, img] of this.canvasPairs) {
       if (this.canvasUnsubs.has(src)) continue;
-      const unobserve = observeCanvasPaint(src, () => copyCanvasBitmap(src, img));
-      this.canvasUnsubs.set(src, unobserve);
+      this.canvasUnsubs.set(src, this.watchCanvas(src, img));
     }
   }
 
@@ -308,8 +332,7 @@ class Mirror {
     if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
       this.canvasPairs.set(source, image);
       if (!this.parkedState) {
-        const unobserve = observeCanvasPaint(source, () => copyCanvasBitmap(source, image));
-        this.canvasUnsubs.set(source, unobserve);
+        this.canvasUnsubs.set(source, this.watchCanvas(source, image));
       }
     }
     let imageChild = image.firstChild;
@@ -408,6 +431,7 @@ export class Loupe {
   private idleHandle = 0;
   private idleTimer = 0;
   private prewarmIdx = 0;
+  private prewarmOrder: Print[] = [];
   private useClock = 0;
   private poster?: Print;
   private flatPoster?: DOMRect;
@@ -416,6 +440,7 @@ export class Loupe {
   private lastRaster: ReadonlySet<string> = EMPTY_SET;
   private pendingNear: ReadonlySet<string> = EMPTY_SET;
   private pendingRaster: ReadonlySet<string> = EMPTY_SET;
+  private readonly isSliding = () => this.fast || Boolean(this.lastMove && performance.now() - this.lastMove.t < 50);
 
   constructor(
     private readonly desk: HTMLElement,
@@ -457,6 +482,21 @@ export class Loupe {
         poster.parked = true;
         poster.slot.after(poster.mirror.image);
       }
+      // Order object prewarming by distance from the Loupe button (top center)
+      // so objects directly beneath it (like volcano) are cloned on the very
+      // first idle slice instead of waiting alphabetically for 'v'.
+      const cx = this.origin.x + this.width / 2;
+      const cy = this.origin.y + 80;
+      this.prewarmOrder = this.prints
+        .filter((p) => p !== poster && p.box && p.source.dataset.tableObject && !p.source.hasAttribute('data-offscreen'))
+        .sort((a, b) => {
+          const ax = a.box!.left + a.box!.width / 2 - cx;
+          const ay = a.box!.top + a.box!.height / 2 - cy;
+          const bx = b.box!.left + b.box!.width / 2 - cx;
+          const by = b.box!.top + b.box!.height / 2 - cy;
+          return (ax * ax + ay * ay) - (bx * bx + by * by);
+        });
+      this.prewarmIdx = 0;
       this.scheduleIdlePrewarm();
     });
   }
@@ -490,6 +530,7 @@ export class Loupe {
     for (const patch of this.patches) { patch.unobserve(); release(patch.image); }
     this.patches.length = 0;
     this.prints.length = 0;
+    this.prewarmOrder.length = 0;
     this.poster = undefined;
     this.flatPoster = undefined;
   }
@@ -515,30 +556,33 @@ export class Loupe {
         this.idleTimer = window.setTimeout(() => this.scheduleIdlePrewarm(), 250);
         return;
       }
-      // First prewarm poster callout photos one at a time while idle.
-      if (this.poster?.mirror?.prewarmNextCallout()) {
-        this.idleTimer = window.setTimeout(() => this.scheduleIdlePrewarm(), 120);
-        return;
-      }
-      // Then pre-clone & park visible table objects (up to MIRROR_POOL_MAX)
-      // in tiny slices so the first fast sweep over objects costs 0 ms clone time.
+      // First pre-clone the nearest 10 objects below the Loupe button (e.g. volcano)
+      // in tiny slices before callout decodes delay the queue, then prewarm poster
+      // callout photos and finally pre-clone the rest of the table up to MIRROR_POOL_MAX.
       let cloned = 0;
       let poolCount = 0;
       for (const p of this.prints) {
         if (p.mirror && p !== this.poster) poolCount++;
       }
-      while (this.prewarmIdx < this.prints.length && poolCount < MIRROR_POOL_MAX && cloned < 2 && (deadline.timeRemaining() > 8 || cloned === 0)) {
-        const print = this.prints[this.prewarmIdx++];
+      const priorityDone = this.prewarmIdx >= Math.min(10, this.prewarmOrder.length);
+      if (priorityDone && this.poster?.mirror?.prewarmNextCallout()) {
+        this.idleTimer = window.setTimeout(() => this.scheduleIdlePrewarm(), 120);
+        return;
+      }
+      while (this.prewarmIdx < this.prewarmOrder.length && poolCount < MIRROR_POOL_MAX && cloned < 3 && (deadline.timeRemaining() > 8 || cloned === 0)) {
+        const print = this.prewarmOrder[this.prewarmIdx++];
         if (print === this.poster || print.mirror) continue;
         if (!print.source.dataset.tableObject || print.source.hasAttribute('data-offscreen')) continue;
-        print.mirror = new Mirror(print.source, this.schedule, true);
+        print.mirror = new Mirror(print.source, this.schedule, true, this.isSliding);
         print.parked = true;
         print.lastUsed = 0;
         cloned++;
         poolCount++;
       }
-      if (this.prewarmIdx < this.prints.length && poolCount < MIRROR_POOL_MAX) {
+      if (this.prewarmIdx < this.prewarmOrder.length && poolCount < MIRROR_POOL_MAX) {
         this.scheduleIdlePrewarm();
+      } else if (this.poster?.mirror?.prewarmNextCallout()) {
+        this.idleTimer = window.setTimeout(() => this.scheduleIdlePrewarm(), 120);
       }
     };
     if (typeof ric === 'function') {
@@ -793,14 +837,17 @@ export class Loupe {
         }
         print.mirror.flush();
       } else {
-        print.mirror = new Mirror(print.source, this.schedule, false);
+        print.mirror = new Mirror(print.source, this.schedule, false, this.isSliding);
         print.parked = false;
         print.slot.after(print.mirror.image);
         print.mirror.seed();
         addedMirror = true;
       }
+      // Only wake/upgrade objects actually inside the visible glass aperture
+      // (reach, not the wider pre-unpark halo) so approaching one object never
+      // wakes or resizes 3–4 adjacent instruments simultaneously.
       const kind = print.source.dataset.tableObject;
-      if (kind) {
+      if (kind && print.box && inside(print.box, pointer, reach)) {
         nearObjects.add(kind);
         if (print.mirror.hasCanvases) rasterObjects.add(kind);
       }

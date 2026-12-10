@@ -352,7 +352,6 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         width: W * MM,
         height: H * MM,
         userSelect: 'none',
-        filter: BODY_SHADOW_FILTER,
       }}
     >
       {/* Stadium stopwatch silhouette with protruding top start crown & reset pusher */}
@@ -361,7 +360,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
         width={W * MM}
         height={H * MM}
         aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}
+        style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER, pointerEvents: 'none' }}
       >
         {/* Neck stem under main crown */}
         <rect x={67} y={5.2} width={10} height={4.2} fill={isUv ? '#0f1d45' : TINT.paperSoft} stroke={edge} strokeWidth={0.28} />

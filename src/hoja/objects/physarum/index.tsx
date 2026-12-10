@@ -111,8 +111,8 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
   }
 
   return (
-    <div style={{ position: 'relative', width: 60 * MM, height: 60 * MM, filter: BODY_SHADOW_FILTER }}>
-      <svg width={60 * MM} height={60 * MM} viewBox="0 0 60 60" aria-hidden="true">
+    <div style={{ position: 'relative', width: 60 * MM, height: 60 * MM }}>
+      <svg width={60 * MM} height={60 * MM} viewBox="0 0 60 60" style={{ filter: BODY_SHADOW_FILTER, display: 'block' }} aria-hidden="true">
         <circle cx="30" cy="30" r="29.875" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="30" cy="30" r="28.85" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="30" cy="30" r="27.25" fill={TINT.fieldLine} stroke={INK.navy} strokeWidth=".25" />

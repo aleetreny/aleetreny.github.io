@@ -436,7 +436,6 @@ export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, 
         width: W * MM,
         height: H * MM,
         background: 'transparent',
-        filter: BODY_SHADOW_FILTER,
         userSelect: 'none',
       }}
       onPointerDown={(e) => e.stopPropagation()}
@@ -446,7 +445,7 @@ export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, 
         width={W * MM}
         height={H * MM}
         viewBox={`0 0 ${W} ${H}`}
-        style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}
+        style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER, pointerEvents: 'none' }}
         aria-hidden="true"
       >
         {/* Main notched instrument plate silhouette (cut down on top-left so porthole stands proud!) */}

@@ -174,8 +174,8 @@ export default function Ferrofluid({ active, lang, pxPerMm, reducedMotion }: Obj
   }
 
   return (
-    <div style={{ position: 'relative', width: DIAMETER * MM, height: DIAMETER * MM, filter: BODY_SHADOW_FILTER }}>
-      <svg viewBox="0 0 70 70" width={DIAMETER * MM} height={DIAMETER * MM} aria-hidden="true">
+    <div style={{ position: 'relative', width: DIAMETER * MM, height: DIAMETER * MM }}>
+      <svg viewBox="0 0 70 70" width={DIAMETER * MM} height={DIAMETER * MM} style={{ filter: BODY_SHADOW_FILTER, display: 'block' }} aria-hidden="true">
         <circle cx="35" cy="35" r="34.875" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="35" cy="35" r="33.35" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="35" cy="35" r="30.4" fill={INK.navy} stroke={INK.navy} strokeWidth=".25" />

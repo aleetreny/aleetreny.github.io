@@ -109,8 +109,8 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
   }
 
   return (
-    <div style={{ width: DISH * MM, height: DISH * MM, position: 'relative', filter: BODY_SHADOW_FILTER }}>
-      <svg viewBox="0 0 90 90" width={DISH * MM} height={DISH * MM} aria-hidden="true">
+    <div style={{ width: DISH * MM, height: DISH * MM, position: 'relative' }}>
+      <svg viewBox="0 0 90 90" width={DISH * MM} height={DISH * MM} style={{ filter: BODY_SHADOW_FILTER, display: 'block' }} aria-hidden="true">
         <circle cx="45" cy="45" r="44.875" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="45" cy="45" r="43.4" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="45" cy="45" r="41.3" fill={TINT.fieldLine} stroke={INK.navy} strokeWidth=".25" />

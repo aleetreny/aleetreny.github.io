@@ -64,8 +64,8 @@ button.hoja-printed-tab {
 }
 
 [data-object-dimensions][data-show],
-figure[data-object]:hover > [data-object-dimensions],
-.hoja-app:not([data-exhibit]) .hoja-object:not([data-offscreen]):hover > figure > [data-object-dimensions] {
+.hoja-app:not([data-loupe]) figure[data-object]:hover > [data-object-dimensions],
+.hoja-app:not([data-exhibit]):not([data-loupe]) .hoja-object:not([data-offscreen]):hover > figure > [data-object-dimensions] {
   opacity: 1;
   visibility: visible;
   transition: opacity 220ms ease, visibility 0s;

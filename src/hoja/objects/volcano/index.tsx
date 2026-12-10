@@ -545,7 +545,6 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
         width: W * MM,
         height: H * MM,
         background: 'transparent',
-        filter: BODY_SHADOW_FILTER,
         userSelect: 'none',
       }}
       onPointerDown={(e) => e.stopPropagation()}
@@ -555,7 +554,7 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
         width={W * MM}
         height={H * MM}
         viewBox={`0 0 ${W} ${H}`}
-        style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}
+        style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER, pointerEvents: 'none' }}
         aria-hidden="true"
       >
         <defs>

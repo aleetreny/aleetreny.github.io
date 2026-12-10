@@ -690,7 +690,6 @@ export default function Perceptron({ lang, active, pxPerMm, reducedMotion, table
         height: H * MM,
         color: fg,
         userSelect: 'none',
-        filter: BODY_SHADOW_FILTER,
       }}
     >
       {/* Octagonal chamfered PCB housing silhouette (transparent outside) */}
@@ -699,7 +698,7 @@ export default function Perceptron({ lang, active, pxPerMm, reducedMotion, table
         width={W * MM}
         height={H * MM}
         aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}
+        style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER, pointerEvents: 'none' }}
       >
         <path d={octPath} fill={bg} stroke={isUv ? TINT.blueSoft : INK.navy} strokeWidth={0.35} />
         <path d={innerOct} fill="none" stroke={isUv ? INK.blue : TINT.line} strokeWidth={0.22} />

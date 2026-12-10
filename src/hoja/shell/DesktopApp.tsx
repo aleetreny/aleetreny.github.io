@@ -242,7 +242,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
       cancelled = true;
       activeGlass?.stop();
     };
-  }, [magnifying, scene]);
+  }, [magnifying, scene, light, lang]);
 
   // Warm lazy features on idle after first paint so UV, Galley, CV, Poster,
   // and Loupe open immediately without loading flashes. When landing directly

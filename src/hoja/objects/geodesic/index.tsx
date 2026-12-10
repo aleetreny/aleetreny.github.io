@@ -398,7 +398,6 @@ export default function GeodesicGlobe({ lang, active, pxPerMm, reducedMotion, ta
         width: W * MM,
         height: H * MM,
         userSelect: 'none',
-        filter: BODY_SHADOW_FILTER,
       }}
     >
       {/* Armillary meridian arc & engraved brass-style pedestal silhouette (transparent outside) */}
@@ -407,7 +406,7 @@ export default function GeodesicGlobe({ lang, active, pxPerMm, reducedMotion, ta
         width={W * MM}
         height={H * MM}
         aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}
+        style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER, pointerEvents: 'none' }}
       >
         {/* Polar axle pins joining meridian arc to globe */}
         <line x1={CX} y1={CY - arcR} x2={CX} y2={CY - R} stroke={edge} strokeWidth={1.1} />

@@ -195,6 +195,10 @@ export class Scene {
   private loupeActive = false;
   private loupeNear: ReadonlySet<string> = new Set();
   private lensObjects: ReadonlySet<string> = new Set();
+  /** Objects already upgraded to lens optical resolution during the current
+   *  loupe session — kept crisp until the loupe closes to eliminate canvas
+   *  upgrade/downgrade ping-pong when gliding across instruments. */
+  private readonly loupeRastered = new Set<string>();
   private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** The object brought close on /mesa/<kind>, and the room its card takes. */
   private exhibit: string | undefined;
@@ -520,10 +524,12 @@ export class Scene {
   setLoupeState: LoupeCallback = ({ active, near, raster }) => {
     const toggled = this.loupeActive !== active;
     const prevNear = this.loupeNear;
-    const prevRaster = this.lensObjects;
     this.loupeActive = active;
     this.loupeNear = near;
-    this.lensObjects = raster;
+    if (active) {
+      for (const kind of raster) this.loupeRastered.add(kind);
+    }
+    this.lensObjects = active ? this.loupeRastered : new Set();
     const baseZoom = this.canvasScale(1);
     const lensZoom = this.canvasScale(LENS_RASTER_POWER);
     const sync = (kind: string) => {
@@ -531,7 +537,7 @@ export class Scene {
       const state = activity.get();
       if (!state.visible) return;
       const wantActive = !this.immersive && !document.hidden && (!active || near.has(kind));
-      const pxPerMm = raster.has(kind) ? lensZoom : baseZoom;
+      const pxPerMm = this.lensObjects.has(kind) ? lensZoom : baseZoom;
       activity.set({ ...state, active: wantActive, pxPerMm });
     };
     if (toggled) {
@@ -539,14 +545,14 @@ export class Scene {
         // Immediately suspend distant ambient loops so loupe motion is 100% smooth.
         for (const { meta } of this.objects) sync(meta.kind);
       } else {
-        // Stagger waking all objects back up via placeObjects' wakeBudget.
-        for (const kind of prevRaster) sync(kind);
+        // Gently restore rastered canvases and wake objects via placeObjects' wakeBudget.
+        this.loupeRastered.clear();
         this.objectFramePending = true;
         this.wake();
       }
       return;
     }
-    const touched = new Set<string>([...prevNear, ...near, ...prevRaster, ...raster]);
+    const touched = new Set<string>([...prevNear, ...near, ...raster]);
     for (const kind of touched) sync(kind);
   };
 

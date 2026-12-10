@@ -557,7 +557,6 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
         cursor: 'pointer',
         display: 'block',
         userSelect: 'none',
-        filter: BODY_SHADOW_FILTER,
       }}
     >
       <div
@@ -574,7 +573,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
           width={HG_W * MM}
           height={HG_H * MM}
           viewBox={`0 0 ${HG_W} ${HG_H}`}
-          style={{ position: 'absolute', inset: 0, display: 'block' }}
+          style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER }}
         >
           <defs>
             {/* Fine horizontal brushed-metal hatching for end caps */}

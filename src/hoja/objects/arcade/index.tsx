@@ -541,7 +541,6 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         height: H * MM,
         userSelect: 'none',
         touchAction: 'none',
-        filter: BODY_SHADOW_FILTER,
       }}
     >
       {/* Architectural body SVG (74 × 120 mm) */}
@@ -549,7 +548,7 @@ export default function Arcade({ lang, active, pxPerMm, reducedMotion, table }: 
         viewBox={`0 0 ${W} ${H}`}
         width={W * MM}
         height={H * MM}
-        style={{ display: 'block', overflow: 'visible' }}
+        style={{ display: 'block', overflow: 'visible', filter: BODY_SHADOW_FILTER }}
       >
         {/* Asymmetric chamfered upper white instrument chassis */}
         <path

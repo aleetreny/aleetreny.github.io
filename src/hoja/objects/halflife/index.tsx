@@ -306,7 +306,6 @@ export default function HalfLifeChamber({ lang, active, pxPerMm, reducedMotion, 
         width: W * MM,
         height: H * MM,
         background: 'transparent',
-        filter: BODY_SHADOW_FILTER,
         userSelect: 'none',
       }}
       onPointerDown={(e) => e.stopPropagation()}
@@ -316,7 +315,7 @@ export default function HalfLifeChamber({ lang, active, pxPerMm, reducedMotion, 
         width={W * MM}
         height={H * MM}
         viewBox={`0 0 ${W} ${H}`}
-        style={{ position: 'absolute', inset: 0, display: 'block', pointerEvents: 'none' }}
+        style={{ position: 'absolute', inset: 0, display: 'block', filter: BODY_SHADOW_FILTER, pointerEvents: 'none' }}
         aria-hidden="true"
       >
         {/* Protruding cylindrical Geiger-Müller detector probe clipped along top-left */}

@@ -363,7 +363,8 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
       canvas.width = pxW;
       canvas.height = pxH;
     }
-    canvas.dataset.exhibitCanvasFont = String(CELL_LABEL_MM * pxW / FIG_W);
+    const fontMetric = String(CELL_LABEL_MM * pxW / FIG_W);
+    if (canvas.dataset.exhibitCanvasFont !== fontMetric) canvas.dataset.exhibitCanvasFont = fontMetric;
     ctx.setTransform(pxW / FIG_W, 0, 0, pxH / FIG_H, 0, 0);
     drawTray(ctx, cellsRef.current, selectedRef.current, isUvRef.current);
     printedCells.current = cellsRef.current.slice();
