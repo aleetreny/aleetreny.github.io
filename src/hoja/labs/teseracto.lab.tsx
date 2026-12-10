@@ -11,7 +11,7 @@
 // the 4D and 3D cameras). The orientation accumulates, so the rest of the
 // figure turns inside out on the way: that is the interdimensional part.
 
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RECTO_FACE_DEFS } from '../faces/registry';
 import { RECTO_FACES, type RectoFaceId } from '../sheet/ids';
 import { tx, type Lang } from '../i18n';
@@ -19,7 +19,7 @@ import { FONT, INK, MM, SHEET } from '../tokens';
 import { PosterSheet } from '../poster/faces';
 import { POSTER } from '../poster/landscape';
 import { Galley } from '../reader/Galley';
-import { objectByKind } from '../objects/registry';
+import { OBJECTS, objectByKind } from '../objects/registry';
 import { COMPANIONS } from '../shell/companions';
 import { exhibitScale } from '../table/exhibit';
 import { createStubTable } from '../table/stub';
@@ -106,7 +106,46 @@ function turnXW(v: V4, angle: number): V4 {
   return [v[0] * c - v[3] * s, v[1], v[2], v[0] * s + v[3] * c];
 }
 
-type Pose = { rot: M4; yaw: number; collapse: number; phase: number; moving: boolean };
+type Pose = { rot: M4; yaw: number; collapse: number; phase: number; moving: boolean; pull: Record<string, number> };
+
+// Every object on the table orbits the tesseract, on three tilted rings, like
+// the electrons of an atom. Each ring turns at its own speed and sense.
+const RINGS = [
+  { radius: 0.40, tilt: 1.22, roll: -0.36, speed: 0.050 },
+  { radius: 0.45, tilt: 1.30, roll: 0.40, speed: -0.037 },
+  { radius: 0.50, tilt: 1.42, roll: 0.04, speed: 0.026 },
+];
+const ORBITERS = OBJECTS.map(({ meta }, i) => ({ kind: meta.kind, ring: i % 3 }))
+  .map((o, _, all) => {
+    const mates = all.filter((m) => m.ring === o.ring);
+    return { ...o, slot: mates.indexOf(o), of: mates.length };
+  });
+const ALL_COMPANIONS = new Set(Object.values(COMPANIONS).flat());
+
+function orbit(ring: number, slot: number, of: number, t: number, unit: number, squeeze: number, whirl: number) {
+  const r = RINGS[ring];
+  const R = r.radius * unit * squeeze;
+  const th = (2 * Math.PI * slot) / of + r.speed * t + whirl * (ring % 2 ? -1 : 1);
+  const x0 = R * Math.cos(th), z0 = R * Math.sin(th);
+  // Seen from a little above: the near half of each ring passes below the figure.
+  const y1 = z0 * Math.sin(r.tilt) * 0.9 + R * 0.06, z1 = z0 * Math.cos(r.tilt);
+  const x = x0 * Math.cos(r.roll) - y1 * Math.sin(r.roll);
+  const y = x0 * Math.sin(r.roll) + y1 * Math.cos(r.roll);
+  const k = 1400 / (1400 - z1);
+  return { x: x * k, y: y * k, z: z1, k, depth: (Math.sin(th) + 1) / 2 };
+}
+
+/** A live object at its true proportions; memoised so the orbit can move it every frame. */
+const Mini = memo(function Mini({ kind, lang, active, table }: { kind: string; lang: Lang; active: boolean; table: ReturnType<typeof createStubTable> }) {
+  const obj = objectByKind(kind);
+  if (!obj) return null;
+  const { meta, Component } = obj;
+  return <div style={{ width: meta.size.w * MM, height: meta.size.h * MM, position: 'relative', pointerEvents: 'none' }}>
+    <Suspense fallback={null}>
+      <Component lang={lang} active={active} pxPerMm={2} reducedMotion={false} table={table} />
+    </Suspense>
+  </div>;
+});
 type Mode = 'pages' | 'closing' | 'poster' | 'opening';
 
 /** Grow `el` out of the screen point (x, y), or shrink it back into it. */
@@ -128,7 +167,7 @@ export default function TesseractLab() {
   const [current, setCurrent] = useState<RectoFaceId>('A1');
   const [shown, setShown] = useState<{ face: RectoFaceId; n: number }>({ face: 'A1', n: 0 });
   const [mode, setMode] = useState<Mode>('pages');
-  const [pose, setPose] = useState<Pose>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0, collapse: 0, phase: 0, moving: false }));
+  const [pose, setPose] = useState<Pose>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0, collapse: 0, phase: 0, moving: false, pull: {} }));
   const base = useRef<M4>(rotTowards(VERTS.A1, FRONT, 1));
   const anim = useRef<{ from: RectoFaceId; to: RectoFaceId; start: number } | null>(null);
   const breath = useRef<{ to: 0 | 1; start: number; done: () => void } | null>(null);
@@ -168,7 +207,11 @@ export default function TesseractLab() {
     const resize = () => setView({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', resize);
     let raf = 0;
+    let last = performance.now();
+    const pull: Record<string, number> = {};
     const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
       const a = anim.current;
       if (a && now - a.start >= DURATION) {
         base.current = mul(base.current, rotTowards(VERTS[a.to], VERTS[a.from], 1));
@@ -196,7 +239,15 @@ export default function TesseractLab() {
       const live = anim.current;
       const t = live ? ease(Math.min(1, (now - live.start) / DURATION)) : 1;
       const rot = live ? mul(base.current, rotTowards(VERTS[live.to], VERTS[live.from], t)) : base.current;
-      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12, collapse: collapse.current, phase: now / 5200, moving: !!live || queue.current.length > 0 });
+      const moving = !!live || queue.current.length > 0;
+      const wanted = new Set(!moving && collapse.current < 0.01 && modeRef.current === 'pages' ? COMPANIONS[at.current] ?? [] : []);
+      for (const kind of ALL_COMPANIONS) {
+        const p = pull[kind] ?? 0;
+        const target = wanted.has(kind) ? 1 : 0;
+        const next = p + (target - p) * Math.min(1, dt * (target ? 4.2 : 9));
+        pull[kind] = Math.abs(next - target) < 0.002 ? target : next;
+      }
+      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12, collapse: collapse.current, phase: now / 1000, moving, pull: { ...pull } });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -319,12 +370,27 @@ export default function TesseractLab() {
   const near = (d: number) => (dMax - dMin < 1e-6 ? 1 : (d - dMin) / (dMax - dMin));
   const fade = 1 - c;
   const companions = COMPANIONS[current] ?? [];
-  const moonsOut = !pose.moving && c < 0.01 && !reading ? 1 : 0;
-  const moons = companions.map((kind, k) => {
-    const a = pose.phase + k * Math.PI;
-    const p = pts[current];
-    return { kind, x: p.x + Math.cos(a) * 46, y: p.y + Math.sin(a) * 30 };
-  });
+  const span = Math.min(stageW, stageH);
+  const vp = pts[current];
+  const whirl = c * Math.PI * 1.5;
+  const orbiters = ORBITERS.map((o) => {
+    const meta = objectByKind(o.kind)!.meta;
+    const ring = orbit(o.ring, o.slot, o.of, pose.phase, span, 1 - 0.55 * c, whirl);
+    const side = companions.indexOf(o.kind);
+    const pull = pose.pull[o.kind] ?? 0;
+    const e = ease(pull);
+    // Pulled out of its ring, a companion lands beside the lime vertex, one either side.
+    const half = span * 0.21 / 2 + 18;
+    const ax = Math.max(-stageW / 2 + half, Math.min(stageW / 2 - half, vp.x + (side === 0 ? -1 : 1) * span * 0.2));
+    const ay = Math.max(-stageH / 2 + half + 40, Math.min(stageH / 2 - half - 60, vp.y + span * 0.07));
+    const x = ring.x + (ax - ring.x) * e, y = ring.y + (ay - ring.y) * e;
+    const longest = Math.max(meta.size.w, meta.size.h);
+    const px = (34 + 30 * ring.depth) * (1 - e) + span * 0.21 * e;
+    const s = px / (longest * MM);
+    return { ...o, meta, x, y, z: ring.z + e * 2000, s, pull, front: ring.z > 0 || e > 0.05,
+      opacity: Math.max(e, 0.22 + 0.78 * ring.depth ** 1.5) };
+  }).sort((a, b) => a.z - b.z);
+
 
   // The front slot is where every page is born; remember it on screen.
   useEffect(() => {
@@ -365,7 +431,28 @@ export default function TesseractLab() {
             ))}
           </span>
         </header>
+        {orbiters.filter((o) => o.front === false).map((o) => (
+          <div key={o.kind} className="tess-orbiter" data-pulled={o.pull > 0.5 ? '' : undefined} style={{
+            position: 'absolute', left: stageW / 2, top: stageH / 2, zIndex: 1,
+            width: o.meta.size.w * MM, height: o.meta.size.h * MM,
+            transform: `translate(${o.x}px, ${o.y}px) scale(${o.s}) translate(-50%, -50%)`, transformOrigin: '0 0',
+            opacity: o.opacity * (reading ? 0.1 : 1) * (1 - 0.6 * c), transition: 'opacity .3s',
+          }}>
+            <Mini kind={o.kind} lang={lang} active={o.pull > 0.85} table={table} />
+            <button type="button" aria-label={tx(o.meta.name, lang)} className="tess-orbiter-hit"
+              onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setExhibit({ kind: o.kind, x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} />
+            {o.pull > 0.6 && <span className="tess-orbiter-name" style={{ transform: `scale(${1 / o.s})` }}>{tx(o.meta.name, lang)}</span>}
+          </div>
+        ))}
         <svg ref={svg} width={stageW} height={stageH} viewBox={`${-stageW / 2} ${-stageH / 2} ${stageW} ${stageH}`} style={{ display: 'block', overflow: 'visible', position: 'relative', zIndex: 2, opacity: reading ? 0.12 : 1, transition: 'opacity .35s' }}>
+          {/* The three orbits. */}
+          {RINGS.map((_, ri) => {
+            const d = Array.from({ length: 97 }, (_, j) => {
+              const q = orbit(ri, j, 96, 0, span, 1 - 0.55 * c, 0);
+              return `${j ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+            }).join(' ');
+            return <path key={`o${ri}`} d={d} fill="none" stroke={INK.lime} strokeOpacity={0.16 * (reading ? 0.2 : 1)} strokeWidth={1} strokeDasharray="1 5" />;
+          })}
           {/* Spokes: every page is the same distance from the centre. They show while the figure breathes. */}
           {c > 0.001 && verts.map((f) => (
             <line key={`s${f}`} x1={0} y1={0} x2={pts[f].x} y2={pts[f].y} stroke={INK.lime}
@@ -395,21 +482,6 @@ export default function TesseractLab() {
               </g>
             );
           })}
-          {/* The page's two companions orbit its vertex, like moons. */}
-          {moons.map((m) => {
-            const meta = objectByKind(m.kind)?.meta;
-            return (
-              <g key={m.kind} transform={`translate(${m.x} ${m.y})`} opacity={moonsOut}
-                style={{ cursor: 'pointer', transition: 'opacity .3s', pointerEvents: moonsOut ? 'auto' : 'none' }}
-                onClick={() => { const p = screenOf(m.x, m.y); setExhibit({ kind: m.kind, x: p.x, y: p.y }); }}>
-                <line x1={0} y1={0} x2={pts[current].x - m.x} y2={pts[current].y - m.y} stroke={INK.lime} strokeOpacity={0.35} strokeDasharray="1 3" />
-                <circle r={14} fill="transparent" />
-                <rect x={-5} y={-5} width={10} height={10} fill={INK.navy} stroke={INK.lime} strokeWidth={1.5} transform="rotate(45)" />
-                <text x={0} y={22} textAnchor="middle" fill="#fff" fillOpacity={0.8}
-                  style={{ font: `500 10px ${FONT.code}`, pointerEvents: 'none' }}>{meta ? tx(meta.name, lang) : m.kind}</text>
-              </g>
-            );
-          })}
           {/* The centre: «Lo demás». One step from every page. */}
           <g style={{ cursor: 'pointer' }} onClick={toPoster} opacity={mode === 'poster' ? 0 : 1}>
             <circle r={16} fill="transparent" />
@@ -419,7 +491,20 @@ export default function TesseractLab() {
               style={{ font: `500 11px ${FONT.code}`, pointerEvents: 'none' }}>{lang === 'es' ? 'Lo demás · espacio' : 'The rest · space'}</text>}
           </g>
         </svg>
-        <footer style={{ position: 'absolute', left: 24, bottom: 20, display: 'flex', alignItems: 'end', gap: 20, opacity: fade }}>
+        {orbiters.filter((o) => o.front === true).map((o) => (
+          <div key={o.kind} className="tess-orbiter" data-pulled={o.pull > 0.5 ? '' : undefined} style={{
+            position: 'absolute', left: stageW / 2, top: stageH / 2, zIndex: 3,
+            width: o.meta.size.w * MM, height: o.meta.size.h * MM,
+            transform: `translate(${o.x}px, ${o.y}px) scale(${o.s}) translate(-50%, -50%)`, transformOrigin: '0 0',
+            opacity: o.opacity * (reading ? 0.1 : 1) * (1 - 0.6 * c), transition: 'opacity .3s',
+          }}>
+            <Mini kind={o.kind} lang={lang} active={o.pull > 0.85} table={table} />
+            <button type="button" aria-label={tx(o.meta.name, lang)} className="tess-orbiter-hit"
+              onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setExhibit({ kind: o.kind, x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} />
+            {o.pull > 0.6 && <span className="tess-orbiter-name" style={{ transform: `scale(${1 / o.s})` }}>{tx(o.meta.name, lang)}</span>}
+          </div>
+        ))}
+        <footer style={{ position: 'absolute', zIndex: 4, left: 24, bottom: 20, display: 'flex', alignItems: 'end', gap: 20, opacity: fade }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 22px)', gap: 3 }}>
             {GRID.map((f) => {
               return <button key={f} type="button" onClick={() => go(f)} title={f} style={{
@@ -431,7 +516,7 @@ export default function TesseractLab() {
           </div>
           {!narrow && <p style={{ margin: 0, font: `11px/1.6 ${FONT.code}`, opacity: 0.65, maxWidth: 380 }}>
             ← → columna · ↑ ↓ fila · clic en cualquier vértice.<br />
-            Espacio: todo se recoge en el centro y de ahí sale «Lo demás». Los rombos que orbitan son los dos objetos de la página. Esc cierra.
+            Espacio: todo se recoge en el centro y de ahí sale «Lo demás». Los 71 objetos orbitan en tres anillos; los dos de cada página salen de su órbita y cobran vida. Pulsa cualquiera. Esc cierra.
           </p>}
         </footer>
       </section>
@@ -505,7 +590,13 @@ export default function TesseractLab() {
           </button>
         </div>
       )}
-      <style>{`.tess-galley .hg-paper { animation: none !important; }`}</style>
+      <style>{`.tess-galley .hg-paper { animation: none !important; }
+        .tess-orbiter { will-change: transform; filter: drop-shadow(0 18px 28px rgba(0,0,0,.35)); }
+        .tess-orbiter-hit { position: absolute; inset: 0; background: transparent; border: 0; cursor: pointer; outline-offset: 12px; }
+        .tess-orbiter:not([data-pulled]):hover { filter: drop-shadow(0 0 40px rgba(218,239,55,.9)); }
+        .tess-orbiter[data-pulled] .tess-orbiter-hit { outline: 6px solid rgba(218,239,55,.0); }
+        .tess-orbiter-name { position: absolute; left: 50%; top: 100%; margin-top: 10px; transform-origin: 0 0; white-space: nowrap;
+          font: 600 12px ${FONT.code}; color: ${INK.lime}; translate: -50% 0; pointer-events: none; }`}</style>
     </main>
   );
 }
