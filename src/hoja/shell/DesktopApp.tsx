@@ -20,9 +20,7 @@ import {
   prefetchUvModule, runOnIdle,
 } from './prefetch';
 import { setUvActive } from './uvLazy';
-import {
-  FLIP_MODES, initialFlipMode, runFlipTransition, saveFlipMode, type FlipMode,
-} from './flipTransition';
+import { isFlipping, runWipeTransition } from './flipTransition';
 import './shell.css';
 
 const Galley = lazy(() => loadGalley().then((m) => ({ default: m.Galley })));
@@ -61,7 +59,7 @@ function Desk({
   const select = useEffectEvent((face: FaceId) => onSelect(face));
   const step = useEffectEvent((direction: 1 | -1) => onStep(direction));
   const reducedMotion = useEffectEvent(() => reduced);
-  const busy = useCallback(() => scene.getPhase() === 'turnover', [scene]);
+  const busy = useCallback(() => scene.getPhase() === 'turnover' || isFlipping(), [scene]);
   useLayoutEffect(() => scene.connect(view.current!, (face) => select(face), (direction) => step(direction), reducedMotion()), [scene]);
   return (
     <div ref={view} className="hoja-desk" aria-label={art.lang === 'es' ? 'Hoja y objetos sobre la mesa' : 'Sheet and objects on the table'}>
@@ -159,7 +157,6 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
   const [navigation, setNavigation] = useState(() => ({ path: fromLocation(lab), ending: false }));
   const [scene] = useState(() => new Scene(objects, readRoute(navigation.path), Boolean(lab)));
   const [lang, setLang] = useState(initialLanguage);
-  const [flipMode, setFlipMode] = useState<FlipMode>(initialFlipMode);
   const instantFlipRef = useRef(false);
   const [visited, setVisited] = useState(() => new Set<FaceId>(['A1', routeFace(readRoute(navigation.path)) ?? 'A1']));
   const [weightless, setWeightless] = useState(false);
@@ -280,7 +277,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     if (face) setVisited((past) => past.has(face) ? past : new Set([...past, face]));
   }, []);
 
-  const go = useCallback((value: string, showEnding = false, replace = false, origin?: { x: number; y: number }) => {
+  const go = useCallback((value: string, showEnding = false, replace = false) => {
     const next = locationOf(value);
     const current = fromLocation(lab);
     if (next === current && !showEnding) {
@@ -302,17 +299,15 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     };
     const toVerso = isRectoRoute(prevRoute) && isVersoRoute(nextRoute);
     const toRecto = isVersoRoute(prevRoute) && isRectoRoute(nextRoute);
-    if (!lab && !reduced && flipMode !== 'spin' && !readObject(next) && (toVerso || toRecto)) {
-      void runFlipTransition({
-        mode: flipMode,
+    if (!lab && !reduced && !readObject(next) && (toVerso || toRecto)) {
+      void runWipeTransition({
         toVerso,
-        origin,
         commit: () => commit(true),
       });
       return;
     }
     commit(false);
-  }, [flipMode, lab, reduced, scene, visit]);
+  }, [lab, reduced, scene, visit]);
 
   useEffect(() => {
     const update = () => {
@@ -345,7 +340,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     scene.configure(readRoute(path), ending, false, reduced, readObject(path), instant);
   }, [scene, path, ending, reduced]);
 
-  const warmTurn = (side === 'recto' && (route.kind === 'recto' || route.kind === 'face')) || onVerso;
+  const warmTurn = side === 'recto' || onVerso;
   useEffect(() => {
     if (warmTurn && displayed && !reduced) return scene.prepareTurn();
   }, [scene, warmTurn, displayed, reduced]);
@@ -384,11 +379,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     return () => { if (window.__hoja === bridge) delete window.__hoja; };
   }, [go, scene]);
 
-  const turn = (origin?: { x: number; y: number }) => go(side === 'verso' ? '/abierta' : '/reverso', false, false, origin);
-  const chooseFlipMode = (next: FlipMode) => {
-    setFlipMode(next);
-    saveFlipMode(next);
-  };
+  const turn = () => go(side === 'verso' ? '/abierta' : '/reverso');
   const pick = useCallback((kind: string) => go(`${pathOf(readRoute(fromLocation(lab)))}?o=${kind}`), [go, lab]);
   const chooseFace = (id: FaceId) => go(facePath(id));
   const closeCv = () => go(returnPath.current === '/cv' ? '/' : returnPath.current);
@@ -510,8 +501,8 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
 
   const sideTabs = (
     <div className="hoja-side-tabs" role="group" aria-label={es ? 'Cara de la hoja' : 'Side of the sheet'}>
-      <button type="button" aria-pressed={side === 'recto'} onClick={(e) => side !== 'recto' && turn({ x: e.clientX, y: e.clientY })}>{es ? 'Anverso' : 'Front'}</button>
-      <button type="button" aria-pressed={side === 'verso'} onPointerEnter={prefetchPoster} onClick={(e) => side !== 'verso' && turn({ x: e.clientX, y: e.clientY })}>{es ? 'Reverso' : 'Back'}</button>
+      <button type="button" aria-pressed={side === 'recto'} onClick={() => side !== 'recto' && turn()}>{es ? 'Anverso' : 'Front'}</button>
+      <button type="button" aria-pressed={side === 'verso'} onPointerEnter={prefetchPoster} onFocus={prefetchPoster} onClick={() => side !== 'verso' && turn()}>{es ? 'Reverso' : 'Back'}</button>
     </div>
   );
 
@@ -544,30 +535,6 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
           <span><strong>Alejandro Treny Ortega</strong></span>
         </a>
       </header>
-
-      {!lab && !reading && !exhibit && (
-        <div className="hoja-flip-bar" role="group" aria-label={es ? 'Probar transición anverso/reverso' : 'Test front/back transition'}>
-          <span>{es ? 'Cambio:' : 'Switch:'}</span>
-          {FLIP_MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              aria-pressed={flipMode === m.id}
-              onClick={() => chooseFlipMode(m.id)}
-            >
-              {m.key} · {es ? m.es : m.en}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="hoja-flip-try"
-            onPointerEnter={prefetchPoster}
-            onClick={() => turn()}
-          >
-            {side === 'verso' ? (es ? '⇄ Ir al anverso' : '⇄ To front') : (es ? '⇄ Ir al reverso' : '⇄ To back')}
-          </button>
-        </div>
-      )}
 
       <nav className="hoja-corner hoja-corner-tr" aria-label={es ? 'Acciones' : 'Actions'}>
         <button type="button" className="hoja-control hoja-cv" aria-current={route.kind === 'cv' ? 'page' : undefined}

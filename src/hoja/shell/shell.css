@@ -770,160 +770,91 @@
 .hoja-immersive-exit:is(:hover, :focus-visible) { background: var(--ink-lime); }
 @keyframes hoja-exit-in { from { opacity: 0; transform: translateY(-6px); } }
 
-/* ----------------------------------------------------- GPU recto ↔ verso transitions */
-/* Keep the root motionless and transition ONLY the desk snapshot textures on
-   the compositor thread (zero 3D DOM recalculation, zero mid-flip stutter). */
-:root[data-hoja-flip] { view-transition-name: none; }
-.hoja-desk[data-view-flip] {
-  view-transition-name: hoja-desk;
+/* ----------------------------------------------------- GPU recto ↔ verso wipe */
+/* Direct named View Transitions (`hoja-wipe-fwd` / `hoja-wipe-bwd`) work across
+   Chrome, Safari 18+, Edge and Arc without attribute pseudo-selector quirks.
+   The 0.35% gap between the outgoing and incoming clip reveals a pixel-locked
+   lime drafting seam with zero 3D rotation and zero per-frame DOM work. */
+:root[data-hoja-wipe] { view-transition-name: none; }
+.hoja-desk[data-view-wipe] {
   background: var(--table);
   contain: strict;
 }
-.hoja-app[data-light="uv"] .hoja-desk[data-view-flip] {
+.hoja-app[data-light="uv"] .hoja-desk[data-view-wipe] {
   background: #0f1f4a;
 }
-.hoja-flip-bar { view-transition-name: hoja-flip-bar; }
+.hoja-desk[data-view-wipe="fwd"] { view-transition-name: hoja-wipe-fwd; }
+.hoja-desk[data-view-wipe="bwd"] { view-transition-name: hoja-wipe-bwd; }
+:root[data-hoja-wipe] .hoja-corner-tl { view-transition-name: hoja-chrome-tl; }
+:root[data-hoja-wipe] .hoja-corner-tr { view-transition-name: hoja-chrome-tr; }
+:root[data-hoja-wipe] .hoja-dock { view-transition-name: hoja-chrome-dock; }
+:root[data-hoja-wipe] .hoja-index { view-transition-name: hoja-chrome-index; }
+:root[data-hoja-wipe] .hoja-hud { view-transition-name: hoja-chrome-hud; }
 
-::view-transition-group(hoja-desk) { z-index: 1; animation: none; }
-::view-transition-group(hoja-flip-bar) { z-index: 5; animation: none; }
-::view-transition-old(hoja-flip-bar),
-::view-transition-new(hoja-flip-bar) { animation: none; }
-::view-transition-image-pair(hoja-desk) { isolation: isolate; }
-::view-transition-old(hoja-desk),
-::view-transition-new(hoja-desk) { mix-blend-mode: normal; }
-
-/* 1 · Barrido de imprenta (razor-sharp lime seam locked between old & new clips) */
-:root[data-hoja-flip="wipe"]::view-transition-group(hoja-desk) {
+::view-transition-group(hoja-wipe-fwd),
+::view-transition-group(hoja-wipe-bwd) {
+  z-index: 1;
+  animation: none;
   background: var(--ink-lime);
 }
-:root[data-hoja-flip="wipe"][data-hoja-flip-dir="to-verso"]::view-transition-old(hoja-desk) {
-  animation: hoja-wipe-old-fwd 480ms cubic-bezier(.22, .9, .24, 1) both;
-}
-:root[data-hoja-flip="wipe"][data-hoja-flip-dir="to-verso"]::view-transition-new(hoja-desk) {
-  animation: hoja-wipe-new-fwd 480ms cubic-bezier(.22, .9, .24, 1) both;
-}
-:root[data-hoja-flip="wipe"][data-hoja-flip-dir="to-recto"]::view-transition-old(hoja-desk) {
-  animation: hoja-wipe-old-bwd 480ms cubic-bezier(.22, .9, .24, 1) both;
-}
-:root[data-hoja-flip="wipe"][data-hoja-flip-dir="to-recto"]::view-transition-new(hoja-desk) {
-  animation: hoja-wipe-new-bwd 480ms cubic-bezier(.22, .9, .24, 1) both;
-}
-@keyframes hoja-wipe-old-fwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 0% 0% 100.4%); } }
-@keyframes hoja-wipe-new-fwd { from { clip-path: inset(0% 100.4% 0% 0%); } to { clip-path: inset(0% 0% 0% 0%); } }
-@keyframes hoja-wipe-old-bwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 100.4% 0% 0%); } }
-@keyframes hoja-wipe-new-bwd { from { clip-path: inset(0% 0% 0% 100.4%); } to { clip-path: inset(0% 0% 0% 0%); } }
-
-/* 2 · Portal circular (clean expanding aperture punching through the sheet) */
-:root[data-hoja-flip="portal"]::view-transition-old(hoja-desk) {
-  animation: hoja-portal-old 560ms cubic-bezier(.34, .74, .2, 1) both;
-  z-index: 1;
-}
-:root[data-hoja-flip="portal"]::view-transition-new(hoja-desk) {
-  animation: hoja-portal-new 560ms cubic-bezier(.34, .74, .2, 1) both;
+::view-transition-group(hoja-chrome-tl),
+::view-transition-group(hoja-chrome-tr),
+::view-transition-group(hoja-chrome-dock),
+::view-transition-group(hoja-chrome-index),
+::view-transition-group(hoja-chrome-hud) {
   z-index: 2;
+  animation: none;
 }
-@keyframes hoja-portal-old {
-  from { transform: scale(1); filter: brightness(1); }
-  to { transform: scale(.96); filter: brightness(.86); }
+::view-transition-old(hoja-chrome-tl),
+::view-transition-new(hoja-chrome-tl),
+::view-transition-old(hoja-chrome-tr),
+::view-transition-new(hoja-chrome-tr),
+::view-transition-old(hoja-chrome-dock),
+::view-transition-new(hoja-chrome-dock),
+::view-transition-old(hoja-chrome-index),
+::view-transition-new(hoja-chrome-index),
+::view-transition-old(hoja-chrome-hud),
+::view-transition-new(hoja-chrome-hud) {
+  animation-duration: 180ms;
 }
-@keyframes hoja-portal-new {
-  from {
-    clip-path: circle(0% at var(--flip-x, 50%) var(--flip-y, 50%));
-    transform: scale(1.03);
-  }
-  to {
-    clip-path: circle(120% at var(--flip-x, 50%) var(--flip-y, 50%));
-    transform: scale(1);
-  }
+::view-transition-image-pair(hoja-wipe-fwd),
+::view-transition-image-pair(hoja-wipe-bwd) {
+  isolation: isolate;
+}
+::view-transition-old(hoja-wipe-fwd),
+::view-transition-new(hoja-wipe-fwd),
+::view-transition-old(hoja-wipe-bwd),
+::view-transition-new(hoja-wipe-bwd) {
+  mix-blend-mode: normal;
 }
 
-/* 3 · Deslizar lámina (blueprint plate slide) */
-:root[data-hoja-flip="slide"][data-hoja-flip-dir="to-verso"]::view-transition-old(hoja-desk) {
-  animation: hoja-slide-old-fwd 460ms cubic-bezier(.2, .9, .22, 1) both;
-  z-index: 1;
+::view-transition-old(hoja-wipe-fwd) {
+  animation: hoja-wipe-old-fwd 500ms cubic-bezier(.22, .88, .24, 1) both;
 }
-:root[data-hoja-flip="slide"][data-hoja-flip-dir="to-verso"]::view-transition-new(hoja-desk) {
-  animation: hoja-slide-new-fwd 460ms cubic-bezier(.2, .9, .22, 1) both;
-  z-index: 2;
+::view-transition-new(hoja-wipe-fwd) {
+  animation: hoja-wipe-new-fwd 500ms cubic-bezier(.22, .88, .24, 1) both;
 }
-:root[data-hoja-flip="slide"][data-hoja-flip-dir="to-recto"]::view-transition-old(hoja-desk) {
-  animation: hoja-slide-old-bwd 460ms cubic-bezier(.2, .9, .22, 1) both;
-  z-index: 1;
+::view-transition-old(hoja-wipe-bwd) {
+  animation: hoja-wipe-old-bwd 500ms cubic-bezier(.22, .88, .24, 1) both;
 }
-:root[data-hoja-flip="slide"][data-hoja-flip-dir="to-recto"]::view-transition-new(hoja-desk) {
-  animation: hoja-slide-new-bwd 460ms cubic-bezier(.2, .9, .22, 1) both;
-  z-index: 2;
-}
-@keyframes hoja-slide-old-fwd {
-  from { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
-  to { transform: translate3d(-14%, 0, 0) scale(.965); filter: brightness(.9); }
-}
-@keyframes hoja-slide-new-fwd {
-  from { transform: translate3d(100%, 0, 0); box-shadow: -28px 0 64px rgb(23 41 89 / .24); }
-  to { transform: translate3d(0, 0, 0); box-shadow: none; }
-}
-@keyframes hoja-slide-old-bwd {
-  from { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1); }
-  to { transform: translate3d(14%, 0, 0) scale(.965); filter: brightness(.9); }
-}
-@keyframes hoja-slide-new-bwd {
-  from { transform: translate3d(-100%, 0, 0); box-shadow: 28px 0 64px rgb(23 41 89 / .24); }
-  to { transform: translate3d(0, 0, 0); box-shadow: none; }
+::view-transition-new(hoja-wipe-bwd) {
+  animation: hoja-wipe-new-bwd 500ms cubic-bezier(.22, .88, .24, 1) both;
 }
 
-/* Temporary comparison switcher for testing transitions on localhost */
-.hoja-flip-bar {
+@keyframes hoja-wipe-old-fwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 0% 0% 100.35%); } }
+@keyframes hoja-wipe-new-fwd { from { clip-path: inset(0% 100.35% 0% 0%); } to { clip-path: inset(0% 0% 0% 0%); } }
+@keyframes hoja-wipe-old-bwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 100.35% 0% 0%); } }
+@keyframes hoja-wipe-new-bwd { from { clip-path: inset(0% 0% 0% 100.35%); } to { clip-path: inset(0% 0% 0% 0%); } }
+
+/* Matched lime hairline for browsers without native View Transitions */
+.hoja-wipe-fallback-blade {
   position: fixed;
-  top: 62px;
-  left: 20px;
-  z-index: 25;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  background: rgb(255 255 255 / .94);
-  border: 1px solid var(--tint-line);
-  box-shadow: 0 8px 24px rgb(23 41 89 / .1);
-  font: 600 11px/1 var(--font-code);
-  color: var(--ink-navy);
-  backdrop-filter: blur(8px);
-}
-.hoja-app[data-light="uv"] .hoja-flip-bar {
-  background: rgb(15 31 74 / .92);
-  border-color: rgb(157 180 246 / .32);
-  color: #fff;
-}
-.hoja-app[data-immersive] .hoja-flip-bar,
-.hoja-app[data-cv] .hoja-flip-bar { display: none; }
-.hoja-flip-bar > span {
-  padding: 0 6px;
-  color: var(--tint-muted);
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  font-size: 10px;
-}
-.hoja-app[data-light="uv"] .hoja-flip-bar > span { color: rgb(255 255 255 / .62); }
-.hoja-flip-bar button {
-  padding: 5px 9px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.hoja-flip-bar button:hover { border-color: var(--tint-field-line); }
-.hoja-flip-bar button[aria-pressed="true"] {
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 4px;
+  z-index: 60;
+  pointer-events: none;
   background: var(--ink-lime);
-  border-color: var(--ink-navy);
-  color: var(--ink-navy);
-}
-.hoja-flip-bar .hoja-flip-try {
-  margin-left: 4px;
-  border-color: var(--ink-blue);
-  color: var(--ink-blue);
-}
-.hoja-app[data-light="uv"] .hoja-flip-bar .hoja-flip-try {
-  border-color: var(--ink-lime);
-  color: var(--ink-lime);
+  box-shadow: 0 0 18px rgb(218 239 55 / .55);
 }
