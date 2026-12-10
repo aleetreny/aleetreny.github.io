@@ -209,6 +209,7 @@ export class Scene {
   private wasSettled = true;
   private lastChrome = '';
   private snapReveal = false;
+  private flipPaused = false;
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
@@ -246,6 +247,17 @@ export class Scene {
 
   setLang(lang: Lang) { this.lang = lang; this.wake(); }
   setPhoneView(view?: Rect) { this.phoneView = view; }
+
+  /** Pause ambient rAF work (simulation wakes & inert syncs) while a GPU
+   *  View Transition wipe is animating, then resume cleanly on finish. */
+  setFlipPaused(paused: boolean) {
+    if (this.flipPaused === paused) return;
+    this.flipPaused = paused;
+    if (!paused) {
+      this.objectFramePending = true;
+      this.wake();
+    }
+  }
 
   getReady = () => this.ready;
   getPhase = () => this.turnover ? 'turnover' : this.ending ?? (this.sheet.settled ? 'rest' : 'fold');
@@ -859,7 +871,7 @@ export class Scene {
       if (this.workSamples.length > 1200) this.workSamples.shift();
       this.peakRaster = Math.max(this.peakRaster, desk.paper.rasterMiB);
     }
-    if ((moving || objectsMoving || floating || this.ending || this.objectFramePending) && this.timeScale > 0 && !document.hidden) {
+    if ((moving || objectsMoving || floating || this.ending || this.objectFramePending) && !this.flipPaused && this.timeScale > 0 && !document.hidden) {
       this.last = now;
       this.wake();
     } else {
@@ -964,7 +976,8 @@ export class Scene {
     let revealBudget = this.reduced || snapAll ? Infinity : 1;
     // Also stagger waking and pausing ambient instruments so starting or
     // landing a turnover never triggers 67 React updates in one frame.
-    let wakeBudget = this.reduced || moving ? Infinity : 4;
+    // While a GPU wipe is animating, keep simulations quiet until it lands.
+    let wakeBudget = this.flipPaused ? 0 : (this.reduced || moving ? Infinity : 4);
     let sleepBudget = this.reduced || !moving ? Infinity : 6;
     let sheetBox: Rect | undefined;
     for (const face of desk.paper.visible) {

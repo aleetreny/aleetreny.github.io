@@ -1,8 +1,8 @@
 import { flushSync } from 'react-dom';
 import { loadPoster } from './prefetch';
 
-const WIPE_MS = 500;
-const WIPE_EASE = 'cubic-bezier(.22, .88, .24, 1)';
+const WIPE_MS = 580;
+const WIPE_EASE = 'cubic-bezier(.62, 0, .24, 1)';
 
 const nextMacro = () => new Promise<void>((resolve) => { window.setTimeout(resolve, 0); });
 
@@ -26,19 +26,24 @@ export function isFlipping(): boolean {
 /**
  * Performs a GPU-composited drafting-rule wipe between recto and verso.
  * Uses native View Transitions (`hoja-wipe-fwd` / `hoja-wipe-bwd`) where
- * supported, with a matched WAAPI clip-path + lime hairline fallback for
- * browsers without View Transitions (e.g. Firefox, older Safari).
+ * supported, pausing ambient JS/rAF work while the compositor runs the sweep
+ * from 0% to 100%, with a matched WAAPI fallback for non-VT browsers.
  */
 export async function runWipeTransition({
   toVerso,
+  uv = false,
+  onPause,
   commit,
 }: {
   toVerso: boolean;
+  uv?: boolean;
+  onPause?: (paused: boolean) => void;
   commit: () => void;
 }) {
   activeCleanup?.();
   activeCleanup = undefined;
   flipping = true;
+  onPause?.(true);
 
   if (toVerso) {
     await loadPoster().catch(() => {});
@@ -57,9 +62,11 @@ export async function runWipeTransition({
     flipping = false;
     desk?.removeAttribute('data-view-wipe');
     delete root.dataset.hojaWipe;
+    delete root.dataset.hojaUv;
     fallbackAnim?.cancel();
     bladeAnim?.cancel();
     fallbackBlade?.remove();
+    onPause?.(false);
     if (activeCleanup === cleanup) activeCleanup = undefined;
   };
   activeCleanup = cleanup;
@@ -70,9 +77,10 @@ export async function runWipeTransition({
     return;
   }
 
+  if (uv) root.dataset.hojaUv = '';
+  else delete root.dataset.hojaUv;
+
   if (typeof doc.startViewTransition !== 'function') {
-    // Fallback for browsers without View Transitions: snap the destination and
-    // run a GPU clip-path reveal + synced lime hairline directly on the desk.
     flushSync(commit);
     if (toVerso && !document.querySelector('.hp-sheet')) {
       await nextMacro();

@@ -302,6 +302,8 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     if (!lab && !reduced && !readObject(next) && (toVerso || toRecto)) {
       void runWipeTransition({
         toVerso,
+        uv: scene.table.light === 'uv',
+        onPause: (paused) => scene.setFlipPaused(paused),
         commit: () => commit(true),
       });
       return;
@@ -313,11 +315,27 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     const update = () => {
       const next = fromLocation(lab);
       if (next === urlPath.current) return;
-      urlPath.current = next;
+      const prevRoute = readRoute(urlPath.current);
       const parsed = readRoute(next);
       const showEnding = Boolean(history.state?.hojaEnding);
-      setNavigation((current) => current.path === next ? current : { path: next, ending: showEnding });
-      visit(routeFace(parsed));
+      const commit = (instant = false) => {
+        urlPath.current = next;
+        if (instant) instantFlipRef.current = true;
+        setNavigation((current) => current.path === next ? current : { path: next, ending: showEnding });
+        visit(routeFace(parsed));
+      };
+      const toVerso = isRectoRoute(prevRoute) && isVersoRoute(parsed);
+      const toRecto = isVersoRoute(prevRoute) && isRectoRoute(parsed);
+      if (!lab && !reduced && !readObject(next) && (toVerso || toRecto)) {
+        void runWipeTransition({
+          toVerso,
+          uv: scene.table.light === 'uv',
+          onPause: (paused) => scene.setFlipPaused(paused),
+          commit: () => commit(true),
+        });
+        return;
+      }
+      commit(false);
     };
     window.addEventListener('hashchange', update);
     window.addEventListener('popstate', update);
@@ -325,7 +343,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
       window.removeEventListener('hashchange', update);
       window.removeEventListener('popstate', update);
     };
-  }, [lab, visit]);
+  }, [lab, reduced, scene, visit]);
 
   useEffect(() => {
     document.documentElement.lang = lang;

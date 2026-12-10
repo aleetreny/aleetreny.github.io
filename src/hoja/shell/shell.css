@@ -773,9 +773,17 @@
 /* ----------------------------------------------------- GPU recto ↔ verso wipe */
 /* Direct named View Transitions (`hoja-wipe-fwd` / `hoja-wipe-bwd`) work across
    Chrome, Safari 18+, Edge and Arc without attribute pseudo-selector quirks.
-   The 0.35% gap between the outgoing and incoming clip reveals a pixel-locked
-   lime drafting seam with zero 3D rotation and zero per-frame DOM work. */
-:root[data-hoja-wipe] { view-transition-name: none; }
+   A 48ms settle delay lets the GPU finish uploading the Retina snapshot before
+   pixel 0 moves; a symmetric S-curve cubic-bezier(.62, 0, .24, 1) over 580ms
+   makes the sweep enter visibly from the exact screen edge with high-contrast
+   ultramarine ink (lime under UV). */
+:root[data-hoja-wipe] {
+  view-transition-name: none;
+  --wipe-seam: var(--ink-blue);
+}
+:root[data-hoja-wipe][data-hoja-uv] {
+  --wipe-seam: var(--ink-lime);
+}
 .hoja-desk[data-view-wipe] {
   background: var(--table);
   contain: strict;
@@ -795,7 +803,7 @@
 ::view-transition-group(hoja-wipe-bwd) {
   z-index: 1;
   animation: none;
-  background: var(--ink-lime);
+  background: var(--wipe-seam, var(--ink-blue));
 }
 ::view-transition-group(hoja-chrome-tl),
 ::view-transition-group(hoja-chrome-tr),
@@ -806,16 +814,19 @@
   animation: none;
 }
 ::view-transition-old(hoja-chrome-tl),
-::view-transition-new(hoja-chrome-tl),
 ::view-transition-old(hoja-chrome-tr),
-::view-transition-new(hoja-chrome-tr),
 ::view-transition-old(hoja-chrome-dock),
-::view-transition-new(hoja-chrome-dock),
 ::view-transition-old(hoja-chrome-index),
+::view-transition-old(hoja-chrome-hud) {
+  display: none;
+}
+::view-transition-new(hoja-chrome-tl),
+::view-transition-new(hoja-chrome-tr),
+::view-transition-new(hoja-chrome-dock),
 ::view-transition-new(hoja-chrome-index),
-::view-transition-old(hoja-chrome-hud),
 ::view-transition-new(hoja-chrome-hud) {
-  animation-duration: 180ms;
+  animation: none;
+  mix-blend-mode: normal;
 }
 ::view-transition-image-pair(hoja-wipe-fwd),
 ::view-transition-image-pair(hoja-wipe-bwd) {
@@ -826,35 +837,36 @@
 ::view-transition-old(hoja-wipe-bwd),
 ::view-transition-new(hoja-wipe-bwd) {
   mix-blend-mode: normal;
+  will-change: clip-path;
 }
 
 ::view-transition-old(hoja-wipe-fwd) {
-  animation: hoja-wipe-old-fwd 500ms cubic-bezier(.22, .88, .24, 1) both;
+  animation: hoja-wipe-old-fwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
 }
 ::view-transition-new(hoja-wipe-fwd) {
-  animation: hoja-wipe-new-fwd 500ms cubic-bezier(.22, .88, .24, 1) both;
+  animation: hoja-wipe-new-fwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
 }
 ::view-transition-old(hoja-wipe-bwd) {
-  animation: hoja-wipe-old-bwd 500ms cubic-bezier(.22, .88, .24, 1) both;
+  animation: hoja-wipe-old-bwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
 }
 ::view-transition-new(hoja-wipe-bwd) {
-  animation: hoja-wipe-new-bwd 500ms cubic-bezier(.22, .88, .24, 1) both;
+  animation: hoja-wipe-new-bwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
 }
 
-@keyframes hoja-wipe-old-fwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 0% 0% 100.35%); } }
-@keyframes hoja-wipe-new-fwd { from { clip-path: inset(0% 100.35% 0% 0%); } to { clip-path: inset(0% 0% 0% 0%); } }
-@keyframes hoja-wipe-old-bwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 100.35% 0% 0%); } }
-@keyframes hoja-wipe-new-bwd { from { clip-path: inset(0% 0% 0% 100.35%); } to { clip-path: inset(0% 0% 0% 0%); } }
+@keyframes hoja-wipe-old-fwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 0% 0% 100.42%); } }
+@keyframes hoja-wipe-new-fwd { from { clip-path: inset(0% 100.42% 0% 0%); } to { clip-path: inset(0% 0% 0% 0%); } }
+@keyframes hoja-wipe-old-bwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 100.42% 0% 0%); } }
+@keyframes hoja-wipe-new-bwd { from { clip-path: inset(0% 0% 0% 100.42%); } to { clip-path: inset(0% 0% 0% 0%); } }
 
-/* Matched lime hairline for browsers without native View Transitions */
+/* Matched high-contrast hairline for browsers without native View Transitions */
 .hoja-wipe-fallback-blade {
   position: fixed;
   top: 0;
   bottom: 0;
-  left: -2px;
-  width: 4px;
+  left: -3px;
+  width: 6px;
   z-index: 60;
   pointer-events: none;
-  background: var(--ink-lime);
-  box-shadow: 0 0 18px rgb(218 239 55 / .55);
+  background: var(--wipe-seam, var(--ink-blue));
+  box-shadow: 0 0 18px rgb(12 74 234 / .35);
 }
