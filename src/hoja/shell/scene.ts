@@ -6,7 +6,7 @@ import { hitFaces } from '../engine/projection';
 import { clamp, Spring } from '../engine/spring';
 import type { Lang } from '../i18n';
 import { shadowOffset } from '../objects/kit/shadow';
-import type { RegisteredObject } from '../objects/registry';
+import { preloadAllObjects, type RegisteredObject } from '../objects/registry';
 import { warmPosterPlates } from '../poster/warmPlates';
 import { cellOf, type FaceId } from '../sheet/ids';
 import { DETAIL_ATTRIBUTE, objectDetail } from '../table/detail';
@@ -17,6 +17,7 @@ import { ObjectActivity } from '../table/ObjectLayer';
 import { createTable, type SplatSurface } from '../table/services';
 import type { Light, Rect, Vec2 } from '../table/types';
 import { MM, SHEET, SPRING, TABLE_GRID } from '../tokens';
+import { isFlipping } from './flipTransition';
 import { DesktopDrawing, flatMatrix } from './drawing';
 import { LENS_POWER, type LoupeCallback } from './loupe';
 import { aheadOf, readChrome } from './framing';
@@ -297,7 +298,7 @@ export class Scene {
     const warmStep = (deadline: IdleDeadline) => {
       idle = undefined;
       if (cancelled) return;
-      if (this.getPhase() !== 'rest' || document.hidden) {
+      if (this.getPhase() !== 'rest' || isFlipping() || document.hidden) {
         scheduleNext();
         return;
       }
@@ -310,7 +311,7 @@ export class Scene {
         ) * 4,
       ) / 4);
       let warmed = 0;
-      while (nextObj < this.objects.length && warmed < 2 && (deadline.timeRemaining() > 4 || warmed === 0)) {
+      while (nextObj < this.objects.length && warmed < 4 && (deadline.timeRemaining() > 6 || warmed === 0)) {
         const kind = this.objects[nextObj++].meta.kind;
         const activity = this.activities.get(kind)!;
         const state = activity.get();
@@ -324,13 +325,14 @@ export class Scene {
 
     const warm = () => {
       if (cancelled) return;
-      warmPosterPlates(this.desk?.app);
+      void warmPosterPlates(this.desk?.app);
+      void preloadAllObjects();
       scheduleNext();
     };
     const delay = window.setTimeout(() => {
       if (typeof ric === 'function') idle = ric(warm, { timeout: 400 });
       else warm();
-    }, 900);
+    }, 600);
     return () => {
       cancelled = true;
       window.clearTimeout(delay);
@@ -1073,11 +1075,12 @@ export class Scene {
       const needsSleep = !wantActive && currentActivity.active && visible === currentActivity.visible;
       if (this.flipPaused) {
         this.objectFramePending = true;
-        // Already-warmed objects are mounted in the DOM; defer their React
-        // inert/active transitions until the GPU wipe finishes so zero React
-        // renders or style recalcs run mid-animation.
-        if (!currentActivity.warm && visible !== currentActivity.visible) {
-          activity.set({ ...currentActivity, visible, active: false });
+        // Commit visibility & exact resting canvas resolution while hidden
+        // behind the opaque wipe sheet (keeping ambient animations paused until
+        // the sheet exits so zero double-rasterization occurs after reveal).
+        if ((!currentActivity.warm && visible !== currentActivity.visible)
+          || (visible && currentActivity.pxPerMm !== wantPxPerMm)) {
+          activity.set({ ...currentActivity, visible, active: false, pxPerMm: wantPxPerMm });
         }
         continue;
       }

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
@@ -170,6 +170,30 @@ function hojaAdaptivePreloadPlugin(): Plugin {
   };
 }
 
+const COVER_OBJECTS = new Set(['uvswitch', 'splitflap']);
+
+/** Packs the 65 non-cover tabletop objects into 5 cluster chunks (instead of 65
+ *  individual HTTP/2 module waterfalls) while keeping cover companions tiny. */
+function objectClusterGroups() {
+  const root = resolve(process.cwd(), 'src/hoja/objects');
+  const clusters = new Map<string, string[]>();
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory() || COVER_OBJECTS.has(entry.name)) continue;
+    const metaPath = resolve(root, entry.name, 'meta.ts');
+    if (!existsSync(metaPath)) continue;
+    const match = /cluster:\s*'([^']+)'/.exec(readFileSync(metaPath, 'utf8'));
+    const cluster = match?.[1]?.toLowerCase() ?? 'misc';
+    const list = clusters.get(cluster) ?? [];
+    list.push(entry.name);
+    clusters.set(cluster, list);
+  }
+  return [...clusters.entries()].map(([cluster, dirs]) => ({
+    name: `hoja-objects-${cluster}`,
+    test: new RegExp(`src[\\\\/]hoja[\\\\/]objects[\\\\/](?:${dirs.join('|')})[\\\\/](?!meta\\.ts)`),
+    priority: 15,
+  }));
+}
+
 export default defineConfig({
   base: process.env.GITHUB_PAGES_BASE_PATH ?? '/',
   plugins: [react(), hojaSnapshotSplitPlugin(), hojaAdaptivePreloadPlugin()],
@@ -202,6 +226,7 @@ export default defineConfig({
               test: /src[\\/]hoja[\\/](?:engine[\\/]|physics[\\/]|table[\\/]|objects[\\/](?:kit[\\/]|registry\.ts)|faces[\\/](?:registry|RectoFace|Plates|SectionCompositions|Furniture|grid)\.[a-z]+|shell[\\/](?:Paper|PaperPopUps|Locator|Exhibit|scene|drawing|framing|companions|routes|loupe)\.[a-z]+)/,
               priority: 20,
             },
+            ...objectClusterGroups(),
           ],
         },
       },

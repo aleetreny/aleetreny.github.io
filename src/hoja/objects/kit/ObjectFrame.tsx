@@ -9,7 +9,17 @@ import { FONT, INK, MM, TINT, pt } from '../../tokens';
 import type { ObjectMeta } from '../types';
 import { Dimensions } from './Dimensions';
 
-const loading = <div style={{ width: '100%', height: '100%', outline: `${0.2 * MM}px dashed ${TINT.line}` }} />;
+const loading = (
+  <div
+    data-object-pending=""
+    style={{
+      width: '100%',
+      height: '100%',
+      outline: `${0.16 * MM}px solid ${TINT.line}`,
+      opacity: 0.45,
+    }}
+  />
+);
 
 export function ObjectFrame({
   meta,
@@ -17,6 +27,7 @@ export function ObjectFrame({
   lang,
   showDims,
   pending = false,
+  entered = false,
   children,
 }: {
   meta: ObjectMeta;
@@ -26,6 +37,8 @@ export function ObjectFrame({
   /** Force the dimension drawing on (lab pages); otherwise it shows on hover. */
   showDims?: boolean;
   pending?: boolean;
+  /** Subtle arrival fade only when a chunk finishes loading while already visible. */
+  entered?: boolean;
   children: ReactNode;
 }) {
   const { w, h } = meta.size;
@@ -34,7 +47,7 @@ export function ObjectFrame({
       data-object={meta.kind}
       style={{ position: 'relative', width: w * MM, height: h * MM, margin: 0 }}
     >
-      <div style={{ position: 'absolute', inset: 0 }}>
+      <div className="hoja-object-art" data-entered={entered && !pending ? '' : undefined} style={{ position: 'absolute', inset: 0 }}>
         <Suspense fallback={loading}>
           {pending ? loading : children}
         </Suspense>

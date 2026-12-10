@@ -29,8 +29,8 @@ export function warmSiteFonts() {
   }
 }
 
-async function decodePlate(src: string) {
-  const response = await fetch(src, { priority: 'low' });
+async function decodePlate(src: string, priority: 'low' | 'high') {
+  const response = await fetch(src, { priority });
   if (!response.ok) throw new Error('Poster plate unavailable');
   const url = URL.createObjectURL(await response.blob());
   const image = new Image();
@@ -47,21 +47,24 @@ async function decodePlate(src: string) {
 /** Give both paint modes the same decoded resources throughout the turn.
  *  A detached preload of the HTTP URL alone can be revalidated when CSS
  *  makes a hidden side visible. Direct loads still use the static assets. */
-export function warmPosterPlates(app?: HTMLElement | null) {
+export function warmPosterPlates(app?: HTMLElement | null, priority: 'low' | 'high' = 'low'): Promise<boolean> {
   warmSiteFonts();
-  const overlay = app?.querySelector<HTMLElement>('.hoja-poster-overlay');
-  if (!overlay || overlay.style.getPropertyValue('--hoja-poster-plate-motion')) return;
-  prepared ??= Promise.allSettled([decodePlate(motion), decodePlate(still)]).then(results => {
+  const overlay = app?.querySelector<HTMLElement>('.hoja-poster-overlay')
+    ?? document.querySelector<HTMLElement>('.hoja-poster-overlay');
+  if (!overlay) return Promise.resolve(false);
+  if (overlay.style.getPropertyValue('--hoja-poster-plate-motion')) return Promise.resolve(true);
+  prepared ??= Promise.allSettled([decodePlate(motion, priority), decodePlate(still, priority)]).then(results => {
     const images = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
     if (images.length === 2) return images;
     for (const image of images) URL.revokeObjectURL(image.src);
     prepared = undefined;
     return [];
   });
-  void prepared.then(([moving, settled]) => {
-    if (!moving || !settled || !overlay.isConnected) return;
+  return prepared.then(([moving, settled]) => {
+    if (!moving || !settled || !overlay.isConnected) return false;
     overlay.style.setProperty('--hoja-poster-plate-motion', `url("${moving.src}")`);
     overlay.style.setProperty('--hoja-poster-plate', `url("${settled.src}")`);
     overlay.toggleAttribute('data-plate-warm', true);
+    return true;
   });
 }

@@ -4,7 +4,8 @@ import {
 } from 'react';
 import { FACES } from '../faces/registry';
 import { tx, type Lang } from '../i18n';
-import { OBJECTS, preloadObject, type RegisteredObject } from '../objects/registry';
+import { OBJECTS, preloadAllObjects, preloadObject, type RegisteredObject } from '../objects/registry';
+import { warmPosterPlates } from '../poster/warmPlates';
 import { cellOf, type FaceId } from '../sheet/ids';
 import { ObjectLayer } from '../table/ObjectLayer';
 import { Exhibit } from './Exhibit';
@@ -20,7 +21,7 @@ import {
   prefetchUvModule, runOnIdle,
 } from './prefetch';
 import { setUvActive } from './uvLazy';
-import { isFlipping, runWipeTransition } from './flipTransition';
+import { isCurtainMoving, runWipeTransition } from './flipTransition';
 import './shell.css';
 
 const Galley = lazy(() => loadGalley().then((m) => ({ default: m.Galley })));
@@ -59,7 +60,7 @@ function Desk({
   const select = useEffectEvent((face: FaceId) => onSelect(face));
   const step = useEffectEvent((direction: 1 | -1) => onStep(direction));
   const reducedMotion = useEffectEvent(() => reduced);
-  const busy = useCallback(() => scene.getPhase() === 'turnover' || isFlipping(), [scene]);
+  const busy = useCallback(() => scene.getPhase() === 'turnover' || isCurtainMoving(), [scene]);
   useLayoutEffect(() => scene.connect(view.current!, (face) => select(face), (direction) => step(direction), reducedMotion()), [scene]);
   return (
     <div ref={view} className="hoja-desk" aria-label={art.lang === 'es' ? 'Hoja y objetos sobre la mesa' : 'Sheet and objects on the table'}>
@@ -300,9 +301,12 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     const toVerso = isRectoRoute(prevRoute) && isVersoRoute(nextRoute);
     const toRecto = isVersoRoute(prevRoute) && isRectoRoute(nextRoute);
     if (!lab && !reduced && !readObject(next) && (toVerso || toRecto)) {
+      const needsAllObjects = nextRoute.kind === 'verso' || nextRoute.kind === 'table' || nextRoute.kind === 'recto';
       void runWipeTransition({
         toVerso,
         uv: scene.table.light === 'uv',
+        targetPath: next,
+        needsAllObjects,
         onPause: (paused) => scene.setFlipPaused(paused),
         commit: () => commit(true),
       });
@@ -327,9 +331,12 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
       const toVerso = isRectoRoute(prevRoute) && isVersoRoute(parsed);
       const toRecto = isVersoRoute(prevRoute) && isRectoRoute(parsed);
       if (!lab && !reduced && !readObject(next) && (toVerso || toRecto)) {
+        const needsAllObjects = parsed.kind === 'verso' || parsed.kind === 'table' || parsed.kind === 'recto';
         void runWipeTransition({
           toVerso,
           uv: scene.table.light === 'uv',
+          targetPath: next,
+          needsAllObjects,
           onPause: (paused) => scene.setFlipPaused(paused),
           commit: () => commit(true),
         });
@@ -517,10 +524,15 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
         : side === 'verso' ? { kicker: es ? 'Reverso' : 'Verso', title: es ? 'Sellos de pasaporte' : 'Passport stamps' }
           : { kicker: es ? 'Anverso' : 'Recto', title: selected ? titleOf(selected, lang) : '' };
 
+  const warmVerso = useCallback(() => {
+    prefetchPoster();
+    void warmPosterPlates(undefined, 'high');
+    void preloadAllObjects();
+  }, []);
   const sideTabs = (
     <div className="hoja-side-tabs" role="group" aria-label={es ? 'Cara de la hoja' : 'Side of the sheet'}>
       <button type="button" aria-pressed={side === 'recto'} onClick={() => side !== 'recto' && turn()}>{es ? 'Anverso' : 'Front'}</button>
-      <button type="button" aria-pressed={side === 'verso'} onPointerEnter={prefetchPoster} onFocus={prefetchPoster} onClick={() => side !== 'verso' && turn()}>{es ? 'Reverso' : 'Back'}</button>
+      <button type="button" aria-pressed={side === 'verso'} onPointerEnter={warmVerso} onFocus={warmVerso} onClick={() => side !== 'verso' && turn()}>{es ? 'Reverso' : 'Back'}</button>
     </div>
   );
 
@@ -545,6 +557,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
           // Touching the poster does what «Ver solo el póster» does.
           : cellOf(face).side === 'verso' ? posterOnly && !magnifying && setImmersive(true)
           : face !== selected && chooseFace(face)} />
+      <div className="hoja-wipe-curtain" aria-hidden="true" />
 
       <header className="hoja-corner hoja-corner-tl">
         <a href={toHash('/', lab)} className="hoja-brand" onClick={(event) => { event.preventDefault(); go('/'); }}
@@ -591,6 +604,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
             )}
           </div>
           <button type="button" className="hoja-dock-next" onClick={next}
+            onPointerEnter={lastStop ? warmVerso : undefined} onFocus={lastStop ? warmVerso : undefined}
             aria-label={`${es ? 'Siguiente' : 'Next'}: ${nextLabel}`}>
             <span className="hoja-dock-next-text">
               <small>{route.kind === 'packet' ? (es ? 'Desplegar' : 'Unfold') : (es ? 'Siguiente' : 'Next')}</small>

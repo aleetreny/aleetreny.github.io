@@ -775,8 +775,9 @@
 /* ----------------------------------------------------- GPU recto ↔ verso wipe */
 /* Pure compositor `translate3d` drafting-sheet sweep at z-index 5: sits strictly
    above `.hoja-desk` (z-index 0) and below every HUD control (dock/index/hud at
-   6, corners at 8, back tools at 12). Zero View Transition snapshots, zero
-   full-document style recalculations, locked 60/120fps across all browsers. */
+   6, corners at 8, back tools at 12, loupe at 30). Permanently mounted and
+   parked off-screen (`visibility: hidden`, never `display: none`) so its GPU
+   layer is ready from the very first cold click with zero blur overhead. */
 .hoja-wipe-curtain {
   position: fixed;
   inset: 0;
@@ -784,12 +785,14 @@
   pointer-events: none;
   contain: strict;
   will-change: transform;
+  backface-visibility: hidden;
+  visibility: hidden;
+  transform: translate3d(-110%, 0, 0);
   background-color: var(--desk-surface);
   background-image:
     linear-gradient(rgb(23 41 89 / .045) 1px, transparent 1px),
     linear-gradient(90deg, rgb(23 41 89 / .045) 1px, transparent 1px);
   background-size: 28px 28px;
-  box-shadow: 0 0 42px rgb(23 41 89 / .16);
 }
 .hoja-wipe-curtain::before,
 .hoja-wipe-curtain::after {
@@ -797,34 +800,46 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 6px;
+  width: 7px;
 }
-/* Leading edge: crisp ultramarine + lime drafting trim */
+/* Leading & trailing edges: crisp ultramarine + lime + navy drafting trim */
 .hoja-wipe-curtain[data-dir="fwd"]::before {
   right: 0;
-  background: linear-gradient(90deg, var(--ink-lime) 0 45%, var(--ink-blue) 45% 100%);
+  background: linear-gradient(90deg, var(--ink-lime) 0 42%, var(--ink-blue) 42% 86%, var(--ink-navy) 86% 100%);
 }
 .hoja-wipe-curtain[data-dir="fwd"]::after {
   left: 0;
-  background: linear-gradient(90deg, var(--ink-blue) 0 55%, var(--ink-lime) 55% 100%);
+  background: linear-gradient(90deg, var(--ink-navy) 0 14%, var(--ink-blue) 14% 58%, var(--ink-lime) 58% 100%);
 }
 .hoja-wipe-curtain[data-dir="bwd"]::before {
   left: 0;
-  background: linear-gradient(90deg, var(--ink-blue) 0 55%, var(--ink-lime) 55% 100%);
+  background: linear-gradient(90deg, var(--ink-navy) 0 14%, var(--ink-blue) 14% 58%, var(--ink-lime) 58% 100%);
 }
 .hoja-wipe-curtain[data-dir="bwd"]::after {
   right: 0;
-  background: linear-gradient(90deg, var(--ink-lime) 0 45%, var(--ink-blue) 45% 100%);
+  background: linear-gradient(90deg, var(--ink-lime) 0 42%, var(--ink-blue) 42% 86%, var(--ink-navy) 86% 100%);
 }
 .hoja-wipe-curtain[data-uv] {
   background-color: #090f24;
   background-image:
     linear-gradient(rgb(157 180 246 / .08) 1px, transparent 1px),
     linear-gradient(90deg, rgb(157 180 246 / .08) 1px, transparent 1px);
-  box-shadow: 0 0 48px rgb(0 0 0 / .6);
 }
 .hoja-wipe-curtain[data-uv]::before,
 .hoja-wipe-curtain[data-uv]::after {
   background: var(--ink-lime);
-  box-shadow: 0 0 22px rgb(218 239 55 / .55);
+}
+
+/* Quiet drafting-table arrival for any object whose chunk finishes after the
+   curtain opens (e.g. slow 3G). Loupe already disables animations inside its
+   mirror stage, and objects ready behind the curtain skip this entirely. */
+.hoja-object-art[data-entered] {
+  animation: hoja-object-enter 180ms cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes hoja-object-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoja-object-art[data-entered] { animation: none; }
 }
