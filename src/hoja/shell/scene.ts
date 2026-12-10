@@ -208,6 +208,7 @@ export class Scene {
   private snapOrient = false;
   private wasSettled = true;
   private lastChrome = '';
+  private snapReveal = false;
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
@@ -325,13 +326,15 @@ export class Scene {
     };
   }
 
-  configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string) {
+  configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string, instantSideSwitch = false) {
     const previous = this.route;
     const versoFace = (r: Route) => r.kind === 'face' && cellOf(r.face).side === 'verso';
     const forward = (route.kind === 'verso' || versoFace(route) || (route.kind === 'table' && showEnding)) && isRecto(previous);
     const backward = isRecto(route) && (previous.kind === 'verso' || versoFace(previous)
       || (previous.kind === 'table' && this.tourEnding));
-    const from = !phone && !reduced && !object && (forward || backward) ? cameraPose(this.camera) : undefined;
+    const sideSwitch = !phone && !reduced && !object && (forward || backward);
+    const useInstantFlip = instantSideSwitch && sideSwitch;
+    const from = sideSwitch && !useInstantFlip ? cameraPose(this.camera) : undefined;
     const motion = this.sheet.movement;
     this.exhibit = object && this.objects.some(({ meta }) => meta.kind === object) ? object : undefined;
     if (this.exhibitPaint?.kind !== this.exhibit) this.exhibitPaint = undefined;
@@ -350,22 +353,32 @@ export class Scene {
         elapsed: 0, lead: motion?.kind === 'turn' && motion.travel > 0 && motion.travel < 1 ? 0 : 0.33,
         objectOpacity: Number(this.desk?.objects.style.opacity || 1), repinned: false,
       } : undefined;
-      this.ending = showEnding && !this.turnover && isRecto(previous) && !phone && !reduced ? 'open' : undefined;
-      if (this.turnover || this.ending) warmPosterPlates(this.desk?.app);
+      this.ending = showEnding && !this.turnover && !useInstantFlip && isRecto(previous) && !phone && !reduced ? 'open' : undefined;
+      if (this.turnover || this.ending || useInstantFlip) warmPosterPlates(this.desk?.app);
       this.dwell = 0;
       this.sheet.setTarget(this.ending ? open('recto') : this.targetFor(route, phone));
     }
-    if (phone || reduced) {
+    if (phone || reduced || useInstantFlip) {
       this.sheet.finish();
       this.ending = undefined;
       this.turnover = undefined;
       this.sheet.setTarget(this.targetFor(route, phone));
       this.sheet.finish();
+      this.updateCompanions();
+      this.positions.orient(this.sheet.spun ? 'landscape' : 'portrait', true);
+      if (useInstantFlip) {
+        this.snapReveal = true;
+        this.snapOrient = true;
+        this.frameCamera();
+        this.camera.finish();
+        if (this.desk?.objects.style.opacity) this.desk.objects.style.opacity = '';
+        if (this.desk?.objects.style.willChange) this.desk.objects.style.willChange = '';
+      }
       this.setReady(pathOf(route));
     } else if (!initial && (this.turnover || !this.sheet.settled) && !sameFace) {
       this.setReady('');
     }
-    if (!this.turnover) this.updateCompanions();
+    if (!this.turnover && !useInstantFlip) this.updateCompanions();
     // Only force a synchronous chrome measurement when chrome visibility or
     // dock structure actually changed (reading galley, exhibit card, table, CV).
     // ResizeObserver already handles geometry changes without stalling turnover clicks.
@@ -373,7 +386,13 @@ export class Scene {
     const chromeChanged = nextChrome !== this.lastChrome;
     this.lastChrome = nextChrome;
     if (this.desk?.stage.w && chromeChanged) this.remeasure?.();
-    this.wake();
+    if (useInstantFlip && this.desk?.stage.w && this.desk.stage.h) {
+      this.frameCamera();
+      this.camera.finish();
+      this.tick(performance.now());
+    } else {
+      this.wake();
+    }
   }
 
   /** The sheet never refolds to travel. A face is reached by unfolding only as
@@ -937,8 +956,12 @@ export class Scene {
     const preparingTable = this.turnover && this.turnover.elapsed >= TABLE_WARM_AT;
     const sheetBusy = !this.sheet.settled && !preparingTable;
     // Pace newly-revealed table objects 1 per frame so Blink never unlocks
-    // multiple heavy content-visibility subtrees in a single frame.
-    let revealBudget = this.reduced ? Infinity : 1;
+    // multiple heavy content-visibility subtrees in a single frame. On an
+    // instant side-switch inside a View Transition, reveal all at once so the
+    // new GPU snapshot is complete before the animation begins.
+    const snapAll = this.snapReveal;
+    this.snapReveal = false;
+    let revealBudget = this.reduced || snapAll ? Infinity : 1;
     // Also stagger waking and pausing ambient instruments so starting or
     // landing a turnover never triggers 67 React updates in one frame.
     let wakeBudget = this.reduced || moving ? Infinity : 4;

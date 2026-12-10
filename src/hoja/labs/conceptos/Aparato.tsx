@@ -288,7 +288,7 @@ export function AparatoConcept({
                         <Comp
                           id={id}
                           lang={lang}
-                          state={isFocused ? (reading ? 'reading' : 'focus') : 'table'}
+                          state={isFocused ? (reading ? 'reading' : 'focus') : 'rest'}
                           reading={isFocused ? (reading?.slug ?? null) : null}
                           onRead={(slug) => setReading(slug ? { slug, face: id } : null)}
                           onGo={(target) => { if (target in RECTO_FACE_DEFS) goFace(target as RectoFaceId); }}
