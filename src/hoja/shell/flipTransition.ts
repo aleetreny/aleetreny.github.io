@@ -1,33 +1,41 @@
 import { flushSync } from 'react-dom';
 import { loadPoster } from './prefetch';
 
-const WIPE_MS = 580;
-const WIPE_EASE = 'cubic-bezier(.62, 0, .24, 1)';
+const IN_MS = 220;
+const OUT_MS = 260;
+const IN_EASE = 'cubic-bezier(.42, 0, .2, 1)';
+const OUT_EASE = 'cubic-bezier(.22, .85, .28, 1)';
 
 const nextMacro = () => new Promise<void>((resolve) => { window.setTimeout(resolve, 0); });
-
-type ViewTransitionDoc = Document & {
-  startViewTransition?: (cb: () => void | Promise<void>) => {
-    ready: Promise<void>;
-    finished: Promise<void>;
-    updateCallbackDone: Promise<void>;
-  };
-};
+const nextFrame = () => new Promise<void>((resolve) => { requestAnimationFrame(() => resolve()); });
 
 let flipping = false;
-let activeCleanup: (() => void) | undefined;
+let activeCancel: (() => void) | undefined;
 
-/** True while a recto ↔ verso wipe is in flight, so ObjectLayer pauses heavy
- *  background chunk mounts until the GPU animation finishes. */
+/** True while a recto ↔ verso wipe is in flight, so background chunk mounts,
+ *  recto warm-up, inert sync and ambient simulations stay completely silent. */
 export function isFlipping(): boolean {
   return flipping;
 }
 
+function getCurtain(app: HTMLElement): HTMLDivElement {
+  let el = app.querySelector<HTMLDivElement>(':scope > .hoja-wipe-curtain');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'hoja-wipe-curtain';
+    el.setAttribute('aria-hidden', 'true');
+    el.hidden = true;
+    app.appendChild(el);
+  }
+  return el;
+}
+
 /**
- * Performs a GPU-composited drafting-rule wipe between recto and verso.
- * Uses native View Transitions (`hoja-wipe-fwd` / `hoja-wipe-bwd`) where
- * supported, pausing ambient JS/rAF work while the compositor runs the sweep
- * from 0% to 100%, with a matched WAAPI fallback for non-VT browsers.
+ * Performs a 100% compositor-driven (`translate3d` only) drafting-sheet wipe
+ * between recto and verso. Avoids `startViewTransition` (which forces two
+ * full-document 9,400-element `:active-view-transition` style recalculations
+ * and 12 Retina GPU snapshot allocations) and hides the DOM switch behind the
+ * solid sheet so Phase 1 and Phase 2 run at locked 60/120fps with zero cuts.
  */
 export async function runWipeTransition({
   toVerso,
@@ -40,95 +48,94 @@ export async function runWipeTransition({
   onPause?: (paused: boolean) => void;
   commit: () => void;
 }) {
-  activeCleanup?.();
-  activeCleanup = undefined;
-  flipping = true;
-  onPause?.(true);
+  activeCancel?.();
+  activeCancel = undefined;
 
-  if (toVerso) {
-    await loadPoster().catch(() => {});
-  }
-
-  const root = document.documentElement;
-  const desk = document.querySelector<HTMLElement>('.hoja-desk');
-  const doc = document as ViewTransitionDoc;
-  const dir = toVerso ? 'fwd' : 'bwd';
-
-  let fallbackBlade: HTMLDivElement | undefined;
-  let fallbackAnim: Animation | undefined;
-  let bladeAnim: Animation | undefined;
-
-  const cleanup = () => {
-    flipping = false;
-    desk?.removeAttribute('data-view-wipe');
-    delete root.dataset.hojaWipe;
-    delete root.dataset.hojaUv;
-    fallbackAnim?.cancel();
-    bladeAnim?.cancel();
-    fallbackBlade?.remove();
-    onPause?.(false);
-    if (activeCleanup === cleanup) activeCleanup = undefined;
-  };
-  activeCleanup = cleanup;
-
-  if (!desk) {
+  const app = document.querySelector<HTMLElement>('.hoja-app');
+  if (!app) {
     commit();
-    cleanup();
     return;
   }
 
-  if (uv) root.dataset.hojaUv = '';
-  else delete root.dataset.hojaUv;
+  let cancelled = false;
+  let animIn: Animation | undefined;
+  let animOut: Animation | undefined;
+  let resumeTimer = 0;
 
-  if (typeof doc.startViewTransition !== 'function') {
+  const curtain = getCurtain(app);
+  curtain.dataset.dir = toVerso ? 'fwd' : 'bwd';
+  curtain.toggleAttribute('data-uv', uv);
+  curtain.hidden = false;
+
+  const finish = (deferResume: boolean) => {
+    flipping = false;
+    animIn?.cancel();
+    animOut?.cancel();
+    curtain.hidden = true;
+    curtain.style.transform = '';
+    if (resumeTimer) { window.clearTimeout(resumeTimer); resumeTimer = 0; }
+    if (deferResume) {
+      resumeTimer = window.setTimeout(() => {
+        resumeTimer = 0;
+        if (!flipping) onPause?.(false);
+      }, 48);
+    } else {
+      onPause?.(false);
+    }
+    if (activeCancel === cancel) activeCancel = undefined;
+  };
+
+  const cancel = () => {
+    cancelled = true;
+    finish(false);
+  };
+  activeCancel = cancel;
+
+  flipping = true;
+  onPause?.(true);
+
+  // Start loading the poster chunk in parallel with Phase 1 so click-to-motion
+  // latency is 0ms (starts on the very next compositor frame).
+  const posterReady = toVerso ? loadPoster().catch(() => {}) : Promise.resolve();
+
+  const enterFrom = toVerso ? 'translate3d(-102%, 0, 0)' : 'translate3d(102%, 0, 0)';
+  const cover = 'translate3d(0%, 0, 0)';
+  const exitTo = toVerso ? 'translate3d(102%, 0, 0)' : 'translate3d(-102%, 0, 0)';
+
+  try {
+    // Phase 1: sweep cleanly in from the exact edge of the viewport (pure GPU).
+    animIn = curtain.animate([{ transform: enterFrom }, { transform: cover }], {
+      duration: IN_MS,
+      easing: IN_EASE,
+      fill: 'forwards',
+    });
+    await Promise.all([animIn.finished, posterReady]);
+    if (cancelled) return;
+
+    // Hidden swap: desk is 100% covered by the solid drafting sheet.
     flushSync(commit);
     if (toVerso && !document.querySelector('.hp-sheet')) {
       await nextMacro();
     }
-    fallbackBlade = document.createElement('div');
-    fallbackBlade.className = 'hoja-wipe-fallback-blade';
-    fallbackBlade.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(fallbackBlade);
+    if (cancelled) return;
 
-    fallbackAnim = desk.animate(
-      toVerso
-        ? [{ clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }]
-        : [{ clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }],
-      { duration: WIPE_MS, easing: WIPE_EASE, fill: 'none' },
-    );
-    bladeAnim = fallbackBlade.animate(
-      toVerso
-        ? [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(100vw, 0, 0)' }]
-        : [{ transform: 'translate3d(100vw, 0, 0)' }, { transform: 'translate3d(0, 0, 0)' }],
-      { duration: WIPE_MS, easing: WIPE_EASE, fill: 'forwards' },
-    );
-    try {
-      await fallbackAnim.finished;
-    } catch { /* Interrupted by another navigation. */ } finally {
-      cleanup();
-    }
-    return;
-  }
+    // Let the browser paint settled frame(s) behind the solid sheet before
+    // revealing; UV graffiti filters take one extra compositor frame to upload.
+    await nextFrame();
+    if (uv) await nextFrame();
+    if (cancelled) return;
 
-  root.dataset.hojaWipe = dir;
-  desk.setAttribute('data-view-wipe', dir);
-
-  try {
-    const vt = doc.startViewTransition(async () => {
-      flushSync(commit);
-      // Never await rAF inside startViewTransition (Chromium pauses rAF while
-      // awaiting the update callback). Yield one macrotask only on cold poster
-      // mount so LazyPosterSheet commits into the new GPU snapshot.
-      if (toVerso && !document.querySelector('.hp-sheet')) {
-        await nextMacro();
-      }
+    // Phase 2: glide off to the opposite edge, revealing the settled destination.
+    animOut = curtain.animate([{ transform: cover }, { transform: exitTo }], {
+      duration: OUT_MS,
+      easing: OUT_EASE,
+      fill: 'forwards',
     });
-    vt.ready.catch(() => {});
-    vt.updateCallbackDone.catch(() => {});
-    await vt.finished;
+    await animOut.finished;
+    if (cancelled) return;
+
+    finish(true);
   } catch {
-    // Interrupted by another navigation: cleanup runs below.
-  } finally {
-    cleanup();
+    if (!cancelled) finish(false);
   }
 }

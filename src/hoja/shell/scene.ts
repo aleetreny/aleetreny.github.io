@@ -253,7 +253,10 @@ export class Scene {
   setFlipPaused(paused: boolean) {
     if (this.flipPaused === paused) return;
     this.flipPaused = paused;
-    if (!paused) {
+    if (paused) {
+      this.desk?.paper.pauseInertSync();
+    } else {
+      this.desk?.paper.resumeInertSync(this.reduced);
       this.objectFramePending = true;
       this.wake();
     }
@@ -341,9 +344,8 @@ export class Scene {
   configure(route: Route, showEnding: boolean, phone: boolean, reduced: boolean, object?: string, instantSideSwitch = false) {
     const previous = this.route;
     const versoFace = (r: Route) => r.kind === 'face' && cellOf(r.face).side === 'verso';
-    const forward = (route.kind === 'verso' || versoFace(route) || (route.kind === 'table' && showEnding)) && isRecto(previous);
-    const backward = isRecto(route) && (previous.kind === 'verso' || versoFace(previous)
-      || (previous.kind === 'table' && this.tourEnding));
+    const forward = (route.kind === 'verso' || versoFace(route) || route.kind === 'table') && isRecto(previous);
+    const backward = isRecto(route) && (previous.kind === 'verso' || versoFace(previous) || previous.kind === 'table');
     const sideSwitch = !phone && !reduced && !object && (forward || backward);
     const useInstantFlip = instantSideSwitch && sideSwitch;
     const from = sideSwitch && !useInstantFlip ? cameraPose(this.camera) : undefined;
@@ -381,8 +383,6 @@ export class Scene {
       if (useInstantFlip) {
         this.snapReveal = true;
         this.snapOrient = true;
-        this.frameCamera();
-        this.camera.finish();
         if (this.desk?.objects.style.opacity) this.desk.objects.style.opacity = '';
         if (this.desk?.objects.style.willChange) this.desk.objects.style.willChange = '';
       }
@@ -393,11 +393,12 @@ export class Scene {
     if (!this.turnover && !useInstantFlip) this.updateCompanions();
     // Only force a synchronous chrome measurement when chrome visibility or
     // dock structure actually changed (reading galley, exhibit card, table, CV).
-    // ResizeObserver already handles geometry changes without stalling turnover clicks.
+    // Skip forced reflow during an instant GPU wipe — ResizeObserver already
+    // tracks corner/dock bounds asynchronously without stalling snapshot capture.
     const nextChrome = chromeSignature(route, this.exhibit);
     const chromeChanged = nextChrome !== this.lastChrome;
     this.lastChrome = nextChrome;
-    if (this.desk?.stage.w && chromeChanged) this.remeasure?.();
+    if (this.desk?.stage.w && chromeChanged && !useInstantFlip) this.remeasure?.();
     if (useInstantFlip && this.desk?.stage.w && this.desk.stage.h) {
       this.frameCamera();
       this.camera.finish();
@@ -837,7 +838,7 @@ export class Scene {
     const previous = desk.previous;
     const projectionChanged = !previous || pose !== previous.frame || cameraKey !== previous.camera || motion !== previous.motion;
     if (projectionChanged || this.debug !== previous.debug || (this.debug && light !== previous.light)) {
-      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace(), !this.turnover);
+      desk.paper.draw(pose, projection, viewport, light, motion, this.debug, this.reduced, this.litFace(), !this.turnover, this.flipPaused);
       desk.previous = { frame: pose, camera: cameraKey, light, motion, debug: this.debug };
     } else if (light !== previous.light) {
       // Ink and lamplight change without moving the sheet or its instruments.
@@ -996,7 +997,9 @@ export class Scene {
       if (this.hiddenObject(meta.kind) || (sheetBusy && !raised && wasOffscreen)) {
         if (!wasOffscreen) el.toggleAttribute('data-offscreen', true);
         if (el.hasAttribute('data-companion')) el.toggleAttribute('data-companion', false);
-        if (currentActivity.visible) activity.set({ ...currentActivity, visible: false, active: false });
+        // Defer React inert/activity updates while a GPU wipe snapshot is
+        // being captured so hiding 65 objects doesn't stall the transition.
+        if (currentActivity.visible && !this.flipPaused) activity.set({ ...currentActivity, visible: false, active: false });
         continue;
       }
       setFlag(el, 'data-companion', companion);
@@ -1027,13 +1030,14 @@ export class Scene {
         revealBudget--;
       }
       setFlag(el, 'data-offscreen', !inView);
+      if (inView && !el.hasAttribute('data-warm')) el.toggleAttribute('data-warm', true);
       setFlag(el, 'data-raised', raised || this.exhibit === meta.kind);
       setFlag(el, 'data-exhibited', this.exhibit === meta.kind);
       // A closed object's own controls stay out of the tab order until it is
       // brought close; the tile itself is the keyboard's way in.
       const inner = el.firstElementChild as HTMLElement | null;
       const pickable = el.hasAttribute('data-pickable');
-      if (inner && pickable) {
+      if (inner && pickable && !this.flipPaused) {
         const nextInert = this.exhibit !== meta.kind;
         if (inner.inert !== nextInert) inner.inert = nextInert;
       }
@@ -1067,6 +1071,16 @@ export class Scene {
         : (moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom);
       const needsWake = (wantActive && !currentActivity.active) || (wantPxPerMm !== currentActivity.pxPerMm && currentActivity.visible);
       const needsSleep = !wantActive && currentActivity.active && visible === currentActivity.visible;
+      if (this.flipPaused) {
+        this.objectFramePending = true;
+        // Already-warmed objects are mounted in the DOM; defer their React
+        // inert/active transitions until the GPU wipe finishes so zero React
+        // renders or style recalcs run mid-animation.
+        if (!currentActivity.warm && visible !== currentActivity.visible) {
+          activity.set({ ...currentActivity, visible, active: false });
+        }
+        continue;
+      }
       if (needsWake && !raised && wakeBudget <= 0) {
         this.objectFramePending = true;
         if (visible !== currentActivity.visible) activity.set({ ...currentActivity, visible });

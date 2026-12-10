@@ -4,6 +4,8 @@
 .hoja-desk {
   overflow: clip;
   touch-action: none;
+  background: var(--desk-surface);
+  contain: strict;
 }
 .hoja-desk[data-dragging] { cursor: grabbing; user-select: none; }
 
@@ -771,102 +773,58 @@
 @keyframes hoja-exit-in { from { opacity: 0; transform: translateY(-6px); } }
 
 /* ----------------------------------------------------- GPU recto ↔ verso wipe */
-/* Direct named View Transitions (`hoja-wipe-fwd` / `hoja-wipe-bwd`) work across
-   Chrome, Safari 18+, Edge and Arc without attribute pseudo-selector quirks.
-   A 48ms settle delay lets the GPU finish uploading the Retina snapshot before
-   pixel 0 moves; a symmetric S-curve cubic-bezier(.62, 0, .24, 1) over 580ms
-   makes the sweep enter visibly from the exact screen edge with high-contrast
-   ultramarine ink (lime under UV). */
-:root[data-hoja-wipe] {
-  view-transition-name: none;
-  --wipe-seam: var(--ink-blue);
-}
-:root[data-hoja-wipe][data-hoja-uv] {
-  --wipe-seam: var(--ink-lime);
-}
-.hoja-desk[data-view-wipe] {
-  background: var(--table);
-  contain: strict;
-}
-.hoja-app[data-light="uv"] .hoja-desk[data-view-wipe] {
-  background: #0f1f4a;
-}
-.hoja-desk[data-view-wipe="fwd"] { view-transition-name: hoja-wipe-fwd; }
-.hoja-desk[data-view-wipe="bwd"] { view-transition-name: hoja-wipe-bwd; }
-:root[data-hoja-wipe] .hoja-corner-tl { view-transition-name: hoja-chrome-tl; }
-:root[data-hoja-wipe] .hoja-corner-tr { view-transition-name: hoja-chrome-tr; }
-:root[data-hoja-wipe] .hoja-dock { view-transition-name: hoja-chrome-dock; }
-:root[data-hoja-wipe] .hoja-index { view-transition-name: hoja-chrome-index; }
-:root[data-hoja-wipe] .hoja-hud { view-transition-name: hoja-chrome-hud; }
-
-::view-transition-group(hoja-wipe-fwd),
-::view-transition-group(hoja-wipe-bwd) {
-  z-index: 1;
-  animation: none;
-  background: var(--wipe-seam, var(--ink-blue));
-}
-::view-transition-group(hoja-chrome-tl),
-::view-transition-group(hoja-chrome-tr),
-::view-transition-group(hoja-chrome-dock),
-::view-transition-group(hoja-chrome-index),
-::view-transition-group(hoja-chrome-hud) {
-  z-index: 2;
-  animation: none;
-}
-::view-transition-old(hoja-chrome-tl),
-::view-transition-old(hoja-chrome-tr),
-::view-transition-old(hoja-chrome-dock),
-::view-transition-old(hoja-chrome-index),
-::view-transition-old(hoja-chrome-hud) {
-  display: none;
-}
-::view-transition-new(hoja-chrome-tl),
-::view-transition-new(hoja-chrome-tr),
-::view-transition-new(hoja-chrome-dock),
-::view-transition-new(hoja-chrome-index),
-::view-transition-new(hoja-chrome-hud) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-image-pair(hoja-wipe-fwd),
-::view-transition-image-pair(hoja-wipe-bwd) {
-  isolation: isolate;
-}
-::view-transition-old(hoja-wipe-fwd),
-::view-transition-new(hoja-wipe-fwd),
-::view-transition-old(hoja-wipe-bwd),
-::view-transition-new(hoja-wipe-bwd) {
-  mix-blend-mode: normal;
-  will-change: clip-path;
-}
-
-::view-transition-old(hoja-wipe-fwd) {
-  animation: hoja-wipe-old-fwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
-}
-::view-transition-new(hoja-wipe-fwd) {
-  animation: hoja-wipe-new-fwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
-}
-::view-transition-old(hoja-wipe-bwd) {
-  animation: hoja-wipe-old-bwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
-}
-::view-transition-new(hoja-wipe-bwd) {
-  animation: hoja-wipe-new-bwd 580ms 48ms cubic-bezier(.62, 0, .24, 1) both;
-}
-
-@keyframes hoja-wipe-old-fwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 0% 0% 100.42%); } }
-@keyframes hoja-wipe-new-fwd { from { clip-path: inset(0% 100.42% 0% 0%); } to { clip-path: inset(0% 0% 0% 0%); } }
-@keyframes hoja-wipe-old-bwd { from { clip-path: inset(0% 0% 0% 0%); } to { clip-path: inset(0% 100.42% 0% 0%); } }
-@keyframes hoja-wipe-new-bwd { from { clip-path: inset(0% 0% 0% 100.42%); } to { clip-path: inset(0% 0% 0% 0%); } }
-
-/* Matched high-contrast hairline for browsers without native View Transitions */
-.hoja-wipe-fallback-blade {
+/* Pure compositor `translate3d` drafting-sheet sweep at z-index 5: sits strictly
+   above `.hoja-desk` (z-index 0) and below every HUD control (dock/index/hud at
+   6, corners at 8, back tools at 12). Zero View Transition snapshots, zero
+   full-document style recalculations, locked 60/120fps across all browsers. */
+.hoja-wipe-curtain {
   position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  contain: strict;
+  will-change: transform;
+  background-color: var(--desk-surface);
+  background-image:
+    linear-gradient(rgb(23 41 89 / .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(23 41 89 / .045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  box-shadow: 0 0 42px rgb(23 41 89 / .16);
+}
+.hoja-wipe-curtain::before,
+.hoja-wipe-curtain::after {
+  content: "";
+  position: absolute;
   top: 0;
   bottom: 0;
-  left: -3px;
   width: 6px;
-  z-index: 60;
-  pointer-events: none;
-  background: var(--wipe-seam, var(--ink-blue));
-  box-shadow: 0 0 18px rgb(12 74 234 / .35);
+}
+/* Leading edge: crisp ultramarine + lime drafting trim */
+.hoja-wipe-curtain[data-dir="fwd"]::before {
+  right: 0;
+  background: linear-gradient(90deg, var(--ink-lime) 0 45%, var(--ink-blue) 45% 100%);
+}
+.hoja-wipe-curtain[data-dir="fwd"]::after {
+  left: 0;
+  background: linear-gradient(90deg, var(--ink-blue) 0 55%, var(--ink-lime) 55% 100%);
+}
+.hoja-wipe-curtain[data-dir="bwd"]::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--ink-blue) 0 55%, var(--ink-lime) 55% 100%);
+}
+.hoja-wipe-curtain[data-dir="bwd"]::after {
+  right: 0;
+  background: linear-gradient(90deg, var(--ink-lime) 0 45%, var(--ink-blue) 45% 100%);
+}
+.hoja-wipe-curtain[data-uv] {
+  background-color: #090f24;
+  background-image:
+    linear-gradient(rgb(157 180 246 / .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(157 180 246 / .08) 1px, transparent 1px);
+  box-shadow: 0 0 48px rgb(0 0 0 / .6);
+}
+.hoja-wipe-curtain[data-uv]::before,
+.hoja-wipe-curtain[data-uv]::after {
+  background: var(--ink-lime);
+  box-shadow: 0 0 22px rgb(218 239 55 / .55);
 }

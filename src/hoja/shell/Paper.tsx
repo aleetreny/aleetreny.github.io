@@ -10,6 +10,7 @@ import { ALL_FACES, RECTO_FACES, cellOf, faceId, type FaceId } from '../sheet/id
 import type { PlacedSplat } from '../table/services';
 import { MM, SHEET } from '../tokens';
 import { PopUpLayer } from './PaperPopUps';
+import { isFlipping } from './flipTransition';
 import { loadPoster } from './prefetch';
 
 const LazyPosterSheet = lazy(() => loadPoster().then((m) => ({ default: m.PosterSheet })));
@@ -136,7 +137,13 @@ export function Paper({ sheet, cursorAuto = false, ...props }: ArtProps & { shee
     // after this commit gives input and painting a chance to run between them.
     let idle = 0;
     let timer = 0;
-    const trigger = () => startTransition(() => setWarmCount(warmCount + WARM_BATCH));
+    const trigger = () => {
+      if (isFlipping()) {
+        timer = window.setTimeout(trigger, 120);
+        return;
+      }
+      startTransition(() => setWarmCount(warmCount + WARM_BATCH));
+    };
     const ric = window.requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
     const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
     const raf = requestAnimationFrame(() => {

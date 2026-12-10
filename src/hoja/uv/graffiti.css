@@ -57,7 +57,7 @@
 .hp-crop > .uvg, .hp-sheet > .uvg { --uvg-aura: 12px; inset: auto; }
 /* A culled face still carries its DOM subtree; under UV light hide filtered
    layers inside culled faces so a sliver never paints across the front page. */
-[data-light="uv"] [data-culled] :is(.uvg, p[data-uv-ink]) { display: none !important; }
+[data-light="uv"] [data-culled] :is(.uvg, p[data-uv-ink]) { visibility: hidden !important; }
 
 /* Each mark is sprayed in turn as the tube warms up. For marks whose resting
    opacity is 1, release the animation at its end along with its paint layer. */

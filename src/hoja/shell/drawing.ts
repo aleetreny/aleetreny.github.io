@@ -240,7 +240,7 @@ export class DesktopDrawing {
     canvasPainted(this.desk.canvas);
   }
 
-  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId, liftedShadows = true) {
+  draw(frame: SheetFrame, camera: Projection, viewport: Viewport, light: Light, moving: boolean, debug: boolean, reduced: boolean, lit?: FaceId, liftedShadows = true, skipInert = false) {
     const flatHinges = frame.hinges.every(({ angle }) => Math.abs(angle) < 0.09);
     this.drawShade(frame, camera, viewport, light, liftedShadows, flatHinges);
     // An exposed fraction of a CSS pixel is caliper, painted on the desk
@@ -368,7 +368,20 @@ export class DesktopDrawing {
       this.drawDebug(frame, camera, light);
       canvasPainted(this.debug.canvas);
     }
-    if (!moving) this.scheduleInertSync(reduced);
+    if (!moving && !skipInert) this.scheduleInertSync(reduced);
+  }
+
+  /** Cancel any in-flight inert sync during a GPU View Transition wipe. */
+  pauseInertSync() {
+    if (this.inertRaf) {
+      cancelAnimationFrame(this.inertRaf);
+      this.inertRaf = 0;
+    }
+  }
+
+  /** Resume deferred inert sync once a GPU View Transition wipe finishes. */
+  resumeInertSync(immediate = false) {
+    this.scheduleInertSync(immediate);
   }
 
   /** Sync inherited `inert` state on faces and the poster in small chunks
