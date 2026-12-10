@@ -407,7 +407,7 @@ export default function TesseractLab() {
       display: 'flex', flexDirection: narrow ? 'column' : 'row', overflowX: 'hidden', position: 'relative',
     }}>
       <section style={{ position: 'relative', width: stageW, height: stageH, flex: 'none' }}>
-        <header style={{ position: 'absolute', top: 20, left: 24, right: 24, display: 'flex', alignItems: 'baseline', gap: 16, zIndex: 1 }}>
+        <header style={{ position: 'absolute', top: 20, left: 24, right: 24, display: 'flex', alignItems: 'baseline', gap: 16, zIndex: 5 }}>
           <h1 style={{ margin: 0, font: `600 ${narrow ? 20 : 26}px/1 ${FONT.display}`, letterSpacing: '0.02em' }}>Alejandro Treny Ortega</h1>
           {!narrow && <span style={{ font: `11px ${FONT.code}`, opacity: 0.6 }}>16 · 32 · 1</span>}
           <span style={{ marginLeft: 'auto', display: 'flex', gap: 4, alignItems: 'center' }}>
