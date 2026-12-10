@@ -20,6 +20,7 @@ import { PosterSheet } from '../poster/faces';
 import { POSTER } from '../poster/landscape';
 import { Galley } from '../reader/Galley';
 import { OBJECTS, objectByKind } from '../objects/registry';
+import type { ObjectMeta } from '../objects/types';
 import { COMPANIONS } from '../shell/companions';
 import { exhibitScale } from '../table/exhibit';
 import { createStubTable } from '../table/stub';
@@ -106,36 +107,34 @@ function turnXW(v: V4, angle: number): V4 {
   return [v[0] * c - v[3] * s, v[1], v[2], v[0] * s + v[3] * c];
 }
 
-type Pose = { rot: M4; yaw: number; collapse: number; phase: number; moving: boolean; pull: Record<string, number> };
+type Pose = { rot: M4; yaw: number; collapse: number; phase: number; moving: boolean };
 
-// Every object on the table orbits the tesseract, on three tilted rings, like
-// the electrons of an atom. Each ring turns at its own speed and sense.
-const RINGS = [
-  { radius: 0.40, tilt: 1.22, roll: -0.36, speed: 0.050 },
-  { radius: 0.45, tilt: 1.30, roll: 0.40, speed: -0.037 },
-  { radius: 0.50, tilt: 1.42, roll: 0.04, speed: 0.026 },
+/** Three ways to show the objects, side by side for comparison. */
+type Variant = 'dorso' | 'centro' | 'vitrina';
+const VARIANTS: { id: Variant; es: string; en: string }[] = [
+  { id: 'dorso', es: '1 · Dorso', en: '1 · Back' },
+  { id: 'centro', es: '2 · Centro', en: '2 · Centre' },
+  { id: 'vitrina', es: '3 · Vitrina', en: '3 · Showcase' },
 ];
-const ORBITERS = OBJECTS.map(({ meta }, i) => ({ kind: meta.kind, ring: i % 3 }))
-  .map((o, _, all) => {
-    const mates = all.filter((m) => m.ring === o.ring);
-    return { ...o, slot: mates.indexOf(o), of: mates.length };
-  });
-const ALL_COMPANIONS = new Set(Object.values(COMPANIONS).flat());
+const initialVariant = ((): Variant => {
+  const v = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('v');
+  return v === 'centro' || v === 'vitrina' ? v : 'dorso';
+})();
 
-function orbit(ring: number, slot: number, of: number, t: number, unit: number, squeeze: number, whirl: number) {
-  const r = RINGS[ring];
-  const R = r.radius * unit * squeeze;
-  const th = (2 * Math.PI * slot) / of + r.speed * t + whirl * (ring % 2 ? -1 : 1);
-  const x0 = R * Math.cos(th), z0 = R * Math.sin(th);
-  // Seen from a little above: the near half of each ring passes below the figure.
-  const y1 = z0 * Math.sin(r.tilt) * 0.9 + R * 0.06, z1 = z0 * Math.cos(r.tilt);
-  const x = x0 * Math.cos(r.roll) - y1 * Math.sin(r.roll);
-  const y = x0 * Math.sin(r.roll) + y1 * Math.cos(r.roll);
-  const k = 1400 / (1400 - z1);
-  return { x: x * k, y: y * k, z: z1, k, depth: (Math.sin(th) + 1) / 2 };
+/** Scale that fits an object's footprint in a w × h box. */
+const fit = (meta: ObjectMeta, w: number, h: number) => Math.min(w / (meta.size.w * MM), h / (meta.size.h * MM));
+
+/** Convex hull of screen points (monotone chain), for the showcase glass. */
+function hull(points: { x: number; y: number }[]) {
+  const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: typeof p[0], a: typeof p[0], b: typeof p[0]) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower: typeof p = [], upper: typeof p = [];
+  for (const q of p) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop(); lower.push(q); }
+  for (const q of [...p].reverse()) { while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop(); upper.push(q); }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
 }
 
-/** A live object at its true proportions; memoised so the orbit can move it every frame. */
+/** A live object at its true proportions; memoised so the figure can move it every frame. */
 const Mini = memo(function Mini({ kind, lang, active, table }: { kind: string; lang: Lang; active: boolean; table: ReturnType<typeof createStubTable> }) {
   const obj = objectByKind(kind);
   if (!obj) return null;
@@ -167,7 +166,10 @@ export default function TesseractLab() {
   const [current, setCurrent] = useState<RectoFaceId>('A1');
   const [shown, setShown] = useState<{ face: RectoFaceId; n: number }>({ face: 'A1', n: 0 });
   const [mode, setMode] = useState<Mode>('pages');
-  const [pose, setPose] = useState<Pose>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0, collapse: 0, phase: 0, moving: false, pull: {} }));
+  const [pose, setPose] = useState<Pose>(() => ({ rot: rotTowards(VERTS.A1, FRONT, 1), yaw: 0, collapse: 0, phase: 0, moving: false }));
+  const [variant, setVariant] = useState<Variant>(initialVariant);
+  const [flipped, setFlipped] = useState(false);
+  const variantRef = useRef(variant);
   const base = useRef<M4>(rotTowards(VERTS.A1, FRONT, 1));
   const anim = useRef<{ from: RectoFaceId; to: RectoFaceId; start: number } | null>(null);
   const breath = useRef<{ to: 0 | 1; start: number; done: () => void } | null>(null);
@@ -193,7 +195,7 @@ export default function TesseractLab() {
   const exFrame = useRef<HTMLDivElement>(null);
   const exEl = useRef<HTMLDivElement>(null);
   const [table] = useState(() => createStubTable());
-  useEffect(() => { readingRef.current = reading; exhibitRef.current = exhibit; });
+  useEffect(() => { readingRef.current = reading; exhibitRef.current = exhibit; variantRef.current = variant; });
 
   const setModeBoth = (m: Mode) => { modeRef.current = m; setMode(m); };
 
@@ -207,11 +209,7 @@ export default function TesseractLab() {
     const resize = () => setView({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', resize);
     let raf = 0;
-    let last = performance.now();
-    const pull: Record<string, number> = {};
     const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
       const a = anim.current;
       if (a && now - a.start >= DURATION) {
         base.current = mul(base.current, rotTowards(VERTS[a.to], VERTS[a.from], 1));
@@ -226,6 +224,7 @@ export default function TesseractLab() {
           bloom(card.current, cardFrame.current, p.x, p.y, false, SHRINK);
           card.current.dataset.away = '1';
         }
+        setFlipped(false);
         anim.current = { from: at.current, to: next, start: now };
         at.current = next;
         setCurrent(next);
@@ -240,14 +239,7 @@ export default function TesseractLab() {
       const t = live ? ease(Math.min(1, (now - live.start) / DURATION)) : 1;
       const rot = live ? mul(base.current, rotTowards(VERTS[live.to], VERTS[live.from], t)) : base.current;
       const moving = !!live || queue.current.length > 0;
-      const wanted = new Set(!moving && collapse.current < 0.01 && modeRef.current === 'pages' ? COMPANIONS[at.current] ?? [] : []);
-      for (const kind of ALL_COMPANIONS) {
-        const p = pull[kind] ?? 0;
-        const target = wanted.has(kind) ? 1 : 0;
-        const next = p + (target - p) * Math.min(1, dt * (target ? 4.2 : 9));
-        pull[kind] = Math.abs(next - target) < 0.002 ? target : next;
-      }
-      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12, collapse: collapse.current, phase: now / 1000, moving, pull: { ...pull } });
+      setPose({ rot, yaw: Math.sin(now / 2400) * 0.12, collapse: collapse.current, phase: now / 1000, moving });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -341,6 +333,7 @@ export default function TesseractLab() {
         return;
       }
       if (modeRef.current !== 'pages') return;
+      if ((e.key === 'f' || e.key === 'F') && variantRef.current === 'dorso') { setFlipped((x) => !x); return; }
       const last = queue.current.length ? queue.current[queue.current.length - 1] : at.current;
       const { col, row } = cellOf(last);
       const moves: Record<string, RectoFaceId> = {
@@ -358,7 +351,7 @@ export default function TesseractLab() {
   const narrow = view.w < 900;
   const stageW = narrow ? view.w : view.w * 0.56;
   const stageH = narrow ? view.w * 1.25 : view.h;
-  const size = Math.min(stageW, stageH) * (narrow ? 0.13 : 0.16);
+  const size = Math.min(stageW, stageH) * (narrow ? 0.13 : variant === 'vitrina' ? 0.18 : 0.16);
   const pts = Object.fromEntries(RECTO_FACES.map((f) => {
     const v = turnXW(apply(rot, VERTS[f]), c * Math.PI / 2).map((x) => x * shrinkBy) as V4;
     return [f, project(v, yaw, size)];
@@ -370,27 +363,19 @@ export default function TesseractLab() {
   const near = (d: number) => (dMax - dMin < 1e-6 ? 1 : (d - dMin) / (dMax - dMin));
   const fade = 1 - c;
   const companions = COMPANIONS[current] ?? [];
-  const span = Math.min(stageW, stageH);
-  const vp = pts[current];
-  const whirl = c * Math.PI * 1.5;
-  const orbiters = ORBITERS.map((o) => {
-    const meta = objectByKind(o.kind)!.meta;
-    const ring = orbit(o.ring, o.slot, o.of, pose.phase, span, 1 - 0.55 * c, whirl);
-    const side = companions.indexOf(o.kind);
-    const pull = pose.pull[o.kind] ?? 0;
-    const e = ease(pull);
-    // Pulled out of its ring, a companion lands beside the lime vertex, one either side.
-    const half = span * 0.21 / 2 + 18;
-    const ax = Math.max(-stageW / 2 + half, Math.min(stageW / 2 - half, vp.x + (side === 0 ? -1 : 1) * span * 0.2));
-    const ay = Math.max(-stageH / 2 + half + 40, Math.min(stageH / 2 - half - 60, vp.y + span * 0.07));
-    const x = ring.x + (ax - ring.x) * e, y = ring.y + (ay - ring.y) * e;
-    const longest = Math.max(meta.size.w, meta.size.h);
-    const px = (34 + 30 * ring.depth) * (1 - e) + span * 0.21 * e;
-    const s = px / (longest * MM);
-    return { ...o, meta, x, y, z: ring.z + e * 2000, s, pull, front: ring.z > 0 || e > 0.05,
-      opacity: Math.max(e, 0.22 + 0.78 * ring.depth ** 1.5) };
-  }).sort((a, b) => a.z - b.z);
-
+  // Showcase: of the four cubic cells that meet at this vertex, the innermost
+  // (smallest on screen) becomes a glass case holding the page's two objects.
+  const cells = [0, 1, 2, 3].map((k) => RECTO_FACES.filter((f) => VERTS[f][k] === VERTS[current][k]));
+  const boxOf = (cell: RectoFaceId[]) => {
+    const xs = cell.map((f) => pts[f].x), ys = cell.map((f) => pts[f].y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return { x0, x1, y0, y1, area: (x1 - x0) * (y1 - y0) };
+  };
+  const cell = cells.reduce((a, b) => (boxOf(b).area < boxOf(a).area ? b : a));
+  const cellSet = new Set(cell);
+  const cbox = boxOf(cell);
+  const glass = hull(cell.map((f) => pts[f]));
+  const showcaseOn = variant === 'vitrina' && !pose.moving && c < 0.01 && !reading;
 
   // The front slot is where every page is born; remember it on screen.
   useEffect(() => {
@@ -424,35 +409,23 @@ export default function TesseractLab() {
       <section style={{ position: 'relative', width: stageW, height: stageH, flex: 'none' }}>
         <header style={{ position: 'absolute', top: 20, left: 24, right: 24, display: 'flex', alignItems: 'baseline', gap: 16, zIndex: 1 }}>
           <h1 style={{ margin: 0, font: `600 ${narrow ? 20 : 26}px/1 ${FONT.display}`, letterSpacing: '0.02em' }}>Alejandro Treny Ortega</h1>
-          {!narrow && <span style={{ font: `11px ${FONT.code}`, opacity: 0.6 }}>16 páginas · 16 vértices · 32 aristas · 1 centro</span>}
-          <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
+          {!narrow && <span style={{ font: `11px ${FONT.code}`, opacity: 0.6 }}>16 · 32 · 1</span>}
+          <span style={{ marginLeft: 'auto', display: 'flex', gap: 4, alignItems: 'center' }}>
+            <span style={{ font: `11px ${FONT.code}`, opacity: 0.6, marginRight: 4 }}>{lang === 'es' ? 'Objetos' : 'Objects'}</span>
+            {VARIANTS.map((v) => (
+              <button key={v.id} type="button" onClick={() => { setVariant(v.id); setFlipped(false); }} style={pill(variant === v.id)}>{v[lang]}</button>
+            ))}
+            <span style={{ width: 10 }} />
             {(['es', 'en'] as Lang[]).map((l) => (
               <button key={l} type="button" onClick={() => setLang(l)} style={pill(lang === l)}>{l.toUpperCase()}</button>
             ))}
           </span>
         </header>
-        {orbiters.filter((o) => o.front === false).map((o) => (
-          <div key={o.kind} className="tess-orbiter" data-pulled={o.pull > 0.5 ? '' : undefined} style={{
-            position: 'absolute', left: stageW / 2, top: stageH / 2, zIndex: 1,
-            width: o.meta.size.w * MM, height: o.meta.size.h * MM,
-            transform: `translate(${o.x}px, ${o.y}px) scale(${o.s}) translate(-50%, -50%)`, transformOrigin: '0 0',
-            opacity: o.opacity * (reading ? 0.1 : 1) * (1 - 0.6 * c), transition: 'opacity .3s',
-          }}>
-            <Mini kind={o.kind} lang={lang} active={o.pull > 0.85} table={table} />
-            <button type="button" aria-label={tx(o.meta.name, lang)} className="tess-orbiter-hit"
-              onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setExhibit({ kind: o.kind, x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} />
-            {o.pull > 0.6 && <span className="tess-orbiter-name" style={{ transform: `scale(${1 / o.s})` }}>{tx(o.meta.name, lang)}</span>}
-          </div>
-        ))}
         <svg ref={svg} width={stageW} height={stageH} viewBox={`${-stageW / 2} ${-stageH / 2} ${stageW} ${stageH}`} style={{ display: 'block', overflow: 'visible', position: 'relative', zIndex: 2, opacity: reading ? 0.12 : 1, transition: 'opacity .35s' }}>
-          {/* The three orbits. */}
-          {RINGS.map((_, ri) => {
-            const d = Array.from({ length: 97 }, (_, j) => {
-              const q = orbit(ri, j, 96, 0, span, 1 - 0.55 * c, 0);
-              return `${j ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
-            }).join(' ');
-            return <path key={`o${ri}`} d={d} fill="none" stroke={INK.lime} strokeOpacity={0.16 * (reading ? 0.2 : 1)} strokeWidth={1} strokeDasharray="1 5" />;
-          })}
+          {variant === 'vitrina' && glass.length > 2 && (
+            <polygon points={glass.map((q) => `${q.x},${q.y}`).join(' ')} fill={INK.lime} fillOpacity={showcaseOn ? 0.07 : 0}
+              stroke={INK.lime} strokeOpacity={showcaseOn ? 0.35 : 0} strokeWidth={1} style={{ transition: 'fill-opacity .3s, stroke-opacity .3s' }} />
+          )}
           {/* Spokes: every page is the same distance from the centre. They show while the figure breathes. */}
           {c > 0.001 && verts.map((f) => (
             <line key={`s${f}`} x1={0} y1={0} x2={pts[f].x} y2={pts[f].y} stroke={INK.lime}
@@ -461,8 +434,9 @@ export default function TesseractLab() {
           {edges.map(([p, q]) => {
             const hot = (p === current && neighbours.has(q)) || (q === current && neighbours.has(p));
             const n = near((pts[p].depth + pts[q].depth) / 2);
+            const inCase = variant === 'vitrina' && cellSet.has(p) && cellSet.has(q) && showcaseOn;
             return <line key={p + q} x1={pts[p].x} y1={pts[p].y} x2={pts[q].x} y2={pts[q].y}
-              stroke={hot && fade > 0.5 ? INK.lime : INK.blue} strokeOpacity={(hot ? 0.95 : 0.25 + 0.65 * n) * (0.3 + 0.7 * fade)}
+              stroke={(hot || inCase) && fade > 0.5 ? INK.lime : INK.blue} strokeOpacity={(hot ? 0.95 : 0.25 + 0.65 * n) * (0.3 + 0.7 * fade)}
               strokeWidth={hot ? 2.4 : 0.8 + 1.6 * n} strokeLinecap="round" />;
           })}
           {verts.map((f) => {
@@ -491,19 +465,30 @@ export default function TesseractLab() {
               style={{ font: `500 11px ${FONT.code}`, pointerEvents: 'none' }}>{lang === 'es' ? 'Lo demás · espacio' : 'The rest · space'}</text>}
           </g>
         </svg>
-        {orbiters.filter((o) => o.front === true).map((o) => (
-          <div key={o.kind} className="tess-orbiter" data-pulled={o.pull > 0.5 ? '' : undefined} style={{
-            position: 'absolute', left: stageW / 2, top: stageH / 2, zIndex: 3,
-            width: o.meta.size.w * MM, height: o.meta.size.h * MM,
-            transform: `translate(${o.x}px, ${o.y}px) scale(${o.s}) translate(-50%, -50%)`, transformOrigin: '0 0',
-            opacity: o.opacity * (reading ? 0.1 : 1) * (1 - 0.6 * c), transition: 'opacity .3s',
+        {variant === 'vitrina' && companions.length > 0 && (() => {
+          const w = Math.min(340, Math.max(220, cbox.x1 - cbox.x0)), h = Math.min(190, Math.max(110, cbox.y1 - cbox.y0));
+          const cx = (cbox.x0 + cbox.x1) / 2, cy = (cbox.y0 + cbox.y1) / 2;
+          return <div style={{
+            position: 'absolute', left: stageW / 2 + cx - w / 2, top: stageH / 2 + cy - h / 2, width: w, height: h, zIndex: 3,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+            opacity: showcaseOn ? 1 : 0, transition: 'opacity .3s', pointerEvents: showcaseOn ? 'auto' : 'none',
           }}>
-            <Mini kind={o.kind} lang={lang} active={o.pull > 0.85} table={table} />
-            <button type="button" aria-label={tx(o.meta.name, lang)} className="tess-orbiter-hit"
-              onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setExhibit({ kind: o.kind, x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} />
-            {o.pull > 0.6 && <span className="tess-orbiter-name" style={{ transform: `scale(${1 / o.s})` }}>{tx(o.meta.name, lang)}</span>}
-          </div>
-        ))}
+            {companions.map((kind) => {
+              const meta = objectByKind(kind)!.meta;
+              const sc = fit(meta, w / 2 - 14, h - 30);
+              return <figure key={kind} className="tess-obj" style={{ margin: 0, display: 'grid', justifyItems: 'center', gap: 6 }}>
+                <div style={{ width: meta.size.w * MM * sc, height: meta.size.h * MM * sc, position: 'relative' }}>
+                  <div style={{ transform: `scale(${sc})`, transformOrigin: '0 0', position: 'absolute', filter: 'drop-shadow(0 10px 24px rgba(0,0,0,.45))' }}>
+                    <Mini kind={kind} lang={lang} active={showcaseOn} table={table} />
+                  </div>
+                  <button type="button" className="tess-hit" aria-label={tx(meta.name, lang)}
+                    onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setExhibit({ kind, x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} />
+                </div>
+                <figcaption style={{ font: `600 11px ${FONT.code}`, color: INK.lime, whiteSpace: 'nowrap' }}>{tx(meta.name, lang)}</figcaption>
+              </figure>;
+            })}
+          </div>;
+        })()}
         <footer style={{ position: 'absolute', zIndex: 4, left: 24, bottom: 20, display: 'flex', alignItems: 'end', gap: 20, opacity: fade }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 22px)', gap: 3 }}>
             {GRID.map((f) => {
@@ -516,21 +501,68 @@ export default function TesseractLab() {
           </div>
           {!narrow && <p style={{ margin: 0, font: `11px/1.6 ${FONT.code}`, opacity: 0.65, maxWidth: 380 }}>
             ← → columna · ↑ ↓ fila · clic en cualquier vértice.<br />
-            Espacio: todo se recoge en el centro y de ahí sale «Lo demás». Los 71 objetos orbitan en tres anillos; los dos de cada página salen de su órbita y cobran vida. Pulsa cualquiera. Esc cierra.
+            Espacio: todo se recoge en el centro y de ahí sale «Lo demás». Esc cierra.<br />
+            {variant === 'dorso' ? 'Objetos · Dorso: «Dar la vuelta» o F gira la página; detrás están sus dos objetos.'
+              : variant === 'centro' ? 'Objetos · Centro: los 71 objetos están en «Lo demás», bajo el póster.'
+              : 'Objetos · Vitrina: la celda más interior del vértice es una vitrina con sus dos objetos.'}
           </p>}
         </footer>
       </section>
       <section style={{ flex: 1, display: 'grid', placeItems: 'center', padding: narrow ? 16 : '24px 24px 24px 0' }}>
         <div style={{ display: 'grid', gap: 10 }}>
-          <div style={{ font: `12px ${FONT.code}`, color: INK.lime, opacity: inPages ? 1 : 0, transition: 'opacity .2s' }}>
-            {shown.face} · {tx(RECTO_FACE_DEFS[shown.face].title, lang)}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', font: `12px ${FONT.code}`, color: INK.lime, opacity: inPages ? 1 : 0, transition: 'opacity .2s' }}>
+            <span>{shown.face} · {tx(RECTO_FACE_DEFS[shown.face].title, lang)}</span>
+            {variant === 'dorso' && <button type="button" onClick={() => setFlipped((x) => !x)} style={pill(flipped)}>
+              {flipped ? (lang === 'es' ? '↺ Volver a la página' : '↺ Back to the page') : (lang === 'es' ? '↻ Dar la vuelta · F' : '↻ Turn over · F')}
+            </button>}
           </div>
           <div ref={cardFrame} style={{ width: faceW * fScale, height: faceH * fScale }}
             onPointerDownCapture={(e) => { press.current = { x: e.clientX, y: e.clientY }; }}>
-            <div ref={card} style={{ width: '100%', height: '100%', overflow: 'hidden', background: '#fff', boxShadow: '0 20px 60px rgba(0,0,0,.35)' }}>
-              <div style={{ width: faceW, height: faceH, transform: `scale(${fScale})`, transformOrigin: '0 0', color: INK.navy }}>
-                <Component id={shown.face} lang={lang} state={reading ? 'reading' : 'focus'} reading={reading?.slug ?? null} onRead={openArticle}
-                  onGo={(target) => { if (target in RECTO_FACE_DEFS) go(target as RectoFaceId); }} light="day" />
+            <div ref={card} style={{ width: '100%', height: '100%', perspective: 1800 }}>
+              <div style={{
+                position: 'relative', width: '100%', height: '100%', transformStyle: 'preserve-3d',
+                transform: `rotateY(${flipped && variant === 'dorso' ? 180 : 0}deg)`, transition: 'transform 650ms cubic-bezier(.3,.7,.2,1)',
+              }}>
+                <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#fff', boxShadow: '0 20px 60px rgba(0,0,0,.35)', backfaceVisibility: 'hidden' }}>
+                  <div style={{ width: faceW, height: faceH, transform: `scale(${fScale})`, transformOrigin: '0 0', color: INK.navy }}>
+                    <Component id={shown.face} lang={lang} state={reading ? 'reading' : 'focus'} reading={reading?.slug ?? null} onRead={openArticle}
+                      onGo={(target) => { if (target in RECTO_FACE_DEFS) go(target as RectoFaceId); }} light="day" />
+                  </div>
+                </div>
+                {variant === 'dorso' && (
+                  <div style={{
+                    position: 'absolute', inset: 0, background: '#f5f6f4', color: INK.navy, transform: 'rotateY(180deg)', backfaceVisibility: 'hidden',
+                    boxShadow: '0 20px 60px rgba(0,0,0,.35)', display: 'grid', gridTemplateRows: 'auto 1fr auto', padding: 28 * (fScale / 0.55), boxSizing: 'border-box',
+                  }}>
+                    <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: `1px solid ${INK.navy}33`, paddingBottom: 10 }}>
+                      <strong style={{ font: `600 28px/1 ${FONT.display}` }}>{lang === 'es' ? 'En la mesa' : 'On the table'}</strong>
+                      <code style={{ font: `11px ${FONT.code}`, color: INK.blue }}>{shown.face} · {lang === 'es' ? 'dorso' : 'back'}</code>
+                    </header>
+                    <div style={{ display: 'grid', gridTemplateColumns: (COMPANIONS[shown.face] ?? []).length ? '1fr 1fr' : '1fr', alignItems: 'center', gap: 20 }}>
+                      {(COMPANIONS[shown.face] ?? []).length === 0 && <p style={{ font: `500 16px ${FONT.text}`, opacity: 0.6, textAlign: 'center' }}>
+                        {lang === 'es' ? 'Esta página no lleva objetos.' : 'This page carries no objects.'}</p>}
+                      {(COMPANIONS[shown.face] ?? []).map((kind) => {
+                        const meta = objectByKind(kind)!.meta;
+                        const boxW = faceW * fScale / 2 - 46, boxH = faceH * fScale * 0.48;
+                        const sc = fit(meta, boxW, boxH);
+                        return <figure key={kind} className="tess-obj" style={{ margin: 0, display: 'grid', justifyItems: 'center', gap: 10 }}>
+                          <div style={{ width: meta.size.w * MM * sc, height: meta.size.h * MM * sc, position: 'relative' }}>
+                            <div style={{ transform: `scale(${sc})`, transformOrigin: '0 0', position: 'absolute', filter: 'drop-shadow(0 8px 16px rgba(23,41,89,.25))' }}>
+                              <Mini kind={kind} lang={lang} active={flipped} table={table} />
+                            </div>
+                            <button type="button" className="tess-hit" aria-label={tx(meta.name, lang)}
+                              onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setExhibit({ kind, x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} />
+                          </div>
+                          <figcaption style={{ textAlign: 'center', maxWidth: boxW }}>
+                            <strong style={{ display: 'block', font: `600 20px/1.05 ${FONT.display}` }}>{tx(meta.name, lang)}</strong>
+                            <span style={{ font: `12px/1.35 ${FONT.text}`, opacity: 0.75 }}>{tx(meta.caption, lang)}</span>
+                          </figcaption>
+                        </figure>;
+                      })}
+                    </div>
+                    <footer style={{ font: `11px ${FONT.code}`, opacity: 0.55 }}>{lang === 'es' ? 'Pulsa un objeto para traerlo cerca.' : 'Press an object to bring it close.'}</footer>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -577,26 +609,50 @@ export default function TesseractLab() {
         );
       })()}
       {(mode === 'poster' || mode === 'opening') && (
-        <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', zIndex: 5 }}>
-          <div ref={posterFrame} style={{ width: posterW * pScale, height: posterH * pScale }}>
-            <div ref={poster} style={{ width: '100%', height: '100%', overflow: 'hidden', background: '#fff', boxShadow: '0 30px 80px rgba(0,0,0,.45)' }}>
-              <div style={{ width: posterW, height: posterH, transform: `scale(${pScale})`, transformOrigin: '0 0', color: INK.navy }}>
-                <PosterSheet lang={lang} onRead={() => {}} />
+        <div style={{ position: 'fixed', inset: 0, zIndex: 5, overflowY: variant === 'centro' ? 'auto' : 'hidden' }}>
+          <div ref={posterFrame} style={{ width: posterW * pScale, margin: '0 auto', paddingTop: (view.h - posterH * pScale) / 2 }}>
+            <div ref={poster}>
+              <div style={{ width: posterW * pScale, height: posterH * pScale, overflow: 'hidden', background: '#fff', boxShadow: '0 30px 80px rgba(0,0,0,.45)' }}>
+                <div style={{ width: posterW, height: posterH, transform: `scale(${pScale})`, transformOrigin: '0 0', color: INK.navy }}>
+                  <PosterSheet lang={lang} onRead={() => {}} />
+                </div>
               </div>
+              {variant === 'centro' && (
+                <section style={{ padding: '56px 0 80px' }}>
+                  <header style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginBottom: 20 }}>
+                    <h2 style={{ margin: 0, font: `600 44px/1 ${FONT.display}`, color: '#fff' }}>{lang === 'es' ? 'La mesa' : 'The table'}</h2>
+                    <code style={{ font: `12px ${FONT.code}`, color: INK.lime }}>{OBJECTS.length} {lang === 'es' ? 'objetos · ↓ sigue bajando' : 'objects · ↓ keep scrolling'}</code>
+                  </header>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12 }}>
+                    {OBJECTS.map(({ meta }) => {
+                      const sc = fit(meta, 128, 104);
+                      return <figure key={meta.kind} className="tess-tile" style={{ margin: 0, background: '#f5f6f4', color: INK.navy, padding: '14px 10px 10px', display: 'grid', gridTemplateRows: '108px auto', justifyItems: 'center', gap: 8, position: 'relative' }}>
+                        <div style={{ width: meta.size.w * MM * sc, height: meta.size.h * MM * sc, position: 'relative', alignSelf: 'center' }}>
+                          <div style={{ transform: `scale(${sc})`, transformOrigin: '0 0', position: 'absolute' }}>
+                            <Mini kind={meta.kind} lang={lang} active={false} table={table} />
+                          </div>
+                        </div>
+                        <figcaption style={{ font: `600 15px/1.05 ${FONT.display}`, textAlign: 'center' }}>{tx(meta.name, lang)}</figcaption>
+                        <button type="button" className="tess-hit" aria-label={tx(meta.name, lang)}
+                          onClick={(ev) => { const r = ev.currentTarget.getBoundingClientRect(); setExhibit({ kind: meta.kind, x: r.left + r.width / 2, y: r.top + r.height / 2 }); }} />
+                      </figure>;
+                    })}
+                  </div>
+                </section>
+              )}
             </div>
           </div>
-          <button type="button" onClick={toPages} style={{ ...pill(false), position: 'fixed', top: 18, right: 18 }}>
+          <button type="button" onClick={toPages} style={{ ...pill(false), position: 'fixed', top: 18, right: 18, background: INK.navy }}>
             {lang === 'es' ? 'Volver · esc' : 'Back · esc'}
           </button>
         </div>
       )}
       <style>{`.tess-galley .hg-paper { animation: none !important; }
-        .tess-orbiter { will-change: transform; filter: drop-shadow(0 18px 28px rgba(0,0,0,.35)); }
-        .tess-orbiter-hit { position: absolute; inset: 0; background: transparent; border: 0; cursor: pointer; outline-offset: 12px; }
-        .tess-orbiter:not([data-pulled]):hover { filter: drop-shadow(0 0 40px rgba(218,239,55,.9)); }
-        .tess-orbiter[data-pulled] .tess-orbiter-hit { outline: 6px solid rgba(218,239,55,.0); }
-        .tess-orbiter-name { position: absolute; left: 50%; top: 100%; margin-top: 10px; transform-origin: 0 0; white-space: nowrap;
-          font: 600 12px ${FONT.code}; color: ${INK.lime}; translate: -50% 0; pointer-events: none; }`}</style>
+        .tess-hit { position: absolute; inset: 0; background: transparent; border: 0; cursor: pointer; }
+        .tess-obj, .tess-tile { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+        .tess-obj:hover, .tess-tile:hover { transform: translateY(-3px); }
+        .tess-tile:hover { outline: 2px solid ${INK.lime}; }
+`}</style>
     </main>
   );
 }
