@@ -6461,20 +6461,20 @@
   "id": "8c7c235d-403d-5a07-a058-b2537a39cc62",
   "version": 29,
   "slug": "scholar-pulse",
-  "title": "ScholarPulse",
-  "summary": "Actualidad científica desde arXiv, con un recomendador sobre papers potencialmente importantes.",
+  "title": "Dónde mira la ciencia",
+  "summary": "Un atlas de qué lugares estudia la ciencia espacial, quién los estudia y qué países se quedan fuera.",
   "entryType": "project",
   "status": "published",
   "publishedAt": "2026-08-05T00:00:00+00:00",
   "metadata": {
    "i18n": {
     "title": {
-     "en": "ScholarPulse",
-     "es": "ScholarPulse"
+     "en": "Where Science Looks",
+     "es": "Dónde mira la ciencia"
     },
     "summary": {
-     "en": "Scientific news from arXiv, with a recommender for potentially important papers.",
-     "es": "Actualidad científica desde arXiv, con un recomendador sobre papers potencialmente importantes."
+     "en": "An atlas of which places spatial science studies, who studies them, and which countries get left out.",
+     "es": "Un atlas de qué lugares estudia la ciencia espacial, quién los estudia y qué países se quedan fuera."
     }
    },
    "when": {
@@ -6484,8 +6484,8 @@
    "group": "repos",
    "order": 4,
    "where": {
-    "en": "ML",
-    "es": "ML"
+    "en": "Scientometrics",
+    "es": "Cientometría"
    },
    "kicker": {
     "en": "Code",
@@ -6539,18 +6539,33 @@
     "layout": {}
    },
    {
+    "id": "697bad46-40ac-4c13-a9c1-651848a6df01",
+    "type": "text",
+    "position": 3,
+    "props": {
+     "text": {
+      "en": "Update Dec '26: I have turned the whole project around. The arXiv feed was falling short, so I made it into an atlas of where spatial science looks: 65 research groups from all over the world, which countries they study, who they work with, and which countries are barely studied compared with what their population would call for. All of it from around 45,000 OpenAlex papers since 2018. Spoiler: half of Africa barely exists for science.",
+      "es": "Update diciembre 26': he dado la vuelta al proyecto entero. El feed de arXiv se me quedaba corto, así que lo he convertido en un atlas de dónde mira la ciencia espacial: 65 grupos de investigación de todo el mundo, qué países estudian, con quién colaboran y qué países se quedan casi sin estudiar frente a lo que les tocaría por población. Todo sacado de unos 45.000 papers de OpenAlex desde 2018. Spoiler: media África casi no existe para la ciencia."
+     },
+     "textLinks": {
+      "es": []
+     }
+    },
+    "layout": {}
+   },
+   {
     "id": "308cec03-48ff-5eca-a12e-dc823a14315f",
     "type": "links",
-    "position": 3,
+    "position": 4,
     "props": {
      "items": [
       [
        "GitHub",
-       "https://github.com/aleetreny/Scholar-Pulse"
+       "https://github.com/aleetreny/where-science-looks"
       ],
       [
        "Web",
-       "https://aleetreny.github.io/Scholar-Pulse/"
+       "https://aleetreny.github.io/where-science-looks/"
       ]
      ]
     },
