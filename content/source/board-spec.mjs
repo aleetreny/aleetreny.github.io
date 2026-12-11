@@ -101,7 +101,7 @@ export const GROUPS = {
   "lab": ["lab-l1", "lab-flows", "lab-grayscott", "lab-epidemic", "lab-kepler", "lab-particles", "lab-ica", "lab-cancer", "lab-physarum", "lab-beans"],
   "vol": ["alda", "eye2025", "startup-summit", "small-vol", "tedx"],
   "hack": ["hackathon-de-cabify", "hack-malaga", "hack-madrid", "hack-accenture", "hack-diputacion", "photo-prize", "mvp-hidro", "mvp-recycling"],
-  "repos": ["atlas", "mapping-science", "localizate", "scholar-pulse", "vexillology", "hollywood", "cabicity", "small-repos", "c2-practice-log"],
+  "repos": ["atlas", "mapping-science", "localizate", "where-science-looks", "vexillology", "hollywood", "cabicity", "small-repos", "c2-practice-log"],
   "travel": [],
   "random": ["garden", "telescope", "racket", "genome", "apocalypse"],
   "experiencias-internacionales": ["erasmus-programme", "traineeship-programme", "youth-exchange", "intercambio-de-idiomas"],

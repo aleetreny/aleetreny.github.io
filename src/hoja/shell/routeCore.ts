@@ -49,11 +49,17 @@ export type Route =
   | { kind: 'face'; face: FaceId; slug: string | null }
   | { kind: 'spread'; size: SpreadSize };
 
+// Dossiers whose slug changed: old links keep opening the renamed dossier.
+const RENAMED_SLUGS: Record<string, string> = { 'scholar-pulse': 'where-science-looks' };
+
 export function readRoute(raw: string): Route {
   const [path, entry] = raw.replace(/^#?\/?/, '').split('?')[0].split('/');
   const slug = (() => {
     if (!entry) return null;
-    try { return decodeURIComponent(entry); } catch { return null; }
+    try {
+      const decoded = decodeURIComponent(entry);
+      return RENAMED_SLUGS[decoded] ?? decoded;
+    } catch { return null; }
   })();
   if (isFaceId(path.toUpperCase())) {
     const face = path.toUpperCase() as FaceId;

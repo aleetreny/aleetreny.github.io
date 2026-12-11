@@ -4254,7 +4254,7 @@
   {
     "id": "8c7c235d-403d-5a07-a058-b2537a39cc62",
     "version": 1,
-    "slug": "scholar-pulse",
+    "slug": "where-science-looks",
     "title": "Dónde mira la ciencia",
     "summary": "Un atlas de qué lugares estudia la ciencia espacial, quién los estudia y qué países se quedan fuera.",
     "entryType": "project",
@@ -4274,7 +4274,7 @@
         "en": "Scientometrics"
       },
       "group": "repos",
-      "order": 3,
+      "order": 4,
       "i18n": {
         "title": {
           "es": "Dónde mira la ciencia",
@@ -4338,8 +4338,8 @@
         "position": 3,
         "props": {
           "text": {
-            "es": "Update diciembre 26': he dado la vuelta al proyecto entero. El feed de arXiv se me quedaba corto, así que lo he convertido en un atlas de dónde mira la ciencia espacial: 65 grupos de investigación de todo el mundo, qué países estudian, con quién colaboran y qué países se quedan casi sin estudiar frente a lo que les tocaría por población. Todo sacado de unos 45.000 papers de OpenAlex desde 2018. Spoiler: media África casi no existe para la ciencia.",
-            "en": "Update Dec '26: I have turned the whole project around. The arXiv feed was falling short, so I made it into an atlas of where spatial science looks: 65 research groups from all over the world, which countries they study, who they work with, and which countries are barely studied compared with what their population would call for. All of it from around 45,000 OpenAlex papers since 2018. Spoiler: half of Africa barely exists for science."
+            "es": "Update diciembre 26': he dado la vuelta al proyecto entero. El feed de arXiv se quedaba corto y lo ha hecho todo el mundo, así que lo he convertido en un atlas de dónde mira la ciencia espacial (datos espaciales geográficos, no datos astronómicos): 65 grupos de investigación de todo el mundo, qué países estudian, con quién colaboran y qué países se quedan casi sin estudiar frente a lo que les tocaría por población. Todo sacado de unos 45.000 papers de OpenAlex desde 2018.",
+            "en": "Update Dec '26: I have turned the whole project around. The arXiv feed was falling short and everyone has already built one, so I made it into an atlas of where spatial science looks (geographic spatial data, not astronomical data): 65 research groups from all over the world, which countries they study, who they work with, and which countries are barely studied compared with what their population would call for. All of it from around 45,000 OpenAlex papers since 2018."
           },
           "textLinks": {
             "es": []
