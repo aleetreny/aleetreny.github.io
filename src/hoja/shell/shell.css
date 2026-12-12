@@ -716,8 +716,12 @@
    The pointer becomes a round lens: whatever is under it, poster, pages or
    objects, shows 4.5 times larger inside the circle. Clicks go through it.
    The lime handle is only drawn; Esc or the button puts the loupe away. */
+/* Stop cursor inheritance at the non-interactive plate. Changing the
+   backdrop cursor must not restyle every instrument and printed page. */
+.hoja-scene-plate { cursor: auto; }
+.hoja-desk[data-dragging] .hoja-scene-plate { cursor: grabbing; }
 .hoja-app[data-loupe] > .hoja-desk,
-.hoja-app[data-loupe] > .hoja-desk * { cursor: none !important; }
+.hoja-desk [data-loupe-cursor] { cursor: none !important; }
 /* Single-node fast-sweep hit-test shield: sits above .hoja-desk (z=0) and below
    every HUD control (z=6/8/12) and .hoja-lens (z=30). Toggling pointer-events on
    this one element bypasses 9,400-node desk hit-testing in 0.02 ms with zero

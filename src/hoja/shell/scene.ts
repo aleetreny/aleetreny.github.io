@@ -194,11 +194,9 @@ export class Scene {
   private immersive = false;
   private loupeActive = false;
   private loupeNear: ReadonlySet<string> = new Set();
-  private lensObjects: ReadonlySet<string> = new Set();
-  /** Objects already upgraded to lens optical resolution during the current
-   *  loupe session — kept crisp until the loupe closes to eliminate canvas
-   *  upgrade/downgrade ping-pong when gliding across instruments. */
-  private readonly loupeRastered = new Set<string>();
+  // Only the aperture and a handful of recent neighbours need a large
+  // backing store. Keep a small cushion for back-and-forth movements.
+  private readonly lensObjects = new Set<string>();
   private baseInsets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** The object brought close on /mesa/<kind>, and the room its card takes. */
   private exhibit: string | undefined;
@@ -526,10 +524,20 @@ export class Scene {
     const prevNear = this.loupeNear;
     this.loupeActive = active;
     this.loupeNear = near;
+    const touched = new Set([...prevNear, ...near]);
     if (active) {
-      for (const kind of raster) this.loupeRastered.add(kind);
+      for (const kind of raster) {
+        this.lensObjects.delete(kind);
+        this.lensObjects.add(kind);
+        touched.add(kind);
+      }
+      for (const kind of this.lensObjects) {
+        if (this.lensObjects.size <= 5) break;
+        if (near.has(kind)) continue;
+        this.lensObjects.delete(kind);
+        touched.add(kind);
+      }
     }
-    this.lensObjects = active ? this.loupeRastered : new Set();
     const baseZoom = this.canvasScale(1);
     const lensZoom = this.canvasScale(LENS_RASTER_POWER);
     const sync = (kind: string) => {
@@ -546,13 +554,12 @@ export class Scene {
         for (const { meta } of this.objects) sync(meta.kind);
       } else {
         // Gently restore rastered canvases and wake objects via placeObjects' wakeBudget.
-        this.loupeRastered.clear();
+        this.lensObjects.clear();
         this.objectFramePending = true;
         this.wake();
       }
       return;
     }
-    const touched = new Set<string>([...prevNear, ...near, ...raster]);
     for (const kind of touched) sync(kind);
   };
 

@@ -9,16 +9,16 @@ const PRINTS = '[data-table-object], [data-sheet-face], [data-poster-overlay], [
 // A little off-glass room prewarms the next print and prevents it from
 // cycling in and out when the pointer rests on an edge.
 const EDGE = 12;
-/** Keep all visited table object mirrors parked (visibility: hidden, observers
- *  disconnected, canvases released) so fast sweeps never clone, destroy, or reflow. */
+/** Retain detached DOM for revisits, without its canvas backing stores. */
 const MIRROR_POOL_MAX = 72;
+const CURSOR_TARGET = 'data-loupe-cursor';
 /** Pointer speed (CSS px/ms) above which hit-testing, photo decodes, and 5.6×
  *  canvas reallocations pause until the hand slows down (~40–80 ms). */
 const FAST_SPEED = 0.18;
 const FAST_RELEASE_MS = 40;
 const SETTLE_MS = 80;
 const MAX_CONCURRENT_DECODES = 2;
-const IGNORED_MIRROR_ATTRS = new Set(['data-frame-ms', 'data-exhibit-canvas-font']);
+const IGNORED_MIRROR_ATTRS = new Set([CURSOR_TARGET, 'data-frame-ms', 'data-exhibit-canvas-font']);
 
 type Point = { x: number; y: number };
 type Print = {
@@ -31,7 +31,7 @@ type Print = {
 };
 
 type Photo = { image: HTMLImageElement; box?: DOMRect; upgraded?: boolean; loading?: boolean };
-type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: () => void; x?: number; y?: number; w?: number; h?: number };
+type Patch = { source: HTMLCanvasElement; image: HTMLCanvasElement; unobserve: () => void; dirty: boolean };
 export type LoupeCallback = (state: { active: boolean; near: ReadonlySet<string>; raster: ReadonlySet<string> }) => void;
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
@@ -66,6 +66,7 @@ function syncAttribute(source: Element, image: Element, name: string) {
 }
 
 function prepareElement(source: Element, image: Element) {
+  if (image.hasAttribute(CURSOR_TARGET)) image.removeAttribute(CURSOR_TARGET);
   if (image.hasAttribute('autofocus')) image.removeAttribute('autofocus');
   for (const { name, value } of source.attributes) {
     if (name === 'id' || name.endsWith('href') || value.includes('url(#')) syncAttribute(source, image, name);
@@ -105,6 +106,7 @@ class Mirror {
   private photosDirty = true;
   private stopped = false;
   private parkedState = false;
+  stale = false;
   readonly canvasPairs = new Map<HTMLCanvasElement, HTMLCanvasElement>();
   private readonly canvasUnsubs = new Map<HTMLCanvasElement, () => void>();
   private readonly nodes = new WeakMap<Node, Node>();
@@ -114,6 +116,13 @@ class Mirror {
     let added = false;
     for (const record of records) {
       if (record.type === 'attributes' && record.attributeName && IGNORED_MIRROR_ATTRS.has(record.attributeName)) continue;
+      // The original can finish loading, change sides or receive a new UV
+      // label while away. Invalidate once, without retaining a mutation log.
+      if (this.parkedState) {
+        this.stale = true;
+        this.observer.disconnect();
+        return;
+      }
       this.records.push(record);
       added = true;
     }
@@ -128,9 +137,11 @@ class Mirror {
     startParked = false,
     private readonly isSliding?: () => boolean,
   ) {
+    // link() subscribes to canvas paints immediately for live copies only.
+    this.parkedState = startParked;
     this.image = this.clone(source) as HTMLElement;
+    this.observer.observe(this.source, { attributes: true, childList: true, characterData: true, subtree: true });
     if (startParked) {
-      this.parkedState = true;
       this.image.toggleAttribute('data-parked', true);
     } else {
       this.attachLive();
@@ -157,7 +168,6 @@ class Mirror {
   }
 
   private attachLive() {
-    this.observer.observe(this.source, { attributes: true, childList: true, characterData: true, subtree: true });
     this.source.addEventListener('scroll', this.scroll, true);
     this.source.addEventListener('input', this.input);
     for (const [src, img] of this.canvasPairs) {
@@ -166,25 +176,23 @@ class Mirror {
     }
   }
 
-  private detachLive(releaseCanvases: boolean) {
-    this.observer.disconnect();
+  private detachLive() {
     this.source.removeEventListener('scroll', this.scroll, true);
     this.source.removeEventListener('input', this.input);
     this.records = [];
     for (const [src, unobserve] of this.canvasUnsubs) {
       unobserve();
-      if (releaseCanvases) {
-        const img = this.canvasPairs.get(src);
-        if (img) release(img);
-      }
+      const img = this.canvasPairs.get(src);
+      if (img) release(img);
     }
     this.canvasUnsubs.clear();
   }
 
-  park(detach = false) {
+  park(detach: boolean) {
     if (this.parkedState || this.stopped) return;
     this.parkedState = true;
-    this.detachLive(true);
+    if (this.records.length) this.stale = true;
+    this.detachLive();
     if (detach) this.image.remove();
     else this.image.toggleAttribute('data-parked', true);
   }
@@ -195,12 +203,14 @@ class Mirror {
     if (!this.image.isConnected && slot) slot.after(this.image);
     this.image.toggleAttribute('data-parked', false);
     this.attachLive();
+    this.photosDirty = true;
     this.syncScroll();
   }
 
   stop() {
     this.stopped = true;
-    this.detachLive(true);
+    this.observer.disconnect();
+    this.detachLive();
     this.image.remove();
     this.canvasPairs.clear();
     this.photos.clear();
@@ -286,21 +296,29 @@ class Mirror {
       photo.upgraded = true;
       photo.image.loading = 'eager';
       photo.image.setAttribute('src', large);
+      if (!this.parkedState) this.wake();
     }, () => {
+      // Keep the thumbnail. A failed download must not monopolise the
+      // idle queue and continuously retry while the glass is open.
+      photo.upgraded = true;
       photo.loading = false;
       this.activeDecodes = Math.max(0, this.activeDecodes - 1);
     });
   }
 
   photoUpgrades(pointer: Point, reach: number, geometryChanged: boolean) {
+    if (geometryChanged) this.photosDirty = true;
     if (!this.photos.size || this.activeDecodes >= MAX_CONCURRENT_DECODES) return;
-    const measure = geometryChanged || this.photosDirty;
-    this.photosDirty = false;
+    if (this.photosDirty) {
+      for (const [source, photo] of this.photos) {
+        if (!photo.upgraded) photo.box = source.getBoundingClientRect();
+      }
+      this.photosDirty = false;
+    }
     for (const [source, photo] of this.photos) {
       if (this.activeDecodes >= MAX_CONCURRENT_DECODES) break;
       if (photo.upgraded || photo.loading) continue;
-      if (measure || !photo.box) photo.box = source.getBoundingClientRect();
-      const box = photo.box;
+      const box = photo.box ??= source.getBoundingClientRect();
       if (!box.width || !inside(box, pointer, reach)) continue;
       const large = upgradedSource(source, box);
       if (large) this.decodeAndSwap(photo, large);
@@ -358,7 +376,7 @@ class Mirror {
 
   private syncScroll() {
     for (const source of this.source.querySelectorAll('[data-native-scroll]')) {
-      if (source.scrollTop || source.scrollLeft) this.scroll({ target: source });
+      this.scroll({ target: source });
     }
     for (const source of this.source.querySelectorAll('input, textarea, select')) this.input({ target: source });
   }
@@ -419,7 +437,7 @@ export class Loupe {
   private radius = 0;
   private needsMeasure = true;
   private width = 0;
-  private height = 0;
+  private cursorTarget?: Element;
   private pointer: Point | undefined;
   private lastMove: { x: number; y: number; t: number } | undefined;
   private fast = false;
@@ -438,8 +456,6 @@ export class Loupe {
   private lastActive = false;
   private lastNear: ReadonlySet<string> = EMPTY_SET;
   private lastRaster: ReadonlySet<string> = EMPTY_SET;
-  private pendingNear: ReadonlySet<string> = EMPTY_SET;
-  private pendingRaster: ReadonlySet<string> = EMPTY_SET;
   private readonly isSliding = () => this.fast || Boolean(this.lastMove && performance.now() - this.lastMove.t < 50);
 
   constructor(
@@ -464,6 +480,7 @@ export class Loupe {
     }
     // Use `pointermove` (vsync-aligned) instead of 1000Hz `pointerrawupdate`
     // so high-polling mice don't thrash style writes multiple times per frame.
+    this.desk.addEventListener('pointerover', this.cursor);
     window.addEventListener('pointermove', this.move, { passive: true });
     window.addEventListener('pointerdown', this.down, { passive: true });
     document.addEventListener('pointerleave', this.hide);
@@ -511,6 +528,8 @@ export class Loupe {
     this.shield = null;
     this.roots.disconnect();
     this.sizes.disconnect();
+    this.desk.removeEventListener('pointerover', this.cursor);
+    this.cursorTarget?.removeAttribute(CURSOR_TARGET);
     window.removeEventListener('pointermove', this.move);
     window.removeEventListener('pointerdown', this.down);
     document.removeEventListener('pointerleave', this.hide);
@@ -609,9 +628,8 @@ export class Loupe {
 
   private build(source: HTMLElement): Node {
     if (source.matches(PRINTS)) {
-      // Only watch visibility/culling attributes on individual prints, never
-      // every style mutation on 67 objects, to avoid full-scene re-measurement.
-      this.roots.observe(source, { attributeFilter: ['data-culled', 'data-offscreen', 'hidden'] });
+      // Observe the root transform (drag, gravity, resize), never subtree styles.
+      this.roots.observe(source, { attributeFilter: ['data-culled', 'data-offscreen', 'hidden', 'style'] });
       const slot = document.createComment('');
       const print: Print = { source, slot };
       this.prints.push(print);
@@ -625,9 +643,9 @@ export class Loupe {
     prepareElement(source, image);
     this.structure.set(source, image);
     if (source instanceof HTMLCanvasElement && image instanceof HTMLCanvasElement) {
-      const patch: Patch = { source, image, unobserve: observeCanvasPaint(source, () => {
+      const patch: Patch = { source, image, dirty: true, unobserve: observeCanvasPaint(source, () => {
         const entry = this.patches.find(value => value.source === source);
-        if (entry) entry.x = undefined;
+        if (entry) entry.dirty = true;
         this.schedule();
       }) };
       this.patches.push(patch);
@@ -649,7 +667,6 @@ export class Loupe {
     const { x, y, width, height } = this.desk.getBoundingClientRect();
     this.origin = { x, y };
     this.width = width;
-    this.height = height;
     this.radius = parseFloat(getComputedStyle(this.lens).width) / 2;
     this.stage.style.width = `${width}px`;
     this.stage.style.height = `${height}px`;
@@ -677,6 +694,15 @@ export class Loupe {
     this.dirty = true;
     this.schedule();
   }
+
+  // The backdrop and the element actually hit are the only places that
+  // need a hidden cursor. pointerover also fires when the shield drops.
+  private cursor = ({ target, pointerType }: PointerEvent) => {
+    if (pointerType === 'touch' || !(target instanceof Element) || target === this.cursorTarget) return;
+    this.cursorTarget?.removeAttribute(CURSOR_TARGET);
+    this.cursorTarget = target === this.desk ? undefined : target;
+    this.cursorTarget?.setAttribute(CURSOR_TARGET, '');
+  };
 
   private down = (event: PointerEvent) => {
     if (event.pointerType === 'touch') return;
@@ -718,7 +744,6 @@ export class Loupe {
     this.settleTimer = window.setTimeout(() => {
       this.settleTimer = 0;
       if (!this.pointer) return;
-      this.notifyState(true, this.pendingNear, this.pendingRaster);
       this.schedule();
     }, SETTLE_MS);
   };
@@ -732,8 +757,6 @@ export class Loupe {
     this.lens.hidden = true;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
-    this.pendingNear = EMPTY_SET;
-    this.pendingRaster = EMPTY_SET;
     this.notifyState(this.lastActive, EMPTY_SET, EMPTY_SET);
     for (const print of this.prints) {
       if (print.mirror) {
@@ -805,7 +828,7 @@ export class Loupe {
     if (!this.fast) {
       this.prints.forEach((print, i) => {
         if (!wanted[i]) return;
-        print.mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged);
+        if (!print.parked) print.mirror?.photoUpgrades(pointer, reach + EDGE, geometryChanged);
       });
     }
 
@@ -818,20 +841,21 @@ export class Loupe {
     this.prints.forEach((print, i) => {
       if (!wanted[i]) {
         if (print.mirror && !print.parked) {
-          // Keep the poster connected with visibility: hidden (zero poster
-          // reflow on re-entry), and detach exited object mirrors into JS memory
-          // so .hoja-lens-stage only ever lays out & paints the 1–3 objects
-          // touching the glass while still avoiding cloneNode on revisits.
           print.mirror.park(print !== this.poster);
           print.parked = true;
         }
         return;
       }
       print.lastUsed = tick;
+      if (print.mirror?.stale) {
+        print.mirror.stop();
+        print.mirror = undefined;
+      }
       if (print.mirror) {
         if (print.parked) {
           print.mirror.unpark(print.slot);
           print.parked = false;
+          if (print.mirror.photos.size) this.schedule();
         } else if (!print.mirror.image.isConnected) {
           print.slot.after(print.mirror.image);
         }
@@ -841,6 +865,7 @@ export class Loupe {
         print.parked = false;
         print.slot.after(print.mirror.image);
         print.mirror.seed();
+        if (print.mirror.photos.size) this.schedule();
         addedMirror = true;
       }
       // Only wake/upgrade objects actually inside the visible glass aperture
@@ -855,8 +880,6 @@ export class Loupe {
 
     if (addedMirror) this.evictPoolIfNeeded();
 
-    this.pendingNear = nearObjects;
-    this.pendingRaster = rasterObjects;
     // During fast sweeps, keep distant objects quiet without thrashing React
     // and 5.6× canvas reallocations on every grazed object. When settled
     // (settleTimer === 0 && !fast), upgrade the focused objects immediately.
@@ -870,35 +893,12 @@ export class Loupe {
       && coversGlass(this.flatPoster, pointer, reach + 1);
     for (const patch of this.patches) {
       if (shadowCovered && patch.source.hasAttribute('data-hoja-shadow')) continue;
-      this.paintPatch(patch, pointer, reach);
+      if (!patch.dirty || (patch.source.hasAttribute('data-hoja-debug') && !patch.source.hasAttribute('data-on'))) continue;
+      // The shadow belongs to the desk, not to the pointer. Copy the source
+      // at its backing resolution once per paint and let the same compositor
+      // transform as the rest of the stage move it under the aperture.
+      copyCanvasBitmap(patch.source, patch.image);
+      patch.dirty = false;
     }
   };
-
-  private paintPatch(patch: Patch, { x, y }: Point, reach: number) {
-    const { source, image } = patch;
-    if (source.hasAttribute('data-hoja-debug') && !source.hasAttribute('data-on')) return;
-    const densityX = source.width / this.width;
-    const densityY = source.height / this.height;
-    if (!densityX || !densityY) return;
-    const sx = Math.floor((x - this.origin.x - reach) * densityX);
-    const sy = Math.floor((y - this.origin.y - reach) * densityY);
-    if (patch.x !== undefined && patch.y !== undefined && Math.abs(sx - patch.x) < 2 && Math.abs(sy - patch.y) < 2) return;
-    const width = Math.ceil(2 * reach * densityX) + 4;
-    const height = Math.ceil(2 * reach * densityY) + 4;
-    if (patch.w !== width || patch.h !== height) {
-      patch.w = width;
-      patch.h = height;
-      image.width = width;
-      image.height = height;
-      image.style.width = `${width / densityX}px`;
-      image.style.height = `${height / densityY}px`;
-    }
-    image.style.transform = `translate3d(${sx / densityX}px, ${sy / densityY}px, 0)`;
-    const ctx = image.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(source, sx, sy, width, height, 0, 0, width, height);
-    patch.x = sx;
-    patch.y = sy;
-  }
 }
