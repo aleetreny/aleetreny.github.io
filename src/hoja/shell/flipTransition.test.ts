@@ -59,6 +59,31 @@ it('commits once and completes all batches under cover before revealing the tabl
   expect(isCurtainCovered()).toBe(false);
 });
 
+it('defers the first batch and runs only one per animation frame', async () => {
+  let frame = 0;
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => queueMicrotask(() => callback(++frame)));
+  const batches: number[] = [];
+  let committedAt = 0;
+  await runWipeTransition({
+    toVerso: true,
+    commit: () => { committedAt = frame; },
+    revealBatch: () => {
+      batches.push(frame);
+      return batches.length < 3;
+    },
+  });
+  expect(batches).toEqual([committedAt + 1, committedAt + 2, committedAt + 3]);
+});
+
+it('skips the batch loop when both sides already show the full table', async () => {
+  const app = { querySelector: (selector: string) => selector.includes('[data-offscreen]') ? null : curtain };
+  vi.stubGlobal('document', { querySelector: () => app });
+  const revealBatch = vi.fn(() => false);
+  await runWipeTransition({ toVerso: true, commit: vi.fn(), revealBatch });
+  expect(revealBatch).not.toHaveBeenCalled();
+  expect(curtain.animate).toHaveBeenCalledTimes(2);
+});
+
 it('still navigates if the browser cannot animate the curtain', async () => {
   curtain.animate.mockImplementationOnce(() => { throw new Error('Unavailable'); });
   const commit = vi.fn();

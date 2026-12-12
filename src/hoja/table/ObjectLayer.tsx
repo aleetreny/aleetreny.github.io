@@ -152,7 +152,8 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; mounts: Artw
   const closed = Boolean(onPick) && !meta.direct;
   const name = tx(meta.name, lang);
   return (
-    <div className="hoja-object" data-table-object={meta.kind} data-object-index={i} data-offscreen="" inert={!state.visible}
+    <div className="hoja-object" data-table-object={meta.kind} data-object-index={i}
+      data-prepared={artwork && state.warm ? '' : undefined} data-offscreen="" inert={!state.visible}
       data-direct={meta.direct ? '' : undefined} data-pickable={closed ? '' : undefined}
       tabIndex={closed ? 0 : undefined} role={closed ? 'button' : undefined}
       aria-label={closed ? `${lang === 'es' ? 'Acercar' : 'Bring close'}: ${name}` : undefined}

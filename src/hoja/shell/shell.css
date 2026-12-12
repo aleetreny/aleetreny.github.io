@@ -53,6 +53,9 @@
 }
 
 .hoja-object[data-offscreen] { visibility: hidden; content-visibility: hidden; pointer-events: none; }
+/* Lay out mounted instruments during idle time while keeping them
+   invisible and inert. Opacity is reserved for exhibit transitions. */
+.hoja-object[data-offscreen][data-prepared][inert] { content-visibility: visible; }
 .hoja-object[inert] { pointer-events: none; }
 .hoja-object > figure { z-index: 0; }
 
@@ -85,6 +88,7 @@
 .hoja-paper-layer[data-cursor-auto] .hoja-paper-face { cursor: auto; }
 
 .hoja-paper-face[data-culled] {
+  cursor: auto;
   opacity: 0;
   transform: translate3d(-100000px, 0, 0) !important;
 }

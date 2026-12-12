@@ -196,13 +196,13 @@ export async function runWipeTransition({
     // Swap React route + scene synchronously while hidden behind the sheet.
     committed = true;
     flushSync(commit);
-    if (needsAllObjects) {
-      // On a cold turn, yield to input and paint between groups of objects.
-      // Finish every group before uncovering the desk.
-      while (flushSync(revealBatch)) {
+    if (needsAllObjects && app.querySelector(':scope > .hoja-desk [data-table-object][data-offscreen]')) {
+      // Animation completion can run before this frame's rAF callbacks.
+      // Schedule even the first batch there to avoid doing two at once.
+      do {
         await nextFrame();
         if (cancelled) return;
-      }
+      } while (flushSync(revealBatch));
     }
 
     // Ensure destination artwork is genuinely mounted in the DOM (handles cold

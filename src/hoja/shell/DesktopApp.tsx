@@ -401,10 +401,11 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     scene.configure(readRoute(path), ending, false, reduced, readObject(path), instant);
   }, [scene, path, ending, reduced]);
 
-  const warmTurn = side === 'recto' || onVerso;
+  // The cover can be turned while its arrival animation is still running.
+  const warmTurn = route.kind === 'packet' || (displayed && (side === 'recto' || onVerso));
   useEffect(() => {
-    if (warmTurn && displayed && !reduced) return scene.prepareTurn();
-  }, [scene, warmTurn, displayed, reduced]);
+    if (warmTurn && !reduced) return scene.prepareTurn();
+  }, [scene, warmTurn, reduced]);
 
   useEffect(() => {
     if (!companions) return;

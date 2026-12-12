@@ -273,13 +273,13 @@ export class Scene {
   revealBatch = () => {
     if (!this.coveredReveals.size || !this.desk) return false;
     const batch = new Set<string>();
-    // A mount needs both React work and layout. Previously painted
-    // instruments only have to rejoin the layout.
-    let budget = 12;
+    // A warm request can still be waiting on its import. Charge the
+    // smaller cost only once the tile has actually mounted its drawing.
+    let budget = 10;
     for (const kind of this.coveredReveals) {
       this.coveredReveals.delete(kind);
       batch.add(kind);
-      budget -= this.activities.get(kind)?.get().warm ? 1 : 2;
+      budget -= this.desk.nodes.get(kind)?.hasAttribute('data-prepared') ? 1 : 3;
       if (budget <= 0) break;
     }
     this.placeObjects(this.camera.projection(), false, batch);
@@ -325,7 +325,7 @@ export class Scene {
       // Use spare time while the curtain slides in, never a timeout or the
       // covered swap itself. The visible pair is already mounted.
       const turning = isFlipping();
-      if (this.getPhase() !== 'rest' || document.hidden
+      if ((this.getPhase() !== 'rest' && this.route.kind !== 'packet') || document.hidden
         || (turning && (!this.pinned || isCurtainCovered() || deadline.timeRemaining() < 7))) {
         scheduleNext();
         return;
@@ -339,7 +339,7 @@ export class Scene {
         ) * 4,
       ) / 4);
       let warmed = 0;
-      while (nextObj < this.objects.length && warmed < 4 && (deadline.timeRemaining() > 6 || warmed === 0)) {
+      while (nextObj < this.objects.length && warmed < 6 && (deadline.timeRemaining() > 6 || warmed === 0)) {
         const kind = this.objects[nextObj++].meta.kind;
         const activity = this.activities.get(kind)!;
         const state = activity.get();
@@ -357,10 +357,12 @@ export class Scene {
       void preloadAllObjects();
       scheduleNext();
     };
+    // Leave the first paint alone, then use the idle slots before a
+    // reader can make an early turn, including during the cover's arrival.
     const delay = window.setTimeout(() => {
       if (typeof ric === 'function') idle = ric(warm, { timeout: 400 });
       else warm();
-    }, 200);
+    }, 35);
     return () => {
       cancelled = true;
       window.clearTimeout(delay);
