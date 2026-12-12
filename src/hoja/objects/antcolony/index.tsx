@@ -37,6 +37,7 @@ import {
   stepColony,
   type ColonyState,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 // Sculpted arched laboratory formicarium silhouette (transparent surround!)
@@ -342,10 +343,10 @@ export default function AntColony({ lang, active: enabled, pxPerMm, reducedMotio
         frameCountRef.current += 1;
         draw();
       }
-      id = requestAnimationFrame(tick);
+      id = requestAmbientFrame(tick);
     };
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
+    id = requestAmbientFrame(tick);
+    return () => cancelAmbientFrame(id);
   }, [awake, draw, ensureColony, pxPerMm, reducedMotion]);
 
   const applyToolAt = (e: PointerEvent<HTMLCanvasElement>) => {

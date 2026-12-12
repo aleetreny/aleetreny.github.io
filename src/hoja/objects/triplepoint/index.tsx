@@ -31,6 +31,7 @@ import {
   vaporizationLogP,
   type PhasePresetId,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 124 mm
@@ -277,7 +278,7 @@ export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, 
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
+      cancelAmbientFrame(rafRef.current);
       rafRef.current = null;
     }
     lastTsRef.current = null;
@@ -386,9 +387,9 @@ export default function TriplePointCell({ lang, active, pxPerMm, reducedMotion, 
       const dt = Math.min(0.05, Math.max(0.001, (ts - prev) / 1000));
       stepMolecules(dt);
       draw();
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAmbientFrame(tick);
     };
-    rafRef.current = requestAnimationFrame(tick);
+    rafRef.current = requestAmbientFrame(tick);
     return stopLoop;
   }, [awake, draw, pxPerMm, reducedMotion, stepMolecules, stopLoop]);
 

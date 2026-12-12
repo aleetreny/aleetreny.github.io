@@ -13,6 +13,7 @@ import {
   jointPositions,
   stepRK4,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 import { useLazyRef } from '../kit/useLazyRef';
 
@@ -278,11 +279,11 @@ export default function DoublePendulum({ lang, active: hostActive, pxPerMm, redu
         lastDraw = now;
         draw();
       }
-      rafId = requestAnimationFrame(tick);
+      rafId = requestAmbientFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    rafId = requestAmbientFrame(tick);
+    return () => cancelAmbientFrame(rafId);
   }, [awake, draw, reducedMotion, running, simRef]);
 
   const relaunch = () => {

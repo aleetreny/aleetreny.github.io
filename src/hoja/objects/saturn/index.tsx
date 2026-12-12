@@ -18,6 +18,7 @@ import {
   orbitalPeriodHours,
   tidalDisruption,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const { w, h } = cardLayout('A6', false).figure; // 97 × 123 mm
@@ -244,10 +245,10 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
       last = now;
       timeRef.current += dt;
       draw(timeRef.current);
-      id = requestAnimationFrame(step);
+      id = requestAmbientFrame(step);
     };
-    id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
+    id = requestAmbientFrame(step);
+    return () => cancelAmbientFrame(id);
   }, [awake, draw, reducedMotion, running]);
 
   return (

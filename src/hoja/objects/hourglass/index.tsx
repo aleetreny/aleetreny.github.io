@@ -8,6 +8,7 @@ import { mulberry32 } from '../../../lib/world/rng';
 import { FONT, INK, MM, PAPER, SPRING, TINT, pt } from '../../tokens';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
 import { canvasPainted } from '../kit/canvasPaint';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 import type { ObjectProps } from '../types';
 import {
@@ -370,7 +371,7 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
+      cancelAmbientFrame(rafRef.current);
       rafRef.current = null;
     }
     lastTsRef.current = null;
@@ -457,12 +458,12 @@ export default function Hourglass({ lang, active, pxPerMm, reducedMotion, table 
       }
 
       if (keepGoing && awake) {
-        rafRef.current = requestAnimationFrame(tick);
+        rafRef.current = requestAmbientFrame(tick);
       } else {
         stopLoop();
       }
     };
-    rafRef.current = requestAnimationFrame(tick);
+    rafRef.current = requestAmbientFrame(tick);
   }, [awake, drawSand, reducedMotion, stopLoop]);
 
   // Initial paint + pause/resume strictly on `awake` and `pxPerMm`

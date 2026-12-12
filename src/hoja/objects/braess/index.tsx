@@ -7,6 +7,7 @@ import { useInstrumentActivity } from '../petri/useInstrumentActivity';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
 import { BASELINE_TIME, TOTAL_FLOW, solveBraess, type RoutingRegime } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const { w, h } = cardLayout('A6', true).figure; // 140 × 80 mm
@@ -70,10 +71,10 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
           dot.setAttribute('transform', `translate(${(e.from.x + (e.to.x - e.from.x) * t).toFixed(2)},${(e.from.y + (e.to.y - e.from.y) * t).toFixed(2)})`);
         }
       }
-      id = requestAnimationFrame(tick);
+      id = requestAmbientFrame(tick);
     };
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
+    id = requestAmbientFrame(tick);
+    return () => cancelAmbientFrame(id);
   }, [awake, reducedMotion]);
 
   const edgeWidth = (flow: number) => 0.35 + (flow / TOTAL_FLOW) * 1.9;

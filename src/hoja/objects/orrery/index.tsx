@@ -19,6 +19,7 @@ import {
   orbitContour,
   planetPosition,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 126 mm
@@ -415,11 +416,11 @@ export default function MechanicalOrrery({ lang, active: hostActive, pxPerMm, re
         lastDraw = now;
         draw();
       }
-      rafId = requestAnimationFrame(tick);
+      rafId = requestAmbientFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    rafId = requestAmbientFrame(tick);
+    return () => cancelAmbientFrame(rafId);
   }, [awake, draw, reducedMotion, running]);
 
   const toMm = (e: PointerEvent<HTMLCanvasElement>) => {

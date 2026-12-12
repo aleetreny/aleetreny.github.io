@@ -20,6 +20,7 @@ import {
   stepCell,
   type CellState,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const LAYOUT = cardLayout('A6', true);
@@ -35,16 +36,13 @@ const CELL_LABEL_MM = pt(7);
 
 /** At whole-table scale the plant moves less than a pixel across several
  *  display frames. Keep stepping growth and repaint when the print changes. */
-function changedOnTable(previous: readonly CellState[], cells: readonly CellState[]) {
-  return cells.some((cell, i) => {
-    const old = previous[i];
-    return !old || cell.seed !== old.seed || cell.ripple !== old.ripple
-      || Math.round(cell.age * 100) !== Math.round(old.age * 100)
-      || Math.round(cell.moisture * 64) !== Math.round(old.moisture * 64)
-      || (cell.moisture > 0.45) !== (old.moisture > 0.45)
-      || (cell.moisture > 0.5) !== (old.moisture > 0.5)
-      || (cell.moisture > 0.55) !== (old.moisture > 0.55);
-  });
+function changedOnTable(old: CellState | undefined, cell: CellState) {
+  return !old || cell.seed !== old.seed || cell.ripple !== old.ripple
+    || Math.round(cell.age * 100) !== Math.round(old.age * 100)
+    || Math.round(cell.moisture * 64) !== Math.round(old.moisture * 64)
+    || (cell.moisture > 0.45) !== (old.moisture > 0.45)
+    || (cell.moisture > 0.5) !== (old.moisture > 0.5)
+    || (cell.moisture > 0.55) !== (old.moisture > 0.55);
 }
 
 function drawTray(
@@ -52,11 +50,12 @@ function drawTray(
   cells: readonly CellState[],
   selectedIdx: number,
   isUv: boolean,
+  previous?: CellState[],
 ) {
-  ctx.clearRect(0, 0, FIG_W, FIG_H);
+  if (!previous) ctx.clearRect(0, 0, FIG_W, FIG_H);
 
   // Subtle dark UV field over the figure box when UV light is on.
-  if (isUv) {
+  if (isUv && !previous) {
     ctx.fillStyle = INK.navy;
     ctx.fillRect(0, 0, FIG_W, FIG_H);
   }
@@ -64,6 +63,7 @@ function drawTray(
   for (let idx = 0; idx < SPECIMENS.length; idx += 1) {
     const spec = SPECIMENS[idx];
     const cell = cells[idx];
+    if (previous && !changedOnTable(previous[idx], cell)) continue;
     const col = idx % COLS;
     const row = Math.floor(idx / COLS);
     const x0 = col * (CELL_W + CELL_GAP);
@@ -74,6 +74,18 @@ function drawTray(
     const isSel = idx === selectedIdx;
 
     ctx.save();
+
+    // The wells are separated by 2.5 mm. Clear into the gap so an
+    // antialiased edge never builds up as this cell grows.
+    if (previous) {
+      previous[idx] = cell;
+      if (isUv) {
+        ctx.fillStyle = INK.navy;
+        ctx.fillRect(x0 - 1, y0 - 1, CELL_W + 2, CELL_H + 2);
+      } else {
+        ctx.clearRect(x0 - 1, y0 - 1, CELL_W + 2, CELL_H + 2);
+      }
+    }
 
     // Cell well background (soft cold paper in day, navy well in UV).
     ctx.fillStyle = isUv ? INK.navy : TINT.paperSoft;
@@ -346,12 +358,12 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
 
   const [initialCells] = useState(() => createInitialCells(0));
   const cellsRef = useRef<CellState[]>(initialCells);
-  const printedCells = useRef<readonly CellState[]>([]);
+  const printedCells = useRef<CellState[]>([]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const selectedRef = useRef(selected);
   const isUvRef = useRef(isUv);
 
-  const paint = useCallback(() => {
+  const paint = useCallback((partial = false) => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
@@ -360,14 +372,15 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
     const pxW = Math.max(1, Math.round(FIG_W * scale));
     const pxH = Math.max(1, Math.round(FIG_H * scale));
     if (canvas.width !== pxW || canvas.height !== pxH) {
+      partial = false;
       canvas.width = pxW;
       canvas.height = pxH;
     }
     const fontMetric = String(CELL_LABEL_MM * pxW / FIG_W);
     if (canvas.dataset.exhibitCanvasFont !== fontMetric) canvas.dataset.exhibitCanvasFont = fontMetric;
     ctx.setTransform(pxW / FIG_W, 0, 0, pxH / FIG_H, 0, 0);
-    drawTray(ctx, cellsRef.current, selectedRef.current, isUvRef.current);
-    printedCells.current = cellsRef.current.slice();
+    drawTray(ctx, cellsRef.current, selectedRef.current, isUvRef.current, partial ? printedCells.current : undefined);
+    if (!partial) printedCells.current = cellsRef.current.slice();
     canvasPainted(canvas);
   }, [pxPerMm]);
 
@@ -448,18 +461,19 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
       }
 
       if (moving) {
-        if (pxPerMm >= 1 || changedOnTable(printedCells.current, list)) paint();
+        if (pxPerMm >= 1) paint();
+        else if (list.some((cell, i) => changedOnTable(printedCells.current[i], cell))) paint(true);
         hudTimer += dt;
         if (hudTimer > 0.35) {
           hudTimer = 0;
           syncHud();
         }
       }
-      raf = requestAnimationFrame(frame);
+      raf = requestAmbientFrame(frame);
     };
 
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    raf = requestAmbientFrame(frame);
+    return () => cancelAmbientFrame(raf);
   }, [awake, paint, pxPerMm, reducedMotion, syncHud]);
 
   const handleCanvasPointerDown = useCallback(

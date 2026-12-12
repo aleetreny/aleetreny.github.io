@@ -11,6 +11,7 @@ import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
 import { canvasPainted } from '../kit/canvasPaint';
 import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 import type { ObjectProps } from '../types';
 import { H, W } from './meta';
@@ -217,7 +218,7 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
+      cancelAmbientFrame(rafRef.current);
       rafRef.current = null;
     }
     lastTsRef.current = null;
@@ -249,9 +250,9 @@ export default function SortRace({ lang, active, pxPerMm, reducedMotion, table }
           return;
         }
       }
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAmbientFrame(tick);
     };
-    rafRef.current = requestAnimationFrame(tick);
+    rafRef.current = requestAmbientFrame(tick);
   }, [awake, draw, reducedMotion]);
 
   const startLoop = useCallback(() => {

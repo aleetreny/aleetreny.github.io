@@ -23,6 +23,7 @@ import {
   type Point2,
   type ShapePreset,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const W = 120;
@@ -184,10 +185,10 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
         phaseRef.current = (phaseRef.current + dt * 0.16) % 1;
         draw(phaseRef.current);
       }
-      id = requestAnimationFrame(step);
+      id = requestAmbientFrame(step);
     };
-    id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
+    id = requestAmbientFrame(step);
+    return () => cancelAmbientFrame(id);
   }, [awake, draw, reducedMotion, running]);
 
   const toDialPoint = (e: PointerEvent<HTMLCanvasElement>): Point2 | null => {

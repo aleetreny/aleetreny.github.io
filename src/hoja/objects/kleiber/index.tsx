@@ -33,6 +33,7 @@ import {
   lifetimeBillions,
   surfaceWatts,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const LAYOUT = cardLayout('A6', true);
@@ -241,10 +242,10 @@ export default function KleiberPlate({ lang, active: enabled, pxPerMm, reducedMo
       const visualHz = Math.min(11, bpmRef.current / 60);
       phaseRef.current = (phaseRef.current + dt * visualHz) % 1;
       drawPulse();
-      id = requestAnimationFrame(step);
+      id = requestAmbientFrame(step);
     };
-    id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
+    id = requestAmbientFrame(step);
+    return () => cancelAmbientFrame(id);
   }, [awake, drawPulse, reducedMotion]);
 
   // Kleiber 3/4 line and naive 2/3 line endpoints in plot coordinates

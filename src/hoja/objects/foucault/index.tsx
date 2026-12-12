@@ -21,6 +21,7 @@ import {
   precessionDegPerHour,
   type StationId,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 112 mm
@@ -325,11 +326,11 @@ export default function FoucaultPendulum({ lang, active: hostActive, pxPerMm, re
         lastDraw = now;
         draw();
       }
-      rafId = requestAnimationFrame(tick);
+      rafId = requestAmbientFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    rafId = requestAmbientFrame(tick);
+    return () => cancelAmbientFrame(rafId);
   }, [awake, draw, reducedMotion, running]);
 
   const resetPit = (newLatDeg = station.latDeg, startAngle = -Math.PI / 2) => {

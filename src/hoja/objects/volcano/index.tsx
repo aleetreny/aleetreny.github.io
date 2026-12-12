@@ -25,6 +25,7 @@ import {
   log10Viscosity,
   magmaTempC,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 128 mm
@@ -304,7 +305,7 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
+      cancelAmbientFrame(rafRef.current);
       rafRef.current = null;
     }
     lastTsRef.current = null;
@@ -481,12 +482,12 @@ export default function VolcanoCutaway({ lang, active, pxPerMm, reducedMotion, t
 
       const keepRunning = awake && (s.erupting || s.ejecta.length > 0 || s.lava.length > 0 || pxPerMm >= 1.2);
       if (keepRunning) {
-        rafRef.current = requestAnimationFrame(tick);
+        rafRef.current = requestAmbientFrame(tick);
       } else {
         stopLoop();
       }
     };
-    rafRef.current = requestAnimationFrame(tick);
+    rafRef.current = requestAmbientFrame(tick);
   }, [awake, draw, pxPerMm, reducedMotion, stopLoop, syncReadout]);
 
   useEffect(() => {

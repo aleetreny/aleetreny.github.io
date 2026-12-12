@@ -23,6 +23,7 @@ import {
   pullSphere,
   stepCradle,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const W = meta.size.w; // 114 mm
@@ -269,11 +270,11 @@ export default function NewtonsCradle({ lang, active: hostActive, pxPerMm, reduc
         lastDraw = now;
         draw();
       }
-      rafId = requestAnimationFrame(tick);
+      rafId = requestAmbientFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    rafId = requestAmbientFrame(tick);
+    return () => cancelAmbientFrame(rafId);
   }, [awake, draw, reducedMotion, running]);
 
   const launchPattern = (next: PatternId) => {

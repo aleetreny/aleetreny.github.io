@@ -30,6 +30,7 @@ import {
   samplePolyline,
   type Pt,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 import { useLazyRef } from '../kit/useLazyRef';
 
@@ -511,10 +512,10 @@ export default function AnatomicalHeart({ lang, active: enabled, pxPerMm, reduce
       }
 
       draw();
-      id = requestAnimationFrame(step);
+      id = requestAmbientFrame(step);
     };
-    id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
+    id = requestAmbientFrame(step);
+    return () => cancelAmbientFrame(id);
   }, [awake, draw, reducedMotion, corpusclesRef]);
 
   const triggerManualBeat = useCallback(() => {

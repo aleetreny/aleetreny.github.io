@@ -36,6 +36,7 @@ import {
   translateSequence,
   type DnaBase,
 } from './model';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { useAwake } from '../kit/useAwake';
 
 const LAYOUT = cardLayout('A6', false);
@@ -280,10 +281,10 @@ export default function DnaPlate({ lang, active: enabled, pxPerMm, reducedMotion
         spinRef.current = (spinRef.current + dt * 0.72) % (Math.PI * 2);
       }
       draw();
-      id = requestAnimationFrame(step);
+      id = requestAmbientFrame(step);
     };
-    id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
+    id = requestAmbientFrame(step);
+    return () => cancelAmbientFrame(id);
   }, [awake, autoSpin, draw, reducedMotion]);
 
   const mutateCodon = (codonIndex: number) => {
