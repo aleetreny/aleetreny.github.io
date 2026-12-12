@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom';
+import { pauseAmbientFrames } from '../objects/kit/ambientFrames';
 import { preloadAllObjects } from '../objects/registry';
 import { warmPosterPlates } from '../poster/warmPlates';
 import { loadPoster } from './prefetch';
@@ -20,8 +21,7 @@ let pendingTarget: string | undefined;
 let activeCancel: (() => void) | undefined;
 const mountFlushers = new Set<() => void>();
 
-/** True while a recto ↔ verso wipe is in flight, so recto warm-up, inert sync
- *  and ambient simulations stay completely silent. */
+/** True from the start of a wipe until the curtain has left the desk. */
 export function isFlipping(): boolean {
   return flipping;
 }
@@ -57,7 +57,7 @@ function getCurtain(app: HTMLElement): HTMLDivElement {
 }
 
 function hasVisibleRectoArtwork(app: HTMLElement): boolean {
-  const faces = app.querySelectorAll<HTMLElement>('.hoja-paper-face:not([data-culled])');
+  const faces = app.querySelectorAll<HTMLElement>(':scope > .hoja-desk .hoja-paper-face:not([data-culled])');
   if (!faces.length) return false;
   for (const face of faces) {
     if (face.querySelector('.hoja-artwork')) return true;
@@ -65,26 +65,21 @@ function hasVisibleRectoArtwork(app: HTMLElement): boolean {
   return false;
 }
 
-/**
- * Performs a 100% compositor-driven (`translate3d` only) drafting-sheet wipe
- * between recto and verso.
- *
- * Guarantees both cold-start and warm transitions show every frame of Phase 1
- * and Phase 2:
- *  1. The curtain stays permanently mounted (`visibility: hidden`, never
- *     `display: none`) and commits its starting edge position for one frame
- *     before `animIn` begins, preventing cold-layer drops in Safari & Chrome.
- *  2. Poster chunk, decoded map plates, and the 5 object cluster chunks warm in
- *     parallel with Phase 1 and flush behind the solid sheet while covered.
- *  3. A clean-frame GPU settle gate runs behind the solid sheet before `animOut`
- *     starts, so Phase 2 always launches on an idle GPU with zero skipped jumps.
- */
+/** Stop a pending swap when a newer route, browser history or the phone
+ *  shell takes over. No cancelled continuation may push a stale URL. */
+export function cancelWipe() {
+  activeCancel?.();
+}
+
+/** The two sliding phases run on the compositor. The opaque interval is
+ *  reserved for mounting and laying out the destination in bounded batches. */
 export async function runWipeTransition({
   toVerso,
   uv = false,
   targetPath,
   needsAllObjects = toVerso,
   onPause,
+  revealBatch,
   commit,
 }: {
   toVerso: boolean;
@@ -92,6 +87,7 @@ export async function runWipeTransition({
   targetPath?: string;
   needsAllObjects?: boolean;
   onPause?: (paused: boolean) => void;
+  revealBatch: () => boolean;
   commit: () => void;
 }) {
   // Ignore duplicate clicks targeting the exact same route already mid-wipe.
@@ -107,6 +103,7 @@ export async function runWipeTransition({
   }
 
   let cancelled = false;
+  let committed = false;
   let animIn: Animation | undefined;
   let animOut: Animation | undefined;
   let resumeTimer = 0;
@@ -118,6 +115,7 @@ export async function runWipeTransition({
 
   const finish = (deferResume: boolean) => {
     flipping = false;
+    pauseAmbientFrames(false);
     curtainMoving = false;
     curtainCovered = false;
     pendingTarget = undefined;
@@ -144,6 +142,7 @@ export async function runWipeTransition({
   activeCancel = cancel;
 
   flipping = true;
+  pauseAmbientFrames(true);
   curtainMoving = true;
   curtainCovered = false;
   pendingTarget = targetPath;
@@ -162,7 +161,6 @@ export async function runWipeTransition({
   curtain.toggleAttribute('data-uv', uv);
   curtain.style.transform = enterFrom;
   curtain.style.visibility = 'visible';
-  void curtain.offsetWidth;
 
   try {
     await nextFrame();
@@ -187,20 +185,30 @@ export async function runWipeTransition({
     curtainMoving = false;
     curtainCovered = true;
 
-    // Ensure the poster module is loaded, and give map plates + 5 object
-    // cluster chunks a short bounded window to finish behind the solid sheet.
-    await posterReady;
-    if (cancelled) return;
-    await Promise.race([Promise.all([platesReady, objectsReady]), sleep(COLD_WAIT_MAX_MS)]);
+    // The poster has no placeholder. Wait for its component, but overlap
+    // that wait with the allowance for the optional images and instruments.
+    await Promise.all([
+      posterReady,
+      Promise.race([Promise.all([platesReady, objectsReady]), sleep(COLD_WAIT_MAX_MS)]),
+    ]);
     if (cancelled) return;
 
     // Swap React route + scene synchronously while hidden behind the sheet.
+    committed = true;
     flushSync(commit);
+    if (needsAllObjects) {
+      // On a cold turn, yield to input and paint between groups of objects.
+      // Finish every group before uncovering the desk.
+      while (flushSync(revealBatch)) {
+        await nextFrame();
+        if (cancelled) return;
+      }
+    }
 
     // Ensure destination artwork is genuinely mounted in the DOM (handles cold
     // React.lazy PosterSheet resolution and cold recto face mounting).
     if (toVerso) {
-      for (let i = 0; i < 12 && !app.querySelector('.hp-sheet'); i++) {
+      for (let i = 0; i < 12 && !app.querySelector(':scope > .hoja-desk .hp-sheet'); i++) {
         await nextFrame();
         if (cancelled) return;
       }
@@ -246,7 +254,11 @@ export async function runWipeTransition({
     if (cancelled) return;
 
     finish(true);
-  } catch {
-    if (!cancelled) finish(false);
+  } catch (error) {
+    if (cancelled) return;
+    finish(false);
+    // An interrupted/unsupported animation must not swallow navigation.
+    if (!committed) commit();
+    else if (animOut === undefined) throw error;
   }
 }

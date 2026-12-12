@@ -21,7 +21,7 @@ import {
   prefetchUvModule, runOnIdle,
 } from './prefetch';
 import { setUvActive } from './uvLazy';
-import { isCurtainMoving, runWipeTransition } from './flipTransition';
+import { cancelWipe, isCurtainMoving, runWipeTransition } from './flipTransition';
 import './shell.css';
 
 const Galley = lazy(() => loadGalley().then((m) => ({ default: m.Galley })));
@@ -67,7 +67,7 @@ function Desk({
       <div className="hoja-scene-plate">
         <canvas data-hoja-shadow aria-hidden="true" />
         <ObjectLayer objects={scene.objects} activities={scene.activities} table={scene.table}
-          lang={art.lang} marks={art.marks} reduced={reduced} tablePick={tablePick} busy={busy} onPick={onPick} />
+          lang={art.lang} reduced={reduced} tablePick={tablePick} busy={busy} onPick={onPick} />
         <Paper {...art} sheet={scene.sheet} cursorAuto={cursorAuto} />
         <canvas data-hoja-debug aria-hidden="true" />
       </div>
@@ -294,6 +294,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
     const next = locationOf(value);
     const current = fromLocation(lab);
     if (next === current && !showEnding) {
+      cancelWipe();
       scene.reframe();
       return;
     }
@@ -322,18 +323,23 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
         uv: scene.table.light === 'uv',
         targetPath: next,
         needsAllObjects,
+        revealBatch: scene.revealBatch,
         onPause: (paused) => scene.setFlipPaused(paused),
         commit: () => commit(true),
       });
       return;
     }
+    cancelWipe();
     commit(false);
   }, [lab, reduced, scene, visit]);
 
   useEffect(() => {
     const update = () => {
       const next = fromLocation(lab);
-      if (next === urlPath.current) return;
+      if (next === urlPath.current) {
+        cancelWipe();
+        return;
+      }
       const prevRoute = readRoute(urlPath.current);
       const parsed = readRoute(next);
       const showEnding = Boolean(history.state?.hojaEnding);
@@ -352,16 +358,19 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
           uv: scene.table.light === 'uv',
           targetPath: next,
           needsAllObjects,
+          revealBatch: scene.revealBatch,
           onPause: (paused) => scene.setFlipPaused(paused),
           commit: () => commit(true),
         });
         return;
       }
+      cancelWipe();
       commit(false);
     };
     window.addEventListener('hashchange', update);
     window.addEventListener('popstate', update);
     return () => {
+      cancelWipe();
       window.removeEventListener('hashchange', update);
       window.removeEventListener('popstate', update);
     };

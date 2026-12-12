@@ -17,7 +17,7 @@ import { ObjectActivity } from '../table/ObjectLayer';
 import { createTable, type SplatSurface } from '../table/services';
 import type { Light, Rect, Vec2 } from '../table/types';
 import { MM, SHEET, SPRING, TABLE_GRID } from '../tokens';
-import { isFlipping } from './flipTransition';
+import { isCurtainCovered, isFlipping } from './flipTransition';
 import { DesktopDrawing, flatMatrix } from './drawing';
 import { LENS_POWER, type LoupeCallback } from './loupe';
 import { aheadOf, readChrome } from './framing';
@@ -214,6 +214,7 @@ export class Scene {
   private lastChrome = '';
   private snapReveal = false;
   private flipPaused = false;
+  private readonly coveredReveals = new Set<string>();
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
     this.route = initial;
@@ -257,6 +258,7 @@ export class Scene {
   setFlipPaused(paused: boolean) {
     if (this.flipPaused === paused) return;
     this.flipPaused = paused;
+    this.coveredReveals.clear();
     if (paused) {
       this.desk?.paper.pauseInertSync();
     } else {
@@ -265,6 +267,24 @@ export class Scene {
       this.wake();
     }
   }
+
+  /** A turn from a folded face can expose 65 new SVG trees. A swap
+   *  between two open sides needs no extra frames. */
+  revealBatch = () => {
+    if (!this.coveredReveals.size || !this.desk) return false;
+    const batch = new Set<string>();
+    // A mount needs both React work and layout. Previously painted
+    // instruments only have to rejoin the layout.
+    let budget = 12;
+    for (const kind of this.coveredReveals) {
+      this.coveredReveals.delete(kind);
+      batch.add(kind);
+      budget -= this.activities.get(kind)?.get().warm ? 1 : 2;
+      if (budget <= 0) break;
+    }
+    this.placeObjects(this.camera.projection(), false, batch);
+    return this.coveredReveals.size > 0;
+  };
 
   getReady = () => this.ready;
   getPhase = () => this.turnover ? 'turnover' : this.ending ?? (this.sheet.settled ? 'rest' : 'fold');
@@ -301,7 +321,12 @@ export class Scene {
     const warmStep = (deadline: IdleDeadline) => {
       idle = undefined;
       if (cancelled) return;
-      if (this.getPhase() !== 'rest' || isFlipping() || document.hidden) {
+      // On a folded page, the rest of the instruments are still offscreen.
+      // Use spare time while the curtain slides in, never a timeout or the
+      // covered swap itself. The visible pair is already mounted.
+      const turning = isFlipping();
+      if (this.getPhase() !== 'rest' || document.hidden
+        || (turning && (!this.pinned || isCurtainCovered() || deadline.timeRemaining() < 7))) {
         scheduleNext();
         return;
       }
@@ -335,7 +360,7 @@ export class Scene {
     const delay = window.setTimeout(() => {
       if (typeof ric === 'function') idle = ric(warm, { timeout: 400 });
       else warm();
-    }, 600);
+    }, 200);
     return () => {
       cancelled = true;
       window.clearTimeout(delay);
@@ -412,6 +437,8 @@ export class Scene {
     this.lastChrome = nextChrome;
     if (this.desk?.stage.w && chromeChanged && !useInstantFlip) this.remeasure?.();
     if (useInstantFlip && this.desk?.stage.w && this.desk.stage.h) {
+      // This draw supersedes any pending navigation/resize frame.
+      if (this.raf) cancelAnimationFrame(this.raf);
       this.frameCamera();
       this.camera.finish();
       this.tick(performance.now());
@@ -994,22 +1021,19 @@ export class Scene {
     const scaleAt = CAMERA_AXES.indexOf('logScale');
     const destinationPxPerMm = this.turnover?.framing
       ? Math.exp(this.turnover.framing.destination.axes[scaleAt])
-      : this.camera.pxPerMm;
+      : instProjection.scale;
     const zoom = Math.max(0.25, Math.ceil(destinationPxPerMm * 4) / 4);
     const settle = (this.route.kind === 'table' || this.route.kind === 'verso' || this.route.kind === 'recto') && !this.ending;
     // On a turnover, prepare newly framed instruments in small batches
     // while the table plane is still transparent.
     const preparingTable = this.turnover && this.turnover.elapsed >= TABLE_WARM_AT;
     const sheetBusy = !this.sheet.settled && !preparingTable;
-    // Pace newly-revealed table objects 1 per frame so Blink never unlocks
-    // multiple heavy content-visibility subtrees in a single frame. On an
-    // instant side-switch inside a View Transition, reveal all at once so the
-    // new GPU snapshot is complete before the animation begins.
-    const snapAll = this.snapReveal;
+    // Only stagger newly exposed subtrees behind an opaque wipe. Preserve
+    // the single, simultaneous reveal when leaving an exhibit or poster.
+    const batchReveal = this.flipPaused && isCurtainCovered() && settle && !this.exhibit && !only;
+    if (batchReveal) this.coveredReveals.clear();
+    let revealBudget = batchReveal ? 0 : this.reduced || this.snapReveal || only ? Infinity : 12;
     this.snapReveal = false;
-    // Already-mounted objects unlock in one cohesive beat (never trickling
-    // 1-per-frame when returning from an exhibit, poster-only, or opening /abierta).
-    let revealBudget = this.reduced || snapAll ? Infinity : 12;
     // Also stagger waking and pausing ambient instruments so starting or
     // landing a turnover never triggers 67 React updates in one frame.
     // While a GPU wipe is animating, keep simulations quiet until it lands.
@@ -1061,8 +1085,9 @@ export class Scene {
       );
       const inView = !cropped && overlaps(desk.stage, painted);
       const alreadyWarm = el.hasAttribute('data-warm') || Boolean(currentActivity.warm);
-      if (inView && !raised && wasOffscreen && !alreadyWarm) {
+      if (inView && !raised && wasOffscreen && (batchReveal || !alreadyWarm)) {
         if (revealBudget <= 0) {
+          if (batchReveal) this.coveredReveals.add(meta.kind);
           this.objectFramePending = true;
           continue;
         }

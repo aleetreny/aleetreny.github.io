@@ -5,7 +5,7 @@ import type { ObjectProps } from '../objects/types';
 import { tx, type Lang } from '../i18n';
 import { isCurtainCovered, registerCurtainMountFlush } from '../shell/flipTransition';
 import { LazyObjectTag as ObjectTag } from '../shell/uvLazy';
-import type { LiveTable, PlacedSplat } from './services';
+import type { LiveTable } from './services';
 
 type State = { visible: boolean; active: boolean; pxPerMm: number; warm?: boolean };
 export class ObjectActivity {
@@ -80,16 +80,13 @@ type TileProps = {
   i: number;
   lang: Lang;
   table: LiveTable;
-  marks: readonly PlacedSplat[];
   reduced: boolean;
 };
 const Tile = memo(function Tile({ object, i, lang, table, reduced, active, pxPerMm, visible, warm, artwork: Artwork = object.Component, entered = false }:
   TileProps & State & { artwork?: ComponentType<ObjectProps> | null; entered?: boolean }) {
-  const [seen, setSeen] = useState(visible || Boolean(warm));
-  if ((visible || warm) && !seen) setSeen(true);
   return (
     <ObjectFrame meta={object.meta} index={i + 1} lang={lang} pending={visible && Artwork === null} entered={entered}>
-      {Artwork && (seen || visible || warm) && <Artwork active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
+      {Artwork && (visible || warm) && <Artwork active={active} pxPerMm={pxPerMm} table={table} lang={lang} reducedMotion={reduced} />}
     </ObjectFrame>
   );
 });
@@ -97,7 +94,7 @@ const Tile = memo(function Tile({ object, i, lang, table, reduced, active, pxPer
 function DesktopTile(props: TileProps & { activity: ObjectActivity; mounts: ArtworkMounts; onPick?: (kind: string) => void }) {
   const { activity, mounts, onPick, ...tile } = props;
   const { object } = tile;
-  const [artwork, setArtwork] = useState<ComponentType<ObjectProps> | null>(() => object.loaded ?? (object.load ? null : object.Component));
+  const [mounted, setArtwork] = useState<ComponentType<ObjectProps> | null>(() => object.load ? null : object.Component);
   const [state, setState] = useState(() => activity.get());
   const [entered, setEntered] = useState(false);
   useEffect(() => {
@@ -112,11 +109,9 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; mounts: Artw
     return activity.subscribe(sync);
   }, [activity]);
   const shouldLoad = state.visible || Boolean(state.warm);
-  // If the chunk is already in memory when this tile becomes visible behind the
-  // curtain (or on idle warm), adopt it synchronously with zero placeholder flash.
-  if (shouldLoad && !artwork && object.loaded) {
-    setArtwork(() => object.loaded!);
-  }
+  // Adopt an already loaded chunk in this render. An import completing
+  // asynchronously still goes through the paced mount queue below.
+  const artwork = mounted ?? (shouldLoad ? object.loaded ?? null : null);
   useEffect(() => {
     if (!shouldLoad || artwork || !object.load) return;
     let cancelled = false;
@@ -133,11 +128,7 @@ function DesktopTile(props: TileProps & { activity: ObjectActivity; mounts: Artw
       });
     };
     if (object.loaded) {
-      const Loaded = object.loaded;
-      unqueue = mounts.enqueue(() => {
-        if (activity.get().visible && !isCurtainCovered()) setEntered(true);
-        setArtwork(() => Loaded);
-      });
+      queue(object.loaded);
       return () => { unqueue?.(); };
     }
     void object.load().then(({ default: Component }) => queue(Component), () => queue(object.Component));
@@ -203,5 +194,7 @@ export const ObjectLayer = memo(function ObjectLayer({
 });
 
 export function PhoneObject(props: TileProps & State) {
-  return <Tile {...props} />;
+  const [seen, setSeen] = useState(props.visible || Boolean(props.warm));
+  if ((props.visible || props.warm) && !seen) setSeen(true);
+  return <Tile {...props} warm={seen} />;
 }
