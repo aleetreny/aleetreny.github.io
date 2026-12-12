@@ -85,6 +85,7 @@ type BundleEntry = {
   type: string;
   fileName: string;
   facadeModuleId?: string | null;
+  moduleIds?: string[];
   imports?: string[];
   viteMetadata?: { importedCss?: Set<string> };
 };
@@ -111,8 +112,10 @@ function hojaAdaptivePreloadPlugin(): Plugin {
           [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]),
         );
 
+        // Some dynamic imports share a chunk and have no entry facade.
         const findChunk = (suffix: string) =>
-          chunks.find((c) => c.facadeModuleId?.replaceAll('\\', '/').endsWith(suffix));
+          chunks.find((c) => c.facadeModuleId?.replaceAll('\\', '/').endsWith(suffix))
+          ?? chunks.find((c) => c.moduleIds?.some((id) => id.replaceAll('\\', '/').endsWith(suffix)));
 
         const collect = (entry: BundleEntry | undefined) => {
           if (!entry) return { js: [] as string[], css: [] as string[] };
@@ -228,6 +231,14 @@ export default defineConfig({
               name: 'react-vendor',
               test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
               priority: 40,
+            },
+            {
+              // Shared by the phone map, reader, poster and a desktop instrument.
+              // Packing projections into that instrument pulls the entire desk
+              // (and two clusters of objects) into the phone's idle preloads.
+              name: 'hoja-geo',
+              test: /node_modules[\\/](?:d3-geo|d3-array|internmap)[\\/]/,
+              priority: 30,
             },
             {
               name: 'hoja-core',
