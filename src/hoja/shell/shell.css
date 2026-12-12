@@ -716,9 +716,10 @@
    The pointer becomes a round lens: whatever is under it, poster, pages or
    objects, shows 4.5 times larger inside the circle. Clicks go through it.
    The lime handle is only drawn; Esc or the button puts the loupe away. */
-/* Stop cursor inheritance at the non-interactive plate. Changing the
-   backdrop cursor must not restyle every instrument and printed page. */
-.hoja-scene-plate { cursor: auto; }
+/* A closed tile receives the click itself. Keep changes to its cursor
+   from cascading down through the entire drawing underneath. */
+.hoja-scene-plate,
+.hoja-object[data-pickable]:not([data-exhibited]) > figure { cursor: auto; }
 .hoja-desk[data-dragging] .hoja-scene-plate { cursor: grabbing; }
 .hoja-app[data-loupe] > .hoja-desk,
 .hoja-desk [data-loupe-cursor] { cursor: none !important; }
@@ -734,6 +735,10 @@
   transform: translate3d(-10000px, 0, 0) !important;
 }
 .hoja-lens-stage [data-parked] { visibility: hidden; }
+/* Captions and dimension lines are already hidden under the glass.
+   Leave them out of layout when a mirror joins the stage. */
+.hoja-lens-stage .hoja-object figcaption,
+.hoja-lens-stage [data-object-dimensions]:not([data-show]) { display: none; }
 .hoja-lens::after {
   /* The handle, down and to the right, as a hand would hold it. */
   content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 14px;
