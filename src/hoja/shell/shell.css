@@ -722,18 +722,6 @@
 .hoja-desk[data-dragging] .hoja-scene-plate { cursor: grabbing; }
 .hoja-app[data-loupe] > .hoja-desk,
 .hoja-desk [data-loupe-cursor] { cursor: none !important; }
-/* Single-node fast-sweep hit-test shield: sits above .hoja-desk (z=0) and below
-   every HUD control (z=6/8/12) and .hoja-lens (z=30). Toggling pointer-events on
-   this one element bypasses 9,400-node desk hit-testing in 0.02 ms with zero
-   document-wide style recalculation. */
-.hoja-loupe-shield {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  cursor: none;
-  contain: strict;
-}
 .hoja-lens {
   position: fixed; z-index: 30; left: 0; top: 0;
   width: 280px; height: 280px; border-radius: 50%;

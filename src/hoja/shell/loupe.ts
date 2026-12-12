@@ -12,7 +12,7 @@ const EDGE = 12;
 /** Retain detached DOM for revisits, without its canvas backing stores. */
 const MIRROR_POOL_MAX = 72;
 const CURSOR_TARGET = 'data-loupe-cursor';
-/** Pointer speed (CSS px/ms) above which hit-testing, photo decodes, and 5.6×
+/** Pointer speed (CSS px/ms) above which HUD updates, photo decodes, and 5.6×
  *  canvas reallocations pause until the hand slows down (~40–80 ms). */
 const FAST_SPEED = 0.18;
 const FAST_RELEASE_MS = 40;
@@ -432,7 +432,6 @@ export class Loupe {
     this.schedule();
   });
   private readonly app: HTMLElement | null;
-  private shield: HTMLDivElement | null = null;
   private origin = { x: 0, y: 0 };
   private radius = 0;
   private needsMeasure = true;
@@ -471,13 +470,6 @@ export class Loupe {
   start() {
     this.stage.style.zoom = String(LENS_POWER);
     this.stage.append(this.build(this.desk));
-    if (this.app) {
-      const shield = document.createElement('div');
-      shield.className = 'hoja-loupe-shield';
-      shield.setAttribute('aria-hidden', 'true');
-      this.app.appendChild(shield);
-      this.shield = shield;
-    }
     // Use `pointermove` (vsync-aligned) instead of 1000Hz `pointerrawupdate`
     // so high-polling mice don't thrash style writes multiple times per frame.
     this.desk.addEventListener('pointerover', this.cursor);
@@ -524,8 +516,6 @@ export class Loupe {
     this.cancelIdlePrewarm();
     this.clearTimers();
     this.setFast(false);
-    this.shield?.remove();
-    this.shield = null;
     this.roots.disconnect();
     this.sizes.disconnect();
     this.desk.removeEventListener('pointerover', this.cursor);
@@ -562,7 +552,6 @@ export class Loupe {
   private setFast(on: boolean) {
     if (this.fast === on) return;
     this.fast = on;
-    if (this.shield) this.shield.style.pointerEvents = on ? 'auto' : 'none';
     this.app?.toggleAttribute('data-loupe-fast', on);
   }
 
@@ -696,7 +685,8 @@ export class Loupe {
   }
 
   // The backdrop and the element actually hit are the only places that
-  // need a hidden cursor. pointerover also fires when the shield drops.
+  // need a hidden cursor. Keep native hit testing even at high speed so
+  // the first click after a sweep still reaches the underlying control.
   private cursor = ({ target, pointerType }: PointerEvent) => {
     if (pointerType === 'touch' || !(target instanceof Element) || target === this.cursorTarget) return;
     this.cursorTarget?.removeAttribute(CURSOR_TARGET);
@@ -706,7 +696,6 @@ export class Loupe {
 
   private down = (event: PointerEvent) => {
     if (event.pointerType === 'touch') return;
-    // Immediately release fast-mode shield on any click intent.
     this.setFast(false);
     this.move(event);
   };
@@ -714,7 +703,7 @@ export class Loupe {
   private move = (event: PointerEvent) => {
     if (event.pointerType === 'touch') return;
     const target = event.target;
-    if (!(target instanceof Node) || (target !== this.shield && !this.desk.contains(target))) {
+    if (!(target instanceof Node) || !this.desk.contains(target)) {
       this.hide();
       return;
     }

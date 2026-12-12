@@ -137,15 +137,27 @@ function tourIndex(route: Route) {
 const GALLEY_TUCK_MS = 380;
 const GALLEY_MAX = 600;
 
-function DockLocation({ objects, lang, title }: {
-  objects: readonly RegisteredObject[]; lang: Lang; title: string;
+function DockLocation({ objects, lang, title, magnifying }: {
+  objects: readonly RegisteredObject[]; lang: Lang; title: string; magnifying: boolean;
 }) {
   // An object under the pointer is named in the dock, never over the table.
   const [hovered, setHovered] = useState<string | null>(null);
+  const usingLoupe = useEffectEvent(() => magnifying);
   useEffect(() => {
-    const hover = (event: Event) => setHovered((event as CustomEvent<string | null>).detail);
+    // Keep the desk clickable during a fast sweep. Only typeset a name
+    // when the glass lingers, instead of relaying out the dock twice per tile.
+    let timer: number | undefined;
+    const hover = (event: Event) => {
+      const kind = (event as CustomEvent<string | null>).detail;
+      window.clearTimeout(timer);
+      if (!kind || !usingLoupe()) return setHovered(kind);
+      timer = window.setTimeout(() => setHovered(kind), 60);
+    };
     window.addEventListener('hoja-object-hover', hover);
-    return () => window.removeEventListener('hoja-object-hover', hover);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('hoja-object-hover', hover);
+    };
   }, []);
   const hoveredMeta = hovered ? objects.find(({ meta }) => meta.kind === hovered)?.meta : undefined;
   if (!hoveredMeta) return title ? <strong>{title}</strong> : null;
@@ -613,7 +625,7 @@ export default function DesktopApp({ lab = false, objects = OBJECTS, Controls, r
           <div className="hoja-dock-where" aria-live="polite">
             <p>
               <span>{stop >= 0 ? `${String(stop + 1).padStart(2, '0')} / ${TOUR.length}` : caption.kicker}</span>
-              <DockLocation objects={objects} lang={lang} title={caption.title ? stop >= 0 ? tx(TOUR[stop].label, lang) : caption.title : ''} />
+              <DockLocation objects={objects} lang={lang} magnifying={magnifying} title={caption.title ? stop >= 0 ? tx(TOUR[stop].label, lang) : caption.title : ''} />
             </p>
             {!tablePath && (
               <ol className="hoja-ticks" aria-label={es ? 'Paradas del recorrido' : 'Tour stops'}>
