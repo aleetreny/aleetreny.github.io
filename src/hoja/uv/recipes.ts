@@ -269,9 +269,9 @@ const PAGES: Record<RectoFaceId, readonly Piece[]> = {
       why: 'Ten mini experiments built purely out of curiosity.' },
   ],
   D2: [
-    { id: 'd2-flame', kind: 'doodle', doodle: 'flame', at: on(title('FireScope'), 1, 0.5, 6, -0.6), w: 7, rot: -6,
-      why: 'FireScope 3D: a wildfire in a digital twin.' },
-    { id: 'd2-flame-tag', kind: 'tag', at: on(title('FireScope'), 1, 0.5, 11, 1), size: 3.6, rot: -2, font: 'hand', text: bi('fuego sin seguro', 'arson, but 3D'),
+    { id: 'd2-flame', kind: 'doodle', doodle: 'flame', at: on(title('Fireline Atlas'), 1, 0.5, 6, -0.6), w: 7, rot: -6,
+      why: 'Fireline Atlas maps wildfires.' },
+    { id: 'd2-flame-tag', kind: 'tag', at: on(title('Fireline Atlas'), 1, 0.5, 11, 1), size: 3.6, rot: -2, font: 'hand', text: bi('fuego sin seguro', 'arson, but 3D'),
       why: 'Wildfires in a digital twin: cheaper than insurance.' },
     { id: 'd2-talk', kind: 'doodle', doodle: 'bubbles', at: [184, 33], w: 28,
       why: 'Villa Treny: six agents arguing every day.' },

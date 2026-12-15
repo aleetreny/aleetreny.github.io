@@ -81,7 +81,11 @@ function Block({ block, lang, onRead, lede = false }: { block: ContentBlock; lan
       const text = tx(props.text, lang);
       if (!text.trim()) return null;
       const links = linksForLanguage(props.textLinks, localeOf(props.text, lang), text.length);
-      return <p className={lede ? 'hg-lede' : undefined}><InlineWords text={text} links={links} onRead={onRead} /></p>;
+      const leadIn = tx(props.leadIn, lang);
+      return <p className={lede ? 'hg-lede' : undefined}>
+        {leadIn && <><strong>{leadIn}</strong>{' '}</>}
+        <InlineWords text={text} links={links} onRead={onRead} />
+      </p>;
     }
     default:
       return null;

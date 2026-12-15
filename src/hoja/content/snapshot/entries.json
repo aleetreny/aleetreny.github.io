@@ -1827,21 +1827,21 @@
  {
   "id": "09a8a62d-f9ed-4de6-aa70-be951c801631",
   "version": 27,
-  "slug": "firescope-3d",
-  "title": "FireScope 3D",
-  "summary": "Modelar un incendio en un gemelo digital, en tiempo real, através de cámaras aereas.",
+  "slug": "fireline-atlas",
+  "title": "Fireline Atlas",
+  "summary": "¿Cómo avanzó un incendio y cómo sabemos por dónde iba en cada momento?",
   "entryType": "note",
   "status": "published",
   "publishedAt": "2026-10-19T14:44:53.952+00:00",
   "metadata": {
    "i18n": {
     "title": {
-     "en": "FireScope 3D",
-     "es": "FireScope 3D"
+     "en": "Fireline Atlas",
+     "es": "Fireline Atlas"
     },
     "summary": {
-     "en": "Real-time wildfire modelling in a digital twin using aerial footage.",
-     "es": "Modelar un incendio en un gemelo digital, en tiempo real, através de cámaras aereas."
+     "en": "How did a wildfire spread, and how do we know where it was at any given time?",
+     "es": "¿Cómo avanzó un incendio y cómo sabemos por dónde iba en cada momento?"
     }
    },
    "when": {
@@ -1851,8 +1851,8 @@
    "group": "repos",
    "order": -2,
    "where": {
-    "en": "London",
-    "es": "COMPUTER VISION"
+    "en": "Cartography",
+    "es": "Cartografía"
    },
    "kicker": {
     "en": "Projects",
@@ -1867,7 +1867,7 @@
     "props": {
      "text": {
       "en": "This project came out of a hackathon with NVIDIA and SpaceX. Check out my blog post about the hackathon to learn more about the tool. It turned out SO COOL!",
-      "es": "Este proyecto surgió de un Hackathon con NVIDIA y SpaceX. Podéis is al blog del concurso para saber más de la herramienta, ha quedado CHULISIMA. "
+      "es": "Este proyecto surgió de un hackathon con NVIDIA y SpaceX. Podéis ir al blog del concurso para saber más de la herramienta. ¡Ha quedado CHULÍSIMA!"
      },
      "textLinks": {
       "en": [
@@ -1889,18 +1889,70 @@
     "layout": {}
    },
    {
+    "id": "45ae1085-b263-4b36-a102-a0387a2e97c8",
+    "type": "text",
+    "position": 1,
+    "props": {
+     "text": {
+      "en": "Well, the whole hackathon thing got a little out of hand hahaha. We started out trying to reconstruct one wildfire from drone footage and I ended up building an atlas with over 12 million wildfire records from all over the world. It used to be called FireScope 3D and now it’s called Fireline Atlas.",
+      "es": "Bueno, se me ha ido un poco de las manos lo del hackathon jajaja. Empezamos intentando reconstruir un incendio a partir de vídeos de drones y he acabado haciendo un atlas con más de 12 millones de registros de incendios de todo el mundo. Antes se llamaba FireScope 3D y ahora se llama Fireline Atlas."
+     },
+     "textLinks": {
+      "en": [],
+      "es": []
+     },
+     "leadIn": {
+      "en": "Update Dec '26.",
+      "es": "Update diciembre 26'."
+     }
+    },
+    "layout": {}
+   },
+   {
+    "id": "355ec2b9-887f-4588-bfe0-765586ffd7e9",
+    "type": "text",
+    "position": 2,
+    "props": {
+     "text": {
+      "en": "Here’s a nerdy little thing I love. Open the Ourense fires and click “Next map”. How did we go from map 8 to map 4, you ask? Well, it turns out Copernicus delivered the map for 26 August before the one for the 22nd. You can play around with both dates :)",
+      "es": "Os dejo una frikada que me encanta. Abrid los incendios de Ourense y dadle a «Mapa siguiente». Que cómo pasamos del mapa 8 al 4? Pues resulta que Copernicus entregó el mapa del 26 de agosto antes que el del 22. Podéis jugar con las dos fechas :)"
+     },
+     "textLinks": {
+      "en": [
+       {
+        "end": 58,
+        "href": "https://fireline-atlas.pages.dev/?case=ourense&clock=delivery&time=2025-08-26T22%3A30%3A00Z&render=measured&lang=en",
+        "start": 41
+       }
+      ],
+      "es": [
+       {
+        "end": 66,
+        "href": "https://fireline-atlas.pages.dev/?case=ourense&clock=delivery&time=2025-08-26T22%3A30%3A00Z&render=measured&lang=es",
+        "start": 42
+       }
+      ]
+     }
+    },
+    "layout": {}
+   },
+   {
     "id": "50bc94a5-84f7-4e38-ae96-8448d5e7768d",
     "type": "links",
-    "position": 1,
+    "position": 3,
     "props": {
      "items": [
       [
-       "Github",
-       "https://github.com/aleetreny/FireScope-3D"
+       "GitHub",
+       "https://github.com/aleetreny/fireline-atlas"
       ],
       [
        "Web",
-       "https://github.com/aleetreny/FireScope-3D"
+       "https://fireline-atlas.pages.dev/"
+      ],
+      [
+       "Zenodo",
+       "https://doi.org/10.5281/zenodo.25231715"
       ]
      ]
     },
@@ -1909,7 +1961,7 @@
    {
     "id": "15c0ffc3-0cf8-46cf-b43b-3096fa9231ab",
     "type": "image",
-    "position": 2,
+    "position": 4,
     "props": {
      "alt": "",
      "url": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/3c480731-27cd-4e23-b90b-fda92d9f7aef-larouco.jpg",
@@ -6048,12 +6100,12 @@
     "props": {
      "items": [
       [
-       "Github",
-       "https://github.com/aleetreny/FireScope-3D"
+       "GitHub",
+       "https://github.com/aleetreny/fireline-atlas"
       ],
       [
        "Web",
-       "https://aleetreny.github.io/FireScope-3D/"
+       "https://fireline-atlas.pages.dev/"
       ]
      ]
     },

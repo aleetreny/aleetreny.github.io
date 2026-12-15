@@ -50,7 +50,10 @@ export type Route =
   | { kind: 'spread'; size: SpreadSize };
 
 // Dossiers whose slug changed: old links keep opening the renamed dossier.
-const RENAMED_SLUGS: Record<string, string> = { 'scholar-pulse': 'where-science-looks' };
+const RENAMED_SLUGS: Record<string, string> = {
+  'scholar-pulse': 'where-science-looks',
+  'firescope-3d': 'fireline-atlas',
+};
 
 export function readRoute(raw: string): Route {
   const [path, entry] = raw.replace(/^#?\/?/, '').split('?')[0].split('/');
