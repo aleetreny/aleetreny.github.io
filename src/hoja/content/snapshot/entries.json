@@ -6168,7 +6168,7 @@
     "props": {
      "text": {
       "en": "How do you know you’re getting close to Málaga at night? If you’re driving, it’s the traffic jam on the ring road. If you’re sailing, it’s the three flashes in quick succession and one on its own that La Farola gives off every 20 seconds.",
-      "es": "¿Cómo sabéis que estáis llegando a Málaga de noche? Si venís en coche, por el atasco de la ronda. Si venís en barco, por los tres destellos seguidos y uno suelto que da La Farola cada 20 segundos."
+      "es": "Cómo sabéis que estáis llegando a Málaga de noche? Si venís en coche fijo que por el atasco de la ronda. Si venís en barco, por los tres destellos seguidos y uno suelto que da La Farola cada 20 segundos."
      },
      "textLinks": {
       "en": [
@@ -6180,9 +6180,9 @@
       ],
       "es": [
        {
-        "end": 178,
+        "end": 185,
         "href": "https://aleetreny.github.io/pharos-atlas/#light=wd:Q5669119",
-        "start": 169
+        "start": 176
        }
       ]
      }
@@ -6196,7 +6196,7 @@
     "props": {
      "text": {
       "en": "After the flag project I felt like making another map. This time I put together a catalogue of 14,612 lighthouses and coastal lights around the world and, where I had enough data, worked out where you can see them from, taking the coastal terrain into account. I also gave the flashes a sound. Put your headphones on, click on the map and run your mouse along the Rías Baixas :)",
-      "es": "Después de lo de las banderas me apetecía hacer otro mapa. Esta vez he recopilado 14.612 faros y luces costeras de todo el mundo y, cuando tenía datos suficientes, he calculado desde dónde se ven teniendo en cuenta el relieve de la costa. También les he puesto sonido a los destellos. Poneos los cascos, haced clic en el mapa y pasead el ratón por las Rías Baixas :)"
+      "es": "Después de lo de las banderas me apetecía hacer otro mapa. Esta vez he recopilado 14.612 faros y luces costeras de todo el mundo y, cuando tenía datos suficientes, he calculado desde dónde se ven teniendo en cuenta el relieve de la costa. También les he puesto sonido a los destellos. Poneos los cascos, haced clic en el mapa y pasead el ratón por las Rías Baixas juju"
      },
      "textLinks": {
       "en": [],
@@ -6212,7 +6212,7 @@
     "props": {
      "text": {
       "en": "I’ve put the data up too in case you fancy playing around with it. Please use something else for navigation. I’d love to be cited, just not in a police report.",
-      "es": "Os dejo también los datos por si queréis trastear con ellos. Para navegar usad otra cosa, por favor. Me haría mucha ilusión que me citaseis, pero en un atestado no."
+      "es": "Os dejo también los datos por si queréis trastear con ellos. Para navegar usad otra cosa por favor. Me haría mucha ilusión que me citaseis, pero en un atestado no."
      },
      "textLinks": {
       "en": [],
