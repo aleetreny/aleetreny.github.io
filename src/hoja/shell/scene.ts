@@ -50,6 +50,8 @@ type DesktopMount = {
   ruler: HTMLElement | null;
   rulerLabel: HTMLElement | null;
   paper: DesktopDrawing;
+  instLayered: boolean;
+  instLayerScale: number;
   hudProjection?: { live: Projection; plate: { x: number; y: number; scale: number } };
   previous?: { frame: SheetFrame; camera: string; light: Light; motion: boolean; debug: boolean };
 };
@@ -214,6 +216,7 @@ export class Scene {
   private lastChrome = '';
   private snapReveal = false;
   private flipPaused = false;
+  private dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
   private readonly coveredReveals = new Set<string>();
 
   constructor(readonly objects: readonly RegisteredObject[], initial: Route, private readonly lab: boolean) {
@@ -344,7 +347,7 @@ export class Scene {
         const activity = this.activities.get(kind)!;
         const state = activity.get();
         if (!state.visible && !state.warm) {
-          activity.set({ ...state, pxPerMm: tableScale, warm: true });
+          activity.set({ ...state, pxPerMm: tableScale, dpr: this.dpr, warm: true });
           warmed++;
         }
       }
@@ -575,7 +578,7 @@ export class Scene {
       if (!state.visible) return;
       const wantActive = !this.immersive && !document.hidden && (!active || near.has(kind));
       const pxPerMm = this.lensObjects.has(kind) ? lensZoom : baseZoom;
-      activity.set({ ...state, active: wantActive, pxPerMm });
+      activity.set({ ...state, active: wantActive, pxPerMm, dpr: this.dpr });
     };
     if (toggled) {
       if (active) {
@@ -1015,7 +1018,23 @@ export class Scene {
       const instMatrix = `matrix(${q((iRight.x - iOrigin.x) / MM)},${q((iRight.y - iOrigin.y) / MM)},${q((iDown.x - iOrigin.x) / MM)},${q((iDown.y - iOrigin.y) / MM)},${iOrigin.x.toFixed(2)},${iOrigin.y.toFixed(2)})`;
       setTransform(desk.transforms, desk.instruments, instMatrix);
     }
-    const instMoving = promoteLayer && !holdFadeOut && !holdImmersive && !useDestinationPlane;
+    const instScale = instProjection.scale / MM;
+    let instMoving = promoteLayer && !holdFadeOut && !holdImmersive && !useDestinationPlane;
+    if (instMoving) {
+      // Re-raster the instruments plane once when enlarged sharply during a
+      // glide (e.g. /abierta → face or face → exhibit), mirroring DesktopDrawing.
+      if (desk.instLayered && instScale > desk.instLayerScale * 1.6) {
+        instMoving = false;
+        desk.instLayered = false;
+        desk.instLayerScale = 0;
+      } else if (!desk.instLayered) {
+        desk.instLayered = true;
+        desk.instLayerScale = instScale;
+      }
+    } else if (desk.instLayered) {
+      desk.instLayered = false;
+      desk.instLayerScale = 0;
+    }
     setFlag(desk.instruments, 'data-moving', instMoving);
     setFlag(desk.instruments, 'data-raised-layer', this.pinned || Boolean(this.dragging || this.exhibit || this.inspection));
 
@@ -1143,7 +1162,8 @@ export class Scene {
         : !currentActivity.visible
           ? (this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom)
           : (moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom);
-      const needsWake = (wantActive && !currentActivity.active) || (wantPxPerMm !== currentActivity.pxPerMm && currentActivity.visible);
+      const needsWake = (wantActive && !currentActivity.active)
+        || ((wantPxPerMm !== currentActivity.pxPerMm || this.dpr !== currentActivity.dpr) && currentActivity.visible);
       const needsSleep = !wantActive && currentActivity.active && visible === currentActivity.visible;
       if (this.flipPaused) {
         this.objectFramePending = true;
@@ -1151,8 +1171,8 @@ export class Scene {
         // behind the opaque wipe sheet (keeping ambient animations paused until
         // the sheet exits so zero double-rasterization occurs after reveal).
         if ((!currentActivity.warm && visible !== currentActivity.visible)
-          || (visible && currentActivity.pxPerMm !== wantPxPerMm)) {
-          activity.set({ ...currentActivity, visible, active: false, pxPerMm: wantPxPerMm });
+          || (visible && (currentActivity.pxPerMm !== wantPxPerMm || currentActivity.dpr !== this.dpr))) {
+          activity.set({ ...currentActivity, visible, active: false, pxPerMm: wantPxPerMm, dpr: this.dpr });
         }
         continue;
       }
@@ -1167,7 +1187,7 @@ export class Scene {
       }
       if (needsWake && !raised) wakeBudget--;
       if (needsSleep && !raised) sleepBudget--;
-      activity.set({ active: wantActive, visible, pxPerMm: wantPxPerMm });
+      activity.set({ active: wantActive, visible, pxPerMm: wantPxPerMm, dpr: this.dpr });
     }
   }
 
@@ -1178,6 +1198,8 @@ export class Scene {
     const desk: DesktopMount = this.desk = {
       app: root.parentElement,
       paper: new DesktopDrawing(root),
+      instLayered: false,
+      instLayerScale: 0,
       plate: root.querySelector<HTMLElement>('.hoja-scene-plate')!,
       ink: root.querySelector<HTMLElement>('.hoja-table-ink')!,
       objects: root.querySelector<HTMLElement>('.hoja-table-plane')!,
@@ -1203,7 +1225,13 @@ export class Scene {
       desk.corners = corners;
       desk.dock = dock;
       const first = !initialized;
-      if (first || w !== this.camera.viewport.w || h !== this.camera.viewport.h) desk.paper.resize({ w, h });
+      const dpr = window.devicePixelRatio || 1;
+      const dprChanged = dpr !== this.dpr;
+      if (first || w !== this.camera.viewport.w || h !== this.camera.viewport.h || dprChanged) {
+        this.dpr = dpr;
+        desk.paper.resize({ w, h });
+        if (dprChanged) desk.previous = undefined;
+      }
       this.baseInsets = insets;
       this.camera.resize({ w, h }, this.turnover && !first ? this.camera.insets : insets);
       if (first) {
@@ -1249,6 +1277,26 @@ export class Scene {
       this.wake();
     };
     document.addEventListener('visibilitychange', visibility);
+    let dprQuery: MediaQueryList | undefined;
+    const onDprChange = () => {
+      watchDpr();
+      const nextDpr = window.devicePixelRatio || 1;
+      if (nextDpr === this.dpr) return;
+      this.dpr = nextDpr;
+      if (desk.stage.w && desk.stage.h) {
+        desk.paper.resize(this.camera.viewport);
+        desk.previous = undefined;
+      }
+      this.objectFramePending = true;
+      this.wake();
+    };
+    const watchDpr = () => {
+      dprQuery?.removeEventListener('change', onDprChange);
+      if (typeof window.matchMedia !== 'function') return;
+      dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      dprQuery.addEventListener('change', onDprChange, { once: true });
+    };
+    watchDpr();
     const unsubscribe = this.table.on('light', this.wake);
     return () => {
       observer.disconnect();
@@ -1256,6 +1304,7 @@ export class Scene {
       disconnect();
       unsubscribe();
       document.removeEventListener('visibilitychange', visibility);
+      dprQuery?.removeEventListener('change', onDprChange);
       if (this.raf) cancelAnimationFrame(this.raf);
       desk.paper.dispose();
       this.raf = 0;

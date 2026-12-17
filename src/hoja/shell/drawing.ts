@@ -174,7 +174,6 @@ export class DesktopDrawing {
   private readonly desk: CanvasRenderingContext2D;
   private readonly softShadow: CanvasRenderingContext2D;
   private readonly debug: CanvasRenderingContext2D;
-  private readonly canvasDpr = Math.min(1.35, window.devicePixelRatio || 1);
   visible: ProjectedFace[] = [];
   private readonly poster: HTMLElement | null;
   private readonly posterShade: HTMLElement | null;
@@ -195,6 +194,8 @@ export class DesktopDrawing {
     this.desk = root.querySelector<HTMLCanvasElement>('[data-hoja-shadow]')!.getContext('2d')!;
     this.softShadow = document.createElement('canvas').getContext('2d')!;
     this.debug = root.querySelector<HTMLCanvasElement>('[data-hoja-debug]')!.getContext('2d')!;
+    this.debug.canvas.width = 0;
+    this.debug.canvas.height = 0;
     this.popUps = new Map([...root.querySelectorAll<HTMLElement>('[data-pop-up]')].map((node) => [node.dataset.popUp!, node]));
     this.poster = root.querySelector<HTMLElement>('[data-poster-overlay]');
     this.posterShade = this.poster?.querySelector<HTMLElement>('.hoja-lambert') ?? null;
@@ -221,13 +222,19 @@ export class DesktopDrawing {
     }
   }
 
+  private sizeDebug({ w, h }: Viewport) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.debug.canvas.width = Math.round(w * dpr);
+    this.debug.canvas.height = Math.round(h * dpr);
+    this.debug.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
   resize({ w, h }: Viewport) {
-    for (const ctx of [this.desk, this.debug]) {
-      const dpr = ctx === this.desk ? this.canvasDpr : Math.min(2, window.devicePixelRatio || 1);
-      ctx.canvas.width = Math.round(w * dpr);
-      ctx.canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+    const dpr = Math.min(1.35, window.devicePixelRatio || 1);
+    this.desk.canvas.width = Math.round(w * dpr);
+    this.desk.canvas.height = Math.round(h * dpr);
+    this.desk.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.debugOn) this.sizeDebug({ w, h });
     this.softShadow.canvas.width = Math.max(1, Math.round(w * SOFT_SHADOW_SCALE));
     this.softShadow.canvas.height = Math.max(1, Math.round(h * SOFT_SHADOW_SCALE));
     this.softShadow.setTransform(SOFT_SHADOW_SCALE, 0, 0, SOFT_SHADOW_SCALE, 0, 0);
@@ -359,10 +366,16 @@ export class DesktopDrawing {
     }
 
     placePopUps(this.popUps, frame, camera, faces, reduced);
-    if (debug || this.debugOn) this.debug.clearRect(0, 0, viewport.w, viewport.h);
     if (this.debugOn !== debug) {
       this.debugOn = debug;
       this.debug.canvas.toggleAttribute('data-on', debug);
+      if (debug) this.sizeDebug(viewport);
+      else {
+        this.debug.canvas.width = 0;
+        this.debug.canvas.height = 0;
+      }
+    } else if (debug) {
+      this.debug.clearRect(0, 0, viewport.w, viewport.h);
     }
     if (debug) {
       this.drawDebug(frame, camera, light);

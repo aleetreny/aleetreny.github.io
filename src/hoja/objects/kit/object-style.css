@@ -57,10 +57,21 @@ button.hoja-printed-tab {
   color: var(--paper) !important;
 }
 
+/* Keep each live desktop dimension overlay visible on its own composited plane
+   at opacity 0 instead of toggling `visibility: hidden` and merging in/out of
+   the object's layer on hover. Otherwise Blink resizes Overlap layers above
+   accelerated canvases (blackhole, ferrofluid, chladni) and re-rasters the
+   shared tile under Skia Graphite at a shifted subpixel origin. */
 [data-object-dimensions] {
   opacity: 0;
   visibility: hidden;
   transition: opacity 220ms ease, visibility 0s linear 220ms;
+}
+
+.hoja-desk .hoja-object:not([data-offscreen]) > figure > [data-object-dimensions] {
+  visibility: visible;
+  transform: translateZ(0);
+  transition: opacity 220ms ease;
 }
 
 [data-object-dimensions][data-show],
@@ -73,6 +84,6 @@ button.hoja-printed-tab {
 
 @media (prefers-reduced-motion: reduce) {
   [data-object-dimensions] {
-    transition: none;
+    transition: none !important;
   }
 }

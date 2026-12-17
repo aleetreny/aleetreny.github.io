@@ -692,37 +692,38 @@
 @keyframes hf-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-9deg); } 70% { opacity: 1; transform: scale(.94) rotate(1deg); } }
 @keyframes hf-stamp-land { 0% { opacity: 0; transform: translate(-40%, -60%) rotate(-28deg) scale(1.5); } 75% { opacity: 1; transform: rotate(4deg) scale(.97); } }
 
-/* B2 · each job's bar grows up from its start date */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ruler-bar { transform-origin: 50% 100%; animation: hf-grow-y 900ms var(--hf-delay) var(--hf-arrive) both; }
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ruler-label { animation: hf-slide 600ms calc(var(--hf-delay) + 200ms) var(--hf-arrive) both; }
+/* B2 · each job's bar grows up from its start date (fill-mode `backwards` so
+   finished animations release their compositor layers at rest). */
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ruler-bar { transform-origin: 50% 100%; animation: hf-grow-y 900ms var(--hf-delay) var(--hf-arrive) backwards; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ruler-label { animation: hf-slide 600ms calc(var(--hf-delay) + 200ms) var(--hf-arrive) backwards; }
 /* C1 · each degree runs along the years */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-study-track i { transform-origin: 0 50%; animation: hf-grow-x 1000ms var(--hf-delay) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-study-track i { transform-origin: 0 50%; animation: hf-grow-x 1000ms var(--hf-delay) var(--hf-arrive) backwards; }
 /* D1 · the research marks are drawn */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-bibliography svg path { stroke-dasharray: 1; animation: hf-draw 1400ms var(--hf-delay) ease-in-out both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-bibliography svg path { stroke-dasharray: 1; animation: hf-draw 1400ms var(--hf-delay) ease-in-out backwards; }
 /* C2 · the specimens come out of the drawer */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-specimen-grid .hf-specimen-glyph svg { animation: hf-pop 700ms var(--hf-delay) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-specimen-grid .hf-specimen-glyph svg { animation: hf-pop 700ms var(--hf-delay) var(--hf-arrive) backwards; }
 /* D2 · the parts list is filled in row by row */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-parts tbody tr { animation: hf-slide 600ms var(--hf-delay) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-parts tbody tr { animation: hf-slide 600ms var(--hf-delay) var(--hf-arrive) backwards; }
 /* A3 · every placing is stamped on */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-results .hf-place { display: inline-block; animation: hf-stamp 520ms calc(var(--hf-delay) + 120ms) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-results .hf-place { display: inline-block; animation: hf-stamp 520ms calc(var(--hf-delay) + 120ms) var(--hf-arrive) backwards; }
 /* B3 · the numbers rise into their cells */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-market .hf-metrics dd { animation: hf-rise 800ms var(--hf-delay) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-market .hf-metrics dd { animation: hf-rise 800ms var(--hf-delay) var(--hf-arrive) backwards; }
 /* C3 · the time given is stamped next to each place */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ledger .hf-ledger-time { animation: hf-stamp 520ms calc(var(--hf-delay) + 120ms) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-ledger .hf-ledger-time { animation: hf-stamp 520ms calc(var(--hf-delay) + 120ms) var(--hf-arrive) backwards; }
 /* D3 · the routes fly out of Málaga */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-route path { stroke-dasharray: 1; animation: hf-draw 1300ms calc(240ms + var(--i, 0) * 160ms) ease-in-out both; }
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-route circle { transform-box: fill-box; transform-origin: center; animation: hf-pop 500ms calc(1100ms + var(--i, 0) * 160ms) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-route path { stroke-dasharray: 1; animation: hf-draw 1300ms calc(240ms + var(--i, 0) * 160ms) ease-in-out backwards; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-route circle { transform-box: fill-box; transform-origin: center; animation: hf-pop 500ms calc(1100ms + var(--i, 0) * 160ms) var(--hf-arrive) backwards; }
 /* A4 · each level fills from the left */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i[data-filled] { transform-origin: 0 50%; animation: hf-grow-x 420ms var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i[data-filled] { transform-origin: 0 50%; animation: hf-grow-x 420ms var(--hf-arrive) backwards; }
 .hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(1) { animation-delay: calc(var(--hf-delay) + 0ms); }
 .hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(2) { animation-delay: calc(var(--hf-delay) + 110ms); }
 .hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(3) { animation-delay: calc(var(--hf-delay) + 220ms); }
 .hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(4) { animation-delay: calc(var(--hf-delay) + 330ms); }
 .hf-face:is([data-state="focus"], [data-state="reading"]) .hf-language-marks i:nth-child(5) { animation-delay: calc(var(--hf-delay) + 440ms); }
 /* B4 · the pictograms tumble into their cells */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-cabinet-glyph svg { animation: hf-pop 700ms var(--hf-delay) var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-cabinet-glyph svg { animation: hf-pop 700ms var(--hf-delay) var(--hf-arrive) backwards; }
 /* D4 · the stamp is stuck on the envelope */
-.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-envelope-stamp { animation: hf-stamp-land 700ms 380ms var(--hf-arrive) both; }
+.hf-face:is([data-state="focus"], [data-state="reading"]) .hf-envelope-stamp { animation: hf-stamp-land 700ms 380ms var(--hf-arrive) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .hf-face:is([data-state="focus"], [data-state="reading"]) * { animation: none !important; }

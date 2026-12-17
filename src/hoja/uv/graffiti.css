@@ -18,7 +18,7 @@
   background:
     radial-gradient(70% 55% at 50% -4%, rgb(96 116 255 / .2), transparent 70%),
     radial-gradient(130% 100% at 50% 50%, transparent 46%, rgb(4 8 24 / .62) 100%);
-  animation: uvg-strike 900ms steps(1) both;
+  animation: uvg-strike 900ms steps(1) backwards;
 }
 /* The crew's sign, as on the original board: who is working, and that the
    switch takes you back. Pinned to the window, never a pointer target. */
@@ -35,7 +35,7 @@
   letter-spacing: .32em;
   color: rgb(218 239 55 / .82);
   text-shadow: 0 0 10px rgb(218 239 55 / .6), 0 0 22px rgb(96 116 255 / .85);
-  animation: uvg-buzz 6s 1.2s steps(1) infinite, uvg-spray 900ms 300ms ease-out both;
+  animation: uvg-buzz 6s 1.2s steps(1) infinite, uvg-spray 900ms 300ms ease-out backwards;
 }
 :root:lang(en) .hoja-app[data-light="uv"]::after { content: "THE NIGHT SHIFT  ·  UV TO EXIT"; }
 .hoja-app[data-light="uv"]:is([data-phone], [data-uv-hint-off])::after { display: none; }
@@ -153,7 +153,7 @@
     .07em 0 0 var(--ink-navy), -.07em 0 0 var(--ink-navy),
     0 .07em 0 var(--ink-navy), 0 -.07em 0 var(--ink-navy),
     0 0 .3em rgb(218 239 55 / .75), 0 0 .9em rgb(96 116 255 / .6);
-  animation: uvg-spray 700ms 80ms ease-out both;
+  animation: uvg-spray 700ms 80ms ease-out backwards;
 }
 
 /* --------------------------------------------------------- the table */
@@ -174,7 +174,6 @@
   color: var(--ink-lime);
   text-shadow: 0 0 .25em rgb(218 239 55 / .8), 0 0 .8em rgb(96 116 255 / .7);
   animation: uvg-spray 700ms 160ms ease-out backwards;
-  transition: opacity 180ms ease;
 }
 [data-light="uv"] .uvg-object[data-hand="stencil"] {
   font-size: calc(var(--mm) * 3.5);
@@ -199,7 +198,6 @@
   color: rgb(127 152 255 / .9);
   text-shadow: 0 0 .5em rgb(96 116 255 / .8);
   animation: uvg-spray 700ms 260ms ease-out backwards;
-  transition: opacity 180ms ease;
 }
 [data-light="uv"] .uvg-corners {
   display: block;
@@ -237,7 +235,7 @@
   opacity: .78;
   background: repeating-linear-gradient(-45deg, var(--ink-lime) 0 calc(var(--mm) * 2.4), var(--ink-navy) 0 calc(var(--mm) * 4.8));
   box-shadow: 0 0 calc(var(--mm) * 2) rgb(218 239 55 / .5);
-  animation: uvg-spray 500ms 420ms ease-out both;
+  animation: uvg-spray 500ms 420ms ease-out backwards;
 }
 [data-light="uv"] .uvg-works {
   display: block;
@@ -287,7 +285,7 @@
   color: var(--ink-lime);
   background: rgb(23 41 89 / .86);
   box-shadow: 0 0 10px rgb(218 239 55 / .45);
-  animation: uvg-spray 600ms 200ms ease-out both;
+  animation: uvg-spray 600ms 200ms ease-out backwards;
 }
 [data-light="uv"] .hg-proof:lang(en) .hg-head::after { content: "READ AFTER DARK"; }
 [data-light="uv"] .hg-galley[data-phone] .hg-head::after {
@@ -308,12 +306,11 @@
     1px 1px 0 var(--ink-navy), -1px 1px 0 var(--ink-navy), 1px -1px 0 var(--ink-navy), -1px -1px 0 var(--ink-navy),
     0 0 6px rgb(218 239 55 / .7), 0 0 16px rgb(96 116 255 / .6);
   pointer-events: none;
-  animation: uvg-spray 700ms 200ms ease-out both;
+  animation: uvg-spray 700ms 200ms ease-out backwards;
 }
 
 @keyframes uvg-spray {
   from { opacity: 0; }
-  to { opacity: 1; }
 }
 /* A tube striking: two false starts, then on. */
 @keyframes uvg-strike {

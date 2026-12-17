@@ -29,7 +29,7 @@
   color: #fff;
   transform-origin: 50% 50%;
 }
-.splitflap-cell b[data-turn] { animation: splitflap-turn 55ms linear both; }
+.splitflap-cell b[data-turn] { animation: splitflap-turn 55ms linear backwards; }
 @keyframes splitflap-turn {
   from { transform: scaleY(.12); filter: brightness(.7); }
   to { transform: none; filter: none; }

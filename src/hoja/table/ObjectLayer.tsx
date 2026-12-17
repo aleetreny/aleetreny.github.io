@@ -7,7 +7,7 @@ import { isCurtainCovered, registerCurtainMountFlush } from '../shell/flipTransi
 import { LazyObjectTag as ObjectTag } from '../shell/uvLazy';
 import type { LiveTable } from './services';
 
-type State = { visible: boolean; active: boolean; pxPerMm: number; warm?: boolean };
+type State = { visible: boolean; active: boolean; pxPerMm: number; dpr?: number; warm?: boolean };
 export class ObjectActivity {
   private state: State = { visible: false, active: false, pxPerMm: 1, warm: false };
   private readonly listeners = new Set<() => void>();
@@ -19,7 +19,8 @@ export class ObjectActivity {
   set(state: State) {
     const warm = Boolean(state.warm || state.visible || this.state.warm);
     if (this.state.visible === state.visible && this.state.active === state.active
-      && this.state.pxPerMm === state.pxPerMm && Boolean(this.state.warm) === warm) return;
+      && this.state.pxPerMm === state.pxPerMm && this.state.dpr === state.dpr
+      && Boolean(this.state.warm) === warm) return;
     this.state = { ...state, warm };
     this.listeners.forEach((fn) => fn());
   }
