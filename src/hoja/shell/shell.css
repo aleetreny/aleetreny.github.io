@@ -54,9 +54,6 @@
 }
 
 .hoja-object[data-offscreen] { visibility: hidden; content-visibility: hidden; pointer-events: none; }
-/* Lay out mounted instruments during idle time while keeping them
-   invisible and inert. Opacity is reserved for exhibit transitions. */
-.hoja-object[data-offscreen][data-prepared][inert] { content-visibility: visible; }
 .hoja-object[inert] { pointer-events: none; }
 .hoja-object > figure { z-index: 0; }
 
@@ -109,6 +106,7 @@
 }
 .hoja-poster-overlay[data-culled] {
   opacity: 0;
+  content-visibility: hidden;
   transform: translate3d(-100000px, 0, 0) !important;
 }
 .hoja-paper-layer[data-poster-flat] .hp-crop { visibility: hidden; }
@@ -194,8 +192,7 @@
 .hoja-corner-tr {
   right: 18px;
   padding: 4px;
-  background: color-mix(in srgb, var(--desk-surface) 84%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--desk-surface) 94%, transparent);
   border: 1px solid var(--desk-line);
   border-radius: 10px;
 }
@@ -212,7 +209,7 @@
   white-space: nowrap;
   border-radius: 8px;
 }
-.hoja-brand { background: color-mix(in srgb, var(--desk-surface) 80%, transparent); backdrop-filter: blur(10px); }
+.hoja-brand { background: color-mix(in srgb, var(--desk-surface) 92%, transparent); }
 .hoja-brand:hover { background: var(--desk-hover); }
 .hoja-brand-icon { display: block; width: 24px; height: 28px; color: var(--desk-action); }
 .hoja-brand strong { display: block; font: 600 19px/1 var(--font-display); letter-spacing: -.01em; }
@@ -264,8 +261,7 @@
   gap: 14px;
   width: min(640px, calc(100vw - 380px));
   padding: 8px;
-  background: color-mix(in srgb, var(--desk-surface) 88%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--desk-surface) 95%, transparent);
   border: 1px solid var(--desk-line);
   border-radius: 16px;
   box-shadow: 0 14px 34px -22px #17295980;
@@ -427,6 +423,13 @@
 @keyframes hoja-companion { from { opacity: 0; } }
 .hoja-object[data-receded] { opacity: .1; transition: opacity 320ms; }
 .hoja-object[data-receded]:hover { opacity: .4; }
+/* At whole-table overview scale (~0.15x), 27+ alpha-mask CSS drop-shadow
+   filters cost ~0.8 px visually while stalling WebKit compositing. Keep full
+   silhouette drop-shadows on zoomed companions, exhibits, and raised objects. */
+.hoja-desk .hoja-object:not([data-zoomed]):not([data-raised]):not([data-exhibited]) > figure * {
+  filter: none !important;
+}
+
 /* Printed labels are read close up; from afar an object is named on hover. */
 .hoja-desk .hoja-object figure[data-object] > figcaption { visibility: hidden; }
 /* Close up, the paper behind an object falls almost into the table. */

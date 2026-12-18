@@ -63,10 +63,16 @@ export type Frame = {
   y0: number;
 };
 
-/** Measure every target inside `root`; a target not found is left out. */
-export function measure(root: HTMLElement, targets: readonly Target[], lang: Lang, frame: Frame) {
+type Probe = NonNullable<ReturnType<typeof wordProbe>>;
+type PreparedMeasure = {
+  boxes: Map<TargetKey, MBox>;
+  probes: Map<TargetKey, Probe>;
+  mm: (px: number) => number;
+};
+
+function prepareMeasure(root: HTMLElement, targets: readonly Target[], lang: Lang, frame: Frame): PreparedMeasure {
   const boxes = new Map<TargetKey, MBox>();
-  const probes = new Map<TargetKey, NonNullable<ReturnType<typeof wordProbe>>>();
+  const probes = new Map<TargetKey, Probe>();
   const origin = offset(root);
   const mm = (px: number) => px / frame.scale;
   for (const target of targets) {
@@ -99,23 +105,84 @@ export function measure(root: HTMLElement, targets: readonly Target[], lang: Lan
     }
     boxes.set(key, box);
   }
+  return { boxes, probes, mm };
+}
+
+function readProbes({ boxes, probes, mm }: PreparedMeasure) {
+  for (const [key, { copy, span }] of probes) {
+    const box = boxes.get(key)!;
+    const base = offset(copy);
+    const own = offset(span);
+    box.x += mm(own.x - base.x);
+    box.y += mm(own.y - base.y);
+    box.w = mm(span.offsetWidth);
+    box.h = mm(span.offsetHeight);
+  }
+}
+
+/** Measure every target inside `root`; a target not found is left out. */
+export function measure(root: HTMLElement, targets: readonly Target[], lang: Lang, frame: Frame) {
+  const prepared = prepareMeasure(root, targets, lang, frame);
   // Insert all the typesetting probes together, so measuring one word
   // doesn't have to flush the layout changes from the previous word.
-  for (const { el, copy } of probes.values()) el.after(copy);
+  for (const { el, copy } of prepared.probes.values()) el.after(copy);
   try {
-    for (const [key, { copy, span }] of probes) {
-      const box = boxes.get(key)!;
-      const base = offset(copy);
-      const own = offset(span);
-      box.x += mm(own.x - base.x);
-      box.y += mm(own.y - base.y);
-      box.w = mm(span.offsetWidth);
-      box.h = mm(span.offsetHeight);
-    }
+    readProbes(prepared);
   } finally {
-    for (const { copy } of probes.values()) copy.remove();
+    for (const { copy } of prepared.probes.values()) copy.remove();
   }
-  return boxes;
+  return prepared.boxes;
+}
+
+type MeasureJob = {
+  read: () => { root: HTMLElement; targets: readonly Target[]; lang: Lang; frame: Frame } | null;
+  deliver: (boxes: Map<TargetKey, MBox>) => void;
+};
+
+const pendingBatch = new Set<MeasureJob>();
+let batchRaf = 0;
+
+function flushMeasureBatch() {
+  batchRaf = 0;
+  const jobs = [...pendingBatch];
+  pendingBatch.clear();
+  if (!jobs.length) return;
+  // Phase 1 (read-only): gather element offsets and clone word probes across
+  // all queued faces/poster before mutating the DOM anywhere.
+  const prepared: { job: MeasureJob; data: PreparedMeasure }[] = [];
+  for (const job of jobs) {
+    const input = job.read();
+    if (!input) continue;
+    prepared.push({ job, data: prepareMeasure(input.root, input.targets, input.lang, input.frame) });
+  }
+  if (!prepared.length) return;
+  // Phase 2 (write-only): attach every word probe across all queued faces at once.
+  for (const { data } of prepared) {
+    for (const { el, copy } of data.probes.values()) el.after(copy);
+  }
+  // Phase 3 (single forced layout read) & Phase 4 (clean removal).
+  try {
+    for (const { data } of prepared) readProbes(data);
+  } finally {
+    for (const { data } of prepared) {
+      for (const { copy } of data.probes.values()) copy.remove();
+    }
+  }
+  for (const { job, data } of prepared) job.deliver(data.boxes);
+}
+
+/** Coalesce UV measurements across all visible faces into one rAF and one
+ *  shared layout pass so toggling UV on /abierta never thrashes 16× in a row. */
+export function scheduleMeasure(job: MeasureJob): () => void {
+  pendingBatch.add(job);
+  if (!batchRaf) batchRaf = requestAnimationFrame(flushMeasureBatch);
+  return () => {
+    pendingBatch.delete(job);
+    if (!pendingBatch.size && batchRaf) {
+      cancelAnimationFrame(batchRaf);
+      batchRaf = 0;
+    }
+  };
 }
 
 export const sameBoxes = (a: ReadonlyMap<TargetKey, MBox>, b: ReadonlyMap<TargetKey, MBox>) => {

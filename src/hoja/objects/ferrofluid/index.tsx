@@ -2,7 +2,7 @@ import '../petri/instrument.css';
 import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, LIGHT, MM, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { BODY_BOX_SHADOW } from '../kit/shadow';
 import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { advance, createSites, PITCH, WAVELENGTH_MM, type Magnet } from './model';
@@ -174,8 +174,8 @@ export default function Ferrofluid({ active, lang, pxPerMm, reducedMotion }: Obj
   }
 
   return (
-    <div style={{ position: 'relative', width: DIAMETER * MM, height: DIAMETER * MM }}>
-      <svg viewBox="0 0 70 70" width={DIAMETER * MM} height={DIAMETER * MM} style={{ filter: BODY_SHADOW_FILTER, display: 'block' }} aria-hidden="true">
+    <div style={{ position: 'relative', width: DIAMETER * MM, height: DIAMETER * MM, borderRadius: '50%', boxShadow: BODY_BOX_SHADOW }}>
+      <svg viewBox="0 0 70 70" width={DIAMETER * MM} height={DIAMETER * MM} style={{ display: 'block' }} aria-hidden="true">
         <circle cx="35" cy="35" r="34.875" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="35" cy="35" r="33.35" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="35" cy="35" r="30.4" fill={INK.navy} stroke={INK.navy} strokeWidth=".25" />

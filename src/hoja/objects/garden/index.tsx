@@ -461,12 +461,15 @@ export default function Garden({ lang, active, pxPerMm, reducedMotion, table }: 
       }
 
       if (moving) {
-        if (pxPerMm >= 1) paint();
-        else if (list.some((cell, i) => changedOnTable(printedCells.current[i], cell))) paint(true);
-        hudTimer += dt;
-        if (hudTimer > 0.35) {
-          hudTimer = 0;
-          syncHud();
+        if (pxPerMm >= 1) {
+          paint();
+          hudTimer += dt;
+          if (hudTimer > 0.35) {
+            hudTimer = 0;
+            syncHud();
+          }
+        } else if (list.some((cell, i) => changedOnTable(printedCells.current[i], cell))) {
+          paint(true);
         }
       }
       raf = requestAmbientFrame(frame);

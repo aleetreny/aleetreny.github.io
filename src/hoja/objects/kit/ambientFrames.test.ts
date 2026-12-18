@@ -56,3 +56,17 @@ it('shares a frame, defers recursive work and skips a cancelled neighbour', () =
   expect(draw.mock.calls).toEqual([[10], [20]]);
   expect(frames.size).toBe(0);
 });
+
+it('time-slices crowded full-table loops round-robin across frames without starving any', () => {
+  const seen: number[] = [];
+  for (let i = 0; i < 8; i++) {
+    requestAmbientFrame(() => { seen.push(i); });
+  }
+  expect(frames.size).toBe(1);
+  step(10);
+  expect(seen).toEqual([0, 1, 2, 3]);
+  expect(frames.size).toBe(1);
+  step(20);
+  expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(frames.size).toBe(0);
+});

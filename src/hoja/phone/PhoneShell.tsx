@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type TouchEvent } from 'react';
 import { tx, type Lang } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 import { LANG_NAMES, type Route, type VersoSection } from '../shell/routeCore';
@@ -47,9 +47,21 @@ export function PhoneShell({
   const [lastIndex, setLastIndex] = useState(0);
   const [lastVerso, setLastVerso] = useState<VersoSection | undefined>(undefined);
   const [transition, setTransition] = useState<{ index: number; dir: 1 | -1 | 0 }>({ index: 0, dir: 0 });
-  const [dragX, setDragX] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const gestureRef = useRef<Gesture | null>(null);
+
+  const setDragOffset = (px: number) => {
+    const el = screenRef.current;
+    if (!el) return;
+    if (px === 0) {
+      if (el.hasAttribute('data-dragging')) el.removeAttribute('data-dragging');
+      if (el.style.transform) el.style.transform = '';
+    } else {
+      if (!el.hasAttribute('data-dragging')) el.setAttribute('data-dragging', '');
+      el.style.transform = `translate3d(${px}px, 0, 0)`;
+    }
+  };
 
   const stopIndex = phoneStopIndex(route, { fallbackIndex: lastIndex, fallbackVerso: lastVerso });
   const stop = PHONE_TOUR[stopIndex];
@@ -68,7 +80,7 @@ export function PhoneShell({
   }, [stopIndex]);
 
   const navigate = (path: string) => {
-    setDragX(0);
+    setDragOffset(0);
     onGo(path);
   };
 
@@ -94,19 +106,19 @@ export function PhoneShell({
     gesture.dx = dx;
     const blocked = (dx > 0 && !prevStop) || (dx < 0 && !nextStop);
     const damped = blocked ? dx * 0.2 : dx * 0.42;
-    setDragX(Math.max(-88, Math.min(88, damped)));
+    setDragOffset(Math.max(-88, Math.min(88, damped)));
   };
 
   const endGesture = () => {
     const gesture = gestureRef.current;
     gestureRef.current = null;
     if (!gesture || gesture.locked !== 'x') {
-      if (dragX !== 0) setDragX(0);
+      setDragOffset(0);
       return;
     }
     const dt = Math.max(1, performance.now() - gesture.t0);
     const velocity = gesture.dx / dt;
-    setDragX(0);
+    setDragOffset(0);
     if ((gesture.dx < -54 || (gesture.dx < -26 && velocity < -0.32)) && nextStop) {
       navigate(nextStop.path);
     } else if ((gesture.dx > 54 || (gesture.dx > 26 && velocity > 0.32)) && prevStop) {
@@ -177,10 +189,9 @@ export function PhoneShell({
       >
         <div
           key={stop.id}
+          ref={screenRef}
           className="pm-screen"
           data-dir={reduced ? undefined : direction > 0 ? 'next' : direction < 0 ? 'prev' : undefined}
-          data-dragging={dragX !== 0 ? '' : undefined}
-          style={dragX !== 0 ? ({ transform: `translate3d(${dragX}px, 0, 0)` } as CSSProperties) : undefined}
         >
           {stop.group === 'recto' ? (
             <PhoneFace

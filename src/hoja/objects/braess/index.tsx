@@ -37,10 +37,13 @@ const EDGES: readonly EdgeDef[] = [
   { id: 'ab', from: NODES.A, to: NODES.B, labelPos: { x: 74, y: 31.5 }, formula: 'c' },
 ];
 
-export default function BraessParadox({ lang, active: enabled, reducedMotion }: ObjectProps) {
+export default function BraessParadox({ lang, active: enabled, pxPerMm, reducedMotion }: ObjectProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const phaseRef = useRef(0);
+  const pxRef = useRef(pxPerMm);
+  const dotsRef = useRef<{ el: SVGCircleElement; x0: number; y0: number; dx: number; dy: number; offset: number }[]>([]);
+  useEffect(() => { pxRef.current = pxPerMm; }, [pxPerMm]);
   const active = useInstrumentActivity(rootRef, enabled);
   const awake = useAwake('braess', active);
   const [bridgeOpen, setBridgeOpen] = useState(true);
@@ -51,6 +54,22 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
   const sol = useMemo(() => solveBraess(bridgeOpen, cost, regime), [bridgeOpen, cost, regime]);
 
   useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) { dotsRef.current = []; return; }
+    dotsRef.current = [...svg.querySelectorAll<SVGCircleElement>('[data-braess-dot]')].map((el) => {
+      const e = EDGES[Number(el.dataset.edge)];
+      return {
+        el,
+        x0: e.from.x,
+        y0: e.from.y,
+        dx: e.to.x - e.from.x,
+        dy: e.to.y - e.from.y,
+        offset: Number(el.dataset.offset),
+      };
+    });
+  }, [sol, bridgeOpen]);
+
+  useEffect(() => {
     if (!awake || reducedMotion) return;
     let id = 0;
     let last = 0;
@@ -59,16 +78,14 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       phaseRef.current = (phaseRef.current + dt * 0.42) % 1;
-      // Update commuter dot positions directly via SVG transform without
-      // triggering a 60 Hz React re-render of the whole instrument card.
-      if ((++frame & 1) === 0 && svgRef.current) {
+      // Update cached commuter dots via CSS transform without DOM queries or
+      // SVG attribute invalidations; pace gently at overview scale.
+      const stride = pxRef.current < 1.2 ? 3 : 2;
+      if (++frame % stride === 0) {
         const phase = phaseRef.current;
-        for (const dot of svgRef.current.querySelectorAll<SVGCircleElement>('[data-braess-dot]')) {
-          const edgeIdx = Number(dot.dataset.edge);
-          const offset = Number(dot.dataset.offset);
-          const e = EDGES[edgeIdx];
-          const t = (phase + offset) % 1;
-          dot.setAttribute('transform', `translate(${(e.from.x + (e.to.x - e.from.x) * t).toFixed(2)},${(e.from.y + (e.to.y - e.from.y) * t).toFixed(2)})`);
+        for (const d of dotsRef.current) {
+          const t = (phase + d.offset) % 1;
+          d.el.style.transform = `translate(${(d.x0 + d.dx * t).toFixed(2)}px,${(d.y0 + d.dy * t).toFixed(2)}px)`;
         }
       }
       id = requestAmbientFrame(tick);
@@ -176,7 +193,7 @@ export default function BraessParadox({ lang, active: enabled, reducedMotion }: 
                       data-offset={offset}
                       cx={0}
                       cy={0}
-                      transform={`translate(${cx.toFixed(2)},${cy.toFixed(2)})`}
+                      style={{ transform: `translate(${cx.toFixed(2)}px,${cy.toFixed(2)}px)` }}
                       r={1.05}
                       fill={PAPER}
                       stroke={stroke}

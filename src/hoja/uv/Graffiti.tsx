@@ -6,12 +6,12 @@
 // printed thing (a word, a photograph, a number) are placed once the lamp is
 // on, by measuring that thing on the paper (measure.ts).
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { startTransition, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { tx, type Bi, type Lang } from '../i18n';
 import type { RectoFaceId } from '../sheet/ids';
 import { DOODLES, type DoodleName } from './doodles';
 import { keyOf, onBox, resolve, targetsOf, type At, type Hand, type MBox, type Piece, type TargetKey } from './kinds';
-import { measure, sameBoxes, type Frame } from './measure';
+import { sameBoxes, scheduleMeasure, type Frame } from './measure';
 import { FACE_GRAFFITI, NOTE_SPOTS } from './recipes';
 import { POSTER_GRAFFITI } from './poster';
 import { OBJECT_HANDS, OBJECT_TAGS, OBJECT_WORKS } from './table';
@@ -321,23 +321,41 @@ function useBoxes(ref: RefObject<SVGSVGElement | null>, pieces: readonly Piece[]
     if (!targets.length) return undefined;
     let live = true;
     const print = ref.current?.closest('.hoja-paper-face, .hoja-poster-overlay');
-    const run = () => {
-      const root = ref.current?.parentElement;
-      if (!live || !root || print?.hasAttribute('data-culled') || !root.offsetWidth) return;
-      const boxes = measure(root, targets, lang, frameRef.current(root));
-      setState((previous) => previous.lang === lang && sameBoxes(previous.boxes, boxes) ? previous : { boxes, lang });
-    };
-    let raf = 0;
+    let cancelScheduled: (() => void) | undefined;
     let timers: number[] = [];
     let observer: MutationObserver | undefined;
+    const queueRun = () => {
+      cancelScheduled?.();
+      cancelScheduled = scheduleMeasure({
+        read: () => {
+          const root = ref.current?.parentElement;
+          if (!live || !root || print?.hasAttribute('data-culled') || !root.offsetWidth) return null;
+          return { root, targets, lang, frame: frameRef.current(root) };
+        },
+        deliver: (boxes) => {
+          if (!live) return;
+          startTransition(() => {
+            setState((previous) => previous.lang === lang && sameBoxes(previous.boxes, boxes) ? previous : { boxes, lang });
+          });
+        },
+      });
+    };
     const measurePrint = () => {
       observer?.disconnect();
-      // Measure on the next animation frame so toggling UV paints the lamp
-      // switch immediately instead of forcing layout inside the click turn;
-      // graffiti marks stay hidden for 120 ms anyway (uvg-spray delay).
-      if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); });
-      timers = [window.setTimeout(run, 450), window.setTimeout(run, 1400)];
-      void document.fonts?.ready.then(run);
+      // Coalesce onto the next animation frame across all visible faces so
+      // toggling UV paints the lamp switch immediately and does one shared
+      // layout pass instead of 16 interleaved thrashes.
+      queueRun();
+      const faceEl = ref.current?.parentElement;
+      const recto = faceEl?.getAttribute('data-recto');
+      const mayArrive = faceEl?.getAttribute('data-state') === 'focus'
+        && recto !== 'A1' && recto !== 'B1' && recto !== 'A2';
+      if (mayArrive) {
+        timers = [window.setTimeout(queueRun, 450), window.setTimeout(queueRun, 1400)];
+      }
+      if (document.fonts && document.fonts.status !== 'loaded') {
+        void document.fonts.ready.then(queueRun);
+      }
     };
     if (print?.hasAttribute('data-culled')) {
       // The desktop keeps every warmed face mounted. Measure its hidden ink
@@ -349,7 +367,7 @@ function useBoxes(ref: RefObject<SVGSVGElement | null>, pieces: readonly Piece[]
     } else measurePrint();
     return () => {
       live = false;
-      if (raf) cancelAnimationFrame(raf);
+      cancelScheduled?.();
       observer?.disconnect();
       timers.forEach(clearTimeout);
     };

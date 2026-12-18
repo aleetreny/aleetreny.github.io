@@ -2,7 +2,8 @@ import '../petri/instrument.css';
 import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { BODY_BOX_SHADOW } from '../kit/shadow';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { inkTones } from '../petri/ink';
@@ -69,17 +70,39 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
     };
     draw();
     let warmId = 0;
+    let warmIdle = 0;
+    const ric = window.requestIdleCallback as ((cb: (d: IdleDeadline) => void, opts?: { timeout: number }) => number) | undefined;
+    const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
+    const scheduleWarmup = () => {
+      if (warmupLeft.current <= 0) return;
+      if (active) {
+        warmId = requestAmbientFrame(stepWarmup);
+      } else if (typeof ric === 'function') {
+        warmIdle = ric(stepWarmup, { timeout: 600 });
+      } else {
+        warmIdle = window.setTimeout(stepWarmup, 40);
+      }
+    };
+    const cancelWarmup = () => {
+      if (warmId) { cancelAmbientFrame(warmId); warmId = 0; }
+      if (warmIdle) {
+        if (typeof cic === 'function') cic(warmIdle);
+        else window.clearTimeout(warmIdle);
+        warmIdle = 0;
+      }
+    };
     const stepWarmup = () => {
       warmId = 0;
+      warmIdle = 0;
       if (warmupLeft.current <= 0) return;
-      const batch = Math.min(12, warmupLeft.current);
+      const batch = Math.min(active ? 12 : 8, warmupLeft.current);
       for (let i = 0; i < batch; i += 1) advance(culture);
       warmupLeft.current -= batch;
-      if (warmupLeft.current === 0 || warmupLeft.current % 24 < 12) draw();
-      if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
+      if (warmupLeft.current === 0 || (active && warmupLeft.current % 24 < 12)) draw();
+      scheduleWarmup();
     };
-    if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
-    if (!active || reducedMotion || !revision) return () => { cancelAnimationFrame(warmId); };
+    scheduleWarmup();
+    if (!active || reducedMotion || !revision) return cancelWarmup;
     let id = 0;
     let samples = 0;
     let sum = 0;
@@ -93,14 +116,14 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
         el.dataset.frameMs = (sum / samples).toFixed(3);
         sum = samples = 0;
       }
-      id = requestAnimationFrame(tick);
+      id = requestAmbientFrame(tick);
     };
     const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(id);
-      if (entry.isIntersecting) id = requestAnimationFrame(tick);
+      cancelAmbientFrame(id);
+      if (entry.isIntersecting) id = requestAmbientFrame(tick);
     });
     observer.observe(el);
-    return () => { observer.disconnect(); cancelAnimationFrame(id); cancelAnimationFrame(warmId); };
+    return () => { observer.disconnect(); cancelAmbientFrame(id); cancelWarmup(); };
   }, [active, pxPerMm, reducedMotion, revision]);
 
   function drop(x: number, y: number) {
@@ -111,8 +134,8 @@ export default function Physarum({ lang, active, pxPerMm, reducedMotion }: Objec
   }
 
   return (
-    <div style={{ position: 'relative', width: 60 * MM, height: 60 * MM }}>
-      <svg width={60 * MM} height={60 * MM} viewBox="0 0 60 60" style={{ filter: BODY_SHADOW_FILTER, display: 'block' }} aria-hidden="true">
+    <div style={{ position: 'relative', width: 60 * MM, height: 60 * MM, borderRadius: '50%', boxShadow: BODY_BOX_SHADOW }}>
+      <svg width={60 * MM} height={60 * MM} viewBox="0 0 60 60" style={{ display: 'block' }} aria-hidden="true">
         <circle cx="30" cy="30" r="29.875" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="30" cy="30" r="28.85" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="30" cy="30" r="27.25" fill={TINT.fieldLine} stroke={INK.navy} strokeWidth=".25" />

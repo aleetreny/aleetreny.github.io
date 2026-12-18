@@ -44,21 +44,56 @@ function paintDesk(
   let hasNearer = false;
   let hasFarther = false;
   let hasContact = false;
-  for (const panel of shade > 0 ? frame.panels : []) {
-    const cast = panel.top.map((p) => {
+  let contactMinX = Infinity;
+  let contactMinY = Infinity;
+  let contactMaxX = -Infinity;
+  let contactMaxY = -Infinity;
+  const recordContact = (quad: Quad<Vec3>) => {
+    polygon(contact, quad);
+    hasContact = true;
+    for (const p of quad) {
+      if (p.x < contactMinX) contactMinX = p.x;
+      if (p.y < contactMinY) contactMinY = p.y;
+      if (p.x > contactMaxX) contactMaxX = p.x;
+      if (p.y > contactMaxY) contactMaxY = p.y;
+    }
+  };
+  if (shade > 0 && flatHinges) {
+    // Flat open sheet: all 16 panels form one seamless rectangle (4 shadow
+    // projections instead of 64, and no double-alpha crease seams).
+    const p0 = frame.panels[0];
+    const z = p0.centre.z;
+    const outer = [
+      p0.top[0],
+      frame.panels[3].top[1],
+      frame.panels[15].top[2],
+      frame.panels[12].top[3],
+    ].map((p) => {
       const shadow = castShadow(p);
       return camera.project(vec(shadow.x + 0.7, shadow.y + 0.9));
     }) as Quad<Vec3>;
-    if (panel.centre.z < 40) {
-      polygon(nearer, cast);
+    if (z < 40) {
+      polygon(nearer, outer);
       hasNearer = true;
     } else {
-      polygon(farther, cast);
+      polygon(farther, outer);
       hasFarther = true;
     }
-    if (panel.centre.z < 3) {
-      polygon(contact, cast);
-      hasContact = true;
+    if (z < 3) recordContact(outer);
+  } else if (shade > 0) {
+    for (const panel of frame.panels) {
+      const cast = panel.top.map((p) => {
+        const shadow = castShadow(p);
+        return camera.project(vec(shadow.x + 0.7, shadow.y + 0.9));
+      }) as Quad<Vec3>;
+      if (panel.centre.z < 40) {
+        polygon(nearer, cast);
+        hasNearer = true;
+      } else {
+        polygon(farther, cast);
+        hasFarther = true;
+      }
+      if (panel.centre.z < 3) recordContact(cast);
     }
   }
   if (shade > 0 && (hasFarther || hasNearer)) {
@@ -74,11 +109,25 @@ function paintDesk(
     ctx.drawImage(soft.canvas, 0, 0, viewport.w, viewport.h);
   }
   if (shade > 0 && hasContact) {
-    const dpr = ctx.getTransform().a;
-    ctx.filter = `blur(${(1.9 * dpr).toFixed(2)}px)`;
-    ctx.fillStyle = uv ? `rgba(0,0,0,${0.42 * shade})` : `rgba(23,41,89,${0.21 * shade})`;
-    ctx.fill(contact);
-    ctx.filter = 'none';
+    const pad = 10;
+    const x0 = Math.max(0, Math.floor(contactMinX - pad));
+    const y0 = Math.max(0, Math.floor(contactMinY - pad));
+    const x1 = Math.min(viewport.w, Math.ceil(contactMaxX + pad));
+    const y1 = Math.min(viewport.h, Math.ceil(contactMaxY + pad));
+    if (x1 > x0 && y1 > y0) {
+      const dpr = ctx.getTransform().a;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, y0, x1 - x0, y1 - y0);
+      ctx.clip();
+      ctx.filter = `blur(${(1.9 * dpr).toFixed(2)}px)`;
+      ctx.fillStyle = uv ? `rgba(0,0,0,${0.42 * shade})` : `rgba(23,41,89,${0.21 * shade})`;
+      ctx.fill(contact);
+      // Reset explicitly before restore: WebKit can otherwise keep the blur
+      // filter active on subsequent wall fills.
+      ctx.filter = 'none';
+      ctx.restore();
+    }
   }
 
   const walls: { quad: Quad<Vec3>; light: number; z: number }[] = [];
@@ -122,7 +171,11 @@ function paintDesk(
   }
 }
 
+const creaseCache = new WeakMap<SheetFrame, Map<string, number>>();
+
 function creaseOpacities(frame: SheetFrame): Map<string, number> {
+  const cached = creaseCache.get(frame);
+  if (cached) return cached;
   const result = new Map<string, number>();
   for (const { hinge, angle, wear } of frame.hinges) {
     const a = frame.panels[hinge.a];
@@ -139,6 +192,7 @@ function creaseOpacities(frame: SheetFrame): Map<string, number> {
       }
     }
   }
+  creaseCache.set(frame, result);
   return result;
 }
 
@@ -186,8 +240,23 @@ export class DesktopDrawing {
   private posterShadeOpacity = '';
   private debugOn = false;
   private inertRaf = 0;
+  private posterH1: ProjectedFace | undefined;
   private readonly paper: HTMLElement | null;
-  rasterMiB = 0;
+
+  get rasterMiB(): number {
+    const dpr2 = (window.devicePixelRatio || 1) ** 2;
+    if (this.posterShown && this.posterH1) {
+      const [q0, q1, q2] = this.posterH1.screen;
+      const w = Math.hypot(q2.x - q1.x, q2.y - q1.y) * 4;
+      const h = Math.hypot(q0.x - q1.x, q0.y - q1.y) * 4;
+      return w * h * dpr2 * 4 / 2 ** 20;
+    }
+    return this.visible.reduce((sum, { screen }) => {
+      const w = Math.hypot(screen[1].x - screen[0].x, screen[1].y - screen[0].y);
+      const h = Math.hypot(screen[3].x - screen[0].x, screen[3].y - screen[0].y);
+      return sum + w * h * dpr2 * 4 / 2 ** 20;
+    }, 0);
+  }
 
   constructor(root: HTMLElement) {
     this.prints = paperPrints.get(root.querySelector<HTMLElement>('.hoja-paper-layer')!);
@@ -275,12 +344,10 @@ export class DesktopDrawing {
         }
         if (node.layered) this.unlayer(node);
       }
+      this.posterH1 = h1;
       this.placePoster(h1, moving && !reduced);
-      const [q0, q1, q2] = h1.screen;
-      const w = Math.hypot(q2.x - q1.x, q2.y - q1.y) * 4;
-      const h = Math.hypot(q0.x - q1.x, q0.y - q1.y) * 4;
-      this.rasterMiB = w * h * window.devicePixelRatio ** 2 * 4 / 2 ** 20;
     } else {
+      this.posterH1 = undefined;
       this.hidePoster();
       this.prints?.reveal(faces);
       const drawn = new Set(faces.map(({ id }) => id));
@@ -358,11 +425,6 @@ export class DesktopDrawing {
           }
         });
       });
-      this.rasterMiB = faces.reduce((sum, { screen }) => {
-        const w = Math.hypot(screen[1].x - screen[0].x, screen[1].y - screen[0].y);
-        const h = Math.hypot(screen[3].x - screen[0].x, screen[3].y - screen[0].y);
-        return sum + w * h * window.devicePixelRatio ** 2 * 4 / 2 ** 20;
-      }, 0);
     }
 
     placePopUps(this.popUps, frame, camera, faces, reduced);

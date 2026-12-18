@@ -14,8 +14,14 @@ type Contact = () => void;
 const contacts = new Map<string, Set<Contact>>();
 const captureEvents = ['pointerdown', 'pointermove', 'keydown', 'focusin'] as const;
 let hoveredKind: string | null = null;
+let lastMoveCheck = 0;
 
 function onContact(event: Event) {
+  if (event.type === 'pointermove') {
+    const now = performance.now();
+    if (now - lastMoveCheck < 250) return;
+    lastMoveCheck = now;
+  }
   const target = event.target;
   const host = target instanceof Element ? target.closest<HTMLElement>('[data-object], [data-exhibit-object]') : null;
   const kind = host?.dataset.object ?? host?.dataset.exhibitObject;

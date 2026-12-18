@@ -81,10 +81,24 @@ export function paintOrder(faces: ProjectedFace[]): ProjectedFace[] {
 }
 
 export function visibleFaces(surfaces: readonly Surface[], projection: Projection, view?: Rect, edgeTolerance = 0): ProjectedFace[] {
-  const faces = surfaces.flatMap((face) => {
+  const faces: ProjectedFace[] = [];
+  for (const face of surfaces) {
     const projected = projectFace(face, projection);
-    return projected && (!view || overlaps(view, projected.bounds)) ? [projected] : [];
-  });
+    if (projected && (!view || overlaps(view, projected.bounds))) faces.push(projected);
+  }
+  if (faces.length <= 1) return faces;
+  // Flat open sheets are coplanar and non-overlapping: skip O(n²) polygon
+  // intersections and occlusion checks on every frame of a flat camera glide.
+  const first = faces[0];
+  let coplanar = true;
+  for (let i = 1; i < faces.length; i++) {
+    const f = faces[i];
+    if (Math.abs(f.depth - first.depth) > 1e-4 || dot(f.normal, first.normal) < 0.9999) {
+      coplanar = false;
+      break;
+    }
+  }
+  if (coplanar) return faces;
   const ordered = paintOrder(faces);
   return ordered.filter((face, i) => !ordered.slice(i + 1).some(
     (cover) => overlaps(face.bounds, cover.bounds) && face.screen.every((p) => contains(cover.polygon, p, edgeTolerance)),

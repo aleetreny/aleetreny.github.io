@@ -3,7 +3,7 @@
 // inertia, keys, touch); the only ornament is a millimetre rule on its edge
 // that shows how much of the strip has been pulled through.
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { ContentBlock, StoredPortfolioEntry } from '../../types/content';
 import { articleSlug, linksForLanguage, linksForLanguageAt, normaliseExternalHref, type TextLink } from '../../lib/rich-text';
 import entryBodies from 'virtual:hoja-entries-bodies';
@@ -95,16 +95,35 @@ function Block({ block, lang, onRead, lede = false }: { block: ContentBlock; lan
 /** The millimetre rule on the strip's edge (desktop), or a flush horizontal
  *  reading bar under the sticky header on phone. */
 function Rule({ strip, horizontal = false }: { strip: React.RefObject<HTMLDivElement | null>; horizontal?: boolean }) {
-  const [state, setState] = useState({ read: 0, length: 1 });
+  const barRef = useRef<HTMLDivElement>(null);
+  const knobRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const element = strip.current;
     if (!element) return;
     let frame = 0;
+    let prevRead = -1;
+    let prevTrack = -1;
     const measure = () => {
       frame = 0;
       const length = Math.max(1, element.scrollHeight);
       const read = Math.min(1, (element.scrollTop + element.clientHeight) / length);
-      setState((previous) => previous.read === read && previous.length === length ? previous : { read, length });
+      if (horizontal) {
+        if (knobRef.current && read !== prevRead) {
+          prevRead = read;
+          knobRef.current.style.transform = `scaleX(${read.toFixed(4)})`;
+        }
+        return;
+      }
+      const bar = barRef.current;
+      if (!bar) return;
+      const track = Math.max(0, bar.clientHeight - 40);
+      if (read === prevRead && track === prevTrack) return;
+      prevRead = read;
+      prevTrack = track;
+      bar.style.setProperty('--read', read.toFixed(4));
+      if (knobRef.current) {
+        knobRef.current.style.transform = `translate3d(0,${(track * read).toFixed(2)}px,0)`;
+      }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     measure();
@@ -117,14 +136,14 @@ function Rule({ strip, horizontal = false }: { strip: React.RefObject<HTMLDivEle
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [strip]);
+  }, [horizontal, strip]);
   if (horizontal) {
     return <div className="hg-phone-progress" aria-hidden="true">
-      <i style={{ transform: `scaleX(${state.read})` }} />
+      <i ref={knobRef} />
     </div>;
   }
-  return <div className="hg-rule" aria-hidden="true" style={{ '--read': state.read } as React.CSSProperties}>
-    <i />
+  return <div ref={barRef} className="hg-rule" aria-hidden="true">
+    <i ref={knobRef} />
   </div>;
 }
 

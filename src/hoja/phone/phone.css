@@ -156,6 +156,8 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
+}
+.pm-screen:is([data-dragging], [data-dir]) {
   will-change: transform;
 }
 

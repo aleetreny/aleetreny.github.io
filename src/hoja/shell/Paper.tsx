@@ -137,28 +137,36 @@ export function Paper({ sheet, cursorAuto = false, ...props }: ArtProps & { shee
     // after this commit gives input and painting a chance to run between them.
     let idle = 0;
     let timer = 0;
+    const step = warmCount < 4 ? 2 : WARM_BATCH;
     const trigger = () => {
-      if (isFlipping()) {
-        timer = window.setTimeout(trigger, 120);
+      if (isFlipping() || !sheet.settled) {
+        timer = window.setTimeout(trigger, 140);
         return;
       }
-      startTransition(() => setWarmCount(warmCount + WARM_BATCH));
+      startTransition(() => setWarmCount(warmCount + step));
     };
     const ric = window.requestIdleCallback as ((cb: () => void, opts?: { timeout: number }) => number) | undefined;
     const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
-    const raf = requestAnimationFrame(() => {
+    const schedule = () => {
       if (typeof ric === 'function') {
-        idle = ric(trigger, { timeout: 450 });
+        idle = ric(trigger, { timeout: 650 });
       } else {
-        timer = window.setTimeout(trigger, 150);
+        timer = window.setTimeout(trigger, 160);
       }
-    });
+    };
+    // Let the opening cover arrival finish undisturbed before warming off-screen faces.
+    let raf = 0;
+    if (warmCount === 0 && !sheet.settled) {
+      timer = window.setTimeout(schedule, 650);
+    } else {
+      raf = requestAnimationFrame(schedule);
+    }
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       if (idle && typeof cic === 'function') cic(idle);
       if (timer) window.clearTimeout(timer);
     };
-  }, [warm, warmCount]);
+  }, [sheet, warm, warmCount]);
   const attach = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;
     paperPrints.set(node, prints);
@@ -180,7 +188,7 @@ export function Paper({ sheet, cursorAuto = false, ...props }: ArtProps & { shee
           one single print covers the back so labels are never cut at a crease
           and the turn composites one layer instead of sixteen crops. */}
       <div className="hoja-poster-overlay" data-poster-overlay data-culled="" inert>
-        {(warmCount > 0 || poster) && <PosterPrint lang={props.lang} onRead={readPoster} />}
+        {(warmCount >= 4 || poster) && <PosterPrint lang={props.lang} onRead={readPoster} />}
         <div aria-hidden="true" className="hoja-lambert" />
       </div>
     </div>

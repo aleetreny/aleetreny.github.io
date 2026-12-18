@@ -8,7 +8,7 @@ import '../petri/instrument.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { bi, tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { BODY_BOX_SHADOW } from '../kit/shadow';
 import { useInstrumentActivity } from '../petri/useInstrumentActivity';
 import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
@@ -215,9 +215,9 @@ export default function FourierEpicycles({ lang, active: enabled, pxPerMm, reduc
         : label('Ocho', 'Fig. 8');
 
   return (
-    <div style={{ position: 'relative', width: W * MM, height: W * MM, color: INK.navy }}>
+    <div style={{ position: 'relative', width: W * MM, height: W * MM, color: INK.navy, borderRadius: '50%', boxShadow: BODY_BOX_SHADOW }}>
       {/* Machined circular harmonic plate backdrop */}
-      <svg aria-hidden width={W * MM} height={W * MM} viewBox="0 0 120 120" style={{ filter: BODY_SHADOW_FILTER, display: 'block' }}>
+      <svg aria-hidden width={W * MM} height={W * MM} viewBox="0 0 120 120" style={{ display: 'block' }}>
         <g stroke={INK.navy} strokeWidth={0.25}>
           <circle cx={60} cy={60} r={59.875} fill={PAPER} />
           <circle cx={60} cy={60} r={56.5} fill="none" stroke={TINT.fieldLine} />

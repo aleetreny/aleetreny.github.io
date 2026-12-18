@@ -3,7 +3,7 @@ import '../petri/instrument.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { BODY_BOX_SHADOW } from '../kit/shadow';
 import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { meta } from './meta';
@@ -154,8 +154,8 @@ export default function LorenzCup({ lang, active: enabled, pxPerMm, reducedMotio
     : running ? tx({ es: 'Pausar', en: 'Pause' }, lang)
       : tx({ es: 'Reproducir', en: 'Play' }, lang);
   return (
-    <div style={{ position: 'relative', width: W * MM, height: W * MM, color: INK.navy }}>
-      <svg aria-hidden width={W * MM} height={W * MM} viewBox="0 0 120 120" style={{ filter: BODY_SHADOW_FILTER, display: 'block' }}>
+    <div style={{ position: 'relative', width: W * MM, height: W * MM, color: INK.navy, borderRadius: '50%', boxShadow: BODY_BOX_SHADOW }}>
+      <svg aria-hidden width={W * MM} height={W * MM} viewBox="0 0 120 120" style={{ display: 'block' }}>
         <g stroke={INK.navy} strokeWidth="0.25">
           <circle cx="60" cy="60" r="59.875" fill={PAPER} />
           <circle cx="60" cy="60" r="56.5" fill="none" stroke={TINT.fieldLine} />

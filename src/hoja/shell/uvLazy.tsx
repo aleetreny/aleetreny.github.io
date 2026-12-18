@@ -11,7 +11,7 @@ let pending: Promise<UvModule> | null = null;
 let uvActive = false;
 let uvTagWave = 0;
 let uvWaveRaf = 0;
-const UV_TAG_BATCH = 18;
+const UV_TAG_BATCH = 14;
 const listeners = new Set<() => void>();
 
 const notify = () => { listeners.forEach((listener) => listener()); };
@@ -38,9 +38,9 @@ export function setUvActive(active: boolean) {
     uvWaveRaf = 0;
   }
   if (active) {
-    // Spread 67 object tags across ~4 animation frames (well within their
-    // 160 ms spray-in delay) so toggling UV never stalls one frame.
-    uvTagWave = UV_TAG_BATCH;
+    // Let the UV lamp + face graffiti mount on frame 0 first, then stream
+    // the 67 object tags across ~5 frames (well inside their 160 ms spray delay).
+    uvTagWave = 0;
     notify();
     uvWaveRaf = requestAnimationFrame(advanceWave);
   } else {

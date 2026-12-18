@@ -2,7 +2,8 @@ import './instrument.css';
 import { useEffect, useRef, useState } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { BODY_BOX_SHADOW } from '../kit/shadow';
+import { cancelAmbientFrame, requestAmbientFrame } from '../kit/ambientFrames';
 import { canvasPainted } from '../kit/canvasPaint';
 import type { ObjectProps } from '../types';
 import { inkTones } from './ink';
@@ -65,17 +66,39 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
     }
     draw();
     let warmId = 0;
+    let warmIdle = 0;
+    const ric = window.requestIdleCallback as ((cb: (d: IdleDeadline) => void, opts?: { timeout: number }) => number) | undefined;
+    const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
+    const scheduleWarmup = () => {
+      if (warmupLeft.current <= 0) return;
+      if (active) {
+        warmId = requestAmbientFrame(stepWarmup);
+      } else if (typeof ric === 'function') {
+        warmIdle = ric(stepWarmup, { timeout: 600 });
+      } else {
+        warmIdle = window.setTimeout(stepWarmup, 40);
+      }
+    };
+    const cancelWarmup = () => {
+      if (warmId) { cancelAmbientFrame(warmId); warmId = 0; }
+      if (warmIdle) {
+        if (typeof cic === 'function') cic(warmIdle);
+        else window.clearTimeout(warmIdle);
+        warmIdle = 0;
+      }
+    };
     const stepWarmup = () => {
       warmId = 0;
+      warmIdle = 0;
       if (warmupLeft.current <= 0) return;
-      const batch = Math.min(48, warmupLeft.current);
+      const batch = Math.min(active ? 48 : 28, warmupLeft.current);
       advance(field, REGIMES[INITIAL_REGIME], batch);
       warmupLeft.current -= batch;
-      if (warmupLeft.current === 0 || warmupLeft.current % 96 < 48) draw();
-      if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
+      if (warmupLeft.current === 0 || (active && warmupLeft.current % 96 < 48)) draw();
+      scheduleWarmup();
     };
-    if (warmupLeft.current > 0) warmId = requestAnimationFrame(stepWarmup);
-    if (!active || reducedMotion || !running) return () => { cancelAnimationFrame(warmId); };
+    scheduleWarmup();
+    if (!active || reducedMotion || !running) return cancelWarmup;
     let id = 0;
     let samples = 0;
     let sum = 0;
@@ -88,14 +111,14 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
         el.dataset.frameMs = (sum / samples).toFixed(3);
         sum = samples = 0;
       }
-      id = requestAnimationFrame(tick);
+      id = requestAmbientFrame(tick);
     };
     const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(id);
-      if (entry.isIntersecting) id = requestAnimationFrame(tick);
+      cancelAmbientFrame(id);
+      if (entry.isIntersecting) id = requestAmbientFrame(tick);
     });
     observer.observe(el);
-    return () => { observer.disconnect(); cancelAnimationFrame(id); cancelAnimationFrame(warmId); };
+    return () => { observer.disconnect(); cancelAmbientFrame(id); cancelWarmup(); };
   }, [active, pxPerMm, reducedMotion, regime, revision, running]);
 
   function activate(index: number, point?: [number, number]) {
@@ -109,8 +132,8 @@ export default function Petri({ active, lang, pxPerMm, reducedMotion }: ObjectPr
   }
 
   return (
-    <div style={{ width: DISH * MM, height: DISH * MM, position: 'relative' }}>
-      <svg viewBox="0 0 90 90" width={DISH * MM} height={DISH * MM} style={{ filter: BODY_SHADOW_FILTER, display: 'block' }} aria-hidden="true">
+    <div style={{ width: DISH * MM, height: DISH * MM, position: 'relative', borderRadius: '50%', boxShadow: BODY_BOX_SHADOW }}>
+      <svg viewBox="0 0 90 90" width={DISH * MM} height={DISH * MM} style={{ display: 'block' }} aria-hidden="true">
         <circle cx="45" cy="45" r="44.875" fill={TINT.paperSoft} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="45" cy="45" r="43.4" fill={PAPER} stroke={INK.navy} strokeWidth=".25" />
         <circle cx="45" cy="45" r="41.3" fill={TINT.fieldLine} stroke={INK.navy} strokeWidth=".25" />

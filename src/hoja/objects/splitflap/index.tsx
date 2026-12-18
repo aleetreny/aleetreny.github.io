@@ -11,7 +11,7 @@ import './splitflap.css';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { BODY_BOX_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 import { GREETINGS, nextGreeting, paddles } from './greetings';
 
@@ -122,7 +122,7 @@ export default function SplitFlap({ lang, active, reducedMotion, table }: Object
       aria-live="polite"
       onClick={press}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); press(); } }}
-      style={{ position: 'relative', width: W * MM, height: H * MM, cursor: 'pointer', userSelect: 'none', filter: BODY_SHADOW_FILTER }}
+      style={{ position: 'relative', width: W * MM, height: H * MM, cursor: 'pointer', userSelect: 'none', borderRadius: 1.4 * MM, boxShadow: BODY_BOX_SHADOW }}
     >
       <svg viewBox={`0 0 ${W} ${H}`} width={W * MM} height={H * MM} aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'block' }}>
         <rect x={0.125} y={0.125} width={W - 0.25} height={H - 0.25} rx={1.4} fill={plate} stroke={edge} strokeWidth={0.25} />

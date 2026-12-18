@@ -9,8 +9,11 @@ const navy = (alpha: number) => `rgba(23, 41, 89, ${alpha})`;
 /** A thin thing lying flat: a card, a sheet, a passport. */
 export const TABLE_SHADOW = `${0.5 * MM}px ${0.7 * MM}px ${0.6 * MM}px ${navy(0.16)}, ${1.6 * MM}px ${2.2 * MM}px ${3.2 * MM}px ${navy(0.1)}`;
 
-/** Something with height: a die, an hourglass, a lamp. Use as CSS filter. */
+/** Something with height: a die, an hourglass, a lamp. Use as CSS filter for
+ *  irregular silhouettes, or BODY_BOX_SHADOW for circular/rectangular bodies
+ *  to avoid an offscreen GPU filter pass. */
 export const BODY_SHADOW_FILTER = `drop-shadow(${1.4 * MM}px ${1.9 * MM}px ${1.4 * MM}px ${navy(0.2)})`;
+export const BODY_BOX_SHADOW = `${1.4 * MM}px ${1.9 * MM}px ${2.8 * MM}px ${navy(0.2)}`;
 
 /** Height in mm → shadow offset in mm along the light direction, for objects
  *  that cast their own (e.g. something lifted off the table). */

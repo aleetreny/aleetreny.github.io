@@ -240,16 +240,21 @@ export default function SaturnPlate({ lang, active: enabled, pxPerMm, reducedMot
     if (!awake || reducedMotion || !running) return;
     let id = 0;
     let last = 0;
+    let lastDraw = 0;
+    const minInterval = pxPerMm < 1.2 ? 48 : 0;
     const step = (now: number) => {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       timeRef.current += dt;
-      draw(timeRef.current);
+      if (now - lastDraw >= minInterval) {
+        lastDraw = now;
+        draw(timeRef.current);
+      }
       id = requestAmbientFrame(step);
     };
     id = requestAmbientFrame(step);
     return () => cancelAmbientFrame(id);
-  }, [awake, draw, reducedMotion, running]);
+  }, [awake, draw, pxPerMm, reducedMotion, running]);
 
   return (
     <Card

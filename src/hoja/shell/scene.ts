@@ -223,9 +223,11 @@ export class Scene {
   private remeasure: (() => void) | undefined;
   /** Companions set beside the page in hand; the rest are off the table. */
   private readonly pins = new Map<string, Rect>();
-  /** What the exhibited object actually paints, in its own millimetres
-   *  (drawings may run past the nominal footprint). Measured once in view. */
-  private exhibitPaint: { kind: string; box: Rect } | undefined;
+  /** What each exhibited object actually paints, in its own millimetres
+   *  (drawings may run past the nominal footprint). Cached per kind. */
+  private readonly exhibitPaints = new Map<string, Rect>();
+  private framingKey = '';
+  private layoutVersion = 0;
   private pinned = false;
   /** Snap the next orientation switch when objects were previously hidden. */
   private snapOrient = false;
@@ -270,7 +272,14 @@ export class Scene {
     return { kind: 'table', at };
   }
 
-  setLang(lang: Lang) { this.lang = lang; this.wake(); }
+  setLang(lang: Lang) {
+    if (this.lang !== lang) {
+      this.lang = lang;
+      this.exhibitPaints.clear();
+      this.framingKey = '';
+    }
+    this.wake();
+  }
   setPhoneView(view?: Rect) { this.phoneView = view; }
 
   /** Pause ambient rAF work (simulation wakes & inert syncs) while a GPU
@@ -341,12 +350,12 @@ export class Scene {
     const warmStep = (deadline: IdleDeadline) => {
       idle = undefined;
       if (cancelled) return;
-      // On a folded page, the rest of the instruments are still offscreen.
-      // Use spare time while the curtain slides in, never a timeout or the
-      // covered swap itself. The visible pair is already mounted.
+      // Never compete with the opening arrival glide, active camera motion,
+      // or a curtain cover swap. If the reader turns early, runWipeTransition
+      // already kicks off loadPoster/preloadAllObjects immediately on click.
       const turning = isFlipping();
-      if ((this.getPhase() !== 'rest' && this.route.kind !== 'packet') || document.hidden
-        || (turning && (!this.pinned || isCurtainCovered() || deadline.timeRemaining() < 7))) {
+      if (this.getPhase() !== 'rest' || this.camera.moving || document.hidden
+        || (turning && (!this.pinned || isCurtainCovered() || deadline.timeRemaining() < 8))) {
         scheduleNext();
         return;
       }
@@ -359,7 +368,7 @@ export class Scene {
         ) * 4,
       ) / 4);
       let warmed = 0;
-      while (nextObj < this.objects.length && warmed < 6 && (deadline.timeRemaining() > 6 || warmed === 0)) {
+      while (nextObj < this.objects.length && warmed < 3 && (deadline.timeRemaining() > 8 || warmed === 0)) {
         const kind = this.objects[nextObj++].meta.kind;
         const activity = this.activities.get(kind)!;
         const state = activity.get();
@@ -373,16 +382,22 @@ export class Scene {
 
     const warm = () => {
       if (cancelled) return;
+      if (this.getPhase() !== 'rest' || this.camera.moving) {
+        delay = window.setTimeout(scheduleWarm, 200);
+        return;
+      }
       void warmPosterPlates(this.desk?.app);
       void preloadAllObjects();
       scheduleNext();
     };
-    // Leave the first paint alone, then use the idle slots before a
-    // reader can make an early turn, including during the cover's arrival.
-    const delay = window.setTimeout(() => {
-      if (typeof ric === 'function') idle = ric(warm, { timeout: 400 });
+    const scheduleWarm = () => {
+      if (cancelled) return;
+      if (typeof ric === 'function') idle = ric(warm, { timeout: 600 });
       else warm();
-    }, 35);
+    };
+    // Give the opening cover arrival (~650 ms) the full main thread before
+    // pre-fetching and pre-mounting the 65 offscreen table instruments.
+    let delay = window.setTimeout(scheduleWarm, this.route.kind === 'packet' ? 680 : 120);
     return () => {
       cancelled = true;
       window.clearTimeout(delay);
@@ -404,15 +419,17 @@ export class Scene {
     const motion = this.sheet.movement;
     const prevExhibit = this.exhibit;
     this.exhibit = object && this.objects.some(({ meta }) => meta.kind === object) ? object : undefined;
-    if (this.exhibitPaint?.kind !== this.exhibit) this.exhibitPaint = undefined;
+    this.framingKey = '';
     this.objectFramePending = true;
     const changed = pathOf(this.route) !== pathOf(route);
     const initial = this.ready === '' && !changed && !showEnding;
     const sameFace = routeFace(this.route) === routeFace(route) && this.route.kind === route.kind;
     const fullTable = route.kind === 'verso' || route.kind === 'table' || route.kind === 'recto';
     // Reveal all table objects in one cohesive beat when returning from an
-    // exhibit, opening the full recto (/abierta), or landing cold on a full table.
-    if ((prevExhibit && !this.exhibit) || (fullTable && !this.exhibit && (initial || changed))) {
+    // exhibit or landing cold on a full table. When unfolding from a pinned
+    // page (65 offscreen objects) into /abierta, let revealBudget stagger
+    // their first layout smoothly across frames while the sheet opens.
+    if ((prevExhibit && !this.exhibit) || (fullTable && !this.exhibit && (initial || (!this.pinned && changed)))) {
       this.snapReveal = true;
     }
     this.reduced = reduced;
@@ -494,7 +511,8 @@ export class Scene {
   }
 
   private measureExhibit(kind: string): Rect | undefined {
-    if (this.exhibitPaint?.kind === kind) return this.exhibitPaint.box;
+    const cached = this.exhibitPaints.get(kind);
+    if (cached) return cached;
     const node = this.desk?.nodes.get(kind);
     const figure = node?.querySelector<HTMLElement>('figure[data-object]');
     if (!node || !figure || node.hasAttribute('data-offscreen')) return undefined;
@@ -507,17 +525,33 @@ export class Scene {
     let y0 = origin.top;
     let x1 = origin.right;
     let y1 = origin.bottom;
-    for (const child of figure.querySelectorAll<HTMLElement>(':scope > div *')) {
-      const box = child.getBoundingClientRect();
-      if (!box.width || !box.height) continue;
-      x0 = Math.min(x0, box.left);
-      y0 = Math.min(y0, box.top);
-      x1 = Math.max(x1, box.right);
-      y1 = Math.max(y1, box.bottom);
+    const art = figure.querySelector<HTMLElement>(':scope > div');
+    if (art) {
+      // Avoid measuring hundreds of clipped SVG primitives (<path>/<circle>/<line>):
+      // a clipped <svg> bounds all its own children, so only descend into
+      // containers that can overflow (non-SVG containers or overflow: visible SVGs).
+      const visit = (parent: Element) => {
+        for (const child of parent.children) {
+          const box = child.getBoundingClientRect();
+          if (box.width && box.height) {
+            if (box.left < x0) x0 = box.left;
+            if (box.top < y0) y0 = box.top;
+            if (box.right > x1) x1 = box.right;
+            if (box.bottom > y1) y1 = box.bottom;
+          }
+          if (!child.childElementCount) continue;
+          if (child instanceof SVGSVGElement) {
+            if (getComputedStyle(child).overflow === 'visible') visit(child);
+          } else if (!(child instanceof SVGElement)) {
+            visit(child);
+          }
+        }
+      };
+      visit(art);
     }
     const toMm = (px: number) => px / scale / MM;
     const box = { x: toMm(x0 - origin.left), y: toMm(y0 - origin.top), w: toMm(x1 - x0), h: toMm(y1 - y0) };
-    this.exhibitPaint = { kind, box };
+    this.exhibitPaints.set(kind, box);
     return box;
   }
 
@@ -747,6 +781,20 @@ export class Scene {
     const arc = resting ? undefined : this.sheet.movement;
     if (this.dragging && !resting) return;
     const shown = this.exhibit && this.objectRect(this.exhibit);
+    // When the sheet is settled and framing inputs are unchanged, skip
+    // recomputing camera.target and the 68-box corner avoidance pass on every glide frame.
+    const useCache = camera === this.camera && !resting && this.sheet.settled && !arc;
+    const cachedPaint = this.exhibit ? this.exhibitPaints.get(this.exhibit) : undefined;
+    const inspKey = this.inspection
+      ? `${this.inspection.kind}:${this.inspection.box.x},${this.inspection.box.y},${this.inspection.box.w},${this.inspection.box.h}` : '';
+    const shownKey = shown ? `${shown.x},${shown.y},${shown.w},${shown.h}` : '';
+    const paintKey = cachedPaint ? `${cachedPaint.x},${cachedPaint.y},${cachedPaint.w},${cachedPaint.h}` : '';
+    const nextFramingKey = useCache
+      ? `${pathOf(this.route)}|${this.exhibit ?? ''}|${shownKey}|${paintKey}|${inspKey}|${this.ending ?? ''}|${this.immersive ? 1 : 0}|${this.readingInset}|${this.exhibitInset}|${this.layoutVersion}|${current.x},${current.y},${current.w},${current.h}|${height}`
+      : '';
+    if (useCache && nextFramingKey === this.framingKey) return;
+    if (useCache && (!this.exhibit || cachedPaint)) this.framingKey = nextFramingKey;
+    else if (camera === this.camera && !resting) this.framingKey = '';
     if (shown && (!this.ending || this.ending === 'pull')) {
       const detail = this.inspection && this.inspection.kind === this.exhibit ? this.inspection.box : undefined;
       const paint = this.measureExhibit(this.exhibit!);
@@ -971,12 +1019,7 @@ export class Scene {
     return this.route.face;
   }
 
-  private paintHud(desk: DesktopMount, live: Projection, plate: { x: number; y: number; scale: number }) {
-    const target = this.sheet.target;
-    const format = target.kind === 'spread' ? target.size : target.kind === 'packet' || target.kind === 'focus' ? 'A4' : 'A0';
-    if (desk.formatLabel) writeText(desk.formatLabel, format);
-    if (desk.app && desk.app.dataset.hojaFormat !== format) desk.app.dataset.hojaFormat = format;
-    if (desk.scale) writeText(desk.scale, `1 : ${this.camera.scaleRatio.toFixed(2)}`);
+  private paintCursorHud(desk: DesktopMount, live: Projection, plate: { x: number; y: number; scale: number }) {
     if (desk.coordinates) {
       const point = this.pointer && live.table(this.pointer);
       writeText(desk.coordinates, point ? `X ${point.x.toFixed(1)}   Y ${point.y.toFixed(1)} mm` : 'X —   Y — mm');
@@ -988,6 +1031,15 @@ export class Scene {
       writeText(desk.faceCode, face ? faceLabel(face, this.lang) :
         verso ? (this.lang === 'es' ? 'Reverso' : 'Verso') : (this.lang === 'es' ? 'Anverso' : 'Recto'));
     }
+  }
+
+  private paintHud(desk: DesktopMount, live: Projection, plate: { x: number; y: number; scale: number }) {
+    const target = this.sheet.target;
+    const format = target.kind === 'spread' ? target.size : target.kind === 'packet' || target.kind === 'focus' ? 'A4' : 'A0';
+    if (desk.formatLabel) writeText(desk.formatLabel, format);
+    if (desk.app && desk.app.dataset.hojaFormat !== format) desk.app.dataset.hojaFormat = format;
+    if (desk.scale) writeText(desk.scale, `1 : ${this.camera.scaleRatio.toFixed(2)}`);
+    this.paintCursorHud(desk, live, plate);
     if (desk.ruler && desk.rulerLabel) {
       const length = [100, 50, 30, 20, 10, 5].find((mm) => mm * this.camera.pxPerMm <= 78) ?? 5;
       const scale = `scaleX(${(length * this.camera.pxPerMm / 78).toFixed(4)})`;
@@ -1127,6 +1179,25 @@ export class Scene {
     for (const face of desk.paper.visible) {
       sheetBox = sheetBox ? union(sheetBox, face.bounds) : face.bounds;
     }
+    const ox = iOrigin.x;
+    const oy = iOrigin.y;
+    const pAx = mA * MM;
+    const pAy = mB * MM;
+    const pCx = mC * MM;
+    const pCy = mD * MM;
+    const affineBounds = (rx: number, ry: number, rw: number, rh: number): Rect => {
+      const x00 = ox + rx * pAx + ry * pCx;
+      const y00 = oy + rx * pAy + ry * pCy;
+      const dx1 = rw * pAx;
+      const dy1 = rw * pAy;
+      const dx2 = rh * pCx;
+      const dy2 = rh * pCy;
+      const minX = x00 + (dx1 < 0 ? dx1 : 0) + (dx2 < 0 ? dx2 : 0);
+      const maxX = x00 + (dx1 > 0 ? dx1 : 0) + (dx2 > 0 ? dx2 : 0);
+      const minY = y00 + (dy1 < 0 ? dy1 : 0) + (dy2 < 0 ? dy2 : 0);
+      const maxY = y00 + (dy1 > 0 ? dy1 : 0) + (dy2 > 0 ? dy2 : 0);
+      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    };
     for (const [i, { meta }] of this.objects.entries()) {
       if (filter && !filter.has(meta.kind)) continue;
       const el = desk.nodes.get(meta.kind)!;
@@ -1138,6 +1209,11 @@ export class Scene {
       // reaches the transparent part of the table fade.
       const wasOffscreen = el.hasAttribute('data-offscreen');
       if (this.hiddenObject(meta.kind) || (sheetBusy && !raised && wasOffscreen)) {
+        // Fast skip for already-hidden offscreen instruments on face routes.
+        if (wasOffscreen && !currentActivity.visible && !el.hasAttribute('data-companion')
+          && (holdPlacement || (!desk.transforms.get(el) && !desk.zooms.get(el)))) {
+          continue;
+        }
         if (!wasOffscreen) el.toggleAttribute('data-offscreen', true);
         if (el.hasAttribute('data-companion')) el.toggleAttribute('data-companion', false);
         if (!holdPlacement) {
@@ -1153,16 +1229,27 @@ export class Scene {
       }
       setFlag(el, 'data-companion', companion);
       const rect = this.objectRect(meta.kind)!;
-      const phase = i * 2.39996 + this.drift * 1.25;
+      const phase = flying ? i * 2.39996 + this.drift * 1.25 : 0;
       const h = flying ? flying * (9 + 4 * Math.sin(phase)) : 0;
       const x = flying ? rect.x + 8 * flying * Math.cos(phase) : rect.x;
       const y = flying ? rect.y + 6 * flying * Math.sin(phase * 0.8) - h * 0.34 : rect.y;
       const detail = this.inspection?.kind === meta.kind ? this.inspection.box : undefined;
-      const footprint = detail ? { ...detail, x: x + detail.x, y: y + detail.y } : { ...rect, x, y };
-      const shape = rectQuad(footprint).map((p) => instProjection.project(vec(p.x, p.y, h))) as Quad<Vec3>;
-      const screen = bounds(shape);
-      const caption = bounds(rectQuad({ x, y, w: Math.max(40, rect.w), h: rect.h + 17 })
-        .map((p) => instProjection.project(vec(p.x, p.y, h))));
+      const fx = detail ? x + detail.x : x;
+      const fy = detail ? y + detail.y : y;
+      const fw = detail ? detail.w : rect.w;
+      const fh = detail ? detail.h : rect.h;
+      let screen: Rect;
+      let caption: Rect;
+      let shape: Quad<Vec3> | undefined;
+      if (flying) {
+        shape = rectQuad({ x: fx, y: fy, w: fw, h: fh }).map((p) => instProjection.project(vec(p.x, p.y, h))) as Quad<Vec3>;
+        screen = bounds(shape);
+        caption = bounds(rectQuad({ x, y, w: Math.max(40, rect.w), h: rect.h + 17 })
+          .map((p) => instProjection.project(vec(p.x, p.y, h))));
+      } else {
+        screen = affineBounds(fx, fy, fw, fh);
+        caption = affineBounds(x, y, Math.max(40, rect.w), rect.h + 17);
+      }
       const painted = union(screen, caption);
       const cropped = (!raised || (companion && !this.exhibit)) && !settle && (
         painted.y < desk.stage.y + 4 || painted.y + painted.h > desk.stage.y + desk.stage.h - 4
@@ -1172,7 +1259,7 @@ export class Scene {
       );
       const inView = !cropped && overlaps(desk.stage, painted);
       const alreadyWarm = el.hasAttribute('data-warm') || Boolean(currentActivity.warm);
-      if (inView && !raised && wasOffscreen && (batchReveal || !alreadyWarm)) {
+      if (inView && !raised && wasOffscreen && (batchReveal || !alreadyWarm || revealBudget < Infinity)) {
         if (revealBudget <= 0) {
           if (batchReveal) this.coveredReveals.add(meta.kind);
           this.objectFramePending = true;
@@ -1257,8 +1344,11 @@ export class Scene {
         el.style.setProperty('--float-shadow', `${shadow.dx * MM}px ${shadow.dy * MM}px ${shadow.blur * MM}px`);
       }
 
-      const covered = !raised && Boolean(sheetBox && overlaps(screen, sheetBox)) && desk.paper.visible.some((face) =>
-        overlaps(screen, face.bounds) && area(intersection(winding(shape), face.polygon)) > 1e-6);
+      const covered = !raised && Boolean(sheetBox && overlaps(screen, sheetBox)) && desk.paper.visible.some((face) => {
+        if (!overlaps(screen, face.bounds)) return false;
+        shape ??= rectQuad({ x: fx, y: fy, w: fw, h: fh }).map((p) => instProjection.project(vec(p.x, p.y, h))) as Quad<Vec3>;
+        return area(intersection(winding(shape), face.polygon)) > 1e-6;
+      });
       const visible = !covered;
       // The poster-only view fades the instruments out. Keep the last print
       // during its glide and avoid waking or rerasterizing it behind the poster.
@@ -1339,6 +1429,8 @@ export class Scene {
       desk.stage = stage;
       desk.corners = corners;
       desk.dock = dock;
+      this.layoutVersion++;
+      this.framingKey = '';
       const first = !initialized;
       const dpr = window.devicePixelRatio || 1;
       const dprChanged = dpr !== this.dpr;
@@ -1385,7 +1477,7 @@ export class Scene {
       this.objectFramePending = true;
       this.wake();
     });
-    details.observe(root, { attributes: true, subtree: true, attributeFilter: [DETAIL_ATTRIBUTE] });
+    details.observe(desk.instruments, { attributes: true, subtree: true, attributeFilter: [DETAIL_ATTRIBUTE] });
     const disconnect = this.bindInput(root, select, step);
     const visibility = () => {
       this.objectFramePending = true;
@@ -1448,7 +1540,7 @@ export class Scene {
         return;
       }
       hudPaintedAt = now;
-      this.paintHud(desk, desk.hudProjection.live, desk.hudProjection.plate);
+      this.paintCursorHud(desk, desk.hudProjection.live, desk.hudProjection.plate);
     };
     const updateCursor = () => {
       if (this.raf || cursorFrame) return;
@@ -1457,8 +1549,8 @@ export class Scene {
     const interactive = 'button, a, input, select, textarea, label, [contenteditable], [data-object], [data-native-scroll], [data-nodrag]';
     const at = (event: MouseEvent): Vec2 => ({ x: event.clientX, y: event.clientY });
     const nativeScroll = (target: Element | null) => {
+      if (target?.closest('[data-native-scroll], [data-object]')) return true;
       for (let el = target; el && el !== root; el = el.parentElement) {
-        if (el.closest('[data-native-scroll], [data-object]')) return true;
         if (el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
       }
       return false;
@@ -1468,17 +1560,25 @@ export class Scene {
     // which also swallows the inertia tail of a trackpad flick.
     let travel = 0;
     let latched = false;
+    let latchedTarget: EventTarget | null = null;
     let quiet = 0;
     const wheel = (event: WheelEvent) => {
+      if (latched && event.target === latchedTarget) {
+        event.preventDefault();
+        window.clearTimeout(quiet);
+        quiet = window.setTimeout(() => { travel = 0; latched = false; latchedTarget = null; }, 220);
+        return;
+      }
       if (nativeScroll(event.target as Element | null)) return;
       event.preventDefault();
       window.clearTimeout(quiet);
-      quiet = window.setTimeout(() => { travel = 0; latched = false; }, 220);
+      quiet = window.setTimeout(() => { travel = 0; latched = false; latchedTarget = null; }, 220);
       if (latched || event.ctrlKey) return;
       const unit = event.deltaMode === 1 ? 17 : event.deltaMode === 2 ? 300 : 1;
       travel += (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * unit;
       if (Math.abs(travel) < 42) return;
       latched = true;
+      latchedTarget = event.target;
       step(travel > 0 ? 1 : -1);
     };
     const down = (event: PointerEvent) => {

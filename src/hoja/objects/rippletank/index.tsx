@@ -244,18 +244,38 @@ export default function RippleTank({ lang, active: hostActive, pxPerMm, reducedM
     draw();
     if (warmupLeftRef.current <= 0) return;
     let warmId = 0;
+    let warmIdle = 0;
+    const ric = window.requestIdleCallback as ((cb: (d: IdleDeadline) => void, opts?: { timeout: number }) => number) | undefined;
+    const cic = window.cancelIdleCallback as ((handle: number) => void) | undefined;
+    const scheduleWarm = () => {
+      if (warmupLeftRef.current <= 0) return;
+      if (active) {
+        warmId = requestAmbientFrame(stepWarm);
+      } else if (typeof ric === 'function') {
+        warmIdle = ric(stepWarm, { timeout: 600 });
+      } else {
+        warmIdle = window.setTimeout(stepWarm, 40);
+      }
+    };
     const stepWarm = () => {
       warmId = 0;
-      const batch = Math.min(20, warmupLeftRef.current);
+      warmIdle = 0;
+      const batch = Math.min(active ? 20 : 12, warmupLeftRef.current);
       if (batch <= 0) return;
       for (let i = 0; i < batch; i++) stepRippleGrid(gridRef.current, modeRef.current, freqRef.current);
       warmupLeftRef.current -= batch;
-      if (warmupLeftRef.current === 0 || warmupLeftRef.current % 40 < 20) draw();
-      if (warmupLeftRef.current > 0) warmId = requestAnimationFrame(stepWarm);
+      if (warmupLeftRef.current === 0 || (active && warmupLeftRef.current % 40 < 20)) draw();
+      scheduleWarm();
     };
-    warmId = requestAnimationFrame(stepWarm);
-    return () => cancelAnimationFrame(warmId);
-  }, [draw, gridRef, isUv, mode, freq, pxPerMm]);
+    scheduleWarm();
+    return () => {
+      if (warmId) cancelAmbientFrame(warmId);
+      if (warmIdle) {
+        if (typeof cic === 'function') cic(warmIdle);
+        else window.clearTimeout(warmIdle);
+      }
+    };
+  }, [active, draw, gridRef, isUv, mode, freq, pxPerMm]);
 
   useEffect(() => {
     if (!awake || reducedMotion || !running) return;

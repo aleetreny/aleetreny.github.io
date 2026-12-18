@@ -8,7 +8,7 @@ import '../kit/object-style.css';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { tx } from '../../i18n';
 import { FONT, INK, MM, OVERPRINT, PAPER, TINT, pt } from '../../tokens';
-import { BODY_SHADOW_FILTER } from '../kit/shadow';
+import { BODY_BOX_SHADOW } from '../kit/shadow';
 import type { ObjectProps } from '../types';
 
 const W = 86;
@@ -131,8 +131,10 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
       } else {
         s.striking = false;
       }
+      ensureLoop();
+    } else if (!s.dragging && (Math.abs(s.target - s.pos) >= 0.002 || Math.abs(s.vel) >= 0.015 || s.striking)) {
+      ensureLoop();
     }
-    ensureLoop();
   }, [active, ensureLoop, isUv, reducedMotion, stopLoop]);
 
   useEffect(() => () => stopLoop(), [stopLoop]);
@@ -284,7 +286,7 @@ export default function UvSwitch({ lang, active, reducedMotion, table }: ObjectP
         userSelect: 'none',
         touchAction: 'none',
         borderRadius: 1.4 * MM,
-        filter: BODY_SHADOW_FILTER,
+        boxShadow: BODY_BOX_SHADOW,
       }}
     >
       <svg

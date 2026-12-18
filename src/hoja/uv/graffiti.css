@@ -50,18 +50,21 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  filter:
-    drop-shadow(0 0 1.1px rgb(218 239 55 / .9))
-    drop-shadow(0 0 var(--uvg-aura, 7px) rgb(96 116 255 / .55));
+  filter: drop-shadow(0 0 var(--uvg-aura, 6px) rgb(96 116 255 / .68));
+  /* Animate the filtered SVG as one composited surface instead of animating
+     14+ children inside a full-page drop-shadow (which forced WebKit to
+     re-blur 4 MP on every frame for 1 s). */
+  animation: uvg-spray 420ms 100ms ease-out backwards;
+}
+/* On the whole open recto (16 tiny 0.15x thumbnails), skip 16 simultaneous
+   full-page SVG drop-shadow filter passes. */
+.hoja-app[data-light="uv"][data-route="recto"] .hoja-paper-face .uvg {
+  filter: none;
 }
 .hp-crop > .uvg, .hp-sheet > .uvg { --uvg-aura: 12px; inset: auto; }
 /* A culled face still carries its DOM subtree; under UV light hide filtered
    layers inside culled faces so a sliver never paints across the front page. */
 [data-light="uv"] [data-culled] :is(.uvg, p[data-uv-ink]) { visibility: hidden !important; }
-
-/* Each mark is sprayed in turn as the tube warms up. For marks whose resting
-   opacity is 1, release the animation at its end along with its paint layer. */
-[data-light="uv"] .uvg [data-uvg-box] { animation: uvg-spray 380ms calc(120ms + var(--i, 0) * 45ms) ease-out backwards; }
 
 .uvg-under, .uvg-ink {
   fill: none;
@@ -125,8 +128,8 @@
   outline: calc(.35 * var(--mm)) solid rgb(127 152 255 / .85);
   box-shadow: 0 0 calc(3 * var(--mm)) rgb(96 116 255 / .5);
 }
-/* The record plays at night. */
-[data-light="uv"] .hf-record-disc { animation: uvg-spin 1.8s linear infinite; }
+/* The record plays at night when visible. */
+[data-light="uv"] .hoja-paper-face:not([data-culled]) .hf-record-disc { animation: uvg-spin 1.8s linear infinite; }
 /* The pinned memories on the poster light up at the edges. */
 [data-light="uv"] .hp-callout {
   box-shadow: 0 0 0 calc(.6 * var(--mm)) rgb(218 239 55 / .7), 0 0 calc(5 * var(--mm)) rgb(96 116 255 / .55);
@@ -218,8 +221,10 @@
     linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--t),
     linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l);
   background-repeat: no-repeat;
-  filter: drop-shadow(0 0 calc(var(--mm) * .8) rgb(218 239 55 / .7));
   animation: uvg-spray 500ms 100ms ease-out backwards;
+}
+[data-light="uv"] .hoja-object:is([data-raised], [data-exhibited], [data-companion]) .uvg-corners {
+  filter: drop-shadow(0 0 calc(var(--mm) * .8) rgb(218 239 55 / .7));
 }
 /* The ones under repair: tape across and the crew's sign pinned over it. */
 [data-light="uv"] .uvg-tape {
