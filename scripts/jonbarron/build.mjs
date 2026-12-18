@@ -16,12 +16,68 @@ const CITIES_PATH = resolve(ROOT, 'src/hoja/poster/cities.ts');
 const LANDSCAPE_PATH = resolve(ROOT, 'src/hoja/poster/landscape.ts');
 
 const PUBLIC_DIR = resolve(ROOT, 'public');
-const EXTRA_THUMBS_PATH = resolve(PUBLIC_DIR, 'jb/img/manifest.json');
+const PROJECT_DASHBOARDS_PATH = resolve(PUBLIC_DIR, 'jb/img/manifest.json');
 const CV_REL_PATH = 'data/Alejandro-Treny-Ortega-CV.pdf';
 
-const SCHOLARSHIP_LOGOS = {
-  'telefonica-scholarship': 'jb/img/fundacion-telefonica.svg',
-  'kareema-scholarship': 'jb/img/fundacion-kareema.svg',
+/** Exact official arXiv / thesis titles and authorship from the published PDFs.
+ *  Any newly-added research entry without an override falls back to entries.json. */
+const RESEARCH_CANONICAL = {
+  'investigacion-trampas': {
+    title: {
+      en: 'Five measurement traps that can manufacture an AI era in bibliometric data',
+      es: 'Five measurement traps that can manufacture an AI era in bibliometric data',
+    },
+    authors: 'Alejandro Treny Ortega',
+  },
+  'investigacion-provincias': {
+    title: {
+      en: 'Do provincial lines make regions or follow them? Evidence from Spain, France and Italy',
+      es: 'Do provincial lines make regions or follow them? Evidence from Spain, France and Italy',
+    },
+    authors: 'Alejandro Treny Ortega',
+  },
+  'investigacion-atajos': {
+    title: {
+      en: "Spreading a Shortcut Can Reverse AdamW's Advantage over L2",
+      es: "Spreading a Shortcut Can Reverse AdamW's Advantage over L2",
+    },
+    authors: 'Alejandro Treny Ortega',
+  },
+  'investigacion-galaxias': {
+    title: {
+      en: 'When Does an E(2)-Steerable CNN Guarantee Invariant Galaxy Classification?',
+      es: 'When Does an E(2)-Steerable CNN Guarantee Invariant Galaxy Classification?',
+    },
+    authors: 'Alejandro Treny Ortega',
+  },
+  'investigacion-articulo': {
+    title: {
+      en: 'How much does the map of science depend on the embedding model?',
+      es: 'How much does the map of science depend on the embedding model?',
+    },
+    authors: 'Alejandro Treny Ortega',
+  },
+  'mapping-science': {
+    title: {
+      en: 'Measuring the Shape of Science: Morphological Indicators and Evolution of Research Fields',
+      es: 'Measuring the Shape of Science: Morphological Indicators and Evolution of Research Fields',
+    },
+    authors: 'Alejandro Treny Ortega',
+  },
+  'investigacion-ade': {
+    title: {
+      en: 'In-work poverty: the case of Spain',
+      es: 'In-work poverty: the case of Spain',
+    },
+    authors: 'Ignacio Ortiz Serratosa, Alejandro Treny Ortega',
+  },
+  'investigacion-economia': {
+    title: {
+      en: 'Technological Innovation: Challenges and Opportunities for the Public Sector in the Age of AI and Automation',
+      es: 'Innovación tecnológica: retos y oportunidades para el Sector Público en la era de la IA y la automatización',
+    },
+    authors: 'Ignacio Ortiz Serratosa, Alejandro Treny Ortega',
+  },
 };
 
 /** Entries omitted from the public dossier catalogue (mirrors src/hoja/content/model.ts). */
@@ -330,7 +386,23 @@ function extractEntryLinks(entry, lang) {
   return links;
 }
 
-function firstImageOf(entry, images, extraThumbs) {
+function canonicalTitleOf(entry, lang) {
+  const canonical = RESEARCH_CANONICAL[entry.slug]?.title;
+  if (canonical) return tx(canonical, lang).trim();
+  return tx(entry.title, lang).trim();
+}
+
+function firstImageOf(entry, images, projectDashboards, preferDashboard = false) {
+  const dash = projectDashboards?.[entry.slug];
+  if (preferDashboard && (dash?.small || dash?.large)) {
+    return {
+      small: dash.small ?? dash.large,
+      large: dash.large ?? dash.small,
+      w: dash.w,
+      h: dash.h,
+      alt: '',
+    };
+  }
   const blocks = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
   for (const block of blocks) {
     if (block.type !== 'image') continue;
@@ -347,13 +419,12 @@ function firstImageOf(entry, images, extraThumbs) {
       };
     }
   }
-  const extra = extraThumbs?.[entry.slug];
-  if (extra?.small || extra?.large) {
+  if (dash?.small || dash?.large) {
     return {
-      small: extra.small ?? extra.large,
-      large: extra.large ?? extra.small,
-      w: extra.w,
-      h: extra.h,
+      small: dash.small ?? dash.large,
+      large: dash.large ?? dash.small,
+      w: dash.w,
+      h: dash.h,
       alt: '',
     };
   }
@@ -372,9 +443,9 @@ function renderLinksBar(items) {
   return items.join(' &nbsp;/&nbsp;\n');
 }
 
-function renderThumbMedia({ entry, lang, rootPrefix, dossierHref, images, extraThumbs, tagPrimary, tagSecondary }) {
-  const img = firstImageOf(entry, images, extraThumbs);
-  const title = tx(entry.title, lang).trim();
+function renderThumbMedia({ entry, lang, rootPrefix, dossierHref, images, projectDashboards, preferDashboard, tagPrimary, tagSecondary }) {
+  const img = firstImageOf(entry, images, projectDashboards, preferDashboard);
+  const title = canonicalTitleOf(entry, lang);
   if (img) {
     const isTall = img.w && img.h ? img.h / img.w > 0.85 : false;
     const cls = isTall ? 'thumb-img thumb-crop' : 'thumb-img';
@@ -392,46 +463,53 @@ function renderPaperRow({
   rootPrefix,
   dossierBase,
   images,
-  extraThumbs,
+  projectDashboards,
+  preferDashboard = false,
+  compact = false,
   publishedSlugs,
   highlighted = false,
-  showAuthor = false,
+  authorsText = '',
   metaLine,
   tagPrimary,
   tagSecondary,
 }) {
-  const title = tx(entry.title, lang).trim();
+  const title = canonicalTitleOf(entry, lang);
   const summary = tx(entry.summary, lang).trim();
   const dossierHref = `${dossierBase}${entry.slug}/`;
   const links = extractEntryLinks(entry, lang);
 
   const linkAnchors = [
     `<a href="${esc(dossierHref)}">${lang === 'es' ? 'detalles' : 'details'}</a>`,
-    ...links.map(({ label, href }) => renderAnchor(href, label, { lang, dossierBase, publishedSlugs })),
+    ...links.map(({ label, href }) => renderAnchor(href, label, { dossierBase, publishedSlugs })),
   ];
 
-  const media = renderThumbMedia({
-    entry,
-    lang,
-    rootPrefix,
-    dossierHref,
-    images,
-    extraThumbs,
-    tagPrimary,
-    tagSecondary,
-  });
-
-  const authorLine = typeof entry.metadata?.authors === 'string' && entry.metadata.authors.trim()
-    ? `        <span class="paper-authors">${esc(entry.metadata.authors.trim()).replace('Alejandro Treny Ortega', '<strong>Alejandro Treny Ortega</strong>')}</span><br>\n`
-    : (showAuthor ? '        <strong>Alejandro Treny Ortega</strong><br>\n' : '');
+  const resolvedAuthors = (typeof entry.metadata?.authors === 'string' && entry.metadata.authors.trim())
+    || authorsText;
+  const authorLine = resolvedAuthors
+    ? `        <span class="paper-authors">${esc(resolvedAuthors).replace('Alejandro Treny Ortega', '<strong>Alejandro Treny Ortega</strong>')}</span><br>\n`
+    : '';
   const metaHtml = metaLine ? `        <em>${esc(metaLine)}</em><br>\n` : '';
   const descHtml = summary ? `        <p class="paper-desc">${esc(summary)}</p>\n` : '';
 
-  return `      <article class="paper${highlighted ? ' highlighted' : ''}" id="${esc(entry.slug)}">
-        <div class="paper-media">
-          ${media}
-        </div>
-        <div class="paper-info">
+  const classes = ['paper', compact ? 'compact' : '', highlighted ? 'highlighted' : ''].filter(Boolean).join(' ');
+  const mediaHtml = compact
+    ? ''
+    : `        <div class="paper-media">
+          ${renderThumbMedia({
+            entry,
+            lang,
+            rootPrefix,
+            dossierHref,
+            images,
+            projectDashboards,
+            preferDashboard,
+            tagPrimary,
+            tagSecondary,
+          })}
+        </div>\n`;
+
+  return `      <article class="${classes}" id="${esc(entry.slug)}">
+${mediaHtml}        <div class="paper-info">
           <a href="${esc(dossierHref)}"><span class="papertitle">${esc(title)}</span></a><br>
 ${authorLine}${metaHtml}          <span class="paper-links">
             ${renderLinksBar(linkAnchors)}
@@ -470,7 +548,7 @@ function renderHomepage({
   cardsById,
   groupsMeta,
   images,
-  extraThumbs,
+  projectDashboards,
   publishedSlugs,
   competitions,
   awards,
@@ -512,7 +590,7 @@ function renderHomepage({
     `<a href="${esc(hojaHref)}">Una hoja</a>`,
   ]);
 
-  // 1. Research
+  // 1. Research (text-only academic format with official arXiv / thesis titles)
   const researchEntries = entriesByGroup.get('research') ?? [];
   const researchIntro = tx(cardsById.get('research')?.subtitle, lang).trim();
   const researchHighlightNote = isEs
@@ -523,25 +601,24 @@ function renderHomepage({
     const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
     const when = cleanMonths(tx(entry.metadata?.when, lang));
     const arxiv = extractArxivId(extractEntryLinks(entry, lang));
-    const metaParts = [kicker, where, when].filter(Boolean);
-    const isCoauthoredBsc = entry.slug === 'investigacion-ade' || entry.slug === 'investigacion-economia';
+    const metaParts = [kicker, where, arxiv, when].filter(Boolean);
+    const authorsText = RESEARCH_CANONICAL[entry.slug]?.authors ?? 'Alejandro Treny Ortega';
     return renderPaperRow({
       entry,
       lang,
       rootPrefix,
       dossierBase,
       images,
-      extraThumbs,
+      projectDashboards,
+      compact: true,
       publishedSlugs,
       highlighted: HIGHLIGHTED_SLUGS.has(entry.slug),
-      showAuthor: !isCoauthoredBsc,
+      authorsText,
       metaLine: metaParts.join(' · '),
-      tagPrimary: arxiv ?? (kicker || where),
-      tagSecondary: [where, when].filter(Boolean).join(' · '),
     });
   }).join('\n');
 
-  // 2. Projects & Code
+  // 2. Projects & Code (uniform 16:10 live dashboard captures)
   const repoEntries = entriesByGroup.get('repos') ?? [];
   const repoIntro = tx(cardsById.get('repos')?.subtitle, lang).trim();
   const repoRows = repoEntries.map((entry) => {
@@ -553,7 +630,8 @@ function renderHomepage({
       rootPrefix,
       dossierBase,
       images,
-      extraThumbs,
+      projectDashboards,
+      preferDashboard: true,
       publishedSlugs,
       highlighted: HIGHLIGHTED_SLUGS.has(entry.slug),
       metaLine: [where, when].filter(Boolean).join(' · '),
@@ -575,7 +653,7 @@ function renderHomepage({
       rootPrefix,
       dossierBase,
       images,
-      extraThumbs,
+      projectDashboards,
       publishedSlugs,
       metaLine: [kicker, where, when].filter(Boolean).join(' · '),
       tagPrimary: where || kicker,
@@ -583,7 +661,7 @@ function renderHomepage({
     });
   }).join('\n');
 
-  // 4. Education & Scholarships
+  // 4. Education
   const eduEntries = entriesByGroup.get('edu') ?? [];
   const eduIntro = tx(cardsById.get('edu')?.subtitle, lang).trim();
   const eduRows = eduEntries.map((entry) => {
@@ -595,7 +673,7 @@ function renderHomepage({
       rootPrefix,
       dossierBase,
       images,
-      extraThumbs,
+      projectDashboards,
       publishedSlugs,
       metaLine: [where, when].filter(Boolean).join(' · '),
       tagPrimary: entry.slug.toUpperCase(),
@@ -603,6 +681,7 @@ function renderHomepage({
     });
   }).join('\n');
 
+  // 5. Scholarships (dedicated text-only section, no foundation logos)
   const scholarshipIds = ['telefonica-scholarship', 'kareema-scholarship'];
   const scholarshipRows = scholarshipIds.flatMap((id) => {
     const card = cardsById.get(id);
@@ -613,15 +692,7 @@ function renderHomepage({
     const programme = award ? tx(award.programme, lang) : tx(card.label, lang);
     const line = award ? tx(award.line, lang) : tx(card.blurb, lang);
     const year = award?.year ?? '';
-    const logoRel = SCHOLARSHIP_LOGOS[id];
-    const hasLogo = logoRel && existsSync(resolve(PUBLIC_DIR, logoRel));
-    const mediaHtml = hasLogo
-      ? `<div class="thumb-logo"><img src="${esc(`${rootPrefix}${logoRel}`)}" alt="${esc(title)}" loading="lazy" decoding="async"></div>`
-      : `<div class="thumb-tag"><strong>${esc(amount)}</strong><span>${esc(year)}</span></div>`;
-    return [`      <article class="paper highlighted" id="${esc(id)}">
-        <div class="paper-media">
-          ${mediaHtml}
-        </div>
+    return [`      <article class="paper compact highlighted" id="${esc(id)}">
         <div class="paper-info">
           <span class="papertitle">${esc(title)}</span>${amount ? ` <span class="award"><strong>(${esc(amount)})</strong></span>` : ''}<br>
           <em>${esc([programme, year].filter(Boolean).join(' · '))}</em>
@@ -895,7 +966,7 @@ ${workRows}
     </section>
 
     <section class="section-header" id="education">
-      <h2>${isEs ? 'Estudios y becas' : 'Education &amp; Scholarships'}</h2>
+      <h2>${isEs ? 'Estudios' : 'Education'}</h2>
       <p>${esc(eduIntro)}</p>
     </section>
 
@@ -903,7 +974,11 @@ ${workRows}
 ${eduRows}
     </section>
 
-    <section class="papers" id="scholarships" aria-label="${isEs ? 'Becas' : 'Scholarships'}">
+    <section class="section-header" id="scholarships">
+      <h2>${isEs ? 'Becas' : 'Scholarships'}</h2>
+    </section>
+
+    <section class="papers">
 ${scholarshipRows}
     </section>
 
@@ -930,9 +1005,9 @@ ${miscRows.join('\n')}
   });
 }
 
-function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, images, extraThumbs, publishedSlugs, competitions }) {
+function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, images, projectDashboards, publishedSlugs, competitions }) {
   const isEs = lang === 'es';
-  const title = tx(entry.title, lang).trim();
+  const title = canonicalTitleOf(entry, lang);
   const summary = tx(entry.summary, lang).trim();
   const kicker = cleanLabel(tx(entry.metadata?.kicker, lang), lang);
   const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
@@ -945,6 +1020,17 @@ function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, ima
 
   const linkCtx = { lang, dossierBase: '../', publishedSlugs };
   const blocks = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
+
+  // For Projects & Code dossiers, use the unified live dashboard capture as the
+  // dossier hero figure (matching the homepage thumbnail) and skip disparate old covers.
+  const isRepo = entry.metadata?.group === 'repos';
+  const dash = isRepo ? projectDashboards?.[entry.slug] : null;
+  let replacedFirstImage = false;
+  const dashFigureHtml = dash
+    ? `      <figure class="dossier-figure">
+        <img src="${esc(`${rootPrefix}${dash.large ?? dash.small}`)}" srcset="${esc(`${rootPrefix}${dash.small}`)} 640w, ${esc(`${rootPrefix}${dash.large}`)} 1280w" sizes="(max-width: 816px) 94vw, 768px" alt="${esc(title)}" loading="lazy" decoding="async">
+      </figure>`
+    : '';
 
   const renderedBlocks = blocks.map((block) => {
     const props = block.props ?? {};
@@ -995,6 +1081,10 @@ function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, ima
         return `      <div class="dossier-metrics">\n        ${spans}\n      </div>`;
       }
       case 'image': {
+        if (dash && !replacedFirstImage) {
+          replacedFirstImage = true;
+          return dashFigureHtml;
+        }
         const url = typeof props.url === 'string' ? props.url : '';
         if (!url) return '';
         const variant = images[url];
@@ -1014,13 +1104,7 @@ ${caption ? `        <figcaption>${esc(caption)}</figcaption>\n` : ''}      </fi
     }
   }).filter(Boolean).join('\n');
 
-  const hasImageBlock = blocks.some((b) => b.type === 'image' && typeof b.props?.url === 'string' && b.props.url);
-  const extraThumb = !hasImageBlock ? extraThumbs?.[entry.slug] : null;
-  const fallbackFigureHtml = extraThumb
-    ? `\n      <figure class="dossier-figure">
-        <img src="${esc(`${rootPrefix}${extraThumb.large ?? extraThumb.small}`)}" srcset="${esc(`${rootPrefix}${extraThumb.small}`)} 640w, ${esc(`${rootPrefix}${extraThumb.large}`)} 1280w" sizes="(max-width: 816px) 94vw, 768px" alt="${esc(title)}" loading="lazy" decoding="async">
-      </figure>`
-    : '';
+  const trailingDashHtml = dash && !replacedFirstImage ? `\n${dashFigureHtml}` : '';
 
   const body = `    <nav class="dossier-nav">
       <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
@@ -1032,7 +1116,7 @@ ${caption ? `        <figcaption>${esc(caption)}</figcaption>\n` : ''}      </fi
 ${summary ? `      <p class="dossier-sub">${esc(summary)}</p>\n` : ''}${metaParts.length ? `      <p class="dossier-meta">${esc(metaParts.join(' · '))}</p>\n` : ''}    </header>
 
     <article class="dossier-body">
-${renderedBlocks}${fallbackFigureHtml}
+${renderedBlocks}${trailingDashHtml}
     </article>
 
     <footer class="site-footer">
@@ -1129,8 +1213,8 @@ export function buildJonBarron() {
   const rawEntries = JSON.parse(readFileSync(ENTRIES_PATH, 'utf8'));
   const rawSettings = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8'));
   const images = JSON.parse(readFileSync(IMAGES_PATH, 'utf8'));
-  const extraThumbs = existsSync(EXTRA_THUMBS_PATH)
-    ? JSON.parse(readFileSync(EXTRA_THUMBS_PATH, 'utf8'))
+  const projectDashboards = existsSync(PROJECT_DASHBOARDS_PATH)
+    ? JSON.parse(readFileSync(PROJECT_DASHBOARDS_PATH, 'utf8'))
     : {};
 
   const settingsMap = Object.fromEntries(rawSettings.map((row) => [row.key, row.value]));
@@ -1193,7 +1277,7 @@ export function buildJonBarron() {
     cardsById,
     groupsMeta,
     images,
-    extraThumbs,
+    projectDashboards,
     publishedSlugs,
     competitions,
     awards,
@@ -1217,7 +1301,7 @@ export function buildJonBarron() {
         homeHref: '../../',
         altLangHref: `../../es/d/${entry.slug}/`,
         images,
-        extraThumbs,
+        projectDashboards,
         publishedSlugs,
         competitions,
       }),
@@ -1231,7 +1315,7 @@ export function buildJonBarron() {
         homeHref: '../../',
         altLangHref: `../../../d/${entry.slug}/`,
         images,
-        extraThumbs,
+        projectDashboards,
         publishedSlugs,
         competitions,
       }),

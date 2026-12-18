@@ -451,25 +451,6 @@ h2 {
   object-fit: cover;
 }
 
-.paper-media .thumb-logo {
-  width: 160px;
-  height: 76px;
-  padding: 14px 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.paper-media .thumb-logo img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  display: block;
-}
-
 .paper-media .thumb-tag {
   width: 160px;
   min-height: 82px;
@@ -500,7 +481,11 @@ h2 {
 }
 
 .paper.compact .paper-info {
-  padding: 10px 16px;
+  padding: 12px 16px;
+}
+
+.paper.compact .paper-desc {
+  margin-top: 8px;
 }
 
 .paper-meta {
@@ -673,12 +658,6 @@ h2 {
 
   .paper-media .thumb-img.thumb-crop {
     height: 78px;
-  }
-
-  .paper-media .thumb-logo {
-    width: 104px;
-    height: 58px;
-    padding: 8px 10px;
   }
 
   .paper-media .thumb-tag {
