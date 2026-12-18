@@ -19,7 +19,7 @@ const PUBLIC_DIR = resolve(ROOT, 'public');
 const PROJECT_DASHBOARDS_PATH = resolve(PUBLIC_DIR, 'jb/img/manifest.json');
 const CV_REL_PATH = 'data/Alejandro-Treny-Ortega-CV.pdf';
 
-/** Exact official arXiv / thesis titles and authorship from the published PDFs.
+/** Exact official arXiv / thesis titles, authorship, and concise formal summaries from the CV.
  *  Any newly-added research entry without an override falls back to entries.json. */
 const RESEARCH_CANONICAL = {
   'investigacion-trampas': {
@@ -28,6 +28,10 @@ const RESEARCH_CANONICAL = {
       es: 'Five measurement traps that can manufacture an AI era in bibliometric data',
     },
     authors: 'Alejandro Treny Ortega',
+    summary: {
+      en: 'Audited five measurement biases in OpenAlex, PubMed, ClinicalTrials.gov and SciNet; showed that apparent shifts can reverse.',
+      es: 'Auditoría de cinco sesgos de medición en OpenAlex, PubMed, ClinicalTrials.gov y SciNet; muestra que cambios aparentes pueden invertirse.',
+    },
   },
   'investigacion-provincias': {
     title: {
@@ -35,6 +39,10 @@ const RESEARCH_CANONICAL = {
       es: 'Do provincial lines make regions or follow them? Evidence from Spain, France and Italy',
     },
     authors: 'Alejandro Treny Ortega',
+    summary: {
+      en: 'Modelled cross-border mobility at equal travel times in Spain and France; used Italian boundary changes to identify border effects.',
+      es: 'Modelización de la movilidad interprovincial a igual tiempo de viaje en España y Francia; uso de cambios de límites en Italia para identificar efectos frontera.',
+    },
   },
   'investigacion-atajos': {
     title: {
@@ -42,6 +50,10 @@ const RESEARCH_CANONICAL = {
       es: "Spreading a Shortcut Can Reverse AdamW's Advantage over L2",
     },
     authors: 'Alejandro Treny Ortega',
+    summary: {
+      en: 'Tested how spurious-signal geometry changes AdamW and SGD robustness on image classification.',
+      es: 'Evaluación de cómo la geometría de señales espurias altera la robustez de AdamW frente a SGD en clasificación de imágenes.',
+    },
   },
   'investigacion-galaxias': {
     title: {
@@ -49,6 +61,10 @@ const RESEARCH_CANONICAL = {
       es: 'When Does an E(2)-Steerable CNN Guarantee Invariant Galaxy Classification?',
     },
     authors: 'Alejandro Treny Ortega',
+    summary: {
+      en: 'Identified aggregation and padding failures in equivariant CNNs; tested invariant readouts under rotations and reflections.',
+      es: 'Identificación de fallos de agregación y padding en CNNs equivariantes; evaluación de readouts invariantes ante rotaciones y reflexiones.',
+    },
   },
   'investigacion-articulo': {
     title: {
@@ -56,6 +72,10 @@ const RESEARCH_CANONICAL = {
       es: 'How much does the map of science depend on the embedding model?',
     },
     authors: 'Alejandro Treny Ortega',
+    summary: {
+      en: 'Compared ten embedding models on 500,000 papers; global geometry proved broadly stable, while local neighbourhoods varied considerably.',
+      es: 'Comparación de diez modelos de embeddings sobre 500.000 artículos; la geometría global resulta estable, pero los vecindarios locales varían notablemente.',
+    },
   },
   'mapping-science': {
     title: {
@@ -63,6 +83,10 @@ const RESEARCH_CANONICAL = {
       es: 'Measuring the Shape of Science: Morphological Indicators and Evolution of Research Fields',
     },
     authors: 'Alejandro Treny Ortega',
+    summary: {
+      en: 'Mapped 241 subfields using SPECTER2 embeddings of 2.34 million OpenAlex papers; built a reproducible interactive science map.',
+      es: 'Mapeo de 241 subcampos con embeddings SPECTER2 de 2,34 millones de artículos de OpenAlex y mapa interactivo reproducible de la ciencia.',
+    },
   },
   'investigacion-ade': {
     title: {
@@ -70,6 +94,10 @@ const RESEARCH_CANONICAL = {
       es: 'In-work poverty: the case of Spain',
     },
     authors: 'Ignacio Ortiz Serratosa, Alejandro Treny Ortega',
+    summary: {
+      en: 'Modelled wage, employment and household correlates of in-work poverty in EU-SILC/ECV 2024 using weighted statistics and logistic regression.',
+      es: 'Modelización de los determinantes salariales, laborales y del hogar de la pobreza laboral en España (ECV/EU-SILC 2024) con estadística ponderada y regresión logística.',
+    },
   },
   'investigacion-economia': {
     title: {
@@ -77,6 +105,42 @@ const RESEARCH_CANONICAL = {
       es: 'Innovación tecnológica: retos y oportunidades para el Sector Público en la era de la IA y la automatización',
     },
     authors: 'Ignacio Ortiz Serratosa, Alejandro Treny Ortega',
+    summary: {
+      en: 'Reviewed AI, automation, labour markets, inequality and EU public-sector responses.',
+      es: 'Revisión sobre IA, automatización, mercado laboral, desigualdad y respuestas del sector público en la UE.',
+    },
+  },
+};
+
+/** Standardized official scholarship titles and subtitles (verified against Fundación Telefónica & FGUMA/UMA). */
+const SCHOLARSHIPS_CANONICAL = {
+  'telefonica-scholarship': {
+    title: {
+      en: 'Fundación Telefónica Postgraduate Scholarship',
+      es: 'Beca de Posgrado Fundación Telefónica',
+    },
+    subtitle: {
+      en: 'Fundación Telefónica · Postgraduate studies in technology (1st ed.) · 2026',
+      es: 'Fundación Telefónica · Estudios de posgrado en áreas tecnológicas (1.ª ed.) · 2026',
+    },
+    amount: {
+      en: '€80,000',
+      es: '80.000 €',
+    },
+  },
+  'kareema-scholarship': {
+    title: {
+      en: 'Fundación Kareema – UMA Talent Scholarship',
+      es: 'Beca Talento Fundación Kareema – UMA',
+    },
+    subtitle: {
+      en: 'Fundación Kareema & University of Málaga (FGUMA) · International postgraduate studies · 2025',
+      es: 'Fundación Kareema y Universidad de Málaga (FGUMA) · Estudios de posgrado internacionales · 2025',
+    },
+    amount: {
+      en: '€45,000',
+      es: '45.000 €',
+    },
   },
 };
 
@@ -181,24 +245,6 @@ const HIGHLIGHTED_SLUGS = new Set([
   'arraigo',
   'localizate',
 ]);
-
-/** Canonical group → Una hoja face mapping (mirrors src/hoja/content/imposition.ts). */
-const GROUP_FACE = {
-  work: 'B2',
-  edu: 'C1',
-  research: 'D1',
-  lab: 'C2',
-  repos: 'D2',
-  hack: 'A3',
-  vol: 'C3',
-  'experiencias-internacionales': 'D3',
-  random: 'B4',
-};
-
-const SLUG_FACE = {
-  diary: 'B3',
-  podcast: 'C4',
-};
 
 /** Mirrors LABELS in src/hoja/content/model.ts so casing and language match across sites. */
 const LABELS = {
@@ -530,6 +576,13 @@ function renderLinksBar(items) {
   return items.join(' &nbsp;/&nbsp;\n');
 }
 
+function renderLangSwitch(lang, altLangHref) {
+  if (lang === 'es') {
+    return `<div class="lang-switch"><a href="${esc(altLangHref)}" lang="en" hreflang="en">EN</a><span class="lang-sep">/</span><span class="lang-active" aria-current="page">ES</span></div>`;
+  }
+  return `<div class="lang-switch"><span class="lang-active" aria-current="page">EN</span><span class="lang-sep">/</span><a href="${esc(altLangHref)}" lang="es" hreflang="es">ES</a></div>`;
+}
+
 function renderThumbMedia({
   entry,
   lang,
@@ -574,12 +627,13 @@ function renderPaperRow({
   publishedSlugs,
   highlighted = false,
   authorsText = '',
+  summaryOverride = '',
   metaLine,
   tagPrimary,
   tagSecondary,
 }) {
   const title = canonicalTitleOf(entry, lang);
-  const summary = tx(entry.summary, lang).trim();
+  const summary = summaryOverride || tx(entry.summary, lang).trim();
   const dossierHref = `${dossierBase}${entry.slug}/`;
   const links = extractEntryLinks(entry, lang);
 
@@ -651,8 +705,6 @@ function renderHomepage({
   dossierBase,
   travelsHref,
   langToggleHref,
-  variantToggleHref,
-  mediaStyle = 'photos',
   entriesByGroup,
   entriesBySlug,
   cardsById,
@@ -667,7 +719,6 @@ function renderHomepage({
   tiers,
 }) {
   const isEs = lang === 'es';
-  const useLogos = mediaStyle === 'logos';
   const contactCard = cardsById.get('contact');
   const contactLinks = Array.isArray(contactCard?.links) ? contactCard.links : [];
   const emailHref = contactLinks.find(([, href]) => typeof href === 'string' && href.startsWith('mailto:'))?.[1]
@@ -678,9 +729,6 @@ function renderHomepage({
     ?? 'https://linkedin.com/in/aleetreny';
 
   const cvHref = `${rootPrefix}${CV_REL_PATH}`;
-  const langToggleLabel = isEs ? 'English' : 'Español';
-  const hojaHref = `${rootPrefix}hoja/`;
-  const v2Href = `${rootPrefix}v2/`;
 
   const bioP1 = isEs
     ? `Estudio el Máster en Ciencia de Datos y Machine Learning en <a href="${esc(`${dossierBase}ucl/`)}">University College London (UCL)</a>, con una beca de posgrado de la <a href="#scholarships">Fundación Telefónica</a> y una beca talento de la <a href="#scholarships">Fundación Kareema y la UMA</a>. Antes cursé el Máster en Estadística para la Ciencia de Datos en la <a href="${esc(`${dossierBase}uc3m/`)}">Universidad Carlos III de Madrid (UC3M)</a> y el Doble Grado en Economía y ADE en la <a href="${esc(`${dossierBase}uma/`)}">Universidad de Málaga (UMA)</a>, con un año de Erasmus en la <a href="${esc(`${dossierBase}erasmus-programme/`)}">Universidad Comenius</a> de Bratislava.`
@@ -695,23 +743,22 @@ function renderHomepage({
     `<a href="${esc(cvHref)}">CV</a>`,
     `<a href="${esc(githubHref)}" target="_blank" rel="noopener noreferrer">GitHub</a>`,
     `<a href="${esc(linkedinHref)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
-    `<a href="${esc(langToggleHref)}">${esc(langToggleLabel)}</a>`,
-    `<a href="${esc(hojaHref)}">Una hoja</a>`,
   ]);
 
-  // 1. Research (text-only academic format with official arXiv / thesis titles)
+  // 1. Research (text-only academic format with official arXiv / thesis titles & concise CV summaries)
   const researchEntries = entriesByGroup.get('research') ?? [];
-  const researchIntro = tx(cardsById.get('research')?.subtitle, lang).trim();
-  const researchHighlightNote = isEs
-    ? 'Los trabajos destacados aparecen <span class="highlight">resaltados</span>.'
-    : 'Selected works are <span class="highlight">highlighted</span>.';
+  const researchIntroHtml = isEs
+    ? 'Me interesan la ciencia social computacional, la ciencia de datos espaciales y el machine learning. Los trabajos representativos aparecen <span class="highlight">resaltados</span>.'
+    : 'I\'m interested in computational social science, spatial data science, and machine learning. Representative papers are <span class="highlight">highlighted</span>.';
   const researchRows = researchEntries.map((entry) => {
     const kicker = cleanLabel(tx(entry.metadata?.kicker, lang), lang);
     const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
     const when = cleanMonths(tx(entry.metadata?.when, lang));
     const arxiv = extractArxivId(extractEntryLinks(entry, lang));
     const metaParts = [kicker, where, arxiv, when].filter(Boolean);
-    const authorsText = RESEARCH_CANONICAL[entry.slug]?.authors ?? 'Alejandro Treny Ortega';
+    const canonical = RESEARCH_CANONICAL[entry.slug];
+    const authorsText = canonical?.authors ?? 'Alejandro Treny Ortega';
+    const summaryOverride = canonical?.summary ? tx(canonical.summary, lang).trim() : '';
     return renderPaperRow({
       entry,
       lang,
@@ -723,6 +770,7 @@ function renderHomepage({
       publishedSlugs,
       highlighted: HIGHLIGHTED_SLUGS.has(entry.slug),
       authorsText,
+      summaryOverride,
       metaLine: metaParts.join(' · '),
     });
   }).join('\n');
@@ -749,7 +797,7 @@ function renderHomepage({
     });
   }).join('\n');
 
-  // 3. Experience
+  // 3. Experience (official company logos on homepage; personal photos preserved inside /d/<slug>/)
   const workEntries = entriesByGroup.get('work') ?? [];
   const workIntro = tx(cardsById.get('work')?.subtitle, lang).trim();
   const workRows = workEntries.map((entry) => {
@@ -763,7 +811,7 @@ function renderHomepage({
       dossierBase,
       images,
       projectDashboards,
-      useInstitutionLogo: useLogos,
+      useInstitutionLogo: true,
       publishedSlugs,
       metaLine: [kicker, where, when].filter(Boolean).join(' · '),
       tagPrimary: where || kicker,
@@ -771,7 +819,7 @@ function renderHomepage({
     });
   }).join('\n');
 
-  // 4. Education
+  // 4. Education (official university logos on homepage; personal photos preserved inside /d/<slug>/)
   const eduEntries = entriesByGroup.get('edu') ?? [];
   const eduIntro = tx(cardsById.get('edu')?.subtitle, lang).trim();
   const eduRows = eduEntries.map((entry) => {
@@ -784,7 +832,7 @@ function renderHomepage({
       dossierBase,
       images,
       projectDashboards,
-      useInstitutionLogo: useLogos,
+      useInstitutionLogo: true,
       publishedSlugs,
       metaLine: [where, when].filter(Boolean).join(' · '),
       tagPrimary: entry.slug.toUpperCase(),
@@ -792,22 +840,22 @@ function renderHomepage({
     });
   }).join('\n');
 
-  // 5. Scholarships (dedicated text-only section, understated without red/yellow glare)
+  // 5. Scholarships (standardized official names & subtitles, no verbose descriptions)
   const scholarshipIds = ['telefonica-scholarship', 'kareema-scholarship'];
   const scholarshipRows = scholarshipIds.flatMap((id) => {
     const card = cardsById.get(id);
     if (!card) return [];
+    const canonical = SCHOLARSHIPS_CANONICAL[id];
     const award = awards[id];
-    const title = tx(card.title, lang).trim();
-    const amount = tx(card.barCaption, lang).trim();
-    const programme = award ? tx(award.programme, lang) : tx(card.label, lang);
-    const line = award ? tx(award.line, lang) : tx(card.blurb, lang);
-    const year = award?.year ?? '';
-    return [`      <article class="paper compact" id="${esc(id)}">
+    const title = canonical ? tx(canonical.title, lang) : tx(card.title, lang).trim();
+    const amount = canonical ? tx(canonical.amount, lang) : tx(card.barCaption, lang).trim();
+    const subtitle = canonical
+      ? tx(canonical.subtitle, lang)
+      : [award ? tx(award.programme, lang) : tx(card.label, lang), award?.year ?? ''].filter(Boolean).join(' · ');
+    return [`      <article class="paper compact scholarship" id="${esc(id)}">
         <div class="paper-info">
           <span class="papertitle">${esc(title)}</span>${amount ? `<span class="scholarship-amount"> &middot; ${esc(amount)}</span>` : ''}<br>
-          <em>${esc([programme, year].filter(Boolean).join(' · '))}</em>
-          <p class="paper-desc">${esc(line)}</p>
+          <em>${esc(subtitle)}</em>
         </div>
       </article>`];
   }).join('\n');
@@ -1031,14 +1079,11 @@ ${items}
       </div>`);
   }
 
-  const variantLabel = useLogos
-    ? (isEs ? 'Versión con fotos' : 'Photos version')
-    : (isEs ? 'Versión con logos' : 'Logos version');
-  const footerHtml = isEs
-    ? `Plantilla de <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. <a href="${esc(variantToggleHref)}">${esc(variantLabel)}</a> · <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">archivo v2</a>) · <a href="${esc(langToggleHref)}">English</a>.`
-    : `Template from <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. <a href="${esc(variantToggleHref)}">${esc(variantLabel)}</a> · <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">v2 archive</a>) · <a href="${esc(langToggleHref)}">Español</a>.`;
+  const body = `    <nav class="top-bar" aria-label="${isEs ? 'Idioma' : 'Language'}">
+      ${renderLangSwitch(lang, langToggleHref)}
+    </nav>
 
-  const body = `    <header class="bio">
+    <header class="bio">
       <div class="bio-text">
         <h1 class="name">Alejandro Treny Ortega</h1>
         <p>${bioP1}</p>
@@ -1054,7 +1099,7 @@ ${items}
 
     <section class="section-header" id="research">
       <h2>${isEs ? 'Investigación' : 'Research'}</h2>
-      <p>${esc(researchIntro)} ${researchHighlightNote}</p>
+      <p>${researchIntroHtml}</p>
     </section>
 
     <section class="papers">
@@ -1102,11 +1147,7 @@ ${scholarshipRows}
 
     <section class="miscellanea">
 ${miscRows.join('\n')}
-    </section>
-
-    <footer class="site-footer">
-      <p>${footerHtml}</p>
-    </footer>`;
+    </section>`;
 
   return renderDocument({
     lang,
@@ -1122,15 +1163,15 @@ ${miscRows.join('\n')}
 function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, images, projectDashboards, publishedSlugs, competitions }) {
   const isEs = lang === 'es';
   const title = canonicalTitleOf(entry, lang);
-  const summary = tx(entry.summary, lang).trim();
+  const canonicalSummary = RESEARCH_CANONICAL[entry.slug]?.summary
+    ? tx(RESEARCH_CANONICAL[entry.slug].summary, lang).trim()
+    : '';
+  const summary = canonicalSummary || tx(entry.summary, lang).trim();
   const kicker = cleanLabel(tx(entry.metadata?.kicker, lang), lang);
   const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
   const when = cleanMonths(tx(entry.metadata?.when, lang));
   const comp = competitions[entry.slug];
   const metaParts = [kicker, where, when, comp ? tx(comp.label, lang) : ''].filter(Boolean);
-
-  const face = SLUG_FACE[entry.slug] ?? GROUP_FACE[entry.metadata?.group] ?? 'abierta';
-  const hojaHref = `${rootPrefix}hoja/#/${face}/${entry.slug}`;
 
   const linkCtx = { lang, dossierBase: '../', publishedSlugs };
   const blocks = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
@@ -1224,7 +1265,7 @@ ${caption ? `        <figcaption>${esc(caption)}</figcaption>\n` : ''}      </fi
 
   const body = `    <nav class="dossier-nav">
       <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
-      <span><a href="${esc(altLangHref)}">${isEs ? 'English' : 'Español'}</a> &nbsp;/&nbsp; <a href="${esc(hojaHref)}">Una hoja</a></span>
+      ${renderLangSwitch(lang, altLangHref)}
     </nav>
 
     <header class="dossier-head">
@@ -1236,7 +1277,7 @@ ${renderedBlocks}${trailingDashHtml}
     </article>
 
     <footer class="site-footer">
-      <p><a href="${esc(homeHref)}">&larr; Alejandro Treny Ortega</a> &nbsp;/&nbsp; <a href="${esc(hojaHref)}">${isEs ? 'Abrir en Una hoja' : 'Open in Una hoja'}</a></p>
+      <p><a href="${esc(homeHref)}">&larr; Alejandro Treny Ortega</a></p>
     </footer>`;
 
   return renderDocument({
@@ -1250,7 +1291,6 @@ ${renderedBlocks}${trailingDashHtml}
 
 function renderTravelsPage({ lang, rootPrefix, homeHref, altLangHref, passport, tiers, countryNames, cities, posterLede, images }) {
   const isEs = lang === 'es';
-  const hojaVersoHref = `${rootPrefix}hoja/#/reverso`;
 
   const resolvedNames = { ...countryNames };
   for (const stamp of passport) {
@@ -1291,7 +1331,7 @@ ${note ? `            <span class="travel-note">${esc(note)}</span>\n` : ''}    
 
   const body = `    <nav class="dossier-nav">
       <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
-      <span><a href="${esc(altLangHref)}">${isEs ? 'English' : 'Español'}</a> &nbsp;/&nbsp; <a href="${esc(hojaVersoHref)}">Una hoja</a></span>
+      ${renderLangSwitch(lang, altLangHref)}
     </nav>
 
     <header class="dossier-head">
@@ -1313,7 +1353,7 @@ ${cards}
     </section>
 
     <footer class="site-footer">
-      <p><a href="${esc(homeHref)}">&larr; Alejandro Treny Ortega</a> &nbsp;/&nbsp; <a href="${esc(hojaVersoHref)}">${isEs ? 'Ver mapa en Una hoja' : 'Open map in Una hoja'}</a></p>
+      <p><a href="${esc(homeHref)}">&larr; Alejandro Treny Ortega</a></p>
     </footer>`;
 
   return renderDocument({
@@ -1407,7 +1447,8 @@ export function buildJonBarron() {
     tiers,
   };
 
-  // Option A (photos): EN (/) and ES (/es/)
+  // Homepages: EN default (/) and ES (/es/) with official institution logos on homepage
+  // and personal photos preserved inside each dossier page (/d/<slug>/).
   writeHtml(
     'index.html',
     renderHomepage({
@@ -1417,8 +1458,6 @@ export function buildJonBarron() {
       dossierBase: 'd/',
       travelsHref: 'travels/',
       langToggleHref: 'es/',
-      variantToggleHref: 'logos/',
-      mediaStyle: 'photos',
     }),
   );
   writeHtml(
@@ -1430,36 +1469,6 @@ export function buildJonBarron() {
       dossierBase: 'd/',
       travelsHref: 'travels/',
       langToggleHref: '../',
-      variantToggleHref: 'logos/',
-      mediaStyle: 'photos',
-    }),
-  );
-
-  // Option B (official institution logos for Experience & Education): EN (/logos/) and ES (/es/logos/)
-  writeHtml(
-    'public/logos/index.html',
-    renderHomepage({
-      ...shared,
-      lang: 'en',
-      rootPrefix: '../',
-      dossierBase: '../d/',
-      travelsHref: '../travels/',
-      langToggleHref: '../es/logos/',
-      variantToggleHref: '../',
-      mediaStyle: 'logos',
-    }),
-  );
-  writeHtml(
-    'public/es/logos/index.html',
-    renderHomepage({
-      ...shared,
-      lang: 'es',
-      rootPrefix: '../../',
-      dossierBase: '../d/',
-      travelsHref: '../travels/',
-      langToggleHref: '../../logos/',
-      variantToggleHref: '../',
-      mediaStyle: 'logos',
     }),
   );
 

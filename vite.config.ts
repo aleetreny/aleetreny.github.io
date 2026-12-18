@@ -248,7 +248,7 @@ function jonBarronSyncPlugin(): Plugin {
         const rawUrl = req.url;
         if (!rawUrl) return next();
         const [pathname, query = ''] = rawUrl.split('?');
-        if (/^\/(?:es|d|travels|logos)(?:\/.*)?$/.test(pathname) && (!pathname.endsWith('.html') || pathname.endsWith('/index.html'))) {
+        if (/^\/(?:es|d|travels)(?:\/.*)?$/.test(pathname) && (!pathname.endsWith('.html') || pathname.endsWith('/index.html'))) {
           const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
           const candidate = resolve(publicDir, clean.slice(1), 'index.html');
           if (existsSync(candidate)) {
