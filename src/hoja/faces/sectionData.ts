@@ -17,6 +17,7 @@ export const sentenceCase = (text: string) => {
 // dossier names no placing.
 export type CompetitionResult = { label: ReturnType<typeof bi>; rank: 1 | 2 | 3 | 'final' | 'other' };
 export const COMPETITION_RESULTS: Record<string, CompetitionResult> = {
+  'algosoup-anthropic-hackathon': { label: bi('1.º · +30 equipos', '1st · 30+ teams'), rank: 1 },
   'le-chonk-mistral-vibe-hackathon': { label: bi('1.º · +70 equipos', '1st · 70+ teams'), rank: 1 },
   'g-research-quant-challenge': { label: bi('1.º · +50 equipos', '1st · 50+ teams'), rank: 1 },
   'google-deepmind-hackathon': { label: bi('1.º · +100 equipos', '1st · 100+ teams'), rank: 1 },

@@ -317,6 +317,51 @@ const SUPPLEMENTAL_ENTRIES = [
       },
     ],
   },
+  {
+    id: 'supplemental-algosoup-anthropic-hackathon',
+    slug: 'algosoup-anthropic-hackathon',
+    status: 'published',
+    title: {
+      en: 'AlgoSoup Hackathon (sponsored by Anthropic)',
+      es: 'AlgoSoup Hackathon (patrocinado por Anthropic)',
+    },
+    summary: '',
+    metadata: {
+      group: 'hack',
+      order: -7,
+      kicker: { en: 'Competition', es: 'Competiciones' },
+      where: { en: 'London', es: 'London' },
+      when: { en: '2026', es: '2026' },
+    },
+    blocks: [
+      {
+        id: 'as-1',
+        type: 'text',
+        position: 0,
+        props: {
+          text: {
+            en: 'First place out of 30+ teams at the AlgoSoup Hackathon in London, sponsored by Anthropic.',
+            es: 'Primer puesto entre más de 30 equipos en el AlgoSoup Hackathon de Londres, patrocinado por Anthropic.',
+          },
+        },
+      },
+      {
+        id: 'as-2',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'We took Marx — the real-time debate analysis tool we first prototyped at the Mistral hackathon — and built a much stronger version of the product. We’ve been putting serious work into it since and expect to present it properly soon.',
+            es: 'Llevamos una versión mejorada de Marx, el producto de análisis de debates en tiempo real que empezamos en el hackathon de Mistral. Llevamos tiempo metiéndole bastante trabajo y esperamos poder presentarlo pronto.',
+          },
+          textLinks: {
+            en: [{ start: 73, end: 94, href: 'article:le-chonk-mistral-vibe-hackathon' }],
+            es: [{ start: 106, end: 129, href: 'article:le-chonk-mistral-vibe-hackathon' }],
+          },
+        },
+      },
+    ],
+  },
 ];
 
 /** Official institution logos for the /logos/ comparison variant. */
