@@ -297,7 +297,7 @@ const SUPPLEMENTAL_ENTRIES = [
     },
     metadata: {
       group: 'repos',
-      order: -4,
+      order: -2.75,
       noDossier: true,
       kicker: { en: 'Projects', es: 'Proyectos' },
       where: { en: 'Complex Networks', es: 'Redes complejas' },
