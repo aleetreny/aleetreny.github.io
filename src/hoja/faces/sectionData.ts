@@ -19,7 +19,7 @@ export type CompetitionResult = { label: ReturnType<typeof bi>; rank: 1 | 2 | 3 
 export const COMPETITION_RESULTS: Record<string, CompetitionResult> = {
   'le-chonk-mistral-vibe-hackathon': { label: bi('1.º · +70 equipos', '1st · 70+ teams'), rank: 1 },
   'g-research-quant-challenge': { label: bi('1.º · +50 equipos', '1st · 50+ teams'), rank: 1 },
-  'google-deepmind-hackathon': { label: bi('1.º', '1st'), rank: 1 },
+  'google-deepmind-hackathon': { label: bi('1.º · +100 equipos', '1st · 100+ teams'), rank: 1 },
   'nvidia-and-spacex-hackathon': { label: bi('Finalista · +150 equipos', 'Finalist · 150+ teams'), rank: 'final' },
   'fc-barcelona-more-than-a-hack': { label: bi('23.º de +760', '23rd of 760+'), rank: 'other' },
   'hackathon-de-cabify': { label: bi('Finalista', 'Finalist'), rank: 'final' },

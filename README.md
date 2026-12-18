@@ -1,6 +1,27 @@
-# Alejandro Treny Ortega — portfolio
+# Alejandro Treny Ortega
 
-**Live: [aleetreny.github.io](https://aleetreny.github.io)** · Current release: **v3.0.0, “Una hoja”**.
+**Live: [aleetreny.github.io](https://aleetreny.github.io)** — Static personal academic website (English by default at `/`, Spanish at `/es/`), built on Jon Barron's template (`scripts/jonbarron/build.mjs` and `public/stylesheet.css`).
+
+```sh
+pnpm install && pnpm dev      # local dev server at /
+pnpm jb:build                 # regenerate static site from snapshot data
+pnpm check && pnpm build      # lint, types, tests; then dist/
+```
+
+## Alternative portfolio versions, kept live
+
+Two earlier interactive versions of the portfolio remain published alongside the main site from the same build:
+
+| Version | Where | What it is | Source |
+| --- | --- | --- | --- |
+| Main site · Academic page | [`/`](https://aleetreny.github.io/) · [`/es/`](https://aleetreny.github.io/es/) | Zero-JS static academic page (research, projects, experience, education, CV) | `main` (`scripts/jonbarron/`) |
+| Alternative · **Una hoja** (v3) | [`/hoja/`](https://aleetreny.github.io/hoja/) | Interactive folded A0 sheet, 60-stamp passport poster, and 35 desk objects | `main` (`src/hoja/`), tag `portfolio-v3.0.0` |
+| Alternative · **The Working Board** (v2) | [`/v2/`](https://aleetreny.github.io/v2/) | Interactive slate canvas and dossier board | `main` (`v2/`), branch `archive/v2-working-board`, tag `portfolio-v2.0.1` |
+| Earlier archive (v1) | — | Editorial static archive | tag `portfolio-v0.2.0`, branch `backup/static-terminal-2025` |
+
+---
+
+# Alternative v3 · Una hoja (`/hoja/`)
 
 One A0 sheet — a square metre of paper — printed in three inks and folded to
 A4. Sixteen pages on the front, a landscape poster of sixty passport stamps on
@@ -19,20 +40,7 @@ graffiti.
 - **Design contract:** [docs/hoja/BRIEF.md](docs/hoja/BRIEF.md).
 - **Release record:** [CHANGELOG.md](CHANGELOG.md).
 
-```sh
-pnpm install && pnpm hoja     # dev server at /
-pnpm check && pnpm build      # lint, types, tests; then dist/
-```
-
-## Earlier versions, kept
-
-| Version | Where | Source |
-| --- | --- | --- |
-| v3 · Una hoja | [`/`](https://aleetreny.github.io/) | `main`, tag `portfolio-v3.0.0` |
-| v2 · The Working Board | [`/v2/`](https://aleetreny.github.io/v2/) (still served) | branch `archive/v2-working-board`, tag `portfolio-v2.0.1` |
-| v1 · editorial archive | — | tag `portfolio-v0.2.0`, branch `backup/static-terminal-2025` |
-
-The rest of this file documents **v2**, which still ships at `/v2/` from the
+The rest of this file documents **v2**, which also stays live at `/v2/` from the
 same build.
 
 ---

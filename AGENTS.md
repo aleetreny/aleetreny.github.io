@@ -1,9 +1,13 @@
 # Instructions for coding agents working in this repository
 
-The live site is **v3, Una hoja** (`src/hoja/`, served at `/`). Read
-[docs/hoja/HANDOFF.md](docs/hoja/HANDOFF.md) first. v2 (the Working Board,
-`src/` outside `src/hoja/`) is archived at `/v2/` and on branch
-`archive/v2-working-board`; the content/Neon notes below concern v2.
+The live site at `/` is the **static academic page** (Jon Barron template,
+generated from `src/hoja/content/snapshot/` via `scripts/jonbarron/build.mjs`
+and styled by `public/stylesheet.css`, with EN at `/` and ES at `/es/`).
+Two alternative interactive portfolio versions remain preserved and live from
+the same build: **v3, Una hoja** (`src/hoja/`, served at `/hoja/`, see
+[docs/hoja/HANDOFF.md](docs/hoja/HANDOFF.md)) and **v2, the Working Board**
+(`src/` outside `src/hoja/`, served at `/v2/` and archived on branch
+`archive/v2-working-board`; the content/Neon notes below concern v2).
 
 ## Owner status — mandatory
 

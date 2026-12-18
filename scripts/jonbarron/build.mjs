@@ -112,9 +112,10 @@ const RESEARCH_CANONICAL = {
   },
 };
 
-/** Standardized official scholarship titles and subtitles (verified against Fundación Telefónica & FGUMA/UMA). */
+/** Standardized official scholarship titles, subtitles, and official foundation URLs. */
 const SCHOLARSHIPS_CANONICAL = {
   'telefonica-scholarship': {
+    url: 'https://www.fundaciontelefonica.com/',
     title: {
       en: 'Fundación Telefónica Postgraduate Scholarship',
       es: 'Beca de Posgrado Fundación Telefónica',
@@ -129,6 +130,7 @@ const SCHOLARSHIPS_CANONICAL = {
     },
   },
   'kareema-scholarship': {
+    url: 'https://fundacion-kareema.org/',
     title: {
       en: 'Fundación Kareema – UMA Talent Scholarship',
       es: 'Beca Talento Fundación Kareema – UMA',
@@ -803,9 +805,12 @@ function renderHomepage({
 
   const cvHref = `${rootPrefix}${CV_REL_PATH}`;
 
+  const telefonicaUrl = SCHOLARSHIPS_CANONICAL['telefonica-scholarship'].url;
+  const kareemaUrl = SCHOLARSHIPS_CANONICAL['kareema-scholarship'].url;
+
   const bioP1 = isEs
-    ? `Soy estudiante del Máster en Ciencia de Datos y Machine Learning en <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>, financiado por la <a href="#scholarships">Fundación Telefónica</a> y la <a href="#scholarships">Fundación Kareema</a>. Antes de esto cursé un grado en Economía y un Máster en Estadística.`
-    : `I’m an MSc student in Data Science &amp; Machine Learning at <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>, supported by <a href="#scholarships">Fundación Telefónica</a> and <a href="#scholarships">Fundación Kareema</a>. Before this, I completed a degree in Economics and an MSc in Statistics.`;
+    ? `Soy estudiante del Máster en Ciencia de Datos y Machine Learning en <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>, financiado por la <a href="${esc(telefonicaUrl)}" target="_blank" rel="noopener noreferrer">Fundación Telefónica</a> y la <a href="${esc(kareemaUrl)}" target="_blank" rel="noopener noreferrer">Fundación Kareema</a>. Antes de esto cursé un grado en Economía y un Máster en Estadística.`
+    : `I’m an MSc student in Data Science &amp; Machine Learning at <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>, supported by <a href="${esc(telefonicaUrl)}" target="_blank" rel="noopener noreferrer">Fundación Telefónica</a> and <a href="${esc(kareemaUrl)}" target="_blank" rel="noopener noreferrer">Fundación Kareema</a>. Before this, I completed a degree in Economics and an MSc in Statistics.`;
 
   const bioP2 = isEs
     ? `Mis intereses son el uso de datos, estadística y mapas para entender problemas reales de sociedad, territorio y ciencia: cómo nos movemos, cómo funcionan las ciudades o cómo evoluciona la propia investigación.`
@@ -925,9 +930,12 @@ function renderHomepage({
     const subtitle = canonical
       ? tx(canonical.subtitle, lang)
       : [award ? tx(award.programme, lang) : tx(card.label, lang), award?.year ?? ''].filter(Boolean).join(' · ');
+    const titleHtml = canonical?.url
+      ? `<a href="${esc(canonical.url)}" target="_blank" rel="noopener noreferrer"><span class="papertitle">${esc(title)}</span></a>`
+      : `<span class="papertitle">${esc(title)}</span>`;
     return [`      <article class="paper compact scholarship" id="${esc(id)}">
         <div class="paper-info">
-          <span class="papertitle">${esc(title)}</span>${amount ? `<span class="scholarship-amount"> &middot; ${esc(amount)}</span>` : ''}<br>
+          ${titleHtml}${amount ? `<span class="scholarship-amount"> &middot; ${esc(amount)}</span>` : ''}<br>
           <em>${esc(subtitle)}</em>
         </div>
       </article>`];
