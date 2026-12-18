@@ -23,6 +23,7 @@ export const COMPETITION_RESULTS: Record<string, CompetitionResult> = {
   'google-deepmind-hackathon': { label: bi('1.º · +100 equipos', '1st · 100+ teams'), rank: 1 },
   'nvidia-and-spacex-hackathon': { label: bi('Finalista · +150 equipos', 'Finalist · 150+ teams'), rank: 'final' },
   'fc-barcelona-more-than-a-hack': { label: bi('23.º de +760', '23rd of 760+'), rank: 'other' },
+  'huawei-tech-arena': { label: bi('24.º de +200', '24th of 200+'), rank: 'other' },
   'hackathon-de-cabify': { label: bi('Finalista', 'Finalist'), rank: 'final' },
   'hack-malaga': { label: bi('2.º', '2nd'), rank: 2 },
   'hack-madrid': { label: bi('4.º de +60 proyectos', '4th of 60+ projects'), rank: 'other' },
