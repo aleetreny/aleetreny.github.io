@@ -47,28 +47,22 @@
     "small": "jb/img/vexillology-s.webp",
     "large": "jb/img/vexillology-l.webp"
   },
-  "hollywood": {
-    "w": 1280,
-    "h": 800,
-    "small": "jb/img/hollywood-s.webp",
-    "large": "jb/img/hollywood-l.webp"
-  },
-  "cabicity": {
-    "w": 1280,
-    "h": 800,
-    "small": "jb/img/cabicity-s.webp",
-    "large": "jb/img/cabicity-l.webp"
-  },
   "small-repos": {
     "w": 1280,
     "h": 800,
     "small": "jb/img/small-repos-s.webp",
     "large": "jb/img/small-repos-l.webp"
   },
-  "c2-practice-log": {
+  "wreck-atlas": {
     "w": 1280,
     "h": 800,
-    "small": "jb/img/c2-practice-log-s.webp",
-    "large": "jb/img/c2-practice-log-l.webp"
+    "small": "jb/img/wreck-atlas-s.webp",
+    "large": "jb/img/wreck-atlas-l.webp"
+  },
+  "ucl": {
+    "w": 1280,
+    "h": 960,
+    "small": "jb/img/ucl-s.webp",
+    "large": "jb/img/ucl-l.webp"
   }
 }

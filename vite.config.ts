@@ -244,15 +244,25 @@ function jonBarronSyncPlugin(): Plugin {
           server.ws.send({ type: 'full-reload' });
         }
       });
-      server.middlewares.use((req, _res, next) => {
+      server.middlewares.use((req, res, next) => {
         const rawUrl = req.url;
         if (!rawUrl) return next();
         const [pathname, query = ''] = rawUrl.split('?');
-        if (/^\/(?:es|d|travels)(?:\/.*)?$/.test(pathname) && !pathname.endsWith('.html')) {
-          const clean = pathname.replace(/\/+$/, '');
+        if (/^\/(?:es|d|travels|logos)(?:\/.*)?$/.test(pathname) && (!pathname.endsWith('.html') || pathname.endsWith('/index.html'))) {
+          const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
           const candidate = resolve(publicDir, clean.slice(1), 'index.html');
           if (existsSync(candidate)) {
-            req.url = `${clean}/index.html${query ? `?${query}` : ''}`;
+            if (!pathname.endsWith('/') && !pathname.endsWith('/index.html')) {
+              res.statusCode = 302;
+              res.setHeader('Location', `${clean}/${query ? `?${query}` : ''}`);
+              res.end();
+              return;
+            }
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache');
+            res.end(readFileSync(candidate));
+            return;
           }
         }
         next();

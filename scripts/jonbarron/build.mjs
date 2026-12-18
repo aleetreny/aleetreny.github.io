@@ -83,6 +83,92 @@ const RESEARCH_CANONICAL = {
 /** Entries omitted from the public dossier catalogue (mirrors src/hoja/content/model.ts). */
 const OFF_SHEET = new Set(['contact']);
 
+/** Projects hidden from the Jon Barron homepage per owner preference. */
+const HIDDEN_REPOS = new Set(['hollywood', 'cabicity', 'c2-practice-log']);
+
+/** Supplemental published project entries present on GitHub but not yet in entries.json.
+ *  Skipped automatically if the slug later appears in entries.json. */
+const SUPPLEMENTAL_ENTRIES = [
+  {
+    id: 'supplemental-wreck-atlas',
+    slug: 'wreck-atlas',
+    status: 'published',
+    title: { en: 'Wreck Atlas', es: 'Wreck Atlas' },
+    summary: {
+      en: '76,370 shipwrecks on a world chart and 187,231 historical records from 44 sources.',
+      es: '76.370 naufragios sobre una carta mundial y 187.231 registros históricos de 44 fuentes.',
+    },
+    metadata: {
+      group: 'repos',
+      order: -2.5,
+      kicker: { en: 'Projects', es: 'Proyectos' },
+      where: { en: 'Cartography', es: 'Cartografía' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'wa-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'WreckAtlas brings together 187,231 shipwreck records from 44 sources across an interactive world chart. Follow a ship’s last voyage between documented ports, read eyewitness accounts and survey notes, and inspect measured bathymetry around recorded positions.',
+            es: 'WreckAtlas reúne 187.231 registros de naufragios procedentes de 44 fuentes sobre una carta náutica interactiva del mundo. Permite seguir el último viaje de un barco entre puertos documentados, leer crónicas y notas de inspección, y examinar la batimetría medida alrededor de cada pecio.',
+          },
+        },
+      },
+      {
+        id: 'wa-2',
+        type: 'metrics',
+        position: 2,
+        props: {
+          items: [
+            ['76,370', { en: 'Wrecks on chart', es: 'Naufragios en carta' }],
+            ['187,231', { en: 'Historical records', es: 'Registros históricos' }],
+            ['44', { en: 'Sources', es: 'Fuentes' }],
+            ['9,870', { en: 'Mapped voyages', es: 'Viajes con puertos' }],
+            ['11,324', { en: 'Seabed surveys', es: 'Relieves del fondo' }],
+          ],
+        },
+      },
+      {
+        id: 'wa-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: 'The accompanying GlobalWrecks Core 1.0.0 research dataset on Zenodo groups 159,839 observations from 35 sources with verified open terms into 145,464 records.',
+            es: 'El conjunto de datos de investigación GlobalWrecks Core 1.0.0 en Zenodo agrupa 159.839 observaciones de 35 fuentes con licencias abiertas verificadas en 145.464 registros.',
+          },
+        },
+      },
+      {
+        id: 'wa-4',
+        type: 'links',
+        position: 4,
+        props: {
+          items: [
+            [{ en: 'Web', es: 'Web' }, 'https://aleetreny.github.io/wreck-atlas/'],
+            [{ en: 'GitHub', es: 'GitHub' }, 'https://github.com/aleetreny/wreck-atlas'],
+            [{ en: 'Zenodo', es: 'Zenodo' }, 'https://doi.org/10.5281/zenodo.25254271'],
+          ],
+        },
+      },
+    ],
+  },
+];
+
+/** Official institution logos for the /logos/ comparison variant. */
+const INSTITUTION_LOGOS = {
+  siemens: 'jb/logos/siemens.webp',
+  accenture: 'jb/logos/accenture.svg',
+  tropical: 'jb/logos/tropical.webp',
+  ey: 'jb/logos/ey.svg',
+  ucl: 'jb/logos/ucl.svg',
+  uc3m: 'jb/logos/uc3m.svg',
+  uma: 'jb/logos/uma.webp',
+};
+
 /** Official Jon Barron highlight flags: core papers, thesis, and flagship applied projects. */
 const HIGHLIGHTED_SLUGS = new Set([
   'investigacion-trampas',
@@ -90,6 +176,7 @@ const HIGHLIGHTED_SLUGS = new Set([
   'investigacion-articulo',
   'mapping-science',
   'pharos-atlas',
+  'wreck-atlas',
   'fireline-atlas',
   'arraigo',
   'localizate',
@@ -443,9 +530,26 @@ function renderLinksBar(items) {
   return items.join(' &nbsp;/&nbsp;\n');
 }
 
-function renderThumbMedia({ entry, lang, rootPrefix, dossierHref, images, projectDashboards, preferDashboard, tagPrimary, tagSecondary }) {
-  const img = firstImageOf(entry, images, projectDashboards, preferDashboard);
+function renderThumbMedia({
+  entry,
+  lang,
+  rootPrefix,
+  dossierHref,
+  images,
+  projectDashboards,
+  preferDashboard,
+  useInstitutionLogo,
+  tagPrimary,
+  tagSecondary,
+}) {
   const title = canonicalTitleOf(entry, lang);
+  if (useInstitutionLogo) {
+    const logoRel = INSTITUTION_LOGOS[entry.slug];
+    if (logoRel && existsSync(resolve(PUBLIC_DIR, logoRel))) {
+      return `<a href="${esc(dossierHref)}" class="thumb-logo"><img src="${esc(`${rootPrefix}${logoRel}`)}" alt="${esc(title)}" loading="lazy" decoding="async"></a>`;
+    }
+  }
+  const img = firstImageOf(entry, images, projectDashboards, preferDashboard);
   if (img) {
     const isTall = img.w && img.h ? img.h / img.w > 0.85 : false;
     const cls = isTall ? 'thumb-img thumb-crop' : 'thumb-img';
@@ -465,6 +569,7 @@ function renderPaperRow({
   images,
   projectDashboards,
   preferDashboard = false,
+  useInstitutionLogo = false,
   compact = false,
   publishedSlugs,
   highlighted = false,
@@ -503,6 +608,7 @@ function renderPaperRow({
             images,
             projectDashboards,
             preferDashboard,
+            useInstitutionLogo,
             tagPrimary,
             tagSecondary,
           })}
@@ -543,6 +649,10 @@ function renderHomepage({
   lang,
   rootPrefix,
   dossierBase,
+  travelsHref,
+  langToggleHref,
+  variantToggleHref,
+  mediaStyle = 'photos',
   entriesByGroup,
   entriesBySlug,
   cardsById,
@@ -557,6 +667,7 @@ function renderHomepage({
   tiers,
 }) {
   const isEs = lang === 'es';
+  const useLogos = mediaStyle === 'logos';
   const contactCard = cardsById.get('contact');
   const contactLinks = Array.isArray(contactCard?.links) ? contactCard.links : [];
   const emailHref = contactLinks.find(([, href]) => typeof href === 'string' && href.startsWith('mailto:'))?.[1]
@@ -567,11 +678,9 @@ function renderHomepage({
     ?? 'https://linkedin.com/in/aleetreny';
 
   const cvHref = `${rootPrefix}${CV_REL_PATH}`;
-  const langToggleHref = isEs ? '../' : 'es/';
   const langToggleLabel = isEs ? 'English' : 'Español';
   const hojaHref = `${rootPrefix}hoja/`;
   const v2Href = `${rootPrefix}v2/`;
-  const travelsHref = `${isEs ? '' : ''}travels/`;
 
   const bioP1 = isEs
     ? `Estudio el Máster en Ciencia de Datos y Machine Learning en <a href="${esc(`${dossierBase}ucl/`)}">University College London (UCL)</a>, con una beca de posgrado de la <a href="#scholarships">Fundación Telefónica</a> y una beca talento de la <a href="#scholarships">Fundación Kareema y la UMA</a>. Antes cursé el Máster en Estadística para la Ciencia de Datos en la <a href="${esc(`${dossierBase}uc3m/`)}">Universidad Carlos III de Madrid (UC3M)</a> y el Doble Grado en Economía y ADE en la <a href="${esc(`${dossierBase}uma/`)}">Universidad de Málaga (UMA)</a>, con un año de Erasmus en la <a href="${esc(`${dossierBase}erasmus-programme/`)}">Universidad Comenius</a> de Bratislava.`
@@ -619,7 +728,7 @@ function renderHomepage({
   }).join('\n');
 
   // 2. Projects & Code (uniform 16:10 live dashboard captures)
-  const repoEntries = entriesByGroup.get('repos') ?? [];
+  const repoEntries = (entriesByGroup.get('repos') ?? []).filter((entry) => !HIDDEN_REPOS.has(entry.slug));
   const repoIntro = tx(cardsById.get('repos')?.subtitle, lang).trim();
   const repoRows = repoEntries.map((entry) => {
     const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
@@ -654,6 +763,7 @@ function renderHomepage({
       dossierBase,
       images,
       projectDashboards,
+      useInstitutionLogo: useLogos,
       publishedSlugs,
       metaLine: [kicker, where, when].filter(Boolean).join(' · '),
       tagPrimary: where || kicker,
@@ -674,6 +784,7 @@ function renderHomepage({
       dossierBase,
       images,
       projectDashboards,
+      useInstitutionLogo: useLogos,
       publishedSlugs,
       metaLine: [where, when].filter(Boolean).join(' · '),
       tagPrimary: entry.slug.toUpperCase(),
@@ -681,7 +792,7 @@ function renderHomepage({
     });
   }).join('\n');
 
-  // 5. Scholarships (dedicated text-only section, no foundation logos)
+  // 5. Scholarships (dedicated text-only section, understated without red/yellow glare)
   const scholarshipIds = ['telefonica-scholarship', 'kareema-scholarship'];
   const scholarshipRows = scholarshipIds.flatMap((id) => {
     const card = cardsById.get(id);
@@ -692,9 +803,9 @@ function renderHomepage({
     const programme = award ? tx(award.programme, lang) : tx(card.label, lang);
     const line = award ? tx(award.line, lang) : tx(card.blurb, lang);
     const year = award?.year ?? '';
-    return [`      <article class="paper compact highlighted" id="${esc(id)}">
+    return [`      <article class="paper compact" id="${esc(id)}">
         <div class="paper-info">
-          <span class="papertitle">${esc(title)}</span>${amount ? ` <span class="award"><strong>(${esc(amount)})</strong></span>` : ''}<br>
+          <span class="papertitle">${esc(title)}</span>${amount ? `<span class="scholarship-amount"> &middot; ${esc(amount)}</span>` : ''}<br>
           <em>${esc([programme, year].filter(Boolean).join(' · '))}</em>
           <p class="paper-desc">${esc(line)}</p>
         </div>
@@ -920,9 +1031,12 @@ ${items}
       </div>`);
   }
 
+  const variantLabel = useLogos
+    ? (isEs ? 'Versión con fotos' : 'Photos version')
+    : (isEs ? 'Versión con logos' : 'Logos version');
   const footerHtml = isEs
-    ? `Plantilla de <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. También disponible como <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">archivo v2</a>) · <a href="${esc(langToggleHref)}">English version</a>.`
-    : `Template from <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. Also available as <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">v2 archive</a>) · <a href="${esc(langToggleHref)}">Versión en español</a>.`;
+    ? `Plantilla de <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. <a href="${esc(variantToggleHref)}">${esc(variantLabel)}</a> · <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">archivo v2</a>) · <a href="${esc(langToggleHref)}">English</a>.`
+    : `Template from <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. <a href="${esc(variantToggleHref)}">${esc(variantLabel)}</a> · <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">v2 archive</a>) · <a href="${esc(langToggleHref)}">Español</a>.`;
 
   const body = `    <header class="bio">
       <div class="bio-text">
@@ -1023,8 +1137,10 @@ function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, ima
 
   // For Projects & Code dossiers, use the unified live dashboard capture as the
   // dossier hero figure (matching the homepage thumbnail) and skip disparate old covers.
+  // Also attach supplemental photos (e.g. uploaded UCL photo) when a dossier has no image block.
   const isRepo = entry.metadata?.group === 'repos';
-  const dash = isRepo ? projectDashboards?.[entry.slug] : null;
+  const hasOwnImage = blocks.some((b) => b.type === 'image' && typeof b.props?.url === 'string' && b.props.url);
+  const dash = (isRepo || !hasOwnImage) ? projectDashboards?.[entry.slug] : null;
   let replacedFirstImage = false;
   const dashFigureHtml = dash
     ? `      <figure class="dossier-figure">
@@ -1224,9 +1340,14 @@ export function buildJonBarron() {
   const cardsById = new Map((board.cards ?? []).map((card) => [card.id, card]));
   const groupsMeta = new Map((board.groups ?? []).map((group) => [group.id, group]));
 
-  const publishedEntries = rawEntries
+  const basePublished = rawEntries
     .filter((entry) => entry.status === 'published' && !OFF_SHEET.has(entry.slug))
     .map(hydrateEntry);
+  const existingSlugs = new Set(basePublished.map((entry) => entry.slug));
+  const publishedEntries = [
+    ...basePublished,
+    ...SUPPLEMENTAL_ENTRIES.filter((entry) => !existingSlugs.has(entry.slug)),
+  ];
 
   const publishedSlugs = new Set(publishedEntries.map((entry) => entry.slug));
   const entriesBySlug = new Map(publishedEntries.map((entry) => [entry.slug, entry]));
@@ -1267,7 +1388,7 @@ export function buildJonBarron() {
   }
 
   // Clean generated directories before regenerating so removed dossiers never leave stale HTML.
-  for (const dir of ['d', 'es', 'travels']) {
+  for (const dir of ['d', 'es', 'logos', 'travels']) {
     rmSync(resolve(PUBLIC_DIR, dir), { recursive: true, force: true });
   }
 
@@ -1286,9 +1407,61 @@ export function buildJonBarron() {
     tiers,
   };
 
-  // Root EN homepage (/) and ES homepage (/es/)
-  writeHtml('index.html', renderHomepage({ ...shared, lang: 'en', rootPrefix: './', dossierBase: 'd/' }));
-  writeHtml('public/es/index.html', renderHomepage({ ...shared, lang: 'es', rootPrefix: '../', dossierBase: 'd/' }));
+  // Option A (photos): EN (/) and ES (/es/)
+  writeHtml(
+    'index.html',
+    renderHomepage({
+      ...shared,
+      lang: 'en',
+      rootPrefix: './',
+      dossierBase: 'd/',
+      travelsHref: 'travels/',
+      langToggleHref: 'es/',
+      variantToggleHref: 'logos/',
+      mediaStyle: 'photos',
+    }),
+  );
+  writeHtml(
+    'public/es/index.html',
+    renderHomepage({
+      ...shared,
+      lang: 'es',
+      rootPrefix: '../',
+      dossierBase: 'd/',
+      travelsHref: 'travels/',
+      langToggleHref: '../',
+      variantToggleHref: 'logos/',
+      mediaStyle: 'photos',
+    }),
+  );
+
+  // Option B (official institution logos for Experience & Education): EN (/logos/) and ES (/es/logos/)
+  writeHtml(
+    'public/logos/index.html',
+    renderHomepage({
+      ...shared,
+      lang: 'en',
+      rootPrefix: '../',
+      dossierBase: '../d/',
+      travelsHref: '../travels/',
+      langToggleHref: '../es/logos/',
+      variantToggleHref: '../',
+      mediaStyle: 'logos',
+    }),
+  );
+  writeHtml(
+    'public/es/logos/index.html',
+    renderHomepage({
+      ...shared,
+      lang: 'es',
+      rootPrefix: '../../',
+      dossierBase: '../d/',
+      travelsHref: '../travels/',
+      langToggleHref: '../../logos/',
+      variantToggleHref: '../',
+      mediaStyle: 'logos',
+    }),
+  );
 
   // All published dossiers in both EN (/d/<slug>/) and ES (/es/d/<slug>/)
   for (const entry of publishedEntries) {
