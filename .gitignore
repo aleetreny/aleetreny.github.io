@@ -33,3 +33,10 @@ temp/
 
 # Personal editor launch paths
 .claude/
+
+# Generated static Jon Barron pages & synced CV copy (rebuilt via pnpm jb:build)
+public/d/
+public/es/
+public/travels/
+public/data/
+public/hoja/folio.svg

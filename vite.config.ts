@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { buildJonBarron } from './scripts/jonbarron/build.mjs';
 
 const SNAPSHOT_DIR = resolve(process.cwd(), 'src/hoja/content/snapshot');
 const ENTRIES_PATH = resolve(SNAPSHOT_DIR, 'entries.json');
@@ -103,8 +104,7 @@ function hojaAdaptivePreloadPlugin(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        if (!ctx.bundle || !ctx.filename.endsWith('/index.html')) return html;
-        if (ctx.filename.endsWith('/v2/index.html') || ctx.filename.endsWith('/hoja/index.html')) return html;
+        if (!ctx.bundle || !ctx.filename.endsWith('/hoja/index.html')) return html;
 
         const chunks = (Object.values(ctx.bundle) as BundleEntry[]).filter((item) => item.type === 'chunk');
         const byFile = new Map(chunks.map((c) => [c.fileName, c]));
@@ -216,15 +216,59 @@ function objectClusterGroups() {
   }));
 }
 
+/** Keeps the zero-JS Jon Barron site synced with src/hoja/content/snapshot and
+ *  serves static subdirectory index.html files cleanly during `vite dev`. */
+function jonBarronSyncPlugin(): Plugin {
+  const watched = [
+    ENTRIES_PATH,
+    SETTINGS_PATH,
+    resolve(SNAPSHOT_DIR, 'images.json'),
+    resolve(process.cwd(), 'src/hoja/faces/sectionData.ts'),
+    resolve(process.cwd(), 'src/hoja/faces/awards.ts'),
+    resolve(process.cwd(), 'src/hoja/poster/cities.ts'),
+    resolve(process.cwd(), 'src/hoja/poster/landscape.ts'),
+  ];
+  const publicDir = resolve(process.cwd(), 'public');
+  return {
+    name: 'jon-barron-sync',
+    buildStart() {
+      buildJonBarron();
+    },
+    configureServer(server) {
+      buildJonBarron();
+      for (const file of watched) server.watcher.add(file);
+      server.watcher.on('change', (file) => {
+        if (watched.includes(resolve(file))) {
+          buildJonBarron();
+          server.ws.send({ type: 'full-reload' });
+        }
+      });
+      server.middlewares.use((req, _res, next) => {
+        const rawUrl = req.url;
+        if (!rawUrl) return next();
+        const [pathname, query = ''] = rawUrl.split('?');
+        if (/^\/(?:es|d|travels)(?:\/.*)?$/.test(pathname) && !pathname.endsWith('.html')) {
+          const clean = pathname.replace(/\/+$/, '');
+          const candidate = resolve(publicDir, clean.slice(1), 'index.html');
+          if (existsSync(candidate)) {
+            req.url = `${clean}/index.html${query ? `?${query}` : ''}`;
+          }
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: process.env.GITHUB_PAGES_BASE_PATH ?? '/',
-  plugins: [react(), hojaSnapshotSplitPlugin(), hojaAdaptivePreloadPlugin()],
+  plugins: [react(), jonBarronSyncPlugin(), hojaSnapshotSplitPlugin(), hojaAdaptivePreloadPlugin()],
   build: {
     outDir: 'dist',
     sourcemap: true,
     rolldownOptions: {
-      // v3 "Una hoja" at /, the v2 dashboard archived at /v2/, and /hoja/
-      // (its address before v3) redirecting to /.
+      // Official Jon Barron static site at /, Una hoja v3 preserved at /hoja/,
+      // and the v2 dashboard archived at /v2/.
       input: {
         main: 'index.html',
         v2: 'v2/index.html',

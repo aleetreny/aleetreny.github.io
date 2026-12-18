@@ -9,10 +9,11 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "hoja": "vite --open /",
+    "hoja": "vite --open /hoja/",
     "v2": "vite --open /v2/",
+    "jb:build": "node scripts/jonbarron/build.mjs",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "pnpm jb:build && tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty false",
@@ -21,7 +22,7 @@
     "check": "pnpm validate:repo && pnpm lint && pnpm typecheck && pnpm test",
     "validate:repo": "node scripts/validate-repo.mjs",
     "validate:env": "node scripts/validate-env.mjs",
-    "content:build": "node scripts/content/build-fixtures.mjs",
+    "content:build": "node scripts/content/build-fixtures.mjs && pnpm jb:build",
     "images:build": "node scripts/content/build-board-images.mjs",
     "db:migrate": "node scripts/db/migrate.mjs",
     "db:seed": "node scripts/db/seed.mjs",

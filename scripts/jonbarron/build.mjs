@@ -1,0 +1,1243 @@
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(__dirname, '../..');
+
+const SNAPSHOT_DIR = resolve(ROOT, 'src/hoja/content/snapshot');
+const ENTRIES_PATH = resolve(SNAPSHOT_DIR, 'entries.json');
+const SETTINGS_PATH = resolve(SNAPSHOT_DIR, 'settings.json');
+const IMAGES_PATH = resolve(SNAPSHOT_DIR, 'images.json');
+const CV_SRC_PATH = resolve(ROOT, 'src/hoja/cv/assets/Alejandro-Treny-Ortega-CV.pdf');
+const SECTION_DATA_PATH = resolve(ROOT, 'src/hoja/faces/sectionData.ts');
+const AWARDS_PATH = resolve(ROOT, 'src/hoja/faces/awards.ts');
+const CITIES_PATH = resolve(ROOT, 'src/hoja/poster/cities.ts');
+const LANDSCAPE_PATH = resolve(ROOT, 'src/hoja/poster/landscape.ts');
+
+const PUBLIC_DIR = resolve(ROOT, 'public');
+const CV_REL_PATH = 'data/Alejandro-Treny-Ortega-CV.pdf';
+
+/** Entries omitted from the public dossier catalogue (mirrors src/hoja/content/model.ts). */
+const OFF_SHEET = new Set(['contact']);
+
+/** Official Jon Barron highlight flags: core papers, thesis, and flagship applied projects. */
+const HIGHLIGHTED_SLUGS = new Set([
+  'investigacion-trampas',
+  'investigacion-provincias',
+  'investigacion-articulo',
+  'mapping-science',
+  'pharos-atlas',
+  'fireline-atlas',
+  'arraigo',
+  'localizate',
+]);
+
+/** Canonical group → Una hoja face mapping (mirrors src/hoja/content/imposition.ts). */
+const GROUP_FACE = {
+  work: 'B2',
+  edu: 'C1',
+  research: 'D1',
+  lab: 'C2',
+  repos: 'D2',
+  hack: 'A3',
+  vol: 'C3',
+  'experiencias-internacionales': 'D3',
+  random: 'B4',
+};
+
+const SLUG_FACE = {
+  diary: 'B3',
+  podcast: 'C4',
+};
+
+/** Mirrors LABELS in src/hoja/content/model.ts so casing and language match across sites. */
+const LABELS = {
+  es: {
+    Obsessions: 'Obsesiones',
+    Projects: 'Proyectos',
+    Competitions: 'Competiciones',
+    HACKATHON: 'Hackathon',
+    HackatHon: 'Hackathon',
+    'CÓDIGO': 'Código',
+    Paper: 'Artículo',
+    'Workshop Paper': 'Artículo de workshop',
+    'Part-Time': 'Media jornada',
+    'Full-time': 'Jornada completa',
+    London: 'Londres',
+    'COMPUTER VISION': 'Visión artificial',
+    'Last day': 'Último día',
+  },
+  en: {
+    HACKATHON: 'Hackathon',
+    HackatHon: 'Hackathon',
+    CODE: 'Code',
+    'Part-Time': 'Part-time',
+    'COMPUTER VISION': 'Computer vision',
+    mosqueteros: 'musketeers',
+  },
+};
+
+/** Official Jon Barron Miscellanea pastel palette (matching jonbarron.info). */
+const MISC_COLORS = {
+  hack: '#fcb97d',
+  lab: '#c6d8ff',
+  ventures: '#edd892',
+  vol: '#aaba9e',
+  mobility: '#d5c6e0',
+  langs: '#f2d5c4',
+  extra: '#e5e5df',
+};
+
+function isRecord(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isLanguageMap(value) {
+  if (!isRecord(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length > 0 && keys.every((k) => /^[a-z]{2}(-[a-zA-Z0-9]{2,8})?$/.test(k) && typeof value[k] === 'string');
+}
+
+function tx(value, lang) {
+  if (typeof value === 'string') return value;
+  if (!isRecord(value)) return '';
+  if (typeof value[lang] === 'string' && value[lang].trim()) return value[lang];
+  if (typeof value.es === 'string' && value.es.trim()) return value.es;
+  for (const candidate of Object.values(value)) {
+    if (typeof candidate === 'string' && candidate.trim()) return candidate;
+  }
+  return '';
+}
+
+function localeOf(value, lang) {
+  if (typeof value === 'string') return 'es';
+  if (!isRecord(value)) return lang;
+  for (const code of [lang, 'es', ...Object.keys(value)]) {
+    if (typeof value[code] === 'string' && value[code].trim()) return code;
+  }
+  return lang;
+}
+
+function hydrateEntry(row) {
+  const sidecar = isRecord(row.metadata?.i18n) ? row.metadata.i18n : {};
+  if (Object.keys(sidecar).length === 0) return row;
+  const metadata = { ...row.metadata };
+  delete metadata.i18n;
+  const out = { ...row, metadata };
+  for (const field of ['title', 'summary']) {
+    const map = sidecar[field];
+    if (isLanguageMap(map) && Object.values(map).some((t) => t.trim())) {
+      out[field] = map;
+    }
+  }
+  return out;
+}
+
+function cleanLabel(text, lang) {
+  const trimmed = String(text ?? '').trim();
+  return LABELS[lang]?.[trimmed] ?? trimmed;
+}
+
+function cleanMonths(text) {
+  return String(text ?? '').replace(/\bMayo\b/g, 'May').trim();
+}
+
+function esc(text) {
+  return String(text ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function normaliseExternalHref(value) {
+  const typed = String(value ?? '').trim();
+  if (!typed || /\s/.test(typed)) return null;
+  if (/^mailto:/i.test(typed)) return typed;
+  const candidate = /^https?:\/\//i.test(typed) ? typed : `https://${typed}`;
+  try {
+    const url = new URL(candidate);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function articleSlug(href) {
+  if (typeof href !== 'string' || !href.startsWith('article:')) return null;
+  const slug = href.slice('article:'.length);
+  return /^[a-z0-9][a-z0-9-]*$/.test(slug) ? slug : null;
+}
+
+function normaliseTextLinks(value, textLength) {
+  if (!Array.isArray(value)) return [];
+  const candidates = value
+    .filter((item) => isRecord(item)
+      && Number.isInteger(item.start)
+      && Number.isInteger(item.end)
+      && typeof item.href === 'string'
+      && item.start >= 0
+      && item.end <= textLength
+      && item.start < item.end
+      && (articleSlug(item.href) !== null || normaliseExternalHref(item.href) !== null))
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+
+  const out = [];
+  for (const item of candidates) {
+    if ((out.at(-1)?.end ?? 0) > item.start) continue;
+    out.push(item);
+  }
+  return out;
+}
+
+function linksForLanguage(value, language, textLength) {
+  if (Array.isArray(value)) return normaliseTextLinks(value, textLength);
+  if (!isRecord(value)) return [];
+  return normaliseTextLinks(value[language], textLength);
+}
+
+function linksForLanguageAt(value, language, index, textLength) {
+  if (!isRecord(value) || !Array.isArray(value[language])) return [];
+  return normaliseTextLinks(value[language][index], textLength);
+}
+
+function parseCompetitionResults() {
+  const src = readFileSync(SECTION_DATA_PATH, 'utf8');
+  const results = {};
+  const re = /'([^']+)':\s*\{\s*label:\s*bi\('([^']+)',\s*'([^']+)'\),\s*rank:\s*([^}\s]+)\s*\}/g;
+  for (const match of src.matchAll(re)) {
+    const [, slug, es, en, rawRank] = match;
+    const rank = rawRank.replace(/^'|'$/g, '');
+    results[slug] = { label: { es, en }, rank: /^\d+$/.test(rank) ? Number(rank) : rank };
+  }
+  return results;
+}
+
+function parseAwards() {
+  const src = readFileSync(AWARDS_PATH, 'utf8');
+  const awards = {};
+  const blockRe = /'([^']+)':\s*\{[\s\S]*?year:\s*'([^']+)'[\s\S]*?programme:\s*bi\('([^']+)',\s*'([^']+)'\)[\s\S]*?line:\s*bi\(\s*'([^']+)',\s*'([^']+)',?\s*\)/g;
+  for (const match of src.matchAll(blockRe)) {
+    const [, id, year, progEs, progEn, lineEs, lineEn] = match;
+    awards[id] = {
+      year,
+      programme: { es: progEs, en: progEn },
+      line: { es: lineEs, en: lineEn },
+    };
+  }
+  return awards;
+}
+
+function parsePosterLede() {
+  const src = readFileSync(LANDSCAPE_PATH, 'utf8');
+  const match = /lede:\s*bi\(\s*'([^']+)',\s*'([^']+)',?\s*\)/.exec(src);
+  return match ? { es: match[1], en: match[2] } : { es: '', en: '' };
+}
+
+function parseCitiesData() {
+  const src = readFileSync(CITIES_PATH, 'utf8');
+
+  const countryNames = {};
+  const cnMatch = /COUNTRY_NAMES[\s\S]*?=\s*\{([\s\S]*?)\};/.exec(src);
+  if (cnMatch) {
+    for (const m of cnMatch[1].matchAll(/([A-Z]{2}):\s*\{\s*es:\s*'([^']+)',\s*en:\s*'([^']+)'\s*\}/g)) {
+      countryNames[m[1]] = { es: m[2], en: m[3] };
+    }
+  }
+
+  const tiers = [];
+  const tiersMatch = /TIERS[\s\S]*?=\s*\[([\s\S]*?)\];/.exec(src);
+  if (tiersMatch) {
+    const tierRe = /\{\s*tier:\s*'([^']+)',\s*label:\s*\{\s*es:\s*'([^']+)',\s*en:\s*'([^']+)'\s*\},\s*codes:\s*\[([^\]]+)\]\s*\}/g;
+    for (const m of tiersMatch[1].matchAll(tierRe)) {
+      const codes = [...m[4].matchAll(/'([A-Z]{2})'/g)].map((x) => x[1]);
+      tiers.push({ tier: m[1], label: { es: m[2], en: m[3] }, codes });
+    }
+  }
+
+  const cities = [];
+  const cityRe = /c\('([^']+)',\s*'([A-Z]{2})',\s*[^,]+,\s*[^,]+,\s*(local|stamp)\('([^']+)'\)(?:,\s*'([^']+)')?\)/g;
+  for (const m of src.matchAll(cityRe)) {
+    cities.push({
+      es: m[1],
+      en: m[5] ?? m[1],
+      code: m[2],
+      photoKind: m[3],
+      photoRef: m[4],
+    });
+  }
+
+  return { countryNames, tiers, cities };
+}
+
+function writeHtml(relPath, html) {
+  const fullPath = resolve(ROOT, relPath);
+  mkdirSync(dirname(fullPath), { recursive: true });
+  writeFileSync(fullPath, html, 'utf8');
+}
+
+function renderAnchor(href, text, { dossierBase, publishedSlugs, blankExternal = true }) {
+  const slug = articleSlug(href);
+  if (slug) {
+    if (!publishedSlugs.has(slug)) return esc(text);
+    return `<a href="${esc(`${dossierBase}${slug}/`)}">${esc(text)}</a>`;
+  }
+  const external = normaliseExternalHref(href);
+  if (!external) return esc(text);
+  const attrs = blankExternal && !external.startsWith('mailto:')
+    ? ' target="_blank" rel="noopener noreferrer"'
+    : '';
+  return `<a href="${esc(external)}"${attrs}>${esc(text)}</a>`;
+}
+
+function renderInlineText(text, links, ctx) {
+  if (!links.length) return esc(text);
+  let html = '';
+  let cursor = 0;
+  for (const link of links) {
+    html += esc(text.slice(cursor, link.start));
+    html += renderAnchor(link.href, text.slice(link.start, link.end), ctx);
+    cursor = link.end;
+  }
+  html += esc(text.slice(cursor));
+  return html;
+}
+
+function extractEntryLinks(entry, lang) {
+  const seenUrls = new Set();
+  const links = [];
+  const blocks = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
+  for (const block of blocks) {
+    if (block.type !== 'links' || !Array.isArray(block.props?.items)) continue;
+    for (const item of block.props.items) {
+      if (!Array.isArray(item) || typeof item[1] !== 'string') continue;
+      const href = item[1].trim();
+      if (!href || seenUrls.has(href)) continue;
+      seenUrls.add(href);
+      const rawLabel = tx(item[0], lang).trim();
+      const label = rawLabel === 'Github' ? 'GitHub' : rawLabel;
+      links.push({ label, href });
+    }
+  }
+  return links;
+}
+
+function firstImageOf(entry, images) {
+  const blocks = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
+  for (const block of blocks) {
+    if (block.type !== 'image') continue;
+    const url = block.props?.url;
+    if (typeof url !== 'string' || !url) continue;
+    const meta = images[url];
+    if (meta?.small || meta?.large) {
+      return {
+        small: meta.small ?? meta.large,
+        large: meta.large ?? meta.small,
+        w: meta.w,
+        h: meta.h,
+        alt: tx(block.props?.alt, 'en') || tx(block.props?.caption, 'en') || '',
+      };
+    }
+  }
+  return null;
+}
+
+function extractArxivId(links) {
+  for (const { href } of links) {
+    const match = /arxiv\.org\/abs\/([0-9]{4}\.[0-9]{4,5})/i.exec(href);
+    if (match) return `arXiv:${match[1]}`;
+  }
+  return null;
+}
+
+function renderLinksBar(items) {
+  return items.join(' &nbsp;/&nbsp;\n');
+}
+
+function renderThumbMedia({ entry, lang, rootPrefix, dossierHref, images, tagPrimary, tagSecondary }) {
+  const img = firstImageOf(entry, images);
+  const title = tx(entry.title, lang).trim();
+  if (img) {
+    const isTall = img.w && img.h ? img.h / img.w > 0.85 : false;
+    const cls = isTall ? 'thumb-img thumb-crop' : 'thumb-img';
+    const srcSmall = `${rootPrefix}${img.small}`;
+    const srcLarge = `${rootPrefix}${img.large}`;
+    const srcset = img.small !== img.large ? ` srcset="${esc(srcSmall)} 640w, ${esc(srcLarge)} 1280w" sizes="160px"` : '';
+    return `<a href="${esc(dossierHref)}"><img class="${cls}" src="${esc(srcSmall)}"${srcset} alt="${esc(title)}" loading="lazy" decoding="async"></a>`;
+  }
+  return `<a href="${esc(dossierHref)}" class="thumb-tag"><strong>${esc(tagPrimary)}</strong>${tagSecondary ? `<span>${esc(tagSecondary)}</span>` : ''}</a>`;
+}
+
+function renderPaperRow({
+  entry,
+  lang,
+  rootPrefix,
+  dossierBase,
+  images,
+  publishedSlugs,
+  highlighted = false,
+  showAuthor = false,
+  metaLine,
+  tagPrimary,
+  tagSecondary,
+}) {
+  const title = tx(entry.title, lang).trim();
+  const summary = tx(entry.summary, lang).trim();
+  const dossierHref = `${dossierBase}${entry.slug}/`;
+  const links = extractEntryLinks(entry, lang);
+
+  const linkAnchors = [
+    `<a href="${esc(dossierHref)}">${lang === 'es' ? 'detalles' : 'details'}</a>`,
+    ...links.map(({ label, href }) => renderAnchor(href, label, { lang, dossierBase, publishedSlugs })),
+  ];
+
+  const media = renderThumbMedia({
+    entry,
+    lang,
+    rootPrefix,
+    dossierHref,
+    images,
+    tagPrimary,
+    tagSecondary,
+  });
+
+  const authorLine = typeof entry.metadata?.authors === 'string' && entry.metadata.authors.trim()
+    ? `        <span class="paper-authors">${esc(entry.metadata.authors.trim()).replace('Alejandro Treny Ortega', '<strong>Alejandro Treny Ortega</strong>')}</span><br>\n`
+    : (showAuthor ? '        <strong>Alejandro Treny Ortega</strong><br>\n' : '');
+  const metaHtml = metaLine ? `        <em>${esc(metaLine)}</em><br>\n` : '';
+  const descHtml = summary ? `        <p class="paper-desc">${esc(summary)}</p>\n` : '';
+
+  return `      <article class="paper${highlighted ? ' highlighted' : ''}" id="${esc(entry.slug)}">
+        <div class="paper-media">
+          ${media}
+        </div>
+        <div class="paper-info">
+          <a href="${esc(dossierHref)}"><span class="papertitle">${esc(title)}</span></a><br>
+${authorLine}${metaHtml}          <span class="paper-links">
+            ${renderLinksBar(linkAnchors)}
+          </span>
+${descHtml}        </div>
+      </article>`;
+}
+
+function renderDocument({ lang, title, description, rootPrefix, body }) {
+  return `<!DOCTYPE HTML>
+<html lang="${esc(lang)}">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>${esc(title)}</title>
+  <meta name="author" content="Alejandro Treny Ortega">
+  <meta name="description" content="${esc(description)}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="${esc(`${rootPrefix}hoja/folio.svg`)}">
+  <link rel="stylesheet" type="text/css" href="${esc(`${rootPrefix}stylesheet.css`)}">
+</head>
+<body>
+  <main class="page">
+${body}
+  </main>
+</body>
+</html>
+`;
+}
+
+function renderHomepage({
+  lang,
+  rootPrefix,
+  dossierBase,
+  entriesByGroup,
+  entriesBySlug,
+  cardsById,
+  groupsMeta,
+  images,
+  publishedSlugs,
+  competitions,
+  awards,
+  passport,
+  cities,
+  tiers,
+}) {
+  const isEs = lang === 'es';
+  const contactCard = cardsById.get('contact');
+  const contactLinks = Array.isArray(contactCard?.links) ? contactCard.links : [];
+  const emailHref = contactLinks.find(([, href]) => typeof href === 'string' && href.startsWith('mailto:'))?.[1]
+    ?? 'mailto:alejandrotreny100@gmail.com';
+  const githubHref = contactLinks.find(([, href]) => typeof href === 'string' && href.includes('github.com'))?.[1]
+    ?? 'https://github.com/aleetreny';
+  const linkedinHref = contactLinks.find(([, href]) => typeof href === 'string' && href.includes('linkedin.com'))?.[1]
+    ?? 'https://linkedin.com/in/aleetreny';
+
+  const cvHref = `${rootPrefix}${CV_REL_PATH}`;
+  const langToggleHref = isEs ? '../' : 'es/';
+  const langToggleLabel = isEs ? 'English' : 'Español';
+  const hojaHref = `${rootPrefix}hoja/`;
+  const v2Href = `${rootPrefix}v2/`;
+  const travelsHref = `${isEs ? '' : ''}travels/`;
+
+  const bioP1 = isEs
+    ? `Estudio el Máster en Ciencia de Datos y Machine Learning en <a href="${esc(`${dossierBase}ucl/`)}">University College London (UCL)</a>, con una beca de posgrado de la <a href="#scholarships">Fundación Telefónica</a> y una beca talento de la <a href="#scholarships">Fundación Kareema y la UMA</a>. Antes cursé el Máster en Estadística para la Ciencia de Datos en la <a href="${esc(`${dossierBase}uc3m/`)}">Universidad Carlos III de Madrid (UC3M)</a> y el Doble Grado en Economía y ADE en la <a href="${esc(`${dossierBase}uma/`)}">Universidad de Málaga (UMA)</a>, con un año de Erasmus en la <a href="${esc(`${dossierBase}erasmus-programme/`)}">Universidad Comenius</a> de Bratislava.`
+    : `I am an MSc student in Data Science &amp; Machine Learning at <a href="${esc(`${dossierBase}ucl/`)}">University College London (UCL)</a>, supported by a <a href="#scholarships">Fundación Telefónica</a> postgraduate scholarship and a <a href="#scholarships">Fundación Kareema &amp; UMA</a> talent scholarship. Previously, I completed an MSc in Statistics for Data Science at <a href="${esc(`${dossierBase}uc3m/`)}">Universidad Carlos III de Madrid (UC3M)</a> and a Double Degree in Economics and Business at the <a href="${esc(`${dossierBase}uma/`)}">University of Málaga (UMA)</a>, including an Erasmus year at <a href="${esc(`${dossierBase}erasmus-programme/`)}">Comenius University</a> in Bratislava.`;
+
+  const bioP2 = isEs
+    ? `Mi foco es el Machine Learning y la estadística aplicados a las Ciencias Sociales, problemas espaciales, mercados y la propia ciencia. En la industria he trabajado como Científico de Datos en <a href="${esc(`${dossierBase}siemens/`)}">Siemens Energy</a>, en Ciencia de Datos e IA en <a href="${esc(`${dossierBase}accenture/`)}">Accenture</a>, y como Analista de Datos en <a href="${esc(`${dossierBase}tropical/`)}">Tropical Millenium</a> y <a href="${esc(`${dossierBase}ey/`)}">EY</a>.`
+    : `My focus is machine learning and statistics applied to the social sciences, spatial problems, markets, and science itself. Outside academia, I have worked as a Data Scientist at <a href="${esc(`${dossierBase}siemens/`)}">Siemens Energy</a>, Data Science &amp; AI intern at <a href="${esc(`${dossierBase}accenture/`)}">Accenture</a>, and Data Analyst at <a href="${esc(`${dossierBase}tropical/`)}">Tropical Millenium</a> and <a href="${esc(`${dossierBase}ey/`)}">EY</a>.`;
+
+  const bioLinksHtml = renderLinksBar([
+    `<a href="${esc(emailHref)}">Email</a>`,
+    `<a href="${esc(cvHref)}">CV</a>`,
+    `<a href="${esc(githubHref)}" target="_blank" rel="noopener noreferrer">GitHub</a>`,
+    `<a href="${esc(linkedinHref)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
+    `<a href="${esc(langToggleHref)}">${esc(langToggleLabel)}</a>`,
+    `<a href="${esc(hojaHref)}">Una hoja</a>`,
+  ]);
+
+  // 1. Research
+  const researchEntries = entriesByGroup.get('research') ?? [];
+  const researchIntro = tx(cardsById.get('research')?.subtitle, lang).trim();
+  const researchHighlightNote = isEs
+    ? 'Los trabajos destacados aparecen <span class="highlight">resaltados</span>.'
+    : 'Selected works are <span class="highlight">highlighted</span>.';
+  const researchRows = researchEntries.map((entry) => {
+    const kicker = cleanLabel(tx(entry.metadata?.kicker, lang), lang);
+    const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+    const when = cleanMonths(tx(entry.metadata?.when, lang));
+    const arxiv = extractArxivId(extractEntryLinks(entry, lang));
+    const metaParts = [kicker, where, when].filter(Boolean);
+    const isCoauthoredBsc = entry.slug === 'investigacion-ade' || entry.slug === 'investigacion-economia';
+    return renderPaperRow({
+      entry,
+      lang,
+      rootPrefix,
+      dossierBase,
+      images,
+      publishedSlugs,
+      highlighted: HIGHLIGHTED_SLUGS.has(entry.slug),
+      showAuthor: !isCoauthoredBsc,
+      metaLine: metaParts.join(' · '),
+      tagPrimary: arxiv ?? (kicker || where),
+      tagSecondary: [where, when].filter(Boolean).join(' · '),
+    });
+  }).join('\n');
+
+  // 2. Projects & Code
+  const repoEntries = entriesByGroup.get('repos') ?? [];
+  const repoIntro = tx(cardsById.get('repos')?.subtitle, lang).trim();
+  const repoRows = repoEntries.map((entry) => {
+    const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+    const when = cleanMonths(tx(entry.metadata?.when, lang));
+    return renderPaperRow({
+      entry,
+      lang,
+      rootPrefix,
+      dossierBase,
+      images,
+      publishedSlugs,
+      highlighted: HIGHLIGHTED_SLUGS.has(entry.slug),
+      metaLine: [where, when].filter(Boolean).join(' · '),
+      tagPrimary: where || (isEs ? 'Proyecto' : 'Project'),
+      tagSecondary: when,
+    });
+  }).join('\n');
+
+  // 3. Experience
+  const workEntries = entriesByGroup.get('work') ?? [];
+  const workIntro = tx(cardsById.get('work')?.subtitle, lang).trim();
+  const workRows = workEntries.map((entry) => {
+    const kicker = cleanLabel(tx(entry.metadata?.kicker, lang), lang);
+    const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+    const when = cleanMonths(tx(entry.metadata?.when, lang));
+    return renderPaperRow({
+      entry,
+      lang,
+      rootPrefix,
+      dossierBase,
+      images,
+      publishedSlugs,
+      metaLine: [kicker, where, when].filter(Boolean).join(' · '),
+      tagPrimary: where || kicker,
+      tagSecondary: when,
+    });
+  }).join('\n');
+
+  // 4. Education & Scholarships
+  const eduEntries = entriesByGroup.get('edu') ?? [];
+  const eduIntro = tx(cardsById.get('edu')?.subtitle, lang).trim();
+  const eduRows = eduEntries.map((entry) => {
+    const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+    const when = cleanMonths(tx(entry.metadata?.when, lang));
+    return renderPaperRow({
+      entry,
+      lang,
+      rootPrefix,
+      dossierBase,
+      images,
+      publishedSlugs,
+      metaLine: [where, when].filter(Boolean).join(' · '),
+      tagPrimary: entry.slug.toUpperCase(),
+      tagSecondary: [where, when].filter(Boolean).join(' · '),
+    });
+  }).join('\n');
+
+  const scholarshipIds = ['telefonica-scholarship', 'kareema-scholarship'];
+  const scholarshipRows = scholarshipIds.flatMap((id) => {
+    const card = cardsById.get(id);
+    if (!card) return [];
+    const award = awards[id];
+    const title = tx(card.title, lang).trim();
+    const amount = tx(card.barCaption, lang).trim();
+    const programme = award ? tx(award.programme, lang) : tx(card.label, lang);
+    const line = award ? tx(award.line, lang) : tx(card.blurb, lang);
+    const year = award?.year ?? '';
+    return [`      <article class="paper highlighted" id="${esc(id)}">
+        <div class="paper-media">
+          <div class="thumb-tag"><strong>${esc(amount)}</strong><span>${esc(year)}</span></div>
+        </div>
+        <div class="paper-info">
+          <span class="papertitle">${esc(title)}</span><br>
+          <em>${esc([programme, year].filter(Boolean).join(' · '))}</em>
+          <p class="paper-desc">${esc(line)}</p>
+        </div>
+      </article>`];
+  }).join('\n');
+
+  // 5. Miscellanea rows (Jon Barron colored-box two-column convention)
+  const miscRows = [];
+
+  // 5a. Competitions (hack)
+  const hackEntries = entriesByGroup.get('hack') ?? [];
+  if (hackEntries.length) {
+    const items = hackEntries.map((entry) => {
+      const title = tx(entry.title, lang).trim();
+      const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+      const when = cleanMonths(tx(entry.metadata?.when, lang));
+      const res = competitions[entry.slug];
+      const placeHtml = res
+        ? (res.rank === 1
+          ? ` — <span class="award"><strong>${esc(tx(res.label, lang))}</strong></span>`
+          : ` — <em>${esc(tx(res.label, lang))}</em>`)
+        : '';
+      const meta = [where, when].filter(Boolean).join(', ');
+      const extLinks = extractEntryLinks(entry, lang).map(({ label, href }) =>
+        renderAnchor(href, label, { lang, dossierBase, publishedSlugs }),
+      );
+      const extHtml = extLinks.length ? ` <span class="paper-links">(${extLinks.join(' / ')})</span>` : '';
+      return `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${placeHtml}${meta ? ` <span class="misc-item-meta">(${esc(meta)})</span>` : ''}${extHtml}</div>`;
+    }).join('\n');
+
+    miscRows.push(`      <div class="misc-row" id="competitions">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: ${MISC_COLORS.hack};">
+            <h2>${isEs ? 'Competiciones' : 'Competitions'}</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+${items}
+        </div>
+      </div>`);
+  }
+
+  // 5b. Lab bench (lab)
+  const labEntries = entriesByGroup.get('lab') ?? [];
+  if (labEntries.length) {
+    const items = labEntries.map((entry) => {
+      const title = tx(entry.title, lang).trim();
+      const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+      const when = cleanMonths(tx(entry.metadata?.when, lang));
+      const meta = [where, when].filter(Boolean).join(', ');
+      const extLinks = extractEntryLinks(entry, lang).map(({ label, href }) =>
+        renderAnchor(href, label, { lang, dossierBase, publishedSlugs }),
+      );
+      const extHtml = extLinks.length ? ` <span class="paper-links">(${extLinks.join(' / ')})</span>` : '';
+      return `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${meta ? ` <span class="misc-item-meta">— ${esc(meta)}</span>` : ''}${extHtml}</div>`;
+    }).join('\n');
+
+    miscRows.push(`      <div class="misc-row" id="lab">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: ${MISC_COLORS.lab};">
+            <h2>${isEs ? 'Laboratorio' : 'Lab Bench'}</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+${items}
+        </div>
+      </div>`);
+  }
+
+  // 5c. Entrepreneurship & Podcast (diary + podcast)
+  const ventureItems = [];
+  const diaryEntry = entriesBySlug.get('diary');
+  const diaryCard = cardsById.get('diary');
+  if (diaryEntry) {
+    const stats = Array.isArray(diaryCard?.grid)
+      ? diaryCard.grid.map(([val, lbl]) => `${tx(val, lang).trim()} ${tx(lbl, lang).trim()}`).join(' · ')
+      : '';
+    const blurb = tx(diaryCard?.blurb, lang).trim() || tx(diaryEntry.summary, lang).trim();
+    ventureItems.push(
+      `          <div><a href="${esc(`${dossierBase}diary/`)}"><strong>${esc(tx(diaryEntry.title, lang).trim())}</strong></a> <span class="misc-item-meta">(${esc(cleanMonths(tx(diaryEntry.metadata?.when, lang)))})</span> — ${esc(blurb)}${stats ? ` <span class="misc-item-meta">[${esc(stats)}]</span>` : ''}</div>`,
+    );
+  }
+  const podEntry = entriesBySlug.get('podcast');
+  const podCard = cardsById.get('pod');
+  if (podEntry) {
+    const blurb = tx(podCard?.blurb, lang).trim() || tx(podEntry.summary, lang).trim();
+    const extLinks = extractEntryLinks(podEntry, lang).map(({ label, href }) =>
+      renderAnchor(href, label, { lang, dossierBase, publishedSlugs }),
+    );
+    const extHtml = extLinks.length ? ` <span class="paper-links">(${extLinks.join(' / ')})</span>` : '';
+    ventureItems.push(
+      `          <div><a href="${esc(`${dossierBase}podcast/`)}"><strong>${esc(tx(podEntry.title, lang).trim())}</strong></a> <span class="misc-item-meta">(${esc(cleanMonths(tx(podEntry.metadata?.when, lang)))})</span> — ${esc(blurb)}${extHtml}</div>`,
+    );
+  }
+  if (ventureItems.length) {
+    miscRows.push(`      <div class="misc-row" id="ventures">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: ${MISC_COLORS.ventures};">
+            <h2>${isEs ? 'Emprendimiento<br>y Podcast' : 'Ventures &amp;<br>Podcast'}</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+${ventureItems.join('\n')}
+        </div>
+      </div>`);
+  }
+
+  // 5d. Volunteering (vol)
+  const volEntries = entriesByGroup.get('vol') ?? [];
+  if (volEntries.length) {
+    const items = volEntries.map((entry) => {
+      const title = tx(entry.title, lang).trim();
+      const summary = tx(entry.summary, lang).trim();
+      const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+      const when = cleanMonths(tx(entry.metadata?.when, lang));
+      const meta = [where, when].filter(Boolean).join(', ');
+      return `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${meta ? ` <span class="misc-item-meta">(${esc(meta)})</span>` : ''}${summary ? ` — ${esc(summary)}` : ''}</div>`;
+    }).join('\n');
+
+    miscRows.push(`      <div class="misc-row" id="volunteering">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: ${MISC_COLORS.vol};">
+            <h2>${isEs ? 'Voluntariado' : 'Volunteering'}</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+${items}
+        </div>
+      </div>`);
+  }
+
+  // 5e. Mobility & Travels
+  const mobEntries = entriesByGroup.get('experiencias-internacionales') ?? [];
+  const countryCount = new Set(cities.map((c) => c.code)).size;
+  const mobItems = mobEntries.map((entry) => {
+    const title = tx(entry.title, lang).trim();
+    const summary = tx(entry.summary, lang).trim();
+    const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+    const when = cleanMonths(tx(entry.metadata?.when, lang));
+    const meta = [where, when].filter(Boolean).join(', ');
+    return `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${meta ? ` <span class="misc-item-meta">(${esc(meta)})</span>` : ''}${summary ? ` — ${esc(summary)}` : ''}</div>`;
+  });
+  const travelSummary = isEs
+    ? `${passport.length} sellos de pasaporte, ${countryCount} países, ${cities.length} ciudades y tier list de ${tiers.reduce((acc, t) => acc + t.codes.length, 0)} países`
+    : `${passport.length} passport stamps, ${countryCount} countries, ${cities.length} cities, and a tier list of ${tiers.reduce((acc, t) => acc + t.codes.length, 0)} countries`;
+  mobItems.push(
+    `          <div><a href="${esc(travelsHref)}"><strong>${isEs ? 'Viajes y tier list de países' : 'Travel log &amp; country tier list'}</strong></a> <span class="misc-item-meta">— ${esc(travelSummary)}</span></div>`,
+  );
+  miscRows.push(`      <div class="misc-row" id="mobility">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: ${MISC_COLORS.mobility};">
+            <h2>${isEs ? 'Movilidad<br>y Viajes' : 'Mobility &amp;<br>Travels'}</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+${mobItems.join('\n')}
+        </div>
+      </div>`);
+
+  // 5f. Languages & Off the CV
+  const langCard = cardsById.get('langs');
+  const langItems = [];
+  if (Array.isArray(langCard?.langs)) {
+    const langList = langCard.langs.map(([, label]) => tx(label, lang).trim()).join(' · ');
+    const langNote = tx(langCard.note, lang).trim();
+    langItems.push(
+      `          <div><strong>${isEs ? 'Idiomas:' : 'Languages:'}</strong> ${esc(langList)}${langNote ? ` <span class="misc-item-meta">(${esc(langNote)})</span>` : ''}</div>`,
+    );
+  }
+  const randomEntries = entriesByGroup.get('random') ?? [];
+  for (const entry of randomEntries) {
+    const title = tx(entry.title, lang).trim();
+    const summary = tx(entry.summary, lang).trim();
+    langItems.push(
+      `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${summary ? ` — ${esc(summary)}` : ''}</div>`,
+    );
+  }
+  if (langItems.length) {
+    miscRows.push(`      <div class="misc-row" id="languages">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: ${MISC_COLORS.langs};">
+            <h2>${isEs ? 'Idiomas y<br>Fuera del CV' : 'Languages &amp;<br>Off the CV'}</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+${langItems.join('\n')}
+        </div>
+      </div>`);
+  }
+
+  // 5g. Dynamic fallback for any newly-added group in entries.json / settings.json
+  const knownGroups = new Set([
+    'research',
+    'repos',
+    'work',
+    'edu',
+    'hack',
+    'lab',
+    'vol',
+    'experiencias-internacionales',
+    'random',
+    '__unlisted__',
+  ]);
+  for (const [groupId, list] of entriesByGroup.entries()) {
+    if (knownGroups.has(groupId) || list.length === 0) continue;
+    const labelObj = groupsMeta.get(groupId)?.label;
+    const heading = tx(labelObj, lang).trim() || groupId;
+    const items = list.map((entry) => {
+      const title = tx(entry.title, lang).trim();
+      const summary = tx(entry.summary, lang).trim();
+      const when = cleanMonths(tx(entry.metadata?.when, lang));
+      return `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${when ? ` <span class="misc-item-meta">(${esc(when)})</span>` : ''}${summary ? ` — ${esc(summary)}` : ''}</div>`;
+    }).join('\n');
+    miscRows.push(`      <div class="misc-row" id="group-${esc(groupId)}">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: ${MISC_COLORS.extra};">
+            <h2>${esc(heading)}</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+${items}
+        </div>
+      </div>`);
+  }
+
+  const footerHtml = isEs
+    ? `Plantilla de <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. También disponible como <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">archivo v2</a>) · <a href="${esc(langToggleHref)}">English version</a>.`
+    : `Template from <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. Also available as <a href="${esc(hojaHref)}">Una hoja</a> (<a href="${esc(v2Href)}">v2 archive</a>) · <a href="${esc(langToggleHref)}">Versión en español</a>.`;
+
+  const body = `    <header class="bio">
+      <div class="bio-text">
+        <h1 class="name">Alejandro Treny Ortega</h1>
+        <p>${bioP1}</p>
+        <p>${bioP2}</p>
+        <p class="bio-links">
+          ${bioLinksHtml}
+        </p>
+      </div>
+      <div class="bio-photo">
+        <a href="${esc(`${rootPrefix}hoja/img/cover-portrait-l.webp`)}"><img src="${esc(`${rootPrefix}hoja/img/cover-portrait-s.webp`)}" srcset="${esc(`${rootPrefix}hoja/img/cover-portrait-s.webp`)} 640w, ${esc(`${rootPrefix}hoja/img/cover-portrait-l.webp`)} 1280w" sizes="(max-width: 640px) 148px, 280px" alt="Alejandro Treny Ortega" decoding="async"></a>
+      </div>
+    </header>
+
+    <section class="section-header" id="research">
+      <h2>${isEs ? 'Investigación' : 'Research'}</h2>
+      <p>${esc(researchIntro)} ${researchHighlightNote}</p>
+    </section>
+
+    <section class="papers">
+${researchRows}
+    </section>
+
+    <section class="section-header" id="projects">
+      <h2>${isEs ? 'Proyectos y código' : 'Projects &amp; Code'}</h2>
+      <p>${esc(repoIntro)}</p>
+    </section>
+
+    <section class="papers">
+${repoRows}
+    </section>
+
+    <section class="section-header" id="experience">
+      <h2>${isEs ? 'Experiencia' : 'Experience'}</h2>
+      <p>${esc(workIntro)}</p>
+    </section>
+
+    <section class="papers">
+${workRows}
+    </section>
+
+    <section class="section-header" id="education">
+      <h2>${isEs ? 'Estudios y becas' : 'Education &amp; Scholarships'}</h2>
+      <p>${esc(eduIntro)}</p>
+    </section>
+
+    <section class="papers">
+${eduRows}
+    </section>
+
+    <section class="papers" id="scholarships" aria-label="${isEs ? 'Becas' : 'Scholarships'}">
+${scholarshipRows}
+    </section>
+
+    <section class="section-header" id="miscellanea">
+      <h2>${isEs ? 'Miscelánea' : 'Miscellanea'}</h2>
+    </section>
+
+    <section class="miscellanea">
+${miscRows.join('\n')}
+    </section>
+
+    <footer class="site-footer">
+      <p>${footerHtml}</p>
+    </footer>`;
+
+  return renderDocument({
+    lang,
+    title: 'Alejandro Treny Ortega',
+    description: isEs
+      ? 'Alejandro Treny Ortega — Máster en Ciencia de Datos y Machine Learning (UCL). Investigación, proyectos, experiencia y CV.'
+      : 'Alejandro Treny Ortega — MSc Data Science & Machine Learning (UCL). Research, projects, experience, and CV.',
+    rootPrefix,
+    body,
+  });
+}
+
+function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, images, publishedSlugs, competitions }) {
+  const isEs = lang === 'es';
+  const title = tx(entry.title, lang).trim();
+  const summary = tx(entry.summary, lang).trim();
+  const kicker = cleanLabel(tx(entry.metadata?.kicker, lang), lang);
+  const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
+  const when = cleanMonths(tx(entry.metadata?.when, lang));
+  const comp = competitions[entry.slug];
+  const metaParts = [kicker, where, when, comp ? tx(comp.label, lang) : ''].filter(Boolean);
+
+  const face = SLUG_FACE[entry.slug] ?? GROUP_FACE[entry.metadata?.group] ?? 'abierta';
+  const hojaHref = `${rootPrefix}hoja/#/${face}/${entry.slug}`;
+
+  const linkCtx = { lang, dossierBase: '../', publishedSlugs };
+  const blocks = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
+
+  const renderedBlocks = blocks.map((block) => {
+    const props = block.props ?? {};
+    switch (block.type) {
+      case 'divider':
+        return '      <hr class="dossier-hr">';
+      case 'text': {
+        const text = tx(props.text, lang);
+        if (!text.trim()) return '';
+        const leadIn = tx(props.leadIn, lang).trim();
+        const links = linksForLanguage(props.textLinks, localeOf(props.text, lang), text.length);
+        const leadHtml = leadIn ? `<strong>${esc(leadIn)}</strong> ` : '';
+        return `      <p>${leadHtml}${renderInlineText(text, links, linkCtx)}</p>`;
+      }
+      case 'list': {
+        const items = Array.isArray(props.items) ? props.items : [];
+        if (!items.length) return '';
+        const lis = items.map((raw, i) => {
+          const text = tx(raw, lang);
+          const links = linksForLanguageAt(props.itemTextLinks, localeOf(raw, lang), i, text.length);
+          return `        <li>${renderInlineText(text, links, linkCtx)}</li>`;
+        }).join('\n');
+        return `      <ul>\n${lis}\n      </ul>`;
+      }
+      case 'links': {
+        const items = Array.isArray(props.items) ? props.items : [];
+        const seen = new Set();
+        const anchors = [];
+        for (const item of items) {
+          if (!Array.isArray(item) || typeof item[1] !== 'string') continue;
+          const href = item[1].trim();
+          if (!href || seen.has(href)) continue;
+          seen.add(href);
+          const rawLabel = tx(item[0], lang).trim();
+          const label = rawLabel === 'Github' ? 'GitHub' : rawLabel;
+          anchors.push(renderAnchor(href, label, linkCtx));
+        }
+        if (!anchors.length) return '';
+        return `      <p class="dossier-links">${renderLinksBar(anchors)}</p>`;
+      }
+      case 'metrics': {
+        const items = Array.isArray(props.items) ? props.items : [];
+        if (!items.length) return '';
+        const spans = items
+          .filter((item) => Array.isArray(item))
+          .map(([val, lbl]) => `<span><strong>${esc(tx(val, lang))}</strong>${esc(tx(lbl, lang))}</span>`)
+          .join('\n        ');
+        return `      <div class="dossier-metrics">\n        ${spans}\n      </div>`;
+      }
+      case 'image': {
+        const url = typeof props.url === 'string' ? props.url : '';
+        if (!url) return '';
+        const variant = images[url];
+        const srcSmall = variant?.small ? `${rootPrefix}${variant.small}` : url;
+        const srcLarge = variant?.large ? `${rootPrefix}${variant.large}` : srcSmall;
+        const srcset = variant?.small && variant?.large && variant.small !== variant.large
+          ? ` srcset="${esc(srcSmall)} 640w, ${esc(srcLarge)} 1280w" sizes="(max-width: 816px) 94vw, 768px"`
+          : '';
+        const caption = cleanLabel(tx(props.caption, lang), lang);
+        const alt = tx(props.alt, lang).trim() || caption || title;
+        return `      <figure class="dossier-figure">
+        <img src="${esc(srcLarge)}"${srcset} alt="${esc(alt)}" loading="lazy" decoding="async">
+${caption ? `        <figcaption>${esc(caption)}</figcaption>\n` : ''}      </figure>`;
+      }
+      default:
+        return '';
+    }
+  }).filter(Boolean).join('\n');
+
+  const body = `    <nav class="dossier-nav">
+      <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
+      <span><a href="${esc(altLangHref)}">${isEs ? 'English' : 'Español'}</a> &nbsp;/&nbsp; <a href="${esc(hojaHref)}">Una hoja</a></span>
+    </nav>
+
+    <header class="dossier-head">
+      <h1>${esc(title)}</h1>
+${summary ? `      <p class="dossier-sub">${esc(summary)}</p>\n` : ''}${metaParts.length ? `      <p class="dossier-meta">${esc(metaParts.join(' · '))}</p>\n` : ''}    </header>
+
+    <article class="dossier-body">
+${renderedBlocks}
+    </article>
+
+    <footer class="site-footer">
+      <p><a href="${esc(homeHref)}">&larr; Alejandro Treny Ortega</a> &nbsp;/&nbsp; <a href="${esc(hojaHref)}">${isEs ? 'Abrir en Una hoja' : 'Open in Una hoja'}</a></p>
+    </footer>`;
+
+  return renderDocument({
+    lang,
+    title: `${title} — Alejandro Treny Ortega`,
+    description: summary || `${title} — Alejandro Treny Ortega`,
+    rootPrefix,
+    body,
+  });
+}
+
+function renderTravelsPage({ lang, rootPrefix, homeHref, altLangHref, passport, tiers, countryNames, cities, posterLede, images }) {
+  const isEs = lang === 'es';
+  const hojaVersoHref = `${rootPrefix}hoja/#/reverso`;
+
+  const resolvedNames = { ...countryNames };
+  for (const stamp of passport) {
+    if (stamp.code && stamp.place) resolvedNames[stamp.code] = stamp.place;
+  }
+
+  const tierRows = tiers.map(({ tier, label, codes }) => {
+    const names = codes.map((code) => tx(resolvedNames[code], lang) || code).join(', ');
+    return `      <p><strong>Tier ${esc(tier)} — ${esc(tx(label, lang))}:</strong> ${esc(names)}</p>`;
+  }).join('\n');
+
+  const byDate = [...passport].sort((a, b) =>
+    String(b.year).localeCompare(String(a.year))
+    || (a.page ?? 0) - (b.page ?? 0)
+    || String(a.id).localeCompare(String(b.id)),
+  );
+
+  const cards = byDate.map((stamp) => {
+    const city = tx(stamp.city, lang).trim() || tx(stamp.place, lang).trim();
+    const place = tx(stamp.place, lang).trim();
+    const note = tx(stamp.note, lang).trim();
+    const variant = images[stamp.assetUrl];
+    const srcSmall = variant?.small ? `${rootPrefix}${variant.small}` : stamp.assetUrl;
+    const srcLarge = variant?.large ? `${rootPrefix}${variant.large}` : srcSmall;
+    const srcset = variant?.small && variant?.large && variant.small !== variant.large
+      ? ` srcset="${esc(srcSmall)} 640w, ${esc(srcLarge)} 1280w" sizes="(max-width: 640px) 46vw, 248px"`
+      : '';
+    return `        <figure class="travel-card">
+          <a href="${esc(srcLarge)}"><img src="${esc(srcSmall)}"${srcset} alt="${esc(`${city} (${stamp.year})`)}" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <strong>${esc(city)}</strong> <span class="misc-item-meta">(${esc([place !== city ? place : '', stamp.year].filter(Boolean).join(', '))})</span>
+${note ? `            <span class="travel-note">${esc(note)}</span>\n` : ''}          </figcaption>
+        </figure>`;
+  }).join('\n');
+
+  const countryCount = new Set(cities.map((c) => c.code)).size;
+  const pageTitle = isEs ? 'Viajes y tier list de países' : 'Travel log & country tier list';
+
+  const body = `    <nav class="dossier-nav">
+      <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
+      <span><a href="${esc(altLangHref)}">${isEs ? 'English' : 'Español'}</a> &nbsp;/&nbsp; <a href="${esc(hojaVersoHref)}">Una hoja</a></span>
+    </nav>
+
+    <header class="dossier-head">
+      <h1>${esc(pageTitle)}</h1>
+      <p class="dossier-sub">${esc(tx(posterLede, lang))}</p>
+      <p class="dossier-meta">${esc(isEs ? `${passport.length} sellos de pasaporte · ${countryCount} países · ${cities.length} ciudades` : `${passport.length} passport stamps · ${countryCount} countries · ${cities.length} cities`)}</p>
+    </header>
+
+    <section class="dossier-body">
+      <h2>${isEs ? 'Tier list de países' : 'Country tier list'}</h2>
+${tierRows}
+
+      <hr class="dossier-hr">
+
+      <h2>${isEs ? 'Sellos de pasaporte' : 'Passport stamps'}</h2>
+      <div class="travel-grid">
+${cards}
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p><a href="${esc(homeHref)}">&larr; Alejandro Treny Ortega</a> &nbsp;/&nbsp; <a href="${esc(hojaVersoHref)}">${isEs ? 'Ver mapa en Una hoja' : 'Open map in Una hoja'}</a></p>
+    </footer>`;
+
+  return renderDocument({
+    lang,
+    title: `${pageTitle} — Alejandro Treny Ortega`,
+    description: tx(posterLede, lang),
+    rootPrefix,
+    body,
+  });
+}
+
+export function buildJonBarron() {
+  const rawEntries = JSON.parse(readFileSync(ENTRIES_PATH, 'utf8'));
+  const rawSettings = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8'));
+  const images = JSON.parse(readFileSync(IMAGES_PATH, 'utf8'));
+
+  const settingsMap = Object.fromEntries(rawSettings.map((row) => [row.key, row.value]));
+  const board = settingsMap.board ?? { cards: [], groups: [] };
+  const passport = Array.isArray(settingsMap['board.passport']) ? settingsMap['board.passport'] : [];
+
+  const cardsById = new Map((board.cards ?? []).map((card) => [card.id, card]));
+  const groupsMeta = new Map((board.groups ?? []).map((group) => [group.id, group]));
+
+  const publishedEntries = rawEntries
+    .filter((entry) => entry.status === 'published' && !OFF_SHEET.has(entry.slug))
+    .map(hydrateEntry);
+
+  const publishedSlugs = new Set(publishedEntries.map((entry) => entry.slug));
+  const entriesBySlug = new Map(publishedEntries.map((entry) => [entry.slug, entry]));
+  const entriesByGroup = new Map();
+
+  for (const entry of publishedEntries) {
+    const groupId = entry.metadata?.group || '__unlisted__';
+    const list = entriesByGroup.get(groupId) ?? [];
+    list.push(entry);
+    entriesByGroup.set(groupId, list);
+  }
+  for (const list of entriesByGroup.values()) {
+    list.sort((a, b) => {
+      const ao = typeof a.metadata?.order === 'number' ? a.metadata.order : Infinity;
+      const bo = typeof b.metadata?.order === 'number' ? b.metadata.order : Infinity;
+      return ao - bo;
+    });
+  }
+
+  const competitions = parseCompetitionResults();
+  const awards = parseAwards();
+  const posterLede = parsePosterLede();
+  const { countryNames, tiers, cities } = parseCitiesData();
+
+  // Copy real CV PDF from src/hoja/cv/assets/ so CV link always matches the latest PDF.
+  if (existsSync(CV_SRC_PATH)) {
+    const cvDest = resolve(PUBLIC_DIR, CV_REL_PATH);
+    mkdirSync(dirname(cvDest), { recursive: true });
+    copyFileSync(CV_SRC_PATH, cvDest);
+  }
+
+  // Copy favicon SVG into public/hoja/folio.svg so static pages need zero Vite asset bundling.
+  const folioSrc = resolve(ROOT, 'src/hoja/folio.svg');
+  if (existsSync(folioSrc)) {
+    const folioDest = resolve(PUBLIC_DIR, 'hoja/folio.svg');
+    mkdirSync(dirname(folioDest), { recursive: true });
+    copyFileSync(folioSrc, folioDest);
+  }
+
+  // Clean generated directories before regenerating so removed dossiers never leave stale HTML.
+  for (const dir of ['d', 'es', 'travels']) {
+    rmSync(resolve(PUBLIC_DIR, dir), { recursive: true, force: true });
+  }
+
+  const shared = {
+    entriesByGroup,
+    entriesBySlug,
+    cardsById,
+    groupsMeta,
+    images,
+    publishedSlugs,
+    competitions,
+    awards,
+    passport,
+    cities,
+    tiers,
+  };
+
+  // Root EN homepage (/) and ES homepage (/es/)
+  writeHtml('index.html', renderHomepage({ ...shared, lang: 'en', rootPrefix: './', dossierBase: 'd/' }));
+  writeHtml('public/es/index.html', renderHomepage({ ...shared, lang: 'es', rootPrefix: '../', dossierBase: 'd/' }));
+
+  // All published dossiers in both EN (/d/<slug>/) and ES (/es/d/<slug>/)
+  for (const entry of publishedEntries) {
+    writeHtml(
+      `public/d/${entry.slug}/index.html`,
+      renderDossierPage({
+        entry,
+        lang: 'en',
+        rootPrefix: '../../',
+        homeHref: '../../',
+        altLangHref: `../../es/d/${entry.slug}/`,
+        images,
+        publishedSlugs,
+        competitions,
+      }),
+    );
+    writeHtml(
+      `public/es/d/${entry.slug}/index.html`,
+      renderDossierPage({
+        entry,
+        lang: 'es',
+        rootPrefix: '../../../',
+        homeHref: '../../',
+        altLangHref: `../../../d/${entry.slug}/`,
+        images,
+        publishedSlugs,
+        competitions,
+      }),
+    );
+  }
+
+  // Travels & Country Tier List (/travels/ and /es/travels/)
+  writeHtml(
+    'public/travels/index.html',
+    renderTravelsPage({
+      lang: 'en',
+      rootPrefix: '../',
+      homeHref: '../',
+      altLangHref: '../es/travels/',
+      passport,
+      tiers,
+      countryNames,
+      cities,
+      posterLede,
+      images,
+    }),
+  );
+  writeHtml(
+    'public/es/travels/index.html',
+    renderTravelsPage({
+      lang: 'es',
+      rootPrefix: '../../',
+      homeHref: '../',
+      altLangHref: '../../travels/',
+      passport,
+      tiers,
+      countryNames,
+      cities,
+      posterLede,
+      images,
+    }),
+  );
+
+  return {
+    dossiers: publishedEntries.length,
+    stamps: passport.length,
+    cities: cities.length,
+  };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const summary = buildJonBarron();
+  console.log(
+    `Jon Barron site generated: EN + ES homepages, ${summary.dossiers} dossiers (x2), and travels (${summary.stamps} stamps, ${summary.cities} cities).`,
+  );
+}

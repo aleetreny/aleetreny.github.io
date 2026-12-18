@@ -1,33 +1,603 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Alejandro Treny Ortega</title>
-    <meta name="description" content="Alejandro Treny Ortega: estadística, datos e IA. Un metro cuadrado de papel, plegado en A4." />
-    <meta name="theme-color" content="#f5f6f4" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_ES" />
-    <meta property="og:title" content="Alejandro Treny Ortega" />
-    <meta property="og:description" content="Estadística, datos e IA. Un metro cuadrado de papel, plegado en A4." />
-    <meta property="og:url" content="https://aleetreny.github.io/" />
-    <meta name="twitter:card" content="summary" />
-    <link rel="canonical" href="https://aleetreny.github.io/" />
-    <link rel="icon" type="image/svg+xml" href="/src/hoja/folio.svg" />
-    <style>
-      body { margin: 0; background: #f5f6f4; }
-      #hoja-loading { position: fixed; inset: 0; display: grid; place-items: center; color: #0c4aea; }
-      #root:not(:empty) + #hoja-loading { display: none; }
-    </style>
-  </head>
-  <body>
-    <div id="root"></div>
-    <div id="hoja-loading" role="status" aria-label="Cargando · Loading">
-      <svg width="31" height="35" viewBox="0 0 30 34" fill="none" aria-hidden="true">
-        <path d="M3 1.5h17L27.5 9v23.5H3z M20 1.5V9h7.5 M9 15h13m-13 5h13m-13 5h6"
-          stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
-      </svg>
-    </div>
-    <script type="module" src="/src/hoja/main.tsx"></script>
-  </body>
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>Alejandro Treny Ortega</title>
+  <meta name="author" content="Alejandro Treny Ortega">
+  <meta name="description" content="Alejandro Treny Ortega — MSc Data Science &amp; Machine Learning (UCL). Research, projects, experience, and CV.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="./hoja/folio.svg">
+  <link rel="stylesheet" type="text/css" href="./stylesheet.css">
+</head>
+<body>
+  <main class="page">
+    <header class="bio">
+      <div class="bio-text">
+        <h1 class="name">Alejandro Treny Ortega</h1>
+        <p>I am an MSc student in Data Science &amp; Machine Learning at <a href="d/ucl/">University College London (UCL)</a>, supported by a <a href="#scholarships">Fundación Telefónica</a> postgraduate scholarship and a <a href="#scholarships">Fundación Kareema &amp; UMA</a> talent scholarship. Previously, I completed an MSc in Statistics for Data Science at <a href="d/uc3m/">Universidad Carlos III de Madrid (UC3M)</a> and a Double Degree in Economics and Business at the <a href="d/uma/">University of Málaga (UMA)</a>, including an Erasmus year at <a href="d/erasmus-programme/">Comenius University</a> in Bratislava.</p>
+        <p>My focus is machine learning and statistics applied to the social sciences, spatial problems, markets, and science itself. Outside academia, I have worked as a Data Scientist at <a href="d/siemens/">Siemens Energy</a>, Data Science &amp; AI intern at <a href="d/accenture/">Accenture</a>, and Data Analyst at <a href="d/tropical/">Tropical Millenium</a> and <a href="d/ey/">EY</a>.</p>
+        <p class="bio-links">
+          <a href="mailto:alejandrotreny100@gmail.com">Email</a> &nbsp;/&nbsp;
+<a href="./data/Alejandro-Treny-Ortega-CV.pdf">CV</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://linkedin.com/in/aleetreny" target="_blank" rel="noopener noreferrer">LinkedIn</a> &nbsp;/&nbsp;
+<a href="es/">Español</a> &nbsp;/&nbsp;
+<a href="./hoja/">Una hoja</a>
+        </p>
+      </div>
+      <div class="bio-photo">
+        <a href="./hoja/img/cover-portrait-l.webp"><img src="./hoja/img/cover-portrait-s.webp" srcset="./hoja/img/cover-portrait-s.webp 640w, ./hoja/img/cover-portrait-l.webp 1280w" sizes="(max-width: 640px) 148px, 280px" alt="Alejandro Treny Ortega" decoding="async"></a>
+      </div>
+    </header>
+
+    <section class="section-header" id="research">
+      <h2>Research</h2>
+      <p>Two undergraduate theses, a master’s thesis and five papers. Selected works are <span class="highlight">highlighted</span>.</p>
+    </section>
+
+    <section class="papers">
+      <article class="paper highlighted" id="investigacion-trampas">
+        <div class="paper-media">
+          <a href="d/investigacion-trampas/" class="thumb-tag"><strong>arXiv:2612.11827</strong><span>University College London · 2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/investigacion-trampas/"><span class="papertitle">The AI era that wasn’t</span></a><br>
+        <strong>Alejandro Treny Ortega</strong><br>
+        <em>Paper · University College London · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/investigacion-trampas/">details</a> &nbsp;/&nbsp;
+<a href="https://arxiv.org/abs/2612.11827" target="_blank" rel="noopener noreferrer">Read the paper</a> &nbsp;/&nbsp;
+<a href="https://doi.org/10.5281/zenodo.24844258" target="_blank" rel="noopener noreferrer">Code and results</a> &nbsp;/&nbsp;
+<a href="d/investigacion-articulo/">The other paper about papers</a>
+          </span>
+        <p class="paper-desc">Before saying AI has changed everything in science, it is worth checking how you measured it.</p>
+        </div>
+      </article>
+      <article class="paper highlighted" id="investigacion-provincias">
+        <div class="paper-media">
+          <a href="d/investigacion-provincias/" class="thumb-tag"><strong>arXiv:2612.02010</strong><span>University College London · 2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/investigacion-provincias/"><span class="papertitle">Lines on the map</span></a><br>
+        <strong>Alejandro Treny Ortega</strong><br>
+        <em>Paper · University College London · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/investigacion-provincias/">details</a> &nbsp;/&nbsp;
+<a href="https://arxiv.org/abs/2612.02010" target="_blank" rel="noopener noreferrer">Read the paper</a> &nbsp;/&nbsp;
+<a href="https://doi.org/10.5281/zenodo.24587173" target="_blank" rel="noopener noreferrer">Code and results</a>
+          </span>
+        <p class="paper-desc">Do we rarely cross between provinces because of the line, or was the line drawn where we already rarely crossed?</p>
+        </div>
+      </article>
+      <article class="paper" id="investigacion-atajos">
+        <div class="paper-media">
+          <a href="d/investigacion-atajos/" class="thumb-tag"><strong>arXiv:2611.39920</strong><span>University College London · 2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/investigacion-atajos/"><span class="papertitle">Misleading clues</span></a><br>
+        <strong>Alejandro Treny Ortega</strong><br>
+        <em>Workshop Paper · University College London · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/investigacion-atajos/">details</a> &nbsp;/&nbsp;
+<a href="https://arxiv.org/abs/2611.39920" target="_blank" rel="noopener noreferrer">Read the paper</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/adamw-shortcut-geometry" target="_blank" rel="noopener noreferrer">Code and results</a> &nbsp;/&nbsp;
+<a href="d/investigacion-galaxias/">The galaxy paper</a>
+          </span>
+        <p class="paper-desc">AdamW cares a lot about where the trick is. SGD could not care less.</p>
+        </div>
+      </article>
+      <article class="paper" id="investigacion-galaxias">
+        <div class="paper-media">
+          <a href="d/investigacion-galaxias/" class="thumb-tag"><strong>arXiv:2611.39898</strong><span>University College London · 2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/investigacion-galaxias/"><span class="papertitle">Upside-down galaxies</span></a><br>
+        <strong>Alejandro Treny Ortega</strong><br>
+        <em>Workshop Paper · University College London · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/investigacion-galaxias/">details</a> &nbsp;/&nbsp;
+<a href="https://arxiv.org/abs/2611.39898" target="_blank" rel="noopener noreferrer">Read the paper</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/steerable-galaxy-invariance" target="_blank" rel="noopener noreferrer">Code and results</a> &nbsp;/&nbsp;
+<a href="d/investigacion-atajos/">The other one from that module</a>
+          </span>
+        <p class="paper-desc">Turn a galaxy round and it is still the same galaxy. The network did not always agree.</p>
+        </div>
+      </article>
+      <article class="paper highlighted" id="investigacion-articulo">
+        <div class="paper-media">
+          <a href="d/investigacion-articulo/" class="thumb-tag"><strong>arXiv:2610.16639</strong><span>University College London · 2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/investigacion-articulo/"><span class="papertitle">How much does the map depend on the model?</span></a><br>
+        <strong>Alejandro Treny Ortega</strong><br>
+        <em>Paper · University College London · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/investigacion-articulo/">details</a> &nbsp;/&nbsp;
+<a href="https://arxiv.org/abs/2610.16639" target="_blank" rel="noopener noreferrer">Read the paper</a> &nbsp;/&nbsp;
+<a href="https://doi.org/10.5281/zenodo.22876602" target="_blank" rel="noopener noreferrer">Code and results</a> &nbsp;/&nbsp;
+<a href="d/mapping-science/">Mapping Science · the master’s thesis</a>
+          </span>
+        <p class="paper-desc">I kept following the thread from my master’s thesis and it turned into a paper.</p>
+        </div>
+      </article>
+      <article class="paper highlighted" id="mapping-science">
+        <div class="paper-media">
+          <a href="d/mapping-science/"><img class="thumb-img" src="./hoja/img/5ed9abcf4d3dfd17-s.webp" srcset="./hoja/img/5ed9abcf4d3dfd17-s.webp 640w, ./hoja/img/5ed9abcf4d3dfd17-l.webp 1280w" sizes="160px" alt="Mapping Science" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/mapping-science/"><span class="papertitle">Mapping Science</span></a><br>
+        <strong>Alejandro Treny Ortega</strong><br>
+        <em>Master’s thesis · Universidad Carlos III de Madrid · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/mapping-science/">details</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/trabajos-academicos/TFM-UC3M.pdf" target="_blank" rel="noopener noreferrer">Read the thesis</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/Mapping-Science" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/Mapping-Science/" target="_blank" rel="noopener noreferrer">Wander through the map</a> &nbsp;/&nbsp;
+<a href="d/investigacion-articulo/">The paper that followed</a> &nbsp;/&nbsp;
+<a href="https://researchportal.uc3m.es/display/inv18373" target="_blank" rel="noopener noreferrer">María Luz Durbán</a>
+          </span>
+        <p class="paper-desc">My master’s thesis: comparing sciences through the shape of their paper clouds.</p>
+        </div>
+      </article>
+      <article class="paper" id="investigacion-ade">
+        <div class="paper-media">
+          <a href="d/investigacion-ade/" class="thumb-tag"><strong>Undergraduate thesis</strong><span>University of Málaga · 2025</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/investigacion-ade/"><span class="papertitle">Working and still being poor</span></a><br>
+        <em>Undergraduate thesis · University of Málaga · 2025</em><br>
+          <span class="paper-links">
+            <a href="d/investigacion-ade/">details</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/trabajos-academicos/TFG-ADE.pdf" target="_blank" rel="noopener noreferrer">Read the thesis</a> &nbsp;/&nbsp;
+<a href="https://www.uma.es/departamento-de-estadistica-y-econometria/info/78808/elena-barcena-martin/" target="_blank" rel="noopener noreferrer">Elena Bárcena</a>
+          </span>
+        <p class="paper-desc">Having a job does not always get you out of poverty.</p>
+        </div>
+      </article>
+      <article class="paper" id="investigacion-economia">
+        <div class="paper-media">
+          <a href="d/investigacion-economia/" class="thumb-tag"><strong>Undergraduate thesis</strong><span>University of Málaga · 2025</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/investigacion-economia/"><span class="papertitle">AI, automation and the public sector</span></a><br>
+        <em>Undergraduate thesis · University of Málaga · 2025</em><br>
+          <span class="paper-links">
+            <a href="d/investigacion-economia/">details</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/trabajos-academicos/TFG-Economia.pdf" target="_blank" rel="noopener noreferrer">Read the thesis</a> &nbsp;/&nbsp;
+<a href="https://www.fundacionunicaja.com/event/presentacion-del-libro-enrique-fuentes-quintana-1924-2007-in-memoriam-en-el-centenario-de-su-nacimiento-de-la-academia-de-ciencias-sociales-y-medio-ambiente-de-andalucia/" target="_blank" rel="noopener noreferrer">José Manuel Domínguez</a>
+          </span>
+        <p class="paper-desc">If machines do more of the work, what happens to taxes and jobs?</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-header" id="projects">
+      <h2>Projects &amp; Code</h2>
+      <p>I have explored several pretty different themes, they all have some data science component, but above all they have been for learning and having fun.</p>
+    </section>
+
+    <section class="papers">
+      <article class="paper highlighted" id="pharos-atlas">
+        <div class="paper-media">
+          <a href="d/pharos-atlas/" class="thumb-tag"><strong>Cartography</strong><span>2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/pharos-atlas/"><span class="papertitle">Pharos Atlas</span></a><br>
+        <em>Cartography · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/pharos-atlas/">details</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/pharos-atlas/" target="_blank" rel="noopener noreferrer">Web</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/pharos-atlas" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://doi.org/10.5281/zenodo.25259968" target="_blank" rel="noopener noreferrer">Zenodo</a>
+          </span>
+        <p class="paper-desc">14,612 lighthouses and coastal lights. Turn the volume up.</p>
+        </div>
+      </article>
+      <article class="paper highlighted" id="fireline-atlas">
+        <div class="paper-media">
+          <a href="d/fireline-atlas/"><img class="thumb-img" src="./hoja/img/42e9a64af3cfbf33-s.webp" srcset="./hoja/img/42e9a64af3cfbf33-s.webp 640w, ./hoja/img/42e9a64af3cfbf33-l.webp 1280w" sizes="160px" alt="Fireline Atlas" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/fireline-atlas/"><span class="papertitle">Fireline Atlas</span></a><br>
+        <em>Cartography · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/fireline-atlas/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/fireline-atlas" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://fireline-atlas.pages.dev/" target="_blank" rel="noopener noreferrer">Web</a> &nbsp;/&nbsp;
+<a href="https://doi.org/10.5281/zenodo.25231715" target="_blank" rel="noopener noreferrer">Zenodo</a>
+          </span>
+        <p class="paper-desc">How did a wildfire spread, and how do we know where it was at any given time?</p>
+        </div>
+      </article>
+      <article class="paper highlighted" id="arraigo">
+        <div class="paper-media">
+          <a href="d/arraigo/"><img class="thumb-img" src="./hoja/img/f3473d5d9e1945c3-s.webp" srcset="./hoja/img/f3473d5d9e1945c3-s.webp 640w, ./hoja/img/f3473d5d9e1945c3-l.webp 1280w" sizes="160px" alt="Arraigo" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/arraigo/"><span class="papertitle">Arraigo</span></a><br>
+        <em>Housing &amp; Data · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/arraigo/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/Arraigo" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/Arraigo/" target="_blank" rel="noopener noreferrer">Web</a>
+          </span>
+        <p class="paper-desc">Tool to compare neighbourhoods and districts in the city of Málaga.</p>
+        </div>
+      </article>
+      <article class="paper" id="villa-treny">
+        <div class="paper-media">
+          <a href="d/villa-treny/"><img class="thumb-img" src="./hoja/img/c4faadf51d7a3ae7-s.webp" srcset="./hoja/img/c4faadf51d7a3ae7-s.webp 640w, ./hoja/img/c4faadf51d7a3ae7-l.webp 1280w" sizes="160px" alt="Villa Treny" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/villa-treny/"><span class="papertitle">Villa Treny</span></a><br>
+        <em>Agents · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/villa-treny/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/Villa-Treny" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </span>
+        <p class="paper-desc">Board with a daily debate between 6 agents with different personalities.</p>
+        </div>
+      </article>
+      <article class="paper" id="atlas">
+        <div class="paper-media">
+          <a href="d/atlas/"><img class="thumb-img" src="./hoja/img/037e8cee095aa15e-s.webp" srcset="./hoja/img/037e8cee095aa15e-s.webp 640w, ./hoja/img/037e8cee095aa15e-l.webp 1280w" sizes="160px" alt="ATLAS" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/atlas/"><span class="papertitle">ATLAS</span></a><br>
+        <em>Teaching · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/atlas/">details</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/ATLAS/" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </span>
+        <p class="paper-desc">A compendium of Machine Learning methods, from the most classic to generative models.</p>
+        </div>
+      </article>
+      <article class="paper highlighted" id="localizate">
+        <div class="paper-media">
+          <a href="d/localizate/"><img class="thumb-img" src="./hoja/img/ef40cfb54e448efc-s.webp" srcset="./hoja/img/ef40cfb54e448efc-s.webp 640w, ./hoja/img/ef40cfb54e448efc-l.webp 1280w" sizes="160px" alt="Localízate" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/localizate/"><span class="papertitle">Localízate</span></a><br>
+        <em>ML · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/localizate/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/Localizate" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://localizate.pages.dev/" target="_blank" rel="noopener noreferrer">Web</a>
+          </span>
+        <p class="paper-desc">Machine Learning and survival models to predict whether a new business will survive on its street.</p>
+        </div>
+      </article>
+      <article class="paper" id="where-science-looks">
+        <div class="paper-media">
+          <a href="d/where-science-looks/" class="thumb-tag"><strong>Scientometrics</strong><span>2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/where-science-looks/"><span class="papertitle">Where Science Looks</span></a><br>
+        <em>Scientometrics · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/where-science-looks/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/where-science-looks" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/where-science-looks/" target="_blank" rel="noopener noreferrer">Web</a>
+          </span>
+        <p class="paper-desc">An atlas of which places spatial science studies, who studies them, and which countries get left out.</p>
+        </div>
+      </article>
+      <article class="paper" id="vexillology">
+        <div class="paper-media">
+          <a href="d/vexillology/"><img class="thumb-img" src="./hoja/img/8c3e0f60d59a359e-s.webp" srcset="./hoja/img/8c3e0f60d59a359e-s.webp 640w, ./hoja/img/8c3e0f60d59a359e-l.webp 1280w" sizes="160px" alt="Computational Vexillology" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/vexillology/"><span class="papertitle">Computational Vexillology</span></a><br>
+        <em>Computer Vision · 2025</em><br>
+          <span class="paper-links">
+            <a href="d/vexillology/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/Computational-Vexillology" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/Computational-Vexillology/" target="_blank" rel="noopener noreferrer">Web</a> &nbsp;/&nbsp;
+<a href="https://doi.org/10.5281/zenodo.25059681" target="_blank" rel="noopener noreferrer">Zenodo</a>
+          </span>
+        <p class="paper-desc">Exploring the correlation between flag design and other contextual factors.</p>
+        </div>
+      </article>
+      <article class="paper" id="hollywood">
+        <div class="paper-media">
+          <a href="d/hollywood/" class="thumb-tag"><strong>Embeddings</strong><span>2025</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/hollywood/"><span class="papertitle">Hollywood Mirror</span></a><br>
+        <em>Embeddings · 2025</em><br>
+          <span class="paper-links">
+            <a href="d/hollywood/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/Hollywood-Mirror" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://hollywood-mirror.vercel.app/" target="_blank" rel="noopener noreferrer">Web</a>
+          </span>
+        <p class="paper-desc">How much do film scripts copy each other? Which film does your script resemble?</p>
+        </div>
+      </article>
+      <article class="paper" id="cabicity">
+        <div class="paper-media">
+          <a href="d/cabicity/"><img class="thumb-img" src="./hoja/img/76f828dc3e49456e-s.webp" srcset="./hoja/img/76f828dc3e49456e-s.webp 640w, ./hoja/img/76f828dc3e49456e-l.webp 1280w" sizes="160px" alt="Cabicity" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/cabicity/"><span class="papertitle">Cabicity</span></a><br>
+        <em>ML · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/cabicity/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/Cabicity" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/Cabicity/" target="_blank" rel="noopener noreferrer">Web</a>
+          </span>
+        <p class="paper-desc">Bringing in combined transport routes based on the user&#39;s preferences.</p>
+        </div>
+      </article>
+      <article class="paper" id="small-repos">
+        <div class="paper-media">
+          <a href="d/small-repos/" class="thumb-tag"><strong>Web scraping</strong><span>2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/small-repos/"><span class="papertitle">Mad Plan</span></a><br>
+        <em>Web scraping · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/small-repos/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/mad_plan" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/mad_plan/" target="_blank" rel="noopener noreferrer">Web</a>
+          </span>
+        <p class="paper-desc">The site that gathers every event and piece of news in Madrid into a single feed.</p>
+        </div>
+      </article>
+      <article class="paper" id="c2-practice-log">
+        <div class="paper-media">
+          <a href="d/c2-practice-log/" class="thumb-tag"><strong>Dashboard</strong><span>2026</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/c2-practice-log/"><span class="papertitle">C2 Practice Log</span></a><br>
+        <em>Dashboard · 2026</em><br>
+          <span class="paper-links">
+            <a href="d/c2-practice-log/">details</a> &nbsp;/&nbsp;
+<a href="https://github.com/aleetreny/c2-practice-log" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp;/&nbsp;
+<a href="https://aleetreny.github.io/c2-practice-log/" target="_blank" rel="noopener noreferrer">Web</a>
+          </span>
+        <p class="paper-desc">A dashboard for practising exam-style exercises for the Cambridge C2, with statistics.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-header" id="experience">
+      <h2>Experience</h2>
+      <p>I have built up around a year and a half of work experience. I have been in several sectors and in both big and small companies.</p>
+    </section>
+
+    <section class="papers">
+      <article class="paper" id="siemens">
+        <div class="paper-media">
+          <a href="d/siemens/"><img class="thumb-img" src="./hoja/img/38a90e30e8339dd2-s.webp" srcset="./hoja/img/38a90e30e8339dd2-s.webp 640w, ./hoja/img/38a90e30e8339dd2-l.webp 1280w" sizes="160px" alt="Data Scientist at Siemens Energy" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/siemens/"><span class="papertitle">Data Scientist at Siemens Energy</span></a><br>
+        <em>Part-time · Madrid · Nov 2025 → Sep 2026</em><br>
+          <span class="paper-links">
+            <a href="d/siemens/">details</a>
+          </span>
+        <p class="paper-desc">Cash flow forecasting for the Spanish headquarters.</p>
+        </div>
+      </article>
+      <article class="paper" id="accenture">
+        <div class="paper-media">
+          <a href="d/accenture/"><img class="thumb-img" src="./hoja/img/148c6a51b16c69e7-s.webp" srcset="./hoja/img/148c6a51b16c69e7-s.webp 640w, ./hoja/img/148c6a51b16c69e7-l.webp 1280w" sizes="160px" alt="Data Science and AI at Accenture" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/accenture/"><span class="papertitle">Data Science and AI at Accenture</span></a><br>
+        <em>Internship · Madrid · Jan 2026 → May 2026</em><br>
+          <span class="paper-links">
+            <a href="d/accenture/">details</a>
+          </span>
+        <p class="paper-desc">Multi-agent systems for Spanish banks.</p>
+        </div>
+      </article>
+      <article class="paper" id="tropical">
+        <div class="paper-media">
+          <a href="d/tropical/"><img class="thumb-img" src="./hoja/img/78549847b6948929-s.webp" srcset="./hoja/img/78549847b6948929-s.webp 640w, ./hoja/img/78549847b6948929-l.webp 1280w" sizes="160px" alt="Data Analyst at Tropical Millenium" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/tropical/"><span class="papertitle">Data Analyst at Tropical Millenium</span></a><br>
+        <em>Full-time · Málaga · Nov 2024 → Jun 2025</em><br>
+          <span class="paper-links">
+            <a href="d/tropical/">details</a>
+          </span>
+        <p class="paper-desc">Exploring patterns in the avocado and mango business</p>
+        </div>
+      </article>
+      <article class="paper" id="ey">
+        <div class="paper-media">
+          <a href="d/ey/"><img class="thumb-img" src="./hoja/img/23ac41de6b2b7349-s.webp" srcset="./hoja/img/23ac41de6b2b7349-s.webp 640w, ./hoja/img/23ac41de6b2b7349-l.webp 1280w" sizes="160px" alt="Data Analyst at EY" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/ey/"><span class="papertitle">Data Analyst at EY</span></a><br>
+        <em>Internship · Málaga · Sep 2024 → Jan 2025</em><br>
+          <span class="paper-links">
+            <a href="d/ey/">details</a>
+          </span>
+        <p class="paper-desc">Chasing irregularities through financial accounts.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-header" id="education">
+      <h2>Education &amp; Scholarships</h2>
+      <p>A bit convoluted, but my aim is to specialise in Machine Learning applied to the Social Sciences. I want the mathematical and algorithmic foundations to tackle questions of society, markets, or finance.</p>
+    </section>
+
+    <section class="papers">
+      <article class="paper" id="ucl">
+        <div class="paper-media">
+          <a href="d/ucl/" class="thumb-tag"><strong>UCL</strong><span>London · Sep 2026 → Sep 2027</span></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/ucl/"><span class="papertitle">MSc in Data Science &amp; Machine Learning, UCL</span></a><br>
+        <em>London · Sep 2026 → Sep 2027</em><br>
+          <span class="paper-links">
+            <a href="d/ucl/">details</a>
+          </span>
+        <p class="paper-desc">Getting serious about programming and the sharpest algorithms</p>
+        </div>
+      </article>
+      <article class="paper" id="uc3m">
+        <div class="paper-media">
+          <a href="d/uc3m/"><img class="thumb-img" src="./hoja/img/cf261cb32e3a0758-s.webp" srcset="./hoja/img/cf261cb32e3a0758-s.webp 640w, ./hoja/img/cf261cb32e3a0758-l.webp 1280w" sizes="160px" alt="MSc in Statistics for Data Science, UC3M" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/uc3m/"><span class="papertitle">MSc in Statistics for Data Science, UC3M</span></a><br>
+        <em>Madrid · Sep 2025 → Jun 2026</em><br>
+          <span class="paper-links">
+            <a href="d/uc3m/">details</a>
+          </span>
+        <p class="paper-desc">A year of hard maths.</p>
+        </div>
+      </article>
+      <article class="paper" id="uma">
+        <div class="paper-media">
+          <a href="d/uma/"><img class="thumb-img" src="./hoja/img/5310ac9d52c4bfdc-s.webp" srcset="./hoja/img/5310ac9d52c4bfdc-s.webp 640w, ./hoja/img/5310ac9d52c4bfdc-l.webp 1280w" sizes="160px" alt="Double Degree in Economics + Business, UMA" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="paper-info">
+          <a href="d/uma/"><span class="papertitle">Double Degree in Economics + Business, UMA</span></a><br>
+        <em>Málaga · Sep 2020 → Jun 2025</em><br>
+          <span class="paper-links">
+            <a href="d/uma/">details</a>
+          </span>
+        <p class="paper-desc">The market, the firm, and the models that govern them.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="papers" id="scholarships" aria-label="Scholarships">
+      <article class="paper highlighted" id="telefonica-scholarship">
+        <div class="paper-media">
+          <div class="thumb-tag"><strong>€80,000</strong><span>2026</span></div>
+        </div>
+        <div class="paper-info">
+          <span class="papertitle">Fundación Telefónica</span><br>
+          <em>Fundación Telefónica Scholarships · first edition · 2026</em>
+          <p class="paper-desc">Fifty grants across Spain to specialise in technology through a master’s at a leading international institution. One of them has my name on it.</p>
+        </div>
+      </article>
+      <article class="paper highlighted" id="kareema-scholarship">
+        <div class="paper-media">
+          <div class="thumb-tag"><strong>€45,000</strong><span>2025</span></div>
+        </div>
+        <div class="paper-info">
+          <span class="papertitle">Fundación Kareema</span><br>
+          <em>Talent Scholarships · Fundación Kareema and University of Málaga · 2025</em>
+          <p class="paper-desc">A full-time master’s at any university in the world for University of Málaga graduates. They award three a year, and one landed here.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-header" id="miscellanea">
+      <h2>Miscellanea</h2>
+    </section>
+
+    <section class="miscellanea">
+      <div class="misc-row" id="competitions">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: #fcb97d;">
+            <h2>Competitions</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+          <div><a href="d/le-chonk-mistral-vibe-hackathon/">Le Chonk – Mistral Hackathon</a> — <span class="award"><strong>1st · 70+ teams</strong></span> <span class="misc-item-meta">(London, 2026)</span></div>
+          <div><a href="d/fc-barcelona-more-than-a-hack/">FC Barcelona More Than a Hack</a> — <em>23rd of 760+</em> <span class="misc-item-meta">(London, 2026)</span> <span class="paper-links">(<a href="https://github.com/aleetreny/bcn-gradient-depression" target="_blank" rel="noopener noreferrer">GitHub</a> / <a href="https://aleetreny.github.io/bcn-gradient-depression/" target="_blank" rel="noopener noreferrer">Model</a>)</span></div>
+          <div><a href="d/g-research-quant-challenge/">G-Research Quant Challenge</a> — <span class="award"><strong>1st · 50+ teams</strong></span> <span class="misc-item-meta">(London, 2026)</span> <span class="paper-links">(<a href="https://github.com/aleetreny/quant-hack" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/huawei-tech-arena/">Huawei Tech Arena</a> <span class="misc-item-meta">(London, 2026)</span> <span class="paper-links">(<a href="https://github.com/aleetreny/huawei" target="_blank" rel="noopener noreferrer">GitHub</a> / <a href="https://aleetreny.github.io/huawei/" target="_blank" rel="noopener noreferrer">Presentation</a>)</span></div>
+          <div><a href="d/google-deepmind-hackathon/">Google DeepMind Hackathon</a> — <span class="award"><strong>1st</strong></span> <span class="misc-item-meta">(London, 2026)</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Andes" target="_blank" rel="noopener noreferrer">GitHub</a> / <a href="https://aleetreny.github.io/Andes/" target="_blank" rel="noopener noreferrer">Web</a>)</span></div>
+          <div><a href="d/nvidia-and-spacex-hackathon/">NVIDIA and SpaceX Hackathon</a> — <em>Finalist · 150+ teams</em> <span class="misc-item-meta">(London, 2026)</span> <span class="paper-links">(<a href="https://github.com/aleetreny/fireline-atlas" target="_blank" rel="noopener noreferrer">GitHub</a> / <a href="https://fireline-atlas.pages.dev/" target="_blank" rel="noopener noreferrer">Web</a>)</span></div>
+          <div><a href="d/lse-generate-hackathon/">LSE Generate Hackathon</a> — <em>Finalist</em> <span class="misc-item-meta">(London, 2026)</span> <span class="paper-links">(<a href="https://github.com/aleetreny/beforepay" target="_blank" rel="noopener noreferrer">GitHub</a> / <a href="https://aleetreny.github.io/beforepay/" target="_blank" rel="noopener noreferrer">Web</a>)</span></div>
+          <div><a href="d/hackathon-de-cabify/">Cabify Hackathon</a> — <em>Finalist</em> <span class="misc-item-meta">(Madrid, 2026)</span></div>
+          <div><a href="d/hack-malaga/">Málaga City Council Data Challenge</a> — <em>2nd</em> <span class="misc-item-meta">(Málaga, 2026)</span></div>
+          <div><a href="d/hack-madrid/">Madrid City Council open data competition</a> <span class="misc-item-meta">(Madrid, 2026)</span></div>
+          <div><a href="d/hack-accenture/">Accenture Hackathon</a> — <em>Finalist</em> <span class="misc-item-meta">(Madrid, 2025)</span></div>
+          <div><a href="d/photo-prize/">International cooperation photography competition</a> — <em>2nd and 3rd</em> <span class="misc-item-meta">(Málaga, 2025)</span></div>
+          <div><a href="d/hack-diputacion/">ThePower Hackathon</a> — <em>Finalist</em> <span class="misc-item-meta">(Madrid, 2024)</span></div>
+          <div><a href="d/mvp-recycling/">Hackathon 1st Flash Session UMA</a> <span class="misc-item-meta">(Málaga, 2022)</span></div>
+          <div><a href="d/mvp-hidro/">Hackathon 2nd Flash Session UMA</a> — <em>2nd</em> <span class="misc-item-meta">(Málaga, 2022)</span></div>
+        </div>
+      </div>
+      <div class="misc-row" id="lab">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: #c6d8ff;">
+            <h2>Lab Bench</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+          <div><a href="d/lab-l1/">L1 Trigger anomaly detection</a> <span class="misc-item-meta">— Particle physics, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/CERN%20OpenLab/Extreme-Scale%20Anomaly%20Detection" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-flows/">Neural phase integration with normalising flows</a> <span class="misc-item-meta">— Particle physics, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/CERN%20OpenLab/Neural%20Phase%20Integration" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-grayscott/">Gray–Scott simulation, Turing patterns</a> <span class="misc-item-meta">— Developmental biology, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/Turing%20Patterns" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-epidemic/">Epidemic dynamics on a lattice</a> <span class="misc-item-meta">— Epidemiology, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/Epidemic%20Dynamics%20Simulation" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-kepler/">Kepler PCA &amp; MDS, clustering exoplanets</a> <span class="misc-item-meta">— Astronomy, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/MDS%20and%20Clustering%20Kepler%20Dataset" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-particles/">Particle tracking with quantum graph networks</a> <span class="misc-item-meta">— Particle physics, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/CERN%20OpenLab/Quantum%20GNN%20Tracking" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-ica/">Independent Component Analysis and the Fisher index</a> <span class="misc-item-meta">— Dermatology, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/Independent%20Component%20Analysis" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-cancer/">Probabilistic tumour classification from RNA-Seq data</a> <span class="misc-item-meta">— Genomics, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/Probabilistic%20Cancer%20Classification%20via%20RNA-Seq%20Data" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-physarum/">Physarum polycephalum simulation</a> <span class="misc-item-meta">— Biology, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/Physarum%20Polycephalum%20Simulation" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+          <div><a href="d/lab-beans/">Classifying dry bean varieties by shape</a> <span class="misc-item-meta">— Agronomy, 2025</span> <span class="paper-links">(<a href="https://github.com/aleetreny/Data-Science-Ecosystem/tree/main/Classifying%20Dry%20Beans%20with%20Machine%20Learning" target="_blank" rel="noopener noreferrer">GitHub</a>)</span></div>
+        </div>
+      </div>
+      <div class="misc-row" id="ventures">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: #edd892;">
+            <h2>Ventures &amp;<br>Podcast</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+          <div><a href="d/diary/"><strong>Frulogy</strong></a> <span class="misc-item-meta">(2020 - 2021)</span> — I come from a family of farmers and the margins for the grower are minuscule. I built a platform to sell directly to the European consumer with dynamic prices. <span class="misc-item-meta">[&gt; 300 Orders · 4.5 / 5 Trustpilot · + 150% Growers&#39; margin · 900 Instagram followers]</span></div>
+          <div><a href="d/podcast/"><strong>Un Poco Absurdo - Podcast</strong></a> <span class="misc-item-meta">(2023)</span> — One summer I made a podcast about Philosophy and Technology. Most of it was nonsense but I had a great time. <span class="paper-links">(<a href="https://open.spotify.com/show/7EKj6f9KyXjLYTzdxrT8oO" target="_blank" rel="noopener noreferrer">Spotify</a>)</span></div>
+        </div>
+      </div>
+      <div class="misc-row" id="volunteering">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: #aaba9e;">
+            <h2>Volunteering</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+          <div><a href="d/jornadas-de-economia-industrial/">Conference on Industrial Economics</a> <span class="misc-item-meta">(Málaga, Spain, 2026)</span> — Academic conference at the Faculty of Economics of UMA.</div>
+          <div><a href="d/alda/">Alda Foundation</a> <span class="misc-item-meta">(Asunción, Paraguay, 2025)</span> — Volunteering in Paraguay teaching children in underprivileged communities</div>
+          <div><a href="d/eye2025/">European Parliament - EYE2025</a> <span class="misc-item-meta">(Strasbourg, France, 2025)</span> — Coordination team for the European Youth Event 2025</div>
+          <div><a href="d/startup-summit/">EU Startups Summit</a> <span class="misc-item-meta">(Valletta, Malta, 2025)</span> — Coordination team for the biggest startup event in the EU</div>
+          <div><a href="d/small-vol/">Málaga Film Festival</a> <span class="misc-item-meta">(Málaga, Spain, 2025)</span> — Documentary jury at the Film Festival</div>
+          <div><a href="d/tedx/">TEDxMálaga</a> <span class="misc-item-meta">(Málaga, Spain, 2022)</span> — Organiser at this independent edition of TED talks</div>
+        </div>
+      </div>
+      <div class="misc-row" id="mobility">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: #d5c6e0;">
+            <h2>Mobility &amp;<br>Travels</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+          <div><a href="d/erasmus-programme/">Erasmus Programme</a> <span class="misc-item-meta">(Bratislava, Slovakia, 2024)</span> — A whole year of study in Bratislava as part of my degree.</div>
+          <div><a href="d/traineeship-programme/">Traineeship Programme</a> <span class="misc-item-meta">(Kaunas, Lithuania, 2023)</span> — Learning AI tools for everyday use.</div>
+          <div><a href="d/youth-exchange/">Youth Exchange</a> <span class="misc-item-meta">(Varna, Bulgaria, 2023)</span> — Youth exchange on active citizenship</div>
+          <div><a href="d/intercambio-de-idiomas/">Language exchange</a> <span class="misc-item-meta">(Nantes, France, 2017)</span> — Exchange programme to a secondary school in the north of France.</div>
+          <div><a href="travels/"><strong>Travel log &amp; country tier list</strong></a> <span class="misc-item-meta">— 60 passport stamps, 44 countries, 105 cities, and a tier list of 44 countries</span></div>
+        </div>
+      </div>
+      <div class="misc-row" id="languages">
+        <div class="misc-badge">
+          <div class="colored-box" style="background-color: #f2d5c4;">
+            <h2>Languages &amp;<br>Off the CV</h2>
+          </div>
+        </div>
+        <div class="misc-links">
+          <div><strong>Languages:</strong> Native Spanish · Native French · C2 Cambridge · 215 <span class="misc-item-meta">(My mother&#39;s family is Spanish, and my father&#39;s family is French.)</span></div>
+          <div><a href="d/garden/">Horticulture</a> — The least abstract thing you will find around here. I sow, I tend and I harvest</div>
+          <div><a href="d/telescope/">Astronomy</a> — Stars, constellations, orbits and anything else out there in space.</div>
+          <div><a href="d/racket/">Padel, Pickleball and Spikeball</a> — Long live sport, and seasoning it with a racket gives it a little extra.</div>
+          <div><a href="d/genome/">Board games</a> — Recreating all those battles and imaginary scenarios we never got to live.</div>
+          <div><a href="d/apocalypse/">Diary</a> — We are too clumsy to remember it all, and we forget the details. Much better to keep a record of your life</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>Template from <a href="https://jonbarron.info/" target="_blank" rel="noopener noreferrer">Jon Barron</a>. Also available as <a href="./hoja/">Una hoja</a> (<a href="./v2/">v2 archive</a>) · <a href="es/">Versión en español</a>.</p>
+    </footer>
+  </main>
+</body>
 </html>

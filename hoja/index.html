@@ -2,13 +2,32 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="robots" content="noindex" />
-    <title>Alejandro Treny Ortega</title>
-    <link rel="canonical" href="https://aleetreny.github.io/" />
-    <!-- Una hoja moved from /hoja/ to the root in v3.0.0. Old links keep their
-         page (the hash) and land on the same place. -->
-    <script>location.replace(new URL('../', location.href).pathname + location.hash);</script>
-    <meta http-equiv="refresh" content="0; url=../" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Alejandro Treny Ortega · Una hoja</title>
+    <meta name="description" content="Alejandro Treny Ortega: estadística, datos e IA. Un metro cuadrado de papel, plegado en A4." />
+    <meta name="theme-color" content="#f5f6f4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="Alejandro Treny Ortega · Una hoja" />
+    <meta property="og:description" content="Estadística, datos e IA. Un metro cuadrado de papel, plegado en A4." />
+    <meta property="og:url" content="https://aleetreny.github.io/hoja/" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href="https://aleetreny.github.io/hoja/" />
+    <link rel="icon" type="image/svg+xml" href="/src/hoja/folio.svg" />
+    <style>
+      body { margin: 0; background: #f5f6f4; }
+      #hoja-loading { position: fixed; inset: 0; display: grid; place-items: center; color: #0c4aea; }
+      #root:not(:empty) + #hoja-loading { display: none; }
+    </style>
   </head>
-  <body><a href="../">Alejandro Treny Ortega</a></body>
+  <body>
+    <div id="root"></div>
+    <div id="hoja-loading" role="status" aria-label="Cargando · Loading">
+      <svg width="31" height="35" viewBox="0 0 30 34" fill="none" aria-hidden="true">
+        <path d="M3 1.5h17L27.5 9v23.5H3z M20 1.5V9h7.5 M9 15h13m-13 5h13m-13 5h6"
+          stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <script type="module" src="/src/hoja/main.tsx"></script>
+  </body>
 </html>
