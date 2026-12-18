@@ -77,9 +77,9 @@
     "w": 1280,
     "h": 800
   },
-  "algosoup-anthropic-hackathon": {
-    "small": "jb/img/algosoup-anthropic-hackathon-s.webp",
-    "large": "jb/img/algosoup-anthropic-hackathon-l.webp",
+  "algosoup-hackathon": {
+    "small": "jb/img/algosoup-hackathon-s.webp",
+    "large": "jb/img/algosoup-hackathon-l.webp",
     "w": 1024,
     "h": 768
   }

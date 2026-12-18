@@ -318,12 +318,12 @@ const SUPPLEMENTAL_ENTRIES = [
     ],
   },
   {
-    id: 'supplemental-algosoup-anthropic-hackathon',
-    slug: 'algosoup-anthropic-hackathon',
+    id: 'supplemental-algosoup-hackathon',
+    slug: 'algosoup-hackathon',
     status: 'published',
     title: {
-      en: 'AlgoSoup Hackathon (sponsored by Anthropic)',
-      es: 'AlgoSoup Hackathon (patrocinado por Anthropic)',
+      en: 'AlgoSoup Hackathon',
+      es: 'AlgoSoup Hackathon',
     },
     summary: '',
     metadata: {
@@ -340,8 +340,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 0,
         props: {
           text: {
-            en: 'First place out of 30+ teams at the AlgoSoup Hackathon in London, sponsored by Anthropic.',
-            es: 'Primer puesto entre más de 30 equipos en el AlgoSoup Hackathon de Londres, patrocinado por Anthropic.',
+            en: 'First place out of 30+ teams at the AlgoSoup Hackathon in London, run by a startup of super professional, genuinely nice people.',
+            es: 'Primer puesto entre más de 30 equipos en el AlgoSoup Hackathon de Londres, una startup de chavales súper profesionales y simpáticos.',
           },
         },
       },
