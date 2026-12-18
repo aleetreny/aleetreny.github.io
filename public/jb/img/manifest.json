@@ -64,5 +64,11 @@
     "h": 960,
     "small": "jb/img/ucl-s.webp",
     "large": "jb/img/ucl-l.webp"
+  },
+  "mapping-science-web": {
+    "small": "jb/img/mapping-science-web-s.webp",
+    "large": "jb/img/mapping-science-web-l.webp",
+    "w": 1280,
+    "h": 800
   }
 }

@@ -150,17 +150,50 @@ const OFF_SHEET = new Set(['contact']);
 /** Projects hidden from the Jon Barron homepage per owner preference. */
 const HIDDEN_REPOS = new Set(['hollywood', 'cabicity', 'c2-practice-log']);
 
-/** Supplemental published project entries present on GitHub but not yet in entries.json.
+/** Supplemental published entries present on GitHub / CV but not yet in entries.json.
  *  Skipped automatically if the slug later appears in entries.json. */
 const SUPPLEMENTAL_ENTRIES = [
+  {
+    id: 'supplemental-roots-or-beaches',
+    slug: 'roots-or-beaches',
+    status: 'published',
+    title: {
+      en: 'Roots or beaches? Historical internal migration and holiday mobility in Spain',
+      es: 'Roots or beaches? Historical internal migration and holiday mobility in Spain',
+    },
+    summary: {
+      en: 'Tests historic migration as a predictor of holiday flows using mobile-phone mobility data.',
+      es: 'Evalúa la migración interna histórica como predictor de los flujos vacacionales en España a partir de datos de movilidad telefónica.',
+    },
+    metadata: {
+      group: 'research',
+      order: -10,
+      noDossier: true,
+      kicker: { en: 'Manuscript in preparation', es: 'Manuscrito en preparación' },
+      where: { en: 'University College London', es: 'University College London' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'rb-1',
+        type: 'links',
+        position: 1,
+        props: {
+          items: [
+            [{ en: 'Code', es: 'Código' }, 'https://github.com/aleetreny/spain-holiday-roots'],
+          ],
+        },
+      },
+    ],
+  },
   {
     id: 'supplemental-wreck-atlas',
     slug: 'wreck-atlas',
     status: 'published',
     title: { en: 'Wreck Atlas', es: 'Wreck Atlas' },
     summary: {
-      en: '76,370 shipwrecks on a world chart and 187,231 historical records from 44 sources.',
-      es: '76.370 naufragios sobre una carta mundial y 187.231 registros históricos de 44 fuentes.',
+      en: '76,370 shipwrecks on a nautical chart, their last voyages, and the seabed where they ended up.',
+      es: '76.370 naufragios sobre una carta náutica, sus últimos viajes y el fondo marino donde acabaron.',
     },
     metadata: {
       group: 'repos',
@@ -176,23 +209,20 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 1,
         props: {
           text: {
-            en: 'WreckAtlas brings together 187,231 shipwreck records from 44 sources across an interactive world chart. Follow a ship’s last voyage between documented ports, read eyewitness accounts and survey notes, and inspect measured bathymetry around recorded positions.',
-            es: 'WreckAtlas reúne 187.231 registros de naufragios procedentes de 44 fuentes sobre una carta náutica interactiva del mundo. Permite seguir el último viaje de un barco entre puertos documentados, leer crónicas y notas de inspección, y examinar la batimetría medida alrededor de cada pecio.',
+            en: 'After the lighthouses, the next logical step was pretty obvious: the ships that never saw them. So I pulled together 44 historical databases and archives, ending up with 187,231 records and 76,370 shipwrecks placed on a world nautical chart.',
+            es: 'Después de los faros tenía bastante claro cuál era el siguiente paso lógico: los barcos que no llegaron a verlos. Así que me puse a juntar 44 bases de datos y archivos históricos distintos hasta reunir 187.231 registros y situar 76.370 naufragios sobre una carta náutica del mundo.',
           },
         },
       },
       {
         id: 'wa-2',
-        type: 'metrics',
+        type: 'text',
         position: 2,
         props: {
-          items: [
-            ['76,370', { en: 'Wrecks on chart', es: 'Naufragios en carta' }],
-            ['187,231', { en: 'Historical records', es: 'Registros históricos' }],
-            ['44', { en: 'Sources', es: 'Fuentes' }],
-            ['9,870', { en: 'Mapped voyages', es: 'Viajes con puertos' }],
-            ['11,324', { en: 'Seabed surveys', es: 'Relieves del fondo' }],
-          ],
+          text: {
+            en: 'Click on a ship and you can read its story, see which port it left and where it was headed before going down (nearly 10,000 reconstructed voyages), and even inspect the measured seabed relief around the wreck. Zoom in close enough and the little ship silhouettes show up by vessel type.',
+            es: 'Si haces clic en un barco puedes leer su historia, ver de qué puerto salió y adónde iba antes de hundirse (hay casi 10.000 viajes reconstruidos) e incluso mirar el relieve medido del fondo marino alrededor del pecio. Si haces zoom de cerca aparecen hasta los barquitos dibujados según su tipo.',
+          },
         },
       },
       {
@@ -201,8 +231,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 3,
         props: {
           text: {
-            en: 'The accompanying GlobalWrecks Core 1.0.0 research dataset on Zenodo groups 159,839 observations from 35 sources with verified open terms into 145,464 records.',
-            es: 'El conjunto de datos de investigación GlobalWrecks Core 1.0.0 en Zenodo agrupa 159.839 observaciones de 35 fuentes con licencias abiertas verificadas en 145.464 registros.',
+            en: 'Just like with the lighthouses, I’ve put the cleaned dataset up on Zenodo (GlobalWrecks Core 1.0.0) in case you fancy playing around with it. I take no responsibility for any treasure hunting either.',
+            es: 'Como en el de los faros, os dejo también el dataset limpio en Zenodo (GlobalWrecks Core 1.0.0) por si queréis trastear con los datos. Para buscar tesoros tampoco me hago responsable.',
           },
         },
       },
@@ -215,6 +245,37 @@ const SUPPLEMENTAL_ENTRIES = [
             [{ en: 'Web', es: 'Web' }, 'https://aleetreny.github.io/wreck-atlas/'],
             [{ en: 'GitHub', es: 'GitHub' }, 'https://github.com/aleetreny/wreck-atlas'],
             [{ en: 'Zenodo', es: 'Zenodo' }, 'https://doi.org/10.5281/zenodo.25254271'],
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'supplemental-mapping-science-web',
+    slug: 'mapping-science-web',
+    status: 'published',
+    title: { en: 'Mapping Science', es: 'Mapping Science' },
+    summary: {
+      en: 'Interactive atlas to explore the UMAP and t-SNE embedding clouds of 241 scientific subfields from 2.34 million papers.',
+      es: 'Atlas interactivo para pasearse por las nubes de embeddings (UMAP y t-SNE) de 241 subcampos científicos a partir de 2,34 millones de artículos.',
+    },
+    metadata: {
+      group: 'repos',
+      order: 2,
+      noDossier: true,
+      kicker: { en: 'Projects', es: 'Proyectos' },
+      where: { en: 'Scientometrics', es: 'Cienciometría' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'msw-1',
+        type: 'links',
+        position: 1,
+        props: {
+          items: [
+            [{ en: 'Web', es: 'Web' }, 'https://aleetreny.github.io/Mapping-Science/'],
+            [{ en: 'GitHub', es: 'GitHub' }, 'https://github.com/aleetreny/Mapping-Science'],
           ],
         },
       },
@@ -233,17 +294,12 @@ const INSTITUTION_LOGOS = {
   uma: 'jb/logos/uma.webp',
 };
 
-/** Official Jon Barron highlight flags: core papers, thesis, and flagship applied projects. */
+/** Official Jon Barron highlight flags: selected core research papers only. */
 const HIGHLIGHTED_SLUGS = new Set([
+  'roots-or-beaches',
   'investigacion-trampas',
   'investigacion-provincias',
   'investigacion-articulo',
-  'mapping-science',
-  'pharos-atlas',
-  'wreck-atlas',
-  'fireline-atlas',
-  'arraigo',
-  'localizate',
 ]);
 
 /** Mirrors LABELS in src/hoja/content/model.ts so casing and language match across sites. */
@@ -587,7 +643,8 @@ function renderThumbMedia({
   entry,
   lang,
   rootPrefix,
-  dossierHref,
+  primaryHref,
+  primaryExternal = false,
   images,
   projectDashboards,
   preferDashboard,
@@ -596,10 +653,11 @@ function renderThumbMedia({
   tagSecondary,
 }) {
   const title = canonicalTitleOf(entry, lang);
+  const extAttrs = primaryExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
   if (useInstitutionLogo) {
     const logoRel = INSTITUTION_LOGOS[entry.slug];
     if (logoRel && existsSync(resolve(PUBLIC_DIR, logoRel))) {
-      return `<a href="${esc(dossierHref)}" class="thumb-logo"><img src="${esc(`${rootPrefix}${logoRel}`)}" alt="${esc(title)}" loading="lazy" decoding="async"></a>`;
+      return `<a href="${esc(primaryHref)}"${extAttrs} class="thumb-logo"><img src="${esc(`${rootPrefix}${logoRel}`)}" alt="${esc(title)}" loading="lazy" decoding="async"></a>`;
     }
   }
   const img = firstImageOf(entry, images, projectDashboards, preferDashboard);
@@ -609,9 +667,9 @@ function renderThumbMedia({
     const srcSmall = `${rootPrefix}${img.small}`;
     const srcLarge = `${rootPrefix}${img.large}`;
     const srcset = img.small !== img.large ? ` srcset="${esc(srcSmall)} 640w, ${esc(srcLarge)} 1280w" sizes="160px"` : '';
-    return `<a href="${esc(dossierHref)}"><img class="${cls}" src="${esc(srcSmall)}"${srcset} alt="${esc(title)}" loading="lazy" decoding="async"></a>`;
+    return `<a href="${esc(primaryHref)}"${extAttrs}><img class="${cls}" src="${esc(srcSmall)}"${srcset} alt="${esc(title)}" loading="lazy" decoding="async"></a>`;
   }
-  return `<a href="${esc(dossierHref)}" class="thumb-tag"><strong>${esc(tagPrimary)}</strong>${tagSecondary ? `<span>${esc(tagSecondary)}</span>` : ''}</a>`;
+  return `<a href="${esc(primaryHref)}"${extAttrs} class="thumb-tag"><strong>${esc(tagPrimary)}</strong>${tagSecondary ? `<span>${esc(tagSecondary)}</span>` : ''}</a>`;
 }
 
 function renderPaperRow({
@@ -634,11 +692,17 @@ function renderPaperRow({
 }) {
   const title = canonicalTitleOf(entry, lang);
   const summary = summaryOverride || tx(entry.summary, lang).trim();
+  const hasDossier = !entry.metadata?.noDossier;
   const dossierHref = `${dossierBase}${entry.slug}/`;
   const links = extractEntryLinks(entry, lang);
+  const primaryExternalHref = !hasDossier
+    ? (links.find(({ label }) => /^web$/i.test(label))?.href ?? links[0]?.href ?? '')
+    : '';
+  const primaryHref = hasDossier ? dossierHref : primaryExternalHref;
+  const primaryExternal = !hasDossier && /^https?:\/\//i.test(primaryHref);
 
   const linkAnchors = [
-    `<a href="${esc(dossierHref)}">${lang === 'es' ? 'detalles' : 'details'}</a>`,
+    ...(hasDossier ? [`<a href="${esc(dossierHref)}">${lang === 'es' ? 'detalles' : 'details'}</a>`] : []),
     ...links.map(({ label, href }) => renderAnchor(href, label, { dossierBase, publishedSlugs })),
   ];
 
@@ -649,6 +713,12 @@ function renderPaperRow({
     : '';
   const metaHtml = metaLine ? `        <em>${esc(metaLine)}</em><br>\n` : '';
   const descHtml = summary ? `        <p class="paper-desc">${esc(summary)}</p>\n` : '';
+  const linksHtml = linkAnchors.length
+    ? `          <span class="paper-links">\n            ${renderLinksBar(linkAnchors)}\n          </span>\n`
+    : '';
+  const titleHtml = primaryHref
+    ? `<a href="${esc(primaryHref)}"${primaryExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="papertitle">${esc(title)}</span></a>`
+    : `<span class="papertitle">${esc(title)}</span>`;
 
   const classes = ['paper', compact ? 'compact' : '', highlighted ? 'highlighted' : ''].filter(Boolean).join(' ');
   const mediaHtml = compact
@@ -658,7 +728,8 @@ function renderPaperRow({
             entry,
             lang,
             rootPrefix,
-            dossierHref,
+            primaryHref,
+            primaryExternal,
             images,
             projectDashboards,
             preferDashboard,
@@ -670,11 +741,8 @@ function renderPaperRow({
 
   return `      <article class="${classes}" id="${esc(entry.slug)}">
 ${mediaHtml}        <div class="paper-info">
-          <a href="${esc(dossierHref)}"><span class="papertitle">${esc(title)}</span></a><br>
-${authorLine}${metaHtml}          <span class="paper-links">
-            ${renderLinksBar(linkAnchors)}
-          </span>
-${descHtml}        </div>
+          ${titleHtml}<br>
+${authorLine}${metaHtml}${linksHtml}${descHtml}        </div>
       </article>`;
 }
 
@@ -748,8 +816,8 @@ function renderHomepage({
   // 1. Research (text-only academic format with official arXiv / thesis titles & concise CV summaries)
   const researchEntries = entriesByGroup.get('research') ?? [];
   const researchIntroHtml = isEs
-    ? 'Me interesan la ciencia social computacional, la ciencia de datos espaciales y el machine learning. Los trabajos representativos aparecen <span class="highlight">resaltados</span>.'
-    : 'I\'m interested in computational social science, spatial data science, and machine learning. Representative papers are <span class="highlight">highlighted</span>.';
+    ? 'Me interesan la ciencia social computacional, la ciencia de datos espaciales y el machine learning.'
+    : 'I\'m interested in computational social science, spatial data science, and machine learning.';
   const researchRows = researchEntries.map((entry) => {
     const kicker = cleanLabel(tx(entry.metadata?.kicker, lang), lang);
     const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
@@ -1474,6 +1542,7 @@ export function buildJonBarron() {
 
   // All published dossiers in both EN (/d/<slug>/) and ES (/es/d/<slug>/)
   for (const entry of publishedEntries) {
+    if (entry.metadata?.noDossier) continue;
     writeHtml(
       `public/d/${entry.slug}/index.html`,
       renderDossierPage({
