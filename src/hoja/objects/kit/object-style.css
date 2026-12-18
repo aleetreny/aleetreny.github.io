@@ -57,11 +57,11 @@ button.hoja-printed-tab {
   color: var(--paper) !important;
 }
 
-/* Keep each live desktop dimension overlay visible on its own composited plane
-   at opacity 0 instead of toggling `visibility: hidden` and merging in/out of
-   the object's layer on hover. Otherwise Blink resizes Overlap layers above
-   accelerated canvases (blackhole, ferrofluid, chladni) and re-rasters the
-   shared tile under Skia Graphite at a shifted subpixel origin. */
+/* Keep each live desktop dimension overlay visible at opacity 0 instead of
+   toggling `visibility: hidden` on hover. On zoomed companions and exhibits
+   (which render at native device resolution via CSS `zoom` with unit
+   transform scale), isolating the overlay on its own composited plane also
+   prevents Blink/Skia Graphite from resizing Overlap layers above canvases. */
 [data-object-dimensions] {
   opacity: 0;
   visibility: hidden;
@@ -70,8 +70,11 @@ button.hoja-printed-tab {
 
 .hoja-desk .hoja-object:not([data-offscreen]) > figure > [data-object-dimensions] {
   visibility: visible;
-  transform: translateZ(0);
   transition: opacity 220ms ease;
+}
+
+.hoja-desk .hoja-object[data-zoomed]:not([data-offscreen]) > figure > [data-object-dimensions] {
+  transform: translateZ(0);
 }
 
 [data-object-dimensions][data-show],

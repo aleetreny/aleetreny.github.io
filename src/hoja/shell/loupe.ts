@@ -627,7 +627,7 @@ export class Loupe {
       this.sizes.observe(source);
       return slot;
     }
-    this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat', 'data-raised-layer'] });
+    this.roots.observe(source, { attributeFilter: ['style', 'data-culled', 'data-offscreen', 'data-on', 'hidden', 'data-pull-back', 'data-poster-flat', 'data-raised-layer', 'data-plane-transform'] });
     const image = source.cloneNode(false) as HTMLElement;
     prepareElement(source, image);
     this.structure.set(source, image);

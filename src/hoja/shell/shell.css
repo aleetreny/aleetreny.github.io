@@ -26,9 +26,9 @@
   transform-origin: 0 0;
 }
 
-.hoja-table-plane, .hoja-table-ink, .hoja-table-instruments { width: 0; height: 0; }
-.hoja-table-ink { z-index: 1; }
-.hoja-table-instruments { z-index: 1; }
+.hoja-table-ink { width: 0; height: 0; z-index: 1; }
+.hoja-table-instruments { z-index: 1; overflow: clip; }
+.hoja-table-instruments[data-plane-transform] { width: 0; height: 0; overflow: visible; }
 .hoja-table-instruments[data-raised-layer] { z-index: 3; }
 .hoja-table-instruments[data-moving] { will-change: transform; }
 .hoja-paper-layer { z-index: 2; contain: layout style; }

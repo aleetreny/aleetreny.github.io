@@ -40,6 +40,9 @@ type DesktopMount = {
   plate: HTMLElement;
   nodes: Map<string, HTMLElement>;
   transforms: WeakMap<HTMLElement, string>;
+  zooms: WeakMap<HTMLElement, string>;
+  instrumentsPlaced: boolean;
+  planeMode: 'plane' | 'direct' | undefined;
   stage: Rect;
   corners: Rect[];
   dock?: Rect;
@@ -78,6 +81,13 @@ const TABLE_WARM_AT = 0.28;
 // Leave room for antialiasing fine diagram strokes at the optical scale.
 const LENS_RASTER_POWER = LENS_POWER * 1.25;
 const EXHIBIT_RASTER_POWER = 1.25;
+// Above this CSS scale (page companions ≈ 0.5–0.65, exhibit close-up ≈ 1.2–2.3),
+// settled objects render with CSS `zoom` and pure 2D translation so WebKit's
+// GraphicsLayerCA allocates backing stores at native device pixels instead of
+// stretching/shrinking a 1× bitmap (WebKit disables root-relative scale updates
+// on composited layers). Below it (full-table overview ≈ 0.14), keep per-object
+// 2D `matrix()` so thin CSS borders do not snap up to 1 physical pixel.
+const REST_ZOOM_MIN_SCALE = 0.35;
 const FULL_RECTO: Rect = { x: 0, y: 0, w: SHEET.w, h: SHEET.h };
 // Leave room for the diagonal of the paper as it rotates out of portrait.
 const TURNOVER_SWEEP: Rect = { x: SHEET.w / 2 - 655, y: SHEET.h / 2 - 655, w: 1310, h: 1310 };
@@ -119,9 +129,15 @@ function setFlag(element: HTMLElement, name: string, on: boolean) {
 }
 
 function setTransform(cache: WeakMap<HTMLElement, string>, element: HTMLElement, value: string) {
-  if (cache.get(element) === value) return;
+  if ((cache.get(element) ?? '') === value) return;
   cache.set(element, value);
   element.style.transform = value;
+}
+
+function setZoom(cache: WeakMap<HTMLElement, string>, element: HTMLElement, value: string) {
+  if ((cache.get(element) ?? '') === value) return;
+  cache.set(element, value);
+  element.style.zoom = value;
 }
 
 function chromeSignature(route: Route, exhibit?: string) {
@@ -1000,9 +1016,11 @@ export class Scene {
     // re-layout ~500 SVG <text> elements every frame. When the full 67-object
     // table is fading out/in during turnover or immersive view, hold its plane
     // at the resting table projection so only GPU opacity animates.
+    const flying = clamp(this.lift.value);
     const tableTurnover = Boolean(this.turnover) && !this.pinned;
-    const holdFadeOut = tableTurnover && this.turnover!.elapsed < COMPANION_FADE_OUT && desk.transforms.has(desk.instruments);
-    const holdImmersive = this.immersive && !this.pinned && desk.transforms.has(desk.instruments);
+    const holdFadeOut = tableTurnover && this.turnover!.elapsed < COMPANION_FADE_OUT && desk.instrumentsPlaced;
+    const holdImmersive = this.immersive && !this.pinned && desk.instrumentsPlaced;
+    const holdPlacement = holdFadeOut || holdImmersive;
     const useDestinationPlane = !this.pinned && !this.exhibit && !this.inspection && !this.dragging && !this.ending && (
       (tableTurnover && this.turnover!.elapsed >= TABLE_WARM_AT)
       || (!this.turnover && !this.immersive && moving && (this.route.kind === 'verso' || this.route.kind === 'table' || this.route.kind === 'recto'))
@@ -1010,16 +1028,36 @@ export class Scene {
     const instProjection = useDestinationPlane
       ? (this.destinationProjection() ?? this.camera.projection(true))
       : projection;
-    if (!holdFadeOut && !holdImmersive) {
-      const iOrigin = instProjection === projection ? origin : instProjection.project(vec());
-      const iRight = instProjection === projection ? right : instProjection.project(vec(1));
-      const iDown = instProjection === projection ? down : instProjection.project(vec(0, 1));
-      const q = (n: number) => n.toFixed(5);
-      const instMatrix = `matrix(${q((iRight.x - iOrigin.x) / MM)},${q((iRight.y - iOrigin.y) / MM)},${q((iDown.x - iOrigin.x) / MM)},${q((iDown.y - iOrigin.y) / MM)},${iOrigin.x.toFixed(2)},${iOrigin.y.toFixed(2)})`;
-      setTransform(desk.transforms, desk.instruments, instMatrix);
+    const iOrigin = instProjection === projection ? origin : instProjection.project(vec());
+    const iRight = instProjection === projection ? right : instProjection.project(vec(1));
+    const iDown = instProjection === projection ? down : instProjection.project(vec(0, 1));
+    const mA = (iRight.x - iOrigin.x) / MM;
+    const mB = (iRight.y - iOrigin.y) / MM;
+    const mC = (iDown.x - iOrigin.x) / MM;
+    const mD = (iDown.y - iOrigin.y) / MM;
+    const flatUniform = mA > 0 && Math.abs(mA - mD) < 1e-4 && Math.abs(mB) < 1e-4 && Math.abs(mC) < 1e-4;
+    const usePlaneTransform = holdPlacement
+      ? desk.planeMode === 'plane'
+      : (moving || flying > 0 || Boolean(this.dragging) || Boolean(this.turnover) || !flatUniform);
+    const nextPlaneMode: 'plane' | 'direct' = usePlaneTransform ? 'plane' : 'direct';
+    const modeChanged = desk.planeMode !== nextPlaneMode;
+    if (!holdPlacement) {
+      desk.planeMode = nextPlaneMode;
+      desk.instrumentsPlaced = true;
+      setFlag(desk.instruments, 'data-plane-transform', usePlaneTransform);
+      if (usePlaneTransform) {
+        const q = (n: number) => n.toFixed(5);
+        const instMatrix = `matrix(${q(mA)},${q(mB)},${q(mC)},${q(mD)},${iOrigin.x.toFixed(2)},${iOrigin.y.toFixed(2)})`;
+        setTransform(desk.transforms, desk.instruments, instMatrix);
+      } else {
+        setTransform(desk.transforms, desk.instruments, '');
+      }
     }
     const instScale = instProjection.scale / MM;
-    let instMoving = promoteLayer && !holdFadeOut && !holdImmersive && !useDestinationPlane;
+    const useRestZoom = !usePlaneTransform && instScale >= REST_ZOOM_MIN_SCALE;
+    const restZoom = useRestZoom ? Number(instScale.toFixed(5)) : 1;
+    const filter = modeChanged ? undefined : only;
+    let instMoving = usePlaneTransform && promoteLayer && !holdPlacement && !useDestinationPlane;
     if (instMoving) {
       // Re-raster the instruments plane once when enlarged sharply during a
       // glide (e.g. /abierta → face or face → exhibit), mirroring DesktopDrawing.
@@ -1038,7 +1076,6 @@ export class Scene {
     setFlag(desk.instruments, 'data-moving', instMoving);
     setFlag(desk.instruments, 'data-raised-layer', this.pinned || Boolean(this.dragging || this.exhibit || this.inspection));
 
-    const flying = clamp(this.lift.value);
     const scaleAt = CAMERA_AXES.indexOf('logScale');
     const destinationPxPerMm = this.turnover?.framing
       ? Math.exp(this.turnover.framing.destination.axes[scaleAt])
@@ -1068,7 +1105,7 @@ export class Scene {
       sheetBox = sheetBox ? union(sheetBox, face.bounds) : face.bounds;
     }
     for (const [i, { meta }] of this.objects.entries()) {
-      if (only && !only.has(meta.kind)) continue;
+      if (filter && !filter.has(meta.kind)) continue;
       const el = desk.nodes.get(meta.kind)!;
       const activity = this.activities.get(meta.kind)!;
       const currentActivity = activity.get();
@@ -1080,6 +1117,11 @@ export class Scene {
       if (this.hiddenObject(meta.kind) || (sheetBusy && !raised && wasOffscreen)) {
         if (!wasOffscreen) el.toggleAttribute('data-offscreen', true);
         if (el.hasAttribute('data-companion')) el.toggleAttribute('data-companion', false);
+        if (!holdPlacement) {
+          setZoom(desk.zooms, el, '');
+          setFlag(el, 'data-zoomed', false);
+          setTransform(desk.transforms, el, '');
+        }
         // Defer React inert/activity updates while a GPU wipe snapshot is
         // being captured so hiding 65 objects doesn't stall the transition.
         if (currentActivity.visible && !this.flipPaused) activity.set({ ...currentActivity, visible: false, active: false });
@@ -1130,19 +1172,39 @@ export class Scene {
       else if (this.exhibit !== meta.kind && pickable && el.tabIndex !== 0) el.tabIndex = 0;
       setFlag(el, 'data-receded', Boolean(this.exhibit) && this.exhibit !== meta.kind);
       if (!inView) {
+        if (!holdPlacement) {
+          setZoom(desk.zooms, el, '');
+          setFlag(el, 'data-zoomed', false);
+          setTransform(desk.transforms, el, '');
+        }
         if (currentActivity.visible) activity.set({ ...currentActivity, visible: false, active: false });
         continue;
       }
 
       const local = flying ? projection.table(projection.project(vec(x, y, h))) : { x, y };
-      const turn = flying ? ` rotate(${(flying * 0.052 * Math.cos(phase * 1.17)).toFixed(4)}rad)` : '';
-      // Keep resting objects on 2D `translate` (not `translate3d`) so Blink/WebKit
-      // rasterizes SVG & text directly at exact screen pixels (razor-sharp afar
-      // and in close-up Exhibit) and skips 67 redundant GPU compositor layers.
-      const transform = flying || this.dragging === meta.kind
-        ? `translate3d(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px,0)${turn}`
-        : `translate(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px)`;
-      setTransform(desk.transforms, el, transform);
+      if (!holdPlacement) {
+        if (usePlaneTransform) {
+          const turn = flying ? ` rotate(${(flying * 0.052 * Math.cos(phase * 1.17)).toFixed(4)}rad)` : '';
+          const transform = flying || this.dragging === meta.kind
+            ? `translate3d(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px,0)${turn}`
+            : `translate(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px)`;
+          setZoom(desk.zooms, el, '');
+          setFlag(el, 'data-zoomed', false);
+          setTransform(desk.transforms, el, transform);
+        } else {
+          const sx = iOrigin.x + local.x * instProjection.scale;
+          const sy = iOrigin.y + local.y * instProjection.scale;
+          if (useRestZoom) {
+            setZoom(desk.zooms, el, String(restZoom));
+            setFlag(el, 'data-zoomed', true);
+            setTransform(desk.transforms, el, `translate(${(sx / restZoom).toFixed(4)}px,${(sy / restZoom).toFixed(4)}px)`);
+          } else {
+            setZoom(desk.zooms, el, '');
+            setFlag(el, 'data-zoomed', false);
+            setTransform(desk.transforms, el, `matrix(${instScale.toFixed(5)},0,0,${instScale.toFixed(5)},${sx.toFixed(2)},${sy.toFixed(2)})`);
+          }
+        }
+      }
       setFlag(el, 'data-floating', flying > 0);
       if (flying) {
         const shadow = shadowOffset(h);
@@ -1206,6 +1268,9 @@ export class Scene {
       instruments: root.querySelector<HTMLElement>('.hoja-table-instruments')!,
       nodes: new Map([...root.querySelectorAll<HTMLElement>('[data-table-object]')].map((node) => [node.dataset.tableObject!, node])),
       transforms: new WeakMap(),
+      zooms: new WeakMap(),
+      instrumentsPlaced: false,
+      planeMode: undefined,
       stage: { x: 0, y: 0, w: 0, h: 0 },
       corners: [] as Rect[],
       formatLabel: root.parentElement?.querySelector('[data-hoja-format-label]') as HTMLElement | null,
