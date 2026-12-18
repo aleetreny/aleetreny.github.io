@@ -22,10 +22,10 @@ function Caption({ entry, onRead }: { entry: Entry; onRead: FaceProps['onRead'] 
 
 /** How many photographs fill the bottom row of each face. The row always
  *  spans the full measure in equal 4:3 frames, so it reads as one band. */
-export const PHOTO_ROW: Partial<Record<Plate['face'], number>> = { B2: 3, C1: 2, A3: 4, C3: 3, D3: 3, B4: 3 };
+export const PHOTO_ROW: Partial<Record<Plate['face'], number>> = { B2: 3, C1: 3, A3: 4, C3: 3, D3: 3, B4: 3 };
 /** Entries whose photographs read best small, first; others follow. The
  *  telescope's night sky, for one, is a black square at band size. */
-export const PHOTO_FIRST: Partial<Record<Plate['face'], string[]>> = { B4: ['garden', 'genome', 'racket'] };
+export const PHOTO_FIRST: Partial<Record<Plate['face'], string[]>> = { C1: ['uma', 'uc3m', 'ucl'], B4: ['garden', 'genome', 'racket'] };
 export const isPhotograph = (url: string) => /\.(jpe?g|webp|heic)(\?|$)/i.test(url);
 
 function PhotoRow({ face, entries, lang }: { face: Plate['face']; entries: Entry[]; lang: Lang }) {

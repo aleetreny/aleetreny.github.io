@@ -1,7 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App, {
-  isMobileAppPreview, PHONE_MEDIA, preloadDesktopApp, preloadPhoneApp, preloadPhoneNextApp,
+  mobileModeOverride, PHONE_MEDIA, preloadDesktopApp, preloadLegacyPhoneApp, preloadPhoneApp,
 } from './shell/App';
 import './styles/fonts.css';
 import './styles/base.css';
@@ -62,11 +62,12 @@ function Root() {
 // t=0ms) before the first React mount so we avoid React 19's 300ms Suspense
 // fallback-reveal throttle on initial paint.
 const isLab = /^#\/lab(?:\/|$)/.test(window.location.hash);
+const override = isLab ? null : mobileModeOverride();
 const warmInitialShell: Promise<unknown> = isLab
   ? Promise.resolve()
-  : isMobileAppPreview()
-    ? preloadPhoneNextApp()
-    : matchMedia(PHONE_MEDIA).matches
+  : override === 'legacy'
+    ? preloadLegacyPhoneApp()
+    : override === 'app' || matchMedia(PHONE_MEDIA).matches
       ? preloadPhoneApp()
       : preloadDesktopApp();
 

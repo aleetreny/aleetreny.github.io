@@ -151,12 +151,12 @@ function hojaAdaptivePreloadPlugin(): Plugin {
         };
 
         const manifest = {
-          phone: collect(findChunk('/src/hoja/phone/PhoneApp.tsx')),
+          phone: collect(findChunk('/src/hoja/phoneNext/PhoneNextApp.tsx')),
           desktop: collect(findChunk('/src/hoja/shell/DesktopApp.tsx')),
           galley: collect(findChunk('/src/hoja/reader/Galley.tsx')),
           cv: collect(findChunk('/src/hoja/shell/CvView.tsx')),
           poster: collect(findChunk('/src/hoja/poster/faces.tsx')),
-          phoneVerso: collect(findChunk('/src/hoja/phone/PhoneVerso.tsx')),
+          phoneVerso: collect(findChunk('/src/hoja/phoneNext/tabs/TravelTab.tsx')),
           objects: collectList(objectChunks),
         };
 

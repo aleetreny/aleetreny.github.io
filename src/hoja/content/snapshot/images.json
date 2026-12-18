@@ -1036,5 +1036,11 @@
   "h": 3088,
   "small": "hoja/img/9ab4245b18f04e44-s.webp",
   "large": "hoja/img/9ab4245b18f04e44-l.webp"
+ },
+ "local:ucl-london.jpg": {
+  "w": 2000,
+  "h": 1500,
+  "small": "hoja/img/ucl-london-s.webp",
+  "large": "hoja/img/ucl-london-l.webp"
  }
 }

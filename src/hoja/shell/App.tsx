@@ -10,11 +10,12 @@ type DesktopComp = ComponentType<DesktopAppProps>;
 
 let loadedDesktop: DesktopComp | null = null;
 let loadedPhone: PhoneComp | null = null;
-let loadedPhoneNext: PhoneComp | null = null;
+let loadedLegacyPhone: PhoneComp | null = null;
 
-export function isMobileAppPreview(): boolean {
-  if (typeof window === 'undefined') return false;
-  return new URLSearchParams(window.location.search).get('mobile') === 'app';
+export function mobileModeOverride(): 'app' | 'legacy' | null {
+  if (typeof window === 'undefined') return null;
+  const mode = new URLSearchParams(window.location.search).get('mobile');
+  return mode === 'app' || mode === 'legacy' ? mode : null;
 }
 
 export function preloadDesktopApp(): Promise<DesktopComp> {
@@ -27,23 +28,23 @@ export function preloadDesktopApp(): Promise<DesktopComp> {
 
 export function preloadPhoneApp(): Promise<PhoneComp> {
   if (loadedPhone) return Promise.resolve(loadedPhone);
-  return import('../phone/PhoneApp').then((mod) => {
+  return import('../phoneNext/PhoneNextApp').then((mod) => {
     loadedPhone = mod.default;
     return mod.default;
   });
 }
 
-export function preloadPhoneNextApp(): Promise<PhoneComp> {
-  if (loadedPhoneNext) return Promise.resolve(loadedPhoneNext);
-  return import('../phoneNext/PhoneNextApp').then((mod) => {
-    loadedPhoneNext = mod.default;
+export function preloadLegacyPhoneApp(): Promise<PhoneComp> {
+  if (loadedLegacyPhone) return Promise.resolve(loadedLegacyPhone);
+  return import('../phone/PhoneApp').then((mod) => {
+    loadedLegacyPhone = mod.default;
     return mod.default;
   });
 }
 
 const LazyDesktopApp = lazy(() => preloadDesktopApp().then((defaultExport) => ({ default: defaultExport })));
 const LazyPhoneApp = lazy(() => preloadPhoneApp().then((defaultExport) => ({ default: defaultExport })));
-const LazyPhoneNextApp = lazy(() => preloadPhoneNextApp().then((defaultExport) => ({ default: defaultExport })));
+const LazyLegacyPhoneApp = lazy(() => preloadLegacyPhoneApp().then((defaultExport) => ({ default: defaultExport })));
 
 function useMedia(query: string) {
   const subscribe = useCallback((listener: () => void) => {
@@ -59,18 +60,21 @@ type Options = { lab?: Workbench; objects?: readonly RegisteredObject[]; Control
 export default function App({ lab = false, objects, Controls }: Options = {}) {
   const phone = useMedia(PHONE_MEDIA);
   const reduced = useMedia(REDUCED);
-  if (!lab && isMobileAppPreview()) {
-    if (loadedPhoneNext) {
-      const SyncPhoneNext = loadedPhoneNext;
-      return <SyncPhoneNext reduced={reduced} />;
+  const override = lab ? null : mobileModeOverride();
+
+  if (override === 'legacy') {
+    if (loadedLegacyPhone) {
+      const SyncLegacy = loadedLegacyPhone;
+      return <SyncLegacy reduced={reduced} />;
     }
     return (
       <Suspense fallback={null}>
-        <LazyPhoneNextApp reduced={reduced} />
+        <LazyLegacyPhoneApp reduced={reduced} />
       </Suspense>
     );
   }
-  if (phone && !lab) {
+
+  if ((phone && !lab) || override === 'app') {
     if (loadedPhone) {
       const SyncPhone = loadedPhone;
       return <SyncPhone reduced={reduced} />;

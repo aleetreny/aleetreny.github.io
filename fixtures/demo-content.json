@@ -1041,6 +1041,23 @@
           }
         },
         "layout": {}
+      },
+      {
+        "id": "d1fff229-028b-4f68-9ff8-e4c6e6ba56ac",
+        "type": "image",
+        "position": 4,
+        "props": {
+          "alt": {
+            "es": "Amigos en Londres durante el máster en UCL",
+            "en": "Friends in London during the MSc at UCL"
+          },
+          "url": "/hoja/img/ucl-london-l.webp",
+          "caption": {
+            "es": "Londres · UCL",
+            "en": "London · UCL"
+          }
+        },
+        "layout": {}
       }
     ]
   },
