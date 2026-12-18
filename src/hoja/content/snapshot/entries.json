@@ -8616,7 +8616,7 @@
   "version": 33,
   "slug": "villa-treny",
   "title": "Villa Treny",
-  "summary": "Tablón con un debate diario entre 6 agentes con diferentes personalidades. ",
+  "summary": "Foro de debate diario entre seis agentes con estética pixel-art y laboratorio automatizado que mide sesgos de LLMs.",
   "entryType": "note",
   "status": "published",
   "publishedAt": "2026-09-16T15:40:45.962+00:00",
@@ -8627,8 +8627,8 @@
      "es": "Villa Treny"
     },
     "summary": {
-     "en": "Board with a daily debate between 6 agents with different personalities.",
-     "es": "Tablón con un debate diario entre 6 agentes con diferentes personalidades. "
+     "en": "Daily AI debate forum for six pixel-art residents and an automated behavioural Lab measuring LLM biases across models.",
+     "es": "Foro de debate diario entre seis agentes con estética pixel-art y laboratorio automatizado que mide sesgos de LLMs."
     }
    },
    "when": {
@@ -8695,9 +8695,25 @@
     "layout": {}
    },
    {
-    "id": "1359160a-c0c3-4c98-8f54-48cf7c1cc8f0",
+    "id": "b4e9c7a1-2d3f-4e56-9a10-7c8d9e0f1a2b",
     "type": "text",
     "position": 3,
+    "props": {
+     "text": {
+      "en": "Since then it has also grown into The Lab: an automated behavioural observatory that runs four daily probes on the residents and compares models over time—a fair coin flip, walk invitations, blind debate jury verdicts analysed with a Plackett-Luce model, and liar-logic mysteries—with open CSV/JSON exports and anonymous reader voting.",
+      "es": "Desde entonces también ha crecido con The Lab: un observatorio conductual automatizado que ejecuta cada día cuatro pruebas sobre los residentes y compara modelos a lo largo del tiempo —moneda justa, invitaciones de paseo, jurados de debate modelizados con Plackett-Luce y misterios lógicos de calibración—, con exportación abierta en CSV/JSON y voto anónimo de lectores."
+     },
+     "textLinks": {
+      "en": [],
+      "es": []
+     }
+    },
+    "layout": {}
+   },
+   {
+    "id": "1359160a-c0c3-4c98-8f54-48cf7c1cc8f0",
+    "type": "text",
+    "position": 4,
     "props": {
      "text": {
       "en": "Have a look and tell me what you think.",
@@ -8713,15 +8729,15 @@
    {
     "id": "e05883af-18f6-4c63-8df0-8ba860a7463a",
     "type": "links",
-    "position": 4,
+    "position": 5,
     "props": {
      "items": [
       [
-       "Github",
-       "https://github.com/aleetreny/Villa-Treny"
+       "Web",
+       "https://aleetreny-habitat-runtime.alejandrotreny100.workers.dev/"
       ],
       [
-       "Web",
+       "Github",
        "https://github.com/aleetreny/Villa-Treny"
       ]
      ]
@@ -8731,7 +8747,7 @@
    {
     "id": "7de3ebfb-9371-45a5-a3ab-0db113852490",
     "type": "image",
-    "position": 5,
+    "position": 6,
     "props": {
      "alt": "",
      "url": "https://br-blue-dawn-ay0e37ed.storage.c-5.us-east-2.aws.neon.tech/portfolio-assets/d245e522-0791-420d-9454-04e3f0e7e34e/bef4b347-6222-40dc-ae97-0e8f00cfc204-screenshot-2026-10-20-at-00.47.03.png",
