@@ -41,6 +41,7 @@ type DesktopMount = {
   nodes: Map<string, HTMLElement>;
   transforms: WeakMap<HTMLElement, string>;
   zooms: WeakMap<HTMLElement, string>;
+  zoomValues: WeakMap<HTMLElement, number>;
   instrumentsPlaced: boolean;
   planeMode: 'plane' | 'direct' | undefined;
   stage: Rect;
@@ -1036,9 +1037,30 @@ export class Scene {
     const mC = (iDown.x - iOrigin.x) / MM;
     const mD = (iDown.y - iOrigin.y) / MM;
     const flatUniform = mA > 0 && Math.abs(mA - mD) < 1e-4 && Math.abs(mB) < 1e-4 && Math.abs(mC) < 1e-4;
+    const instScale = instProjection.scale / MM;
+    const targetScale = Math.exp(this.camera.logScale.target) / MM;
+    let focusTargetScale = targetScale;
+    if (moving && this.pinned && !this.exhibit && !this.inspection && !this.ending && !this.sheet.settled) {
+      const { w, h } = this.camera.viewport;
+      const rightInset = Math.max(this.baseInsets.right, this.readingInset);
+      const faceFit = Math.min(
+        (w - this.baseInsets.left - rightInset - 36) / SHEET.faceW,
+        (h - this.baseInsets.top - this.baseInsets.bottom - 36) / SHEET.faceH,
+        3.6,
+      ) / MM;
+      if (faceFit > focusTargetScale) focusTargetScale = faceFit;
+    }
+    const directTarget = this.pinned || Boolean(this.exhibit) || Boolean(this.inspection);
+    // Keep 1–5 focused objects (page companions, exhibit, inspection) on direct
+    // target-zoom layers from frame 0 of a glide so WebKit allocates their full
+    // Retina backing store immediately instead of waiting ~600–1000 ms for the
+    // spring's subpixel tail to settle. Full-table glides/turnovers stay on the
+    // single GPU plane transform.
     const usePlaneTransform = holdPlacement
       ? desk.planeMode === 'plane'
-      : (moving || flying > 0 || Boolean(this.dragging) || Boolean(this.turnover) || !flatUniform);
+      : (flying > 0 || Boolean(this.dragging) || Boolean(this.turnover)
+        || (moving && (!directTarget || focusTargetScale < REST_ZOOM_MIN_SCALE))
+        || (!moving && !flatUniform));
     const nextPlaneMode: 'plane' | 'direct' = usePlaneTransform ? 'plane' : 'direct';
     const modeChanged = desk.planeMode !== nextPlaneMode;
     if (!holdPlacement) {
@@ -1053,9 +1075,9 @@ export class Scene {
         setTransform(desk.transforms, desk.instruments, '');
       }
     }
-    const instScale = instProjection.scale / MM;
     const useRestZoom = !usePlaneTransform && instScale >= REST_ZOOM_MIN_SCALE;
     const restZoom = useRestZoom ? Number(instScale.toFixed(5)) : 1;
+    const targetZoom = Number(Math.max(focusTargetScale, instScale).toFixed(5));
     const filter = modeChanged ? undefined : only;
     let instMoving = usePlaneTransform && promoteLayer && !holdPlacement && !useDestinationPlane;
     if (instMoving) {
@@ -1081,6 +1103,7 @@ export class Scene {
       ? Math.exp(this.turnover.framing.destination.axes[scaleAt])
       : instProjection.scale;
     const zoom = Math.max(0.25, Math.ceil(destinationPxPerMm * 4) / 4);
+    const raisedCanvasZoom = Math.max(0.25, Math.ceil(Math.max(destinationPxPerMm, Math.exp(this.camera.logScale.target)) * 4) / 4);
     const settle = (this.route.kind === 'table' || this.route.kind === 'verso' || this.route.kind === 'recto') && !this.ending;
     // On a turnover, prepare newly framed instruments in small batches
     // while the table plane is still transparent.
@@ -1119,6 +1142,7 @@ export class Scene {
         if (el.hasAttribute('data-companion')) el.toggleAttribute('data-companion', false);
         if (!holdPlacement) {
           setZoom(desk.zooms, el, '');
+          desk.zoomValues.delete(el);
           setFlag(el, 'data-zoomed', false);
           setTransform(desk.transforms, el, '');
         }
@@ -1172,8 +1196,9 @@ export class Scene {
       else if (this.exhibit !== meta.kind && pickable && el.tabIndex !== 0) el.tabIndex = 0;
       setFlag(el, 'data-receded', Boolean(this.exhibit) && this.exhibit !== meta.kind);
       if (!inView) {
-        if (!holdPlacement) {
+        if (!holdPlacement && !(moving && raised)) {
           setZoom(desk.zooms, el, '');
+          desk.zoomValues.delete(el);
           setFlag(el, 'data-zoomed', false);
           setTransform(desk.transforms, el, '');
         }
@@ -1189,19 +1214,40 @@ export class Scene {
             ? `translate3d(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px,0)${turn}`
             : `translate(${(local.x * MM).toFixed(2)}px,${(local.y * MM).toFixed(2)}px)`;
           setZoom(desk.zooms, el, '');
+          desk.zoomValues.delete(el);
           setFlag(el, 'data-zoomed', false);
           setTransform(desk.transforms, el, transform);
         } else {
-          const sx = iOrigin.x + local.x * instProjection.scale;
-          const sy = iOrigin.y + local.y * instProjection.scale;
-          if (useRestZoom) {
-            setZoom(desk.zooms, el, String(restZoom));
+          const sx = iOrigin.x + (local.x * mA + local.y * mC) * MM;
+          const sy = iOrigin.y + (local.x * mB + local.y * mD) * MM;
+          const zoomDuringMotion = this.exhibit ? this.exhibit === meta.kind : raised;
+          const shouldZoom = moving
+            ? (zoomDuringMotion && targetZoom >= REST_ZOOM_MIN_SCALE)
+            : useRestZoom;
+          if (shouldZoom) {
+            const prevZoom = desk.zoomValues.get(el) ?? 0;
+            // During a glide, jump zoom up immediately to the destination scale
+            // (so the full Retina backing store is ready on frame 0), ignore
+            // minor mid-glide target jitter (< 8%), and keep a larger zoom while
+            // shrinking back down; normalize on settle. Keep `will-change` off
+            // the object itself so Blink never locks a low-res snapshot at the
+            // initial matrix(< 1) scale.
+            const z = moving
+              ? (prevZoom > 0 && targetZoom <= prevZoom * 1.08 ? prevZoom : targetZoom)
+              : restZoom;
+            desk.zoomValues.set(el, z);
+            setZoom(desk.zooms, el, String(z));
             setFlag(el, 'data-zoomed', true);
-            setTransform(desk.transforms, el, `translate(${(sx / restZoom).toFixed(4)}px,${(sy / restZoom).toFixed(4)}px)`);
+            const unitScale = flatUniform && Math.abs(mA - z) < 1e-4;
+            const transform = unitScale
+              ? `translate(${(sx / z).toFixed(4)}px,${(sy / z).toFixed(4)}px)`
+              : `matrix(${(mA / z).toFixed(6)},${(mB / z).toFixed(6)},${(mC / z).toFixed(6)},${(mD / z).toFixed(6)},${(sx / z).toFixed(4)},${(sy / z).toFixed(4)})`;
+            setTransform(desk.transforms, el, transform);
           } else {
+            desk.zoomValues.delete(el);
             setZoom(desk.zooms, el, '');
             setFlag(el, 'data-zoomed', false);
-            setTransform(desk.transforms, el, `matrix(${instScale.toFixed(5)},0,0,${instScale.toFixed(5)},${sx.toFixed(2)},${sy.toFixed(2)})`);
+            setTransform(desk.transforms, el, `matrix(${mA.toFixed(5)},${mB.toFixed(5)},${mC.toFixed(5)},${mD.toFixed(5)},${sx.toFixed(2)},${sy.toFixed(2)})`);
           }
         }
       }
@@ -1219,11 +1265,14 @@ export class Scene {
       const wantActive = visible && !this.immersive && !document.hidden && (!moving || raised)
         && (!this.loupeActive || this.loupeNear.has(meta.kind));
       const isExhibited = this.exhibit === meta.kind;
+      const objectZoom = raised ? raisedCanvasZoom : zoom;
       const wantPxPerMm = isExhibited
         ? exhibitZoom
         : !currentActivity.visible
-          ? (this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom)
-          : (moving || this.immersive ? currentActivity.pxPerMm : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : zoom);
+          ? (this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : objectZoom)
+          : (moving || this.immersive
+            ? (raised && !this.immersive && objectZoom > currentActivity.pxPerMm ? objectZoom : currentActivity.pxPerMm)
+            : this.lensObjects.has(meta.kind) ? this.canvasScale(LENS_RASTER_POWER) : objectZoom);
       const needsWake = (wantActive && !currentActivity.active)
         || ((wantPxPerMm !== currentActivity.pxPerMm || this.dpr !== currentActivity.dpr) && currentActivity.visible);
       const needsSleep = !wantActive && currentActivity.active && visible === currentActivity.visible;
@@ -1269,6 +1318,7 @@ export class Scene {
       nodes: new Map([...root.querySelectorAll<HTMLElement>('[data-table-object]')].map((node) => [node.dataset.tableObject!, node])),
       transforms: new WeakMap(),
       zooms: new WeakMap(),
+      zoomValues: new WeakMap(),
       instrumentsPlaced: false,
       planeMode: undefined,
       stage: { x: 0, y: 0, w: 0, h: 0 },
