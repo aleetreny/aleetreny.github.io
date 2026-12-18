@@ -149,6 +149,8 @@ function PhoneCover({
   lang, light, reduced, onGo, onOpenIndex,
 }: Pick<PhoneFaceProps, 'lang' | 'light' | 'reduced' | 'onGo' | 'onOpenIndex'>) {
   const hero = cardById('hero')!;
+  const stackedName = tx(hero.name, lang).trim().split(/\s+/).join('\n');
+  const portraitBase = `${import.meta.env.BASE_URL}hoja/img/cover-portrait`;
   return (
     <div className="pm-cover">
       <div className="pm-cover-top">
@@ -158,7 +160,18 @@ function PhoneCover({
           <code>01/{PHONE_TOUR.length}</code>
           <span className="pm-cover-mast">{tx(bi('Carta de presentación', 'Cover letter'), lang)}</span>
         </p>
-        <h1 className="pm-cover-name">{tx(hero.name, lang)}</h1>
+        <div className="pm-cover-hero">
+          <h1 className="pm-cover-name">{stackedName}</h1>
+          <img
+            className="pm-cover-photo"
+            src={`${portraitBase}-s.webp`}
+            width={640}
+            height={640}
+            alt={tx(bi('Alejandro Treny Ortega en la playa', 'Alejandro Treny Ortega at the beach'), lang)}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
         <p className="pm-cover-id">{ownerIdentity(hero, lang)}</p>
       </div>
 

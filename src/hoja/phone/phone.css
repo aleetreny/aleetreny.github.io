@@ -440,11 +440,31 @@
   color: var(--pm-muted);
 }
 
+.pm-cover-hero {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(92px, 26vw, 116px);
+  gap: 16px;
+  align-items: center;
+}
+
 .pm-cover-name {
-  margin: 6px 0 0;
-  font: 700 clamp(40px, 11.5vw, 52px) / .96 var(--font-display);
-  letter-spacing: -.03em;
+  margin: 0;
+  white-space: pre-line;
+  font: 700 clamp(32px, 9.2vw, 40px) / .96 var(--font-display);
+  letter-spacing: -.028em;
   color: var(--pm-ink);
+}
+
+.pm-cover-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 50% 42%;
+  border: 1px solid var(--pm-line);
+  background: var(--pm-soft);
 }
 
 .pm-cover-id {

@@ -15,9 +15,27 @@ type PlateProps = Omit<FaceProps, 'light'> & { plate: Plate };
 
 export function CoverPlate({ lang, onGo }: PlateProps) {
   const hero = cardById('hero')!;
+  const stackedName = tx(hero.name, lang).trim().split(/\s+/).join('\n');
+  const portraitBase = `${import.meta.env.BASE_URL}hoja/img/cover-portrait`;
   return <div className="hf-cover" data-board-card={hero.id}>
     <div className="hf-cover-mast"><span>{tx(bi('Carta de presentación', 'Cover letter'), lang)}</span><p className="hf-cover-folio" aria-hidden="true"><strong>01</strong><small>/16</small></p></div>
-    <h1>{tx(hero.name, lang)}</h1>
+    <div className="hf-cover-hero">
+      <h1>{stackedName}</h1>
+      <figure className="hf-cover-portrait">
+        <span className="hf-photo-frame hf-cover-portrait-frame">
+          <img
+            src={`${portraitBase}-s.webp`}
+            srcSet={`${portraitBase}-s.webp 640w, ${portraitBase}-l.webp 1280w`}
+            sizes="(max-width: 720px) 120px, 280px"
+            width={640}
+            height={640}
+            alt={tx(bi('Alejandro Treny Ortega en la playa', 'Alejandro Treny Ortega at the beach'), lang)}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </span>
+      </figure>
+    </div>
     <p className="hf-identity">{ownerIdentity(hero, lang)}</p>
     {hero.intro && <p className="hf-cover-intro">{tx(hero.intro, lang)}</p>}
     <nav className="hf-cover-index" aria-label={tx(bi('Índice de pliegues', 'Fold index'), lang)}>
