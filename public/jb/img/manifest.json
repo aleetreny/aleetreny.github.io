@@ -1,15 +1,15 @@
 {
   "pharos-atlas": {
-    "w": 1280,
-    "h": 800,
     "small": "jb/img/pharos-atlas-s.webp",
-    "large": "jb/img/pharos-atlas-l.webp"
+    "large": "jb/img/pharos-atlas-l.webp",
+    "w": 1280,
+    "h": 800
   },
   "fireline-atlas": {
-    "w": 1280,
-    "h": 800,
     "small": "jb/img/fireline-atlas-s.webp",
-    "large": "jb/img/fireline-atlas-l.webp"
+    "large": "jb/img/fireline-atlas-l.webp",
+    "w": 1280,
+    "h": 800
   },
   "arraigo": {
     "w": 1280,
@@ -48,16 +48,16 @@
     "large": "jb/img/vexillology-l.webp"
   },
   "small-repos": {
-    "w": 1280,
-    "h": 800,
     "small": "jb/img/small-repos-s.webp",
-    "large": "jb/img/small-repos-l.webp"
+    "large": "jb/img/small-repos-l.webp",
+    "w": 1280,
+    "h": 800
   },
   "wreck-atlas": {
-    "w": 1280,
-    "h": 800,
     "small": "jb/img/wreck-atlas-s.webp",
-    "large": "jb/img/wreck-atlas-l.webp"
+    "large": "jb/img/wreck-atlas-l.webp",
+    "w": 1280,
+    "h": 800
   },
   "ucl": {
     "w": 1280,
