@@ -790,7 +790,6 @@ function renderHomepage({
   publishedSlugs,
   competitions,
   awards,
-  cities,
 }) {
   const isEs = lang === 'es';
   const contactCard = cardsById.get('contact');
@@ -1067,7 +1066,6 @@ ${items}
 
   // 5e. Mobility & Travels
   const mobEntries = entriesByGroup.get('experiencias-internacionales') ?? [];
-  const countryCount = new Set(cities.map((c) => c.code)).size;
   const mobItems = mobEntries.map((entry) => {
     const title = tx(entry.title, lang).trim();
     const summary = tx(entry.summary, lang).trim();
@@ -1076,11 +1074,8 @@ ${items}
     const meta = [where, when].filter(Boolean).join(', ');
     return `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${meta ? ` <span class="misc-item-meta">(${esc(meta)})</span>` : ''}${summary ? ` — ${esc(summary)}` : ''}</div>`;
   });
-  const travelSummary = isEs
-    ? `${countryCount} países, ${cities.length} ciudades`
-    : `${countryCount} countries, ${cities.length} cities`;
   mobItems.push(
-    `          <div><a href="${esc(travelsHref)}"><strong>${isEs ? 'Viajes' : 'Travels'}</strong></a> <span class="misc-item-meta">— ${esc(travelSummary)}</span></div>`,
+    `          <div><a href="${esc(travelsHref)}"><strong>${isEs ? 'Viajes' : 'Travels'}</strong></a></div>`,
   );
   miscRows.push(`      <div class="misc-row" id="mobility">
         <div class="misc-badge">
@@ -1098,9 +1093,8 @@ ${mobItems.join('\n')}
   const langItems = [];
   if (Array.isArray(langCard?.langs)) {
     const langList = langCard.langs.map(([, label]) => tx(label, lang).trim()).join(' · ');
-    const langNote = tx(langCard.note, lang).trim();
     langItems.push(
-      `          <div><strong>${isEs ? 'Idiomas:' : 'Languages:'}</strong> ${esc(langList)}${langNote ? ` <span class="misc-item-meta">(${esc(langNote)})</span>` : ''}</div>`,
+      `          <div><strong>${isEs ? 'Idiomas:' : 'Languages:'}</strong> ${esc(langList)}</div>`,
     );
   }
   const randomEntries = entriesByGroup.get('random') ?? [];
@@ -1511,7 +1505,6 @@ export function buildJonBarron() {
     publishedSlugs,
     competitions,
     awards,
-    cities,
   };
 
   // Homepages: EN default (/) and ES (/es/) with official institution logos on homepage
