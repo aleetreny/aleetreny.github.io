@@ -16,7 +16,13 @@ const CITIES_PATH = resolve(ROOT, 'src/hoja/poster/cities.ts');
 const LANDSCAPE_PATH = resolve(ROOT, 'src/hoja/poster/landscape.ts');
 
 const PUBLIC_DIR = resolve(ROOT, 'public');
+const EXTRA_THUMBS_PATH = resolve(PUBLIC_DIR, 'jb/img/manifest.json');
 const CV_REL_PATH = 'data/Alejandro-Treny-Ortega-CV.pdf';
+
+const SCHOLARSHIP_LOGOS = {
+  'telefonica-scholarship': 'jb/img/fundacion-telefonica.svg',
+  'kareema-scholarship': 'jb/img/fundacion-kareema.svg',
+};
 
 /** Entries omitted from the public dossier catalogue (mirrors src/hoja/content/model.ts). */
 const OFF_SHEET = new Set(['contact']);
@@ -324,7 +330,7 @@ function extractEntryLinks(entry, lang) {
   return links;
 }
 
-function firstImageOf(entry, images) {
+function firstImageOf(entry, images, extraThumbs) {
   const blocks = [...(entry.blocks ?? [])].sort((a, b) => a.position - b.position);
   for (const block of blocks) {
     if (block.type !== 'image') continue;
@@ -341,6 +347,16 @@ function firstImageOf(entry, images) {
       };
     }
   }
+  const extra = extraThumbs?.[entry.slug];
+  if (extra?.small || extra?.large) {
+    return {
+      small: extra.small ?? extra.large,
+      large: extra.large ?? extra.small,
+      w: extra.w,
+      h: extra.h,
+      alt: '',
+    };
+  }
   return null;
 }
 
@@ -356,8 +372,8 @@ function renderLinksBar(items) {
   return items.join(' &nbsp;/&nbsp;\n');
 }
 
-function renderThumbMedia({ entry, lang, rootPrefix, dossierHref, images, tagPrimary, tagSecondary }) {
-  const img = firstImageOf(entry, images);
+function renderThumbMedia({ entry, lang, rootPrefix, dossierHref, images, extraThumbs, tagPrimary, tagSecondary }) {
+  const img = firstImageOf(entry, images, extraThumbs);
   const title = tx(entry.title, lang).trim();
   if (img) {
     const isTall = img.w && img.h ? img.h / img.w > 0.85 : false;
@@ -376,6 +392,7 @@ function renderPaperRow({
   rootPrefix,
   dossierBase,
   images,
+  extraThumbs,
   publishedSlugs,
   highlighted = false,
   showAuthor = false,
@@ -399,6 +416,7 @@ function renderPaperRow({
     rootPrefix,
     dossierHref,
     images,
+    extraThumbs,
     tagPrimary,
     tagSecondary,
   });
@@ -452,6 +470,7 @@ function renderHomepage({
   cardsById,
   groupsMeta,
   images,
+  extraThumbs,
   publishedSlugs,
   competitions,
   awards,
@@ -512,6 +531,7 @@ function renderHomepage({
       rootPrefix,
       dossierBase,
       images,
+      extraThumbs,
       publishedSlugs,
       highlighted: HIGHLIGHTED_SLUGS.has(entry.slug),
       showAuthor: !isCoauthoredBsc,
@@ -533,6 +553,7 @@ function renderHomepage({
       rootPrefix,
       dossierBase,
       images,
+      extraThumbs,
       publishedSlugs,
       highlighted: HIGHLIGHTED_SLUGS.has(entry.slug),
       metaLine: [where, when].filter(Boolean).join(' · '),
@@ -554,6 +575,7 @@ function renderHomepage({
       rootPrefix,
       dossierBase,
       images,
+      extraThumbs,
       publishedSlugs,
       metaLine: [kicker, where, when].filter(Boolean).join(' · '),
       tagPrimary: where || kicker,
@@ -573,6 +595,7 @@ function renderHomepage({
       rootPrefix,
       dossierBase,
       images,
+      extraThumbs,
       publishedSlugs,
       metaLine: [where, when].filter(Boolean).join(' · '),
       tagPrimary: entry.slug.toUpperCase(),
@@ -590,12 +613,17 @@ function renderHomepage({
     const programme = award ? tx(award.programme, lang) : tx(card.label, lang);
     const line = award ? tx(award.line, lang) : tx(card.blurb, lang);
     const year = award?.year ?? '';
+    const logoRel = SCHOLARSHIP_LOGOS[id];
+    const hasLogo = logoRel && existsSync(resolve(PUBLIC_DIR, logoRel));
+    const mediaHtml = hasLogo
+      ? `<div class="thumb-logo"><img src="${esc(`${rootPrefix}${logoRel}`)}" alt="${esc(title)}" loading="lazy" decoding="async"></div>`
+      : `<div class="thumb-tag"><strong>${esc(amount)}</strong><span>${esc(year)}</span></div>`;
     return [`      <article class="paper highlighted" id="${esc(id)}">
         <div class="paper-media">
-          <div class="thumb-tag"><strong>${esc(amount)}</strong><span>${esc(year)}</span></div>
+          ${mediaHtml}
         </div>
         <div class="paper-info">
-          <span class="papertitle">${esc(title)}</span><br>
+          <span class="papertitle">${esc(title)}</span>${amount ? ` <span class="award"><strong>(${esc(amount)})</strong></span>` : ''}<br>
           <em>${esc([programme, year].filter(Boolean).join(' · '))}</em>
           <p class="paper-desc">${esc(line)}</p>
         </div>
@@ -902,7 +930,7 @@ ${miscRows.join('\n')}
   });
 }
 
-function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, images, publishedSlugs, competitions }) {
+function renderDossierPage({ entry, lang, rootPrefix, homeHref, altLangHref, images, extraThumbs, publishedSlugs, competitions }) {
   const isEs = lang === 'es';
   const title = tx(entry.title, lang).trim();
   const summary = tx(entry.summary, lang).trim();
@@ -986,6 +1014,14 @@ ${caption ? `        <figcaption>${esc(caption)}</figcaption>\n` : ''}      </fi
     }
   }).filter(Boolean).join('\n');
 
+  const hasImageBlock = blocks.some((b) => b.type === 'image' && typeof b.props?.url === 'string' && b.props.url);
+  const extraThumb = !hasImageBlock ? extraThumbs?.[entry.slug] : null;
+  const fallbackFigureHtml = extraThumb
+    ? `\n      <figure class="dossier-figure">
+        <img src="${esc(`${rootPrefix}${extraThumb.large ?? extraThumb.small}`)}" srcset="${esc(`${rootPrefix}${extraThumb.small}`)} 640w, ${esc(`${rootPrefix}${extraThumb.large}`)} 1280w" sizes="(max-width: 816px) 94vw, 768px" alt="${esc(title)}" loading="lazy" decoding="async">
+      </figure>`
+    : '';
+
   const body = `    <nav class="dossier-nav">
       <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
       <span><a href="${esc(altLangHref)}">${isEs ? 'English' : 'Español'}</a> &nbsp;/&nbsp; <a href="${esc(hojaHref)}">Una hoja</a></span>
@@ -996,7 +1032,7 @@ ${caption ? `        <figcaption>${esc(caption)}</figcaption>\n` : ''}      </fi
 ${summary ? `      <p class="dossier-sub">${esc(summary)}</p>\n` : ''}${metaParts.length ? `      <p class="dossier-meta">${esc(metaParts.join(' · '))}</p>\n` : ''}    </header>
 
     <article class="dossier-body">
-${renderedBlocks}
+${renderedBlocks}${fallbackFigureHtml}
     </article>
 
     <footer class="site-footer">
@@ -1093,6 +1129,9 @@ export function buildJonBarron() {
   const rawEntries = JSON.parse(readFileSync(ENTRIES_PATH, 'utf8'));
   const rawSettings = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8'));
   const images = JSON.parse(readFileSync(IMAGES_PATH, 'utf8'));
+  const extraThumbs = existsSync(EXTRA_THUMBS_PATH)
+    ? JSON.parse(readFileSync(EXTRA_THUMBS_PATH, 'utf8'))
+    : {};
 
   const settingsMap = Object.fromEntries(rawSettings.map((row) => [row.key, row.value]));
   const board = settingsMap.board ?? { cards: [], groups: [] };
@@ -1154,6 +1193,7 @@ export function buildJonBarron() {
     cardsById,
     groupsMeta,
     images,
+    extraThumbs,
     publishedSlugs,
     competitions,
     awards,
@@ -1177,6 +1217,7 @@ export function buildJonBarron() {
         homeHref: '../../',
         altLangHref: `../../es/d/${entry.slug}/`,
         images,
+        extraThumbs,
         publishedSlugs,
         competitions,
       }),
@@ -1190,6 +1231,7 @@ export function buildJonBarron() {
         homeHref: '../../',
         altLangHref: `../../../d/${entry.slug}/`,
         images,
+        extraThumbs,
         publishedSlugs,
         competitions,
       }),

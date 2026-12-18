@@ -1,0 +1,74 @@
+{
+  "investigacion-trampas": {
+    "w": 1950,
+    "h": 1635,
+    "small": "jb/img/investigacion-trampas-s.webp",
+    "large": "jb/img/investigacion-trampas-l.webp"
+  },
+  "investigacion-provincias": {
+    "w": 1590,
+    "h": 1145,
+    "small": "jb/img/investigacion-provincias-s.webp",
+    "large": "jb/img/investigacion-provincias-l.webp"
+  },
+  "investigacion-atajos": {
+    "w": 1195,
+    "h": 360,
+    "small": "jb/img/investigacion-atajos-s.webp",
+    "large": "jb/img/investigacion-atajos-l.webp"
+  },
+  "investigacion-galaxias": {
+    "w": 1674,
+    "h": 672,
+    "small": "jb/img/investigacion-galaxias-s.webp",
+    "large": "jb/img/investigacion-galaxias-l.webp"
+  },
+  "investigacion-articulo": {
+    "w": 1830,
+    "h": 1440,
+    "small": "jb/img/investigacion-articulo-s.webp",
+    "large": "jb/img/investigacion-articulo-l.webp"
+  },
+  "investigacion-ade": {
+    "w": 802,
+    "h": 598,
+    "small": "jb/img/investigacion-ade-s.webp",
+    "large": "jb/img/investigacion-ade-l.webp"
+  },
+  "investigacion-economia": {
+    "w": 1354,
+    "h": 1010,
+    "small": "jb/img/investigacion-economia-s.webp",
+    "large": "jb/img/investigacion-economia-l.webp"
+  },
+  "pharos-atlas": {
+    "w": 2560,
+    "h": 1520,
+    "small": "jb/img/pharos-atlas-s.webp",
+    "large": "jb/img/pharos-atlas-l.webp"
+  },
+  "where-science-looks": {
+    "w": 1280,
+    "h": 640,
+    "small": "jb/img/where-science-looks-s.webp",
+    "large": "jb/img/where-science-looks-l.webp"
+  },
+  "hollywood": {
+    "w": 2860,
+    "h": 1488,
+    "small": "jb/img/hollywood-s.webp",
+    "large": "jb/img/hollywood-l.webp"
+  },
+  "small-repos": {
+    "w": 2560,
+    "h": 1520,
+    "small": "jb/img/small-repos-s.webp",
+    "large": "jb/img/small-repos-l.webp"
+  },
+  "c2-practice-log": {
+    "w": 2560,
+    "h": 1520,
+    "small": "jb/img/c2-practice-log-s.webp",
+    "large": "jb/img/c2-practice-log-l.webp"
+  }
+}

@@ -223,6 +223,7 @@ function jonBarronSyncPlugin(): Plugin {
     ENTRIES_PATH,
     SETTINGS_PATH,
     resolve(SNAPSHOT_DIR, 'images.json'),
+    resolve(process.cwd(), 'public/jb/img/manifest.json'),
     resolve(process.cwd(), 'src/hoja/faces/sectionData.ts'),
     resolve(process.cwd(), 'src/hoja/faces/awards.ts'),
     resolve(process.cwd(), 'src/hoja/poster/cities.ts'),
