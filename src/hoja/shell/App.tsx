@@ -10,6 +10,12 @@ type DesktopComp = ComponentType<DesktopAppProps>;
 
 let loadedDesktop: DesktopComp | null = null;
 let loadedPhone: PhoneComp | null = null;
+let loadedPhoneNext: PhoneComp | null = null;
+
+export function isMobileAppPreview(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('mobile') === 'app';
+}
 
 export function preloadDesktopApp(): Promise<DesktopComp> {
   if (loadedDesktop) return Promise.resolve(loadedDesktop);
@@ -27,8 +33,17 @@ export function preloadPhoneApp(): Promise<PhoneComp> {
   });
 }
 
+export function preloadPhoneNextApp(): Promise<PhoneComp> {
+  if (loadedPhoneNext) return Promise.resolve(loadedPhoneNext);
+  return import('../phoneNext/PhoneNextApp').then((mod) => {
+    loadedPhoneNext = mod.default;
+    return mod.default;
+  });
+}
+
 const LazyDesktopApp = lazy(() => preloadDesktopApp().then((defaultExport) => ({ default: defaultExport })));
 const LazyPhoneApp = lazy(() => preloadPhoneApp().then((defaultExport) => ({ default: defaultExport })));
+const LazyPhoneNextApp = lazy(() => preloadPhoneNextApp().then((defaultExport) => ({ default: defaultExport })));
 
 function useMedia(query: string) {
   const subscribe = useCallback((listener: () => void) => {
@@ -44,6 +59,17 @@ type Options = { lab?: Workbench; objects?: readonly RegisteredObject[]; Control
 export default function App({ lab = false, objects, Controls }: Options = {}) {
   const phone = useMedia(PHONE_MEDIA);
   const reduced = useMedia(REDUCED);
+  if (!lab && isMobileAppPreview()) {
+    if (loadedPhoneNext) {
+      const SyncPhoneNext = loadedPhoneNext;
+      return <SyncPhoneNext reduced={reduced} />;
+    }
+    return (
+      <Suspense fallback={null}>
+        <LazyPhoneNextApp reduced={reduced} />
+      </Suspense>
+    );
+  }
   if (phone && !lab) {
     if (loadedPhone) {
       const SyncPhone = loadedPhone;

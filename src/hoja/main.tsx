@@ -1,6 +1,8 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import App, { PHONE_MEDIA, preloadDesktopApp, preloadPhoneApp } from './shell/App';
+import App, {
+  isMobileAppPreview, PHONE_MEDIA, preloadDesktopApp, preloadPhoneApp, preloadPhoneNextApp,
+} from './shell/App';
 import './styles/fonts.css';
 import './styles/base.css';
 
@@ -62,9 +64,11 @@ function Root() {
 const isLab = /^#\/lab(?:\/|$)/.test(window.location.hash);
 const warmInitialShell: Promise<unknown> = isLab
   ? Promise.resolve()
-  : matchMedia(PHONE_MEDIA).matches
-    ? preloadPhoneApp()
-    : preloadDesktopApp();
+  : isMobileAppPreview()
+    ? preloadPhoneNextApp()
+    : matchMedia(PHONE_MEDIA).matches
+      ? preloadPhoneApp()
+      : preloadDesktopApp();
 
 void warmInitialShell.catch(() => undefined).then(() => {
   createRoot(document.getElementById('root')!).render(
