@@ -689,6 +689,7 @@ function renderPaperRow({
   preferDashboard = false,
   useInstitutionLogo = false,
   compact = false,
+  hideDescription = false,
   publishedSlugs,
   highlighted = false,
   authorsText = '',
@@ -698,7 +699,7 @@ function renderPaperRow({
   tagSecondary,
 }) {
   const title = canonicalTitleOf(entry, lang);
-  const summary = summaryOverride || tx(entry.summary, lang).trim();
+  const summary = hideDescription ? '' : (summaryOverride || tx(entry.summary, lang).trim());
   const hasDossier = !entry.metadata?.noDossier;
   const dossierHref = `${dossierBase}${entry.slug}/`;
   const links = extractEntryLinks(entry, lang);
@@ -789,9 +790,7 @@ function renderHomepage({
   publishedSlugs,
   competitions,
   awards,
-  passport,
   cities,
-  tiers,
 }) {
   const isEs = lang === 'es';
   const contactCard = cardsById.get('contact');
@@ -897,9 +896,11 @@ function renderHomepage({
     });
   }).join('\n');
 
-  // 4. Education (official university logos on homepage; personal photos preserved inside /d/<slug>/)
+  // 4. Education (official university logos on homepage; title + meta only, personal photos preserved inside /d/<slug>/)
   const eduEntries = entriesByGroup.get('edu') ?? [];
-  const eduIntro = tx(cardsById.get('edu')?.subtitle, lang).trim();
+  const eduIntro = isEs
+    ? 'Aunque un poco rocambolesco, mi objetivo es especializarme en Machine Learning aplicado a las Ciencias Sociales. Quiero tener los fundamentos matemáticos y algorítmicos para abordar cuestiones de sociedad.'
+    : 'A bit convoluted, but my aim is to specialise in Machine Learning applied to the Social Sciences. I want the mathematical and algorithmic foundations to tackle questions of society.';
   const eduRows = eduEntries.map((entry) => {
     const where = cleanLabel(tx(entry.metadata?.where, lang), lang);
     const when = cleanMonths(tx(entry.metadata?.when, lang));
@@ -911,6 +912,7 @@ function renderHomepage({
       images,
       projectDashboards,
       useInstitutionLogo: true,
+      hideDescription: true,
       publishedSlugs,
       metaLine: [where, when].filter(Boolean).join(' · '),
       tagPrimary: entry.slug.toUpperCase(),
@@ -1009,12 +1011,9 @@ ${items}
   const diaryEntry = entriesBySlug.get('diary');
   const diaryCard = cardsById.get('diary');
   if (diaryEntry) {
-    const stats = Array.isArray(diaryCard?.grid)
-      ? diaryCard.grid.map(([val, lbl]) => `${tx(val, lang).trim()} ${tx(lbl, lang).trim()}`).join(' · ')
-      : '';
     const blurb = tx(diaryCard?.blurb, lang).trim() || tx(diaryEntry.summary, lang).trim();
     ventureItems.push(
-      `          <div><a href="${esc(`${dossierBase}diary/`)}"><strong>${esc(tx(diaryEntry.title, lang).trim())}</strong></a> <span class="misc-item-meta">(${esc(cleanMonths(tx(diaryEntry.metadata?.when, lang)))})</span> — ${esc(blurb)}${stats ? ` <span class="misc-item-meta">[${esc(stats)}]</span>` : ''}</div>`,
+      `          <div><a href="${esc(`${dossierBase}diary/`)}"><strong>${esc(tx(diaryEntry.title, lang).trim())}</strong></a> <span class="misc-item-meta">(${esc(cleanMonths(tx(diaryEntry.metadata?.when, lang)))})</span> — ${esc(blurb)}</div>`,
     );
   }
   const podEntry = entriesBySlug.get('podcast');
@@ -1078,10 +1077,10 @@ ${items}
     return `          <div><a href="${esc(`${dossierBase}${entry.slug}/`)}">${esc(title)}</a>${meta ? ` <span class="misc-item-meta">(${esc(meta)})</span>` : ''}${summary ? ` — ${esc(summary)}` : ''}</div>`;
   });
   const travelSummary = isEs
-    ? `${passport.length} sellos de pasaporte, ${countryCount} países, ${cities.length} ciudades y tier list de ${tiers.reduce((acc, t) => acc + t.codes.length, 0)} países`
-    : `${passport.length} passport stamps, ${countryCount} countries, ${cities.length} cities, and a tier list of ${tiers.reduce((acc, t) => acc + t.codes.length, 0)} countries`;
+    ? `${countryCount} países, ${cities.length} ciudades`
+    : `${countryCount} countries, ${cities.length} cities`;
   mobItems.push(
-    `          <div><a href="${esc(travelsHref)}"><strong>${isEs ? 'Viajes y tier list de países' : 'Travel log &amp; country tier list'}</strong></a> <span class="misc-item-meta">— ${esc(travelSummary)}</span></div>`,
+    `          <div><a href="${esc(travelsHref)}"><strong>${isEs ? 'Viajes' : 'Travels'}</strong></a> <span class="misc-item-meta">— ${esc(travelSummary)}</span></div>`,
   );
   miscRows.push(`      <div class="misc-row" id="mobility">
         <div class="misc-badge">
@@ -1370,45 +1369,41 @@ ${renderedBlocks}${trailingDashHtml}
   });
 }
 
-function renderTravelsPage({ lang, rootPrefix, homeHref, altLangHref, passport, tiers, countryNames, cities, posterLede, images }) {
+function renderTravelsPage({ lang, rootPrefix, homeHref, altLangHref, passport, countryNames, cities, posterLede, images }) {
   const isEs = lang === 'es';
 
   const resolvedNames = { ...countryNames };
+  const stampById = new Map();
   for (const stamp of passport) {
+    if (stamp.id) stampById.set(stamp.id, stamp);
     if (stamp.code && stamp.place) resolvedNames[stamp.code] = stamp.place;
   }
 
-  const tierRows = tiers.map(({ tier, label, codes }) => {
-    const names = codes.map((code) => tx(resolvedNames[code], lang) || code).join(', ');
-    return `      <p><strong>Tier ${esc(tier)} — ${esc(tx(label, lang))}:</strong> ${esc(names)}</p>`;
-  }).join('\n');
-
-  const byDate = [...passport].sort((a, b) =>
-    String(b.year).localeCompare(String(a.year))
-    || (a.page ?? 0) - (b.page ?? 0)
-    || String(a.id).localeCompare(String(b.id)),
-  );
-
-  const cards = byDate.map((stamp) => {
-    const city = tx(stamp.city, lang).trim() || tx(stamp.place, lang).trim();
-    const place = tx(stamp.place, lang).trim();
-    const note = tx(stamp.note, lang).trim();
-    const variant = images[stamp.assetUrl];
-    const srcSmall = variant?.small ? `${rootPrefix}${variant.small}` : stamp.assetUrl;
+  const cards = cities.flatMap((city) => {
+    const cityName = isEs ? city.es : (city.en || city.es);
+    const countryName = tx(resolvedNames[city.code], lang).trim();
+    const key = city.photoKind === 'local'
+      ? `local:places/${city.photoRef}`
+      : stampById.get(city.photoRef)?.assetUrl;
+    const variant = key ? images[key] : null;
+    if (!variant && !key) return [];
+    const srcSmall = variant?.small ? `${rootPrefix}${variant.small}` : key;
     const srcLarge = variant?.large ? `${rootPrefix}${variant.large}` : srcSmall;
     const srcset = variant?.small && variant?.large && variant.small !== variant.large
       ? ` srcset="${esc(srcSmall)} 640w, ${esc(srcLarge)} 1280w" sizes="(max-width: 640px) 46vw, 248px"`
       : '';
-    return `        <figure class="travel-card">
-          <a href="${esc(srcLarge)}"><img src="${esc(srcSmall)}"${srcset} alt="${esc(`${city} (${stamp.year})`)}" loading="lazy" decoding="async"></a>
+    const countryMeta = countryName && countryName !== cityName
+      ? ` <span class="misc-item-meta">(${esc(countryName)})</span>`
+      : '';
+    return [`        <figure class="travel-card">
+          <a href="${esc(srcLarge)}"><img src="${esc(srcSmall)}"${srcset} alt="${esc(countryName && countryName !== cityName ? `${cityName}, ${countryName}` : cityName)}" loading="lazy" decoding="async"></a>
           <figcaption>
-            <strong>${esc(city)}</strong> <span class="misc-item-meta">(${esc([place !== city ? place : '', stamp.year].filter(Boolean).join(', '))})</span>
-${note ? `            <span class="travel-note">${esc(note)}</span>\n` : ''}          </figcaption>
-        </figure>`;
+            <strong>${esc(cityName)}</strong>${countryMeta}
+          </figcaption>
+        </figure>`];
   }).join('\n');
 
-  const countryCount = new Set(cities.map((c) => c.code)).size;
-  const pageTitle = isEs ? 'Viajes y tier list de países' : 'Travel log & country tier list';
+  const pageTitle = isEs ? 'Viajes' : 'Travels';
 
   const body = `    <nav class="dossier-nav">
       <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
@@ -1418,16 +1413,9 @@ ${note ? `            <span class="travel-note">${esc(note)}</span>\n` : ''}    
     <header class="dossier-head">
       <h1>${esc(pageTitle)}</h1>
       <p class="dossier-sub">${esc(tx(posterLede, lang))}</p>
-      <p class="dossier-meta">${esc(isEs ? `${passport.length} sellos de pasaporte · ${countryCount} países · ${cities.length} ciudades` : `${passport.length} passport stamps · ${countryCount} countries · ${cities.length} cities`)}</p>
     </header>
 
     <section class="dossier-body">
-      <h2>${isEs ? 'Tier list de países' : 'Country tier list'}</h2>
-${tierRows}
-
-      <hr class="dossier-hr">
-
-      <h2>${isEs ? 'Sellos de pasaporte' : 'Passport stamps'}</h2>
       <div class="travel-grid">
 ${cards}
       </div>
@@ -1491,7 +1479,7 @@ export function buildJonBarron() {
   const competitions = parseCompetitionResults();
   const awards = parseAwards();
   const posterLede = parsePosterLede();
-  const { countryNames, tiers, cities } = parseCitiesData();
+  const { countryNames, cities } = parseCitiesData();
 
   // Copy real CV PDF from src/hoja/cv/assets/ so CV link always matches the latest PDF.
   if (existsSync(CV_SRC_PATH)) {
@@ -1523,9 +1511,7 @@ export function buildJonBarron() {
     publishedSlugs,
     competitions,
     awards,
-    passport,
     cities,
-    tiers,
   };
 
   // Homepages: EN default (/) and ES (/es/) with official institution logos on homepage
@@ -1586,7 +1572,7 @@ export function buildJonBarron() {
     );
   }
 
-  // Travels & Country Tier List (/travels/ and /es/travels/)
+  // Travels (/travels/ and /es/travels/) — one photograph per city
   writeHtml(
     'public/travels/index.html',
     renderTravelsPage({
@@ -1595,7 +1581,6 @@ export function buildJonBarron() {
       homeHref: '../',
       altLangHref: '../es/travels/',
       passport,
-      tiers,
       countryNames,
       cities,
       posterLede,
@@ -1610,7 +1595,6 @@ export function buildJonBarron() {
       homeHref: '../',
       altLangHref: '../../travels/',
       passport,
-      tiers,
       countryNames,
       cities,
       posterLede,

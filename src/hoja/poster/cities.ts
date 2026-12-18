@@ -64,7 +64,7 @@ export const CITIES: readonly CityDef[] = [
   c('Estrasburgo', 'FR', 7.75, 48.58, stamp('stamp-fr'), 'Strasbourg'),
   c('Annecy', 'FR', 6.13, 45.90, stamp('stamp-mta2lryo')),
   // United Kingdom
-  c('Londres', 'GB', -0.13, 51.51, stamp('stamp-mta21ivd'), 'London'),
+  c('Londres', 'GB', -0.13, 51.51, local('london-camden.jpg'), 'London'),
   c('Oxford', 'GB', -1.26, 51.75, local('IMG_3690.jpeg')),
   c('Cambridge', 'GB', 0.12, 52.21, stamp('stamp-mta353gv')),
   // Belgium, Netherlands
