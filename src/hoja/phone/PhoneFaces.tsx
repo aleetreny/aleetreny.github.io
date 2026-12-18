@@ -289,12 +289,11 @@ function PhoneScholarships({ plate, lang, onRead }: { plate: Plate; lang: Lang; 
 function PhoneWork({ entries, onRead }: { entries: Entry[]; onRead: (slug: string) => void }) {
   return (
     <ol className="pm-list">
-      {entries.map((entry, idx) => (
+      {entries.map((entry) => (
         <li key={entry.slug}>
           <button
             type="button"
             className="pm-row"
-            data-current={idx === 0 ? '' : undefined}
             onClick={() => onRead(entry.slug)}
           >
             <span className="pm-row-main">
@@ -324,20 +323,18 @@ function PhoneStudies({ entries, onRead }: { entries: Entry[]; onRead: (slug: st
         const dates = tx(entry.source.metadata.when, 'en').match(/(\w{3}) (\d{4})\s*→\s*(\w{3}) (\d{4})/);
         const start = dates ? studyPos(dates[1], dates[2]) : 0;
         const span = dates ? Math.max(8, studyPos(dates[3], dates[4]) - start) : 25;
-        const current = entry.slug === 'ucl';
         return (
           <li key={entry.slug}>
             <button
               type="button"
               className="pm-row pm-row--study"
-              data-current={current ? '' : undefined}
               onClick={() => onRead(entry.slug)}
             >
               <span className="pm-row-main">
                 <span className="pm-row-title">{entry.title}</span>
                 <span className="pm-row-meta">{[entry.when, entry.where].filter(Boolean).join(' · ')}</span>
                 <span className="pm-study-track" aria-hidden="true">
-                  <i style={{ left: `${start}%`, width: `${span}%` }} data-current={current ? '' : undefined} />
+                  <i style={{ left: `${start}%`, width: `${span}%` }} />
                 </span>
               </span>
               <RowArrow />

@@ -51,11 +51,6 @@ export function HomeTab({ lang, light, reduced, onRead, onOpenCv, onJump }: Home
   const stackedName = tx(hero.name, lang).trim().split(/\s+/).join('\n');
   const portraitSrc = `${import.meta.env.BASE_URL}hoja/img/cover-portrait-s.webp`;
 
-  const siemens = entryBySlug('siemens');
-  const ucl = entryBySlug('ucl');
-  const siemensDesc = siemens ? describeEntry(siemens, lang) : undefined;
-  const uclDesc = ucl ? describeEntry(ucl, lang) : undefined;
-
   const obraCount =
     entriesForGroup('repos').length +
     entriesForGroup('hack').length +
@@ -109,39 +104,6 @@ export function HomeTab({ lang, light, reduced, onRead, onOpenCv, onJump }: Home
             'A tour through my professional and personal life. Transparency comes first here over ultra-polished LinkedIn posts :)',
           ), lang)}
         </p>
-      </section>
-
-      {/* Live status pair: Ahora / Siguiente */}
-      <section className="ma-grid-2" aria-label={tx(bi('Estado actual', 'Current status'), lang)}>
-        <button
-          type="button"
-          className="ma-card ma-status-tile ma-status-tile--now"
-          onClick={() => siemensDesc && onRead('B2', siemensDesc.slug)}
-        >
-          <span className="ma-status-head">
-            <i className="ma-dot ma-dot--lime" aria-hidden="true" />
-            <span>{tx(bi('Ahora', 'Now'), lang)}</span>
-          </span>
-          <strong>Siemens Energy</strong>
-          <span className="ma-status-sub">
-            {tx(bi('Madrid · Data Scientist', 'Madrid · Data Scientist'), lang)}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="ma-card ma-status-tile ma-status-tile--next"
-          onClick={() => uclDesc && onRead('C1', uclDesc.slug)}
-        >
-          <span className="ma-status-head">
-            <i className="ma-dot ma-dot--blue" aria-hidden="true" />
-            <span>{tx(bi('Siguiente', 'Next'), lang)}</span>
-          </span>
-          <strong>UCL · MSc</strong>
-          <span className="ma-status-sub">
-            {tx(bi('Londres · Data Science & ML', 'London · Data Science & ML'), lang)}
-          </span>
-        </button>
       </section>
 
       {/* Split-flap greetings board */}

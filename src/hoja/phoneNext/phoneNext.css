@@ -558,53 +558,6 @@
   color: var(--ma-muted);
 }
 
-/* Status pair */
-.ma-status-tile {
-  appearance: none;
-  padding: 12px 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  text-align: left;
-  color: var(--ma-ink);
-  cursor: pointer;
-  transition: transform 110ms ease, border-color 140ms ease;
-}
-.ma-status-tile:active {
-  transform: scale(0.98);
-}
-.ma-status-head {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 600 12px/1 var(--font-text);
-  color: var(--ma-muted);
-}
-.ma-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-}
-.ma-dot--lime {
-  background: var(--ma-lime);
-  box-shadow: 0 0 0 1px #172959;
-}
-.ma-dot--blue {
-  background: var(--ma-blue);
-}
-.ma-status-tile strong {
-  margin-top: 2px;
-  font: 700 20px/1.05 var(--font-display);
-  letter-spacing: -.015em;
-}
-.ma-status-sub {
-  font: 400 12px/1.3 var(--font-text);
-  color: var(--ma-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Split-flap card (self-contained styles for PhoneSplitFlap) */
 .ma-flap-card {
   border-radius: var(--ma-radius);
@@ -1851,7 +1804,6 @@
   .ma-tab-pill,
   .ma-bento-tile,
   .ma-media-card,
-  .ma-status-tile,
   .ma-lab-tile {
     transition: none;
   }

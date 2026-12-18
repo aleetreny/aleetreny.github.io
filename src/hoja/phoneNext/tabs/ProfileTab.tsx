@@ -82,15 +82,13 @@ export function ProfileTab({ filter, lang, light, onFilter, onRead }: ProfileTab
             <code className="ma-count">{workEntries.length}</code>
           </div>
           <div className="ma-card ma-list-card">
-            {workEntries.map((entry, idx) => {
+            {workEntries.map((entry) => {
               const thumb = entryThumbnail(entry, lang);
-              const isCurrent = idx === 0;
               return (
                 <button
                   key={entry.slug}
                   type="button"
                   className="ma-list-row"
-                  data-current={isCurrent ? '' : undefined}
                   onClick={() => onRead('B2', entry.slug)}
                 >
                   <span className={`ma-row-thumb${isLogoThumb(entry.slug) ? ' ma-row-thumb--logo' : ''}`}>
@@ -103,11 +101,6 @@ export function ProfileTab({ filter, lang, light, onFilter, onRead }: ProfileTab
                   <span className="ma-row-copy">
                     <span className="ma-row-title-line">
                       <strong>{entry.title}</strong>
-                      {isCurrent && (
-                        <span className="ma-inline-tag ma-inline-tag--lime">
-                          {tx(bi('Ahora', 'Now'), lang)}
-                        </span>
-                      )}
                     </span>
                     <span className="ma-row-meta">{[entry.where, entry.when].filter(Boolean).join(' · ')}</span>
                     {entry.summary && <span className="ma-row-summary">{entry.summary}</span>}
@@ -133,13 +126,11 @@ export function ProfileTab({ filter, lang, light, onFilter, onRead }: ProfileTab
               const dates = tx(entry.source.metadata.when, 'en').match(/(\w{3}) (\d{4})\s*→\s*(\w{3}) (\d{4})/);
               const start = dates ? studyPos(dates[1], dates[2]) : 0;
               const span = dates ? Math.max(10, studyPos(dates[3], dates[4]) - start) : 25;
-              const isNext = entry.slug === 'ucl';
               return (
                 <button
                   key={entry.slug}
                   type="button"
                   className="ma-list-row ma-list-row--study"
-                  data-current={isNext ? '' : undefined}
                   onClick={() => onRead('C1', entry.slug)}
                 >
                   <span className="ma-row-thumb ma-row-thumb--tint">
@@ -152,16 +143,11 @@ export function ProfileTab({ filter, lang, light, onFilter, onRead }: ProfileTab
                   <span className="ma-row-copy">
                     <span className="ma-row-title-line">
                       <strong>{entry.title}</strong>
-                      {isNext && (
-                        <span className="ma-inline-tag ma-inline-tag--blue">
-                          {tx(bi('Siguiente', 'Next'), lang)}
-                        </span>
-                      )}
                     </span>
                     <span className="ma-row-meta">{[entry.where, entry.when].filter(Boolean).join(' · ')}</span>
                     {focused && entry.summary && <span className="ma-row-summary">{entry.summary}</span>}
                     <span className="ma-track" aria-hidden="true">
-                      <i style={{ left: `${start}%`, width: `${span}%` }} data-accent={isNext ? '' : undefined} />
+                      <i style={{ left: `${start}%`, width: `${span}%` }} />
                     </span>
                   </span>
                   <ChevronRight />

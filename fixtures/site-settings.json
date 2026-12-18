@@ -196,42 +196,6 @@
           }
         },
         {
-          "id": "now",
-          "type": "now",
-          "jump": "now",
-          "current": "siemens",
-          "next": "ucl",
-          "tone": "amber",
-          "x": 1064,
-          "y": 1844,
-          "rot": -2.4,
-          "w": 430,
-          "label": {
-            "es": "Actualmente",
-            "en": "Currently"
-          },
-          "currentTitle": {
-            "es": "Ciencia de Datos e IA\n@ Siemens Energy",
-            "en": "Data Science and AI\n@ Siemens Energy"
-          },
-          "currentSub": {
-            "es": "Estamos implementando una herramienta para la predicción de algunos KPIs financieros en la central española, con la perspectiva de expandir la metodología a toda la operativa europea",
-            "en": "We are rolling out a tool to forecast some financial KPIs at the Spanish headquarters, with the prospect of extending the methodology across the whole European operation"
-          },
-          "nextLabel": {
-            "es": "siguiente",
-            "en": "next"
-          },
-          "nextTitle": {
-            "es": "MSc Ciencia de Datos & ML, UCL",
-            "en": "MSc Data Science & ML, UCL"
-          },
-          "nextSub": {
-            "es": "Oct 2026 · Beca de Excelencia Kareema, €45k",
-            "en": "Oct 2026 · Kareema Excellence Scholarship, €45k"
-          }
-        },
-        {
           "id": "work",
           "type": "drawer",
           "jump": "work",
@@ -247,7 +211,7 @@
           },
           "title": {
             "es": "Mi recorrido laboral",
-            "en": "My work journey"
+            "en": "My working path"
           },
           "subtitle": {
             "es": "Acumulo alrededor de 1 año y medio de experiencia laboral. He estado en varios sectores y tanto en empresa grande como pequeña. ",
@@ -1104,8 +1068,7 @@
             "hero"
           ],
           "extras": [
-            "6248ec11-6759-498b-92cb-9e3199de7fad",
-            "now"
+            "6248ec11-6759-498b-92cb-9e3199de7fad"
           ]
         },
         {

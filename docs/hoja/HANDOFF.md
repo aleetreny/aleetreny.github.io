@@ -69,6 +69,7 @@ The front-page content comes from the production board, frozen in `src/hoja/cont
 ## The owner's standing decisions
 
 - **Interface:** "Una hoja" never appears in the UI; the title is "Alejandro Treny Ortega". The cover masthead says «Carta de presentación».
+- **Current status & no "Ahora / Siguiente" blocks:** Alejandro finished at Siemens Energy in September 2026 (`Nov 2025 → Sep 2026`) and is currently doing the MSc in Data Science & Machine Learning at UCL (`Sep 2026 → Sep 2027`). Never add «Ahora» / «Now» or «Siguiente» / «Next» status blocks or badges anywhere in the UI, and never mark Siemens Energy as current.
 - **Symmetry everywhere:** two objects matched in size flank each page, and photo bands fill their row.
 - **The reader** is a full-height strip on the right that slides in flat. He rejected an accordion and a strip anchored to the page.
 - **Arrival animations** run on pages 04–16, never on A1, B1 or A2, because those arrive while the paper is still unfolding.

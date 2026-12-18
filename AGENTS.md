@@ -5,6 +5,11 @@ The live site is **v3, Una hoja** (`src/hoja/`, served at `/`). Read
 `src/` outside `src/hoja/`) is archived at `/v2/` and on branch
 `archive/v2-working-board`; the content/Neon notes below concern v2.
 
+## Owner status — mandatory
+
+- Alejandro finished at **Siemens Energy** in September 2026 (`Nov 2025 → Sep 2026`); he is **no longer** at Siemens Energy and is **currently** doing the MSc in Data Science & Machine Learning at **UCL** (`Sep 2026 → Sep 2027`).
+- Never show «Ahora» / «Now» or «Siguiente» / «Next» status sections, cards, or badges anywhere in the UI, and never highlight Siemens Energy as a current role.
+
 ## Commit authorship — mandatory
 
 The repository owner (Alejandro Treny) must be the sole author and committer on

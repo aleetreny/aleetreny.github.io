@@ -168,7 +168,7 @@ reveals detail in order of importance. The imposition is in
 | --- | --- | --- |
 | A4 | A1 | Cover |
 | A3 | A1, B1 | The one-page CV |
-| A2 | A1, B1, A2, B2 | Now (Siemens → UCL, the Kareema and Fundación Telefónica scholarships) and Work |
+| A2 | A1, B1, A2, B2 | Scholarships (Fundación Kareema and Fundación Telefónica) and Work |
 | A1 | Rows 1–2 | Studies (C1), Research (D1), Lab bench (C2), Projects (D2) |
 | A0 | Rows 1–4 | Competitions (A3), Frulogy (B3), Volunteering (C3), Mobility (D3), Languages (A4), Off the CV (B4), Podcast and Spotify (C4), Contact and colophon (D4) |
 

@@ -8,7 +8,7 @@ export const ITEMS = {
   "siemens": {
     id: "9879f539-3b3e-584c-8c91-8d8aac8537d1",
     kicker: {"es":"Part-Time","en":"Part-Time"},
-    when: {"es":"Nov 2025 → ahora","en":"Nov 2025 → now"},
+    when: {"es":"Nov 2025 → Sep 2026","en":"Nov 2025 → Sep 2026"},
     where: {"es":"Madrid","en":"Madrid"},
     title: {"es":"Científico de Datos en Siemens Energy","en":"Data Scientist at Siemens Energy"},
     lede: {"es":"Predicción del flujo de caja para la sede española.","en":"Cash flow forecasting for the Spanish headquarters."},
