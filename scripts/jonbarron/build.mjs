@@ -575,9 +575,14 @@ function extractEntryLinks(entry, lang) {
   return links;
 }
 
+/** Display title overrides for entries whose preferred public title differs from entries.json. */
+const TITLE_OVERRIDES = {
+  vexillology: { en: 'Flags of the World', es: 'Flags of the World' },
+};
+
 function canonicalTitleOf(entry, lang) {
-  const canonical = RESEARCH_CANONICAL[entry.slug]?.title;
-  if (canonical) return tx(canonical, lang).trim();
+  const override = TITLE_OVERRIDES[entry.slug] ?? RESEARCH_CANONICAL[entry.slug]?.title;
+  if (override) return tx(override, lang).trim();
   return tx(entry.title, lang).trim();
 }
 
@@ -799,12 +804,12 @@ function renderHomepage({
   const cvHref = `${rootPrefix}${CV_REL_PATH}`;
 
   const bioP1 = isEs
-    ? `Soy de Málaga y ahora mismo estoy en Londres cursando el Máster en Ciencia de Datos y Machine Learning en <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>. Llegué hasta aquí dando un rodeo algo curioso: empecé por economía y empresa, pasé por estadística en Madrid y acabé metido de lleno en algoritmos y machine learning.`
-    : `I’m from Málaga and currently in London doing the MSc in Data Science &amp; Machine Learning at <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>. I took a slightly roundabout route to get here: starting in economics and business, moving through statistics in Madrid, and ending up deep in algorithms and machine learning.`;
+    ? `Soy estudiante del Máster en Ciencia de Datos y Machine Learning en <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>, financiado por la <a href="#scholarships">Fundación Telefónica</a> y la <a href="#scholarships">Fundación Kareema</a>. Antes de esto cursé un grado en Economía y un Máster en Estadística.`
+    : `I’m an MSc student in Data Science &amp; Machine Learning at <a href="${esc(`${dossierBase}ucl/`)}">UCL</a>, supported by <a href="#scholarships">Fundación Telefónica</a> and <a href="#scholarships">Fundación Kareema</a>. Before this, I completed a degree in Economics and an MSc in Statistics.`;
 
   const bioP2 = isEs
-    ? `Lo que más me interesa es usar datos, estadística y mapas para entender problemas reales de sociedad, territorio y ciencia: cómo nos movemos, cómo funcionan las ciudades o cómo evoluciona la propia investigación. Entre medias he trabajado en ciencia de datos en empresa y voy construyendo mapas y proyectos abiertos por el camino. Si te apetece charlar o tomar un café, escríbeme.`
-    : `Most of what I work on sits where data, statistics, and maps meet real-world questions about society, places, and science: how people move, how cities work, and how research fields evolve. Along the way I’ve worked in industry data science and built a handful of open atlases and tools. If you’d like to chat or grab a coffee, feel free to reach out.`;
+    ? `Mis intereses son el uso de datos, estadística y mapas para entender problemas reales de sociedad, territorio y ciencia: cómo nos movemos, cómo funcionan las ciudades o cómo evoluciona la propia investigación.`
+    : `My interests centre on using data, statistics, and maps to understand real-world questions about society, places, and science: how people move, how cities work, and how research itself evolves.`;
 
   const bioLinksHtml = renderLinksBar([
     `<a href="${esc(emailHref)}">Email</a>`,
