@@ -70,5 +70,11 @@
     "large": "jb/img/mapping-science-web-l.webp",
     "w": 1280,
     "h": 800
+  },
+  "santander-cycles-network": {
+    "small": "jb/img/santander-cycles-network-s.webp",
+    "large": "jb/img/santander-cycles-network-l.webp",
+    "w": 1280,
+    "h": 800
   }
 }

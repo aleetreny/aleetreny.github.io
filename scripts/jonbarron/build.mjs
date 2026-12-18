@@ -283,6 +283,40 @@ const SUPPLEMENTAL_ENTRIES = [
       },
     ],
   },
+  {
+    id: 'supplemental-santander-cycles-network',
+    slug: 'santander-cycles-network',
+    status: 'published',
+    title: {
+      en: 'London, as the bikes see it',
+      es: 'London, as the bikes see it',
+    },
+    summary: {
+      en: 'Interactive complex-network study of 857,151 London Santander Cycles journeys: backbones, gravity models, communities, relocations, and flow space.',
+      es: 'Ensayo interactivo de redes complejas sobre 857.151 trayectos de Santander Cycles en Londres: backbone, modelos gravitacionales, comunidades, rebalanceos y espacio de flujos.',
+    },
+    metadata: {
+      group: 'repos',
+      order: -4,
+      noDossier: true,
+      kicker: { en: 'Projects', es: 'Proyectos' },
+      where: { en: 'Complex Networks', es: 'Redes complejas' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'scn-1',
+        type: 'links',
+        position: 1,
+        props: {
+          items: [
+            [{ en: 'Web', es: 'Web' }, 'https://aleetreny.github.io/santander-cycles-network/'],
+            [{ en: 'GitHub', es: 'GitHub' }, 'https://github.com/aleetreny/santander-cycles-network'],
+          ],
+        },
+      },
+    ],
+  },
 ];
 
 /** Official institution logos for the /logos/ comparison variant. */
