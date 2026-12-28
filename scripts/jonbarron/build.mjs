@@ -9,7 +9,6 @@ const SNAPSHOT_DIR = resolve(ROOT, 'src/hoja/content/snapshot');
 const ENTRIES_PATH = resolve(SNAPSHOT_DIR, 'entries.json');
 const SETTINGS_PATH = resolve(SNAPSHOT_DIR, 'settings.json');
 const IMAGES_PATH = resolve(SNAPSHOT_DIR, 'images.json');
-const CV_SRC_PATH = resolve(ROOT, 'src/hoja/cv/assets/Alejandro-Treny-Ortega-CV.pdf');
 const SECTION_DATA_PATH = resolve(ROOT, 'src/hoja/faces/sectionData.ts');
 const AWARDS_PATH = resolve(ROOT, 'src/hoja/faces/awards.ts');
 const CITIES_PATH = resolve(ROOT, 'src/hoja/poster/cities.ts');
@@ -17,7 +16,6 @@ const LANDSCAPE_PATH = resolve(ROOT, 'src/hoja/poster/landscape.ts');
 
 const PUBLIC_DIR = resolve(ROOT, 'public');
 const PROJECT_DASHBOARDS_PATH = resolve(PUBLIC_DIR, 'jb/img/manifest.json');
-const CV_REL_PATH = 'data/Alejandro-Treny-Ortega-CV.pdf';
 
 /** Exact official arXiv / thesis titles, authorship, and concise formal summaries from the CV.
  *  Any newly-added research entry without an override falls back to entries.json. */
@@ -1353,6 +1351,7 @@ function renderHomepage({
   rootPrefix,
   dossierBase,
   travelsHref,
+  cvHref,
   langToggleHref,
   entriesByGroup,
   entriesBySlug,
@@ -1373,8 +1372,6 @@ function renderHomepage({
     ?? 'https://github.com/aleetreny';
   const linkedinHref = contactLinks.find(([, href]) => typeof href === 'string' && href.includes('linkedin.com'))?.[1]
     ?? 'https://linkedin.com/in/aleetreny';
-
-  const cvHref = `${rootPrefix}${CV_REL_PATH}`;
 
   const telefonicaUrl = SCHOLARSHIPS_CANONICAL['telefonica-scholarship'].url;
   const kareemaUrl = SCHOLARSHIPS_CANONICAL['kareema-scholarship'].url;
@@ -2001,6 +1998,47 @@ ${cards}
   });
 }
 
+function renderCvPage({ lang, rootPrefix, homeHref, altLangHref, emailHref, linkedinHref }) {
+  const isEs = lang === 'es';
+  const emailAddress = emailHref.replace(/^mailto:/i, '');
+  const mailtoWithSubject = `${emailHref}?subject=${encodeURIComponent(isEs ? 'Solicitud de CV' : 'CV request')}`;
+  const pageTitle = 'CV';
+  const intro = isEs
+    ? 'Prefiero no dejar el CV descargable en abierto por aquí. Si lo necesitas, escríbeme y te mando encantado una copia actualizada.'
+    : 'I prefer not to keep my CV publicly downloadable here. If you need a copy, feel free to get in touch and I will gladly send you an up-to-date version.';
+
+  const linksHtml = renderLinksBar([
+    `<a href="${esc(mailtoWithSubject)}">${esc(emailAddress)}</a>`,
+    `<a href="${esc(linkedinHref)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
+  ]);
+
+  const body = `    <nav class="dossier-nav">
+      <a href="${esc(homeHref)}">&larr; ${isEs ? 'Volver al inicio' : 'Back to homepage'}</a>
+      ${renderLangSwitch(lang, altLangHref)}
+    </nav>
+
+    <header class="dossier-head">
+      <h1>${pageTitle}</h1>
+    </header>
+
+    <article class="dossier-body">
+      <p>${esc(intro)}</p>
+      <p class="dossier-links">${linksHtml}</p>
+    </article>
+
+    <footer class="site-footer">
+      <p><a href="${esc(homeHref)}">&larr; Alejandro Treny Ortega</a></p>
+    </footer>`;
+
+  return renderDocument({
+    lang,
+    title: `${pageTitle} — Alejandro Treny Ortega`,
+    description: intro,
+    rootPrefix,
+    body,
+  });
+}
+
 export function buildJonBarron() {
   const rawEntries = JSON.parse(readFileSync(ENTRIES_PATH, 'utf8'));
   const rawSettings = JSON.parse(readFileSync(SETTINGS_PATH, 'utf8'));
@@ -2048,13 +2086,6 @@ export function buildJonBarron() {
   const posterLede = parsePosterLede();
   const { countryNames, cities } = parseCitiesData();
 
-  // Copy real CV PDF from src/hoja/cv/assets/ so CV link always matches the latest PDF.
-  if (existsSync(CV_SRC_PATH)) {
-    const cvDest = resolve(PUBLIC_DIR, CV_REL_PATH);
-    mkdirSync(dirname(cvDest), { recursive: true });
-    copyFileSync(CV_SRC_PATH, cvDest);
-  }
-
   // Copy favicon SVG into public/hoja/folio.svg so static pages need zero Vite asset bundling.
   const folioSrc = resolve(ROOT, 'src/hoja/folio.svg');
   if (existsSync(folioSrc)) {
@@ -2063,8 +2094,8 @@ export function buildJonBarron() {
     copyFileSync(folioSrc, folioDest);
   }
 
-  // Clean generated directories before regenerating so removed dossiers never leave stale HTML.
-  for (const dir of ['d', 'es', 'logos', 'travels']) {
+  // Clean generated directories before regenerating so removed dossiers or PDFs never linger.
+  for (const dir of ['d', 'es', 'logos', 'travels', 'cv', 'data']) {
     rmSync(resolve(PUBLIC_DIR, dir), { recursive: true, force: true });
   }
 
@@ -2090,6 +2121,7 @@ export function buildJonBarron() {
       rootPrefix: './',
       dossierBase: 'd/',
       travelsHref: 'travels/',
+      cvHref: 'cv/',
       langToggleHref: 'es/',
     }),
   );
@@ -2101,6 +2133,7 @@ export function buildJonBarron() {
       rootPrefix: '../',
       dossierBase: 'd/',
       travelsHref: 'travels/',
+      cvHref: 'cv/',
       langToggleHref: '../',
     }),
   );
@@ -2165,6 +2198,37 @@ export function buildJonBarron() {
       cities,
       posterLede,
       images,
+    }),
+  );
+
+  // CV request / contact page (/cv/ and /es/cv/) — no public PDF download
+  const contactCard = cardsById.get('contact');
+  const contactLinks = Array.isArray(contactCard?.links) ? contactCard.links : [];
+  const emailHref = contactLinks.find(([, href]) => typeof href === 'string' && href.startsWith('mailto:'))?.[1]
+    ?? 'mailto:alejandrotreny100@gmail.com';
+  const linkedinHref = contactLinks.find(([, href]) => typeof href === 'string' && href.includes('linkedin.com'))?.[1]
+    ?? 'https://linkedin.com/in/aleetreny';
+
+  writeHtml(
+    'public/cv/index.html',
+    renderCvPage({
+      lang: 'en',
+      rootPrefix: '../',
+      homeHref: '../',
+      altLangHref: '../es/cv/',
+      emailHref,
+      linkedinHref,
+    }),
+  );
+  writeHtml(
+    'public/es/cv/index.html',
+    renderCvPage({
+      lang: 'es',
+      rootPrefix: '../../',
+      homeHref: '../',
+      altLangHref: '../../cv/',
+      emailHref,
+      linkedinHref,
     }),
   );
 
