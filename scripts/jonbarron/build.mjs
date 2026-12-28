@@ -156,6 +156,354 @@ const HIDDEN_REPOS = new Set(['hollywood', 'cabicity', 'c2-practice-log']);
  *  Skipped automatically if the slug later appears in entries.json. */
 const SUPPLEMENTAL_ENTRIES = [
   {
+    id: 'supplemental-osm-retail-temporal-lag',
+    slug: 'osm-retail-temporal-lag',
+    status: 'published',
+    title: {
+      en: 'How many restaurants, cafés and bars new to OpenStreetMap appear in earlier surveys? Evidence from Barcelona, Madrid and Paris',
+      es: 'How many restaurants, cafés and bars new to OpenStreetMap appear in earlier surveys? Evidence from Barcelona, Madrid and Paris',
+    },
+    summary: {
+      en: 'Checks whether cafés, restaurants and bars newly added to OpenStreetMap were actually already open years earlier in municipal street surveys.',
+      es: 'Comprueba si los bares, cafés y restaurantes que aparecen como nuevos en OpenStreetMap llevaban ya años abiertos según los censos municipales.',
+    },
+    metadata: {
+      group: 'research',
+      order: -16,
+      kicker: {
+        en: 'Submitted to Environment and Planning B',
+        es: 'Enviado a Environment and Planning B',
+      },
+      where: { en: 'University College London', es: 'University College London' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'osm-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'A lot of urban studies use OpenStreetMap to measure whether a neighbourhood is changing or whether new bars and cafés are opening fast. I had a pretty basic doubt: when a restaurant shows up on the map for the first time, did it actually just open, or did someone just walk past it and finally add it?',
+            es: 'Muchos estudios urbanos usan OpenStreetMap para medir si un barrio está cambiando o si están abriendo muchos bares y cafeterías nuevos. A mí me entró una duda muy sencilla: cuando un restaurante aparece por primera vez en el mapa, ¿acaba de abrir de verdad o simplemente alguien pasó por la puerta ese día y se acordó de apuntarlo?',
+          },
+        },
+      },
+      {
+        id: 'osm-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'I compared more than 6,000 food and drink spots newly added to OpenStreetMap in Barcelona, Madrid and Paris against earlier municipal street surveys. Between a quarter and nearly four in ten were already sitting there years earlier. In Paris, checking the official business register confirmed that many had been open for years before anyone ever mapped them. A new entry on the map dates an edit, not an opening.',
+            es: 'Crucé más de 6.000 locales recién añadidos a OpenStreetMap en Barcelona, Madrid y París con los censos municipales de años anteriores. Entre un cuarto y casi cuatro de cada diez ya estaban ahí mucho antes. En París, mirando además el registro oficial de empresas, se ve que bastantes llevaban años abiertos antes de que nadie los pusiera en el mapa. Vamos, que un alta en el mapa fecha una edición, no una inauguración.',
+          },
+        },
+      },
+      {
+        id: 'osm-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: 'Submitted to Environment and Planning B. Once it is through review, I will share the paper and code openly.',
+            es: 'Está enviado a Environment and Planning B. Cuando pase revisión publicaré el artículo y el código en abierto.',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'supplemental-property-register-area-errors',
+    slug: 'property-register-area-errors',
+    status: 'published',
+    title: {
+      en: 'Property records, neighbourhood rankings by unit price growth and the valuation of homes',
+      es: 'Property records, neighbourhood rankings by unit price growth and the valuation of homes',
+    },
+    summary: {
+      en: 'Audits 781,613 home sales in London, France, New York and Chicago to see how floor-area discrepancies and multi-row deeds distort house-price predictions and neighbourhood rankings.',
+      es: 'Revisa 781.613 compraventas en Londres, Francia, Nueva York y Chicago para ver cuánto distorsionan los errores de metros cuadrados y las ventas partidas en varias filas la valoración de viviendas y los rankings de barrios.',
+    },
+    metadata: {
+      group: 'research',
+      order: -15,
+      kicker: {
+        en: 'Working paper',
+        es: 'Manuscrito en preparación',
+      },
+      where: { en: 'University College London', es: 'University College London' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'pra-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'Whenever someone builds an automated house-price model or publishes a ranking of the neighbourhoods where prices per square metre grew fastest, we tend to assume the official property registers underneath are clean. In reality they are messy: the same home can show a different floor area from one energy certificate to the next, and a flat sold with a garage can end up split across two rows.',
+            es: 'Cuando alguien entrena un modelo para valorar pisos o saca un ranking de los barrios donde más ha subido el precio por metro cuadrado, solemos dar por hecho que los registros oficiales están limpios. En la práctica hay bastante ruido: una misma vivienda puede aparecer con distintos metros cuadrados entre un certificado energético y otro, y un piso vendido con garaje puede acabar partido en dos filas.',
+          },
+        },
+      },
+      {
+        id: 'pra-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'I checked 781,613 real sales across London, five French departments, New York City and Chicago to see how much those quirks actually move the numbers. In London, predicting resale prices using an older energy certificate instead of the latest one noticeably increases valuation error on homes whose recorded area changed. In Paris, even when you pick a consistent rule for multi-row sales, sampling uncertainty leaves the neighbourhood growth ranking much less settled than headline tables make it look.',
+            es: 'Revisé 781.613 compraventas reales en Londres, cinco departamentos franceses, Nueva York y Chicago para ver cuánto mueven de verdad esos detalles los resultados. En Londres, usar la superficie de un certificado energético antiguo en vez del más reciente aumenta de forma clara el error al predecir el precio de reventa en las viviendas cuya superficie cambió. Y en París, incluso fijando una misma regla para contar las ventas con garaje, la incertidumbre muestral deja el ranking de barrios bastante más abierto de lo que parecen decir las tablas.',
+          },
+        },
+      },
+      {
+        id: 'pra-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: 'Manuscript completed and ready for journal submission. I will share the paper and replication code once it is out.',
+            es: 'Manuscrito cerrado y listo para enviar a revista. Compartiré el artículo y el código en cuanto salga en abierto.',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'supplemental-urban-mixing-priority-lists',
+    slug: 'urban-mixing-priority-lists',
+    status: 'published',
+    title: {
+      en: 'Neighbourhood priority lists depend on how mobility data are used to map income segregation',
+      es: 'Neighbourhood priority lists depend on how mobility data are used to map income segregation',
+    },
+    summary: {
+      en: 'Tests whether different reasonable ways of measuring income segregation from mobility data end up flagging the same neighbourhoods across Spain, Helsinki and England.',
+      es: 'Comprueba si distintas formas razonables de medir la segregación por renta con datos de movilidad señalan los mismos barrios en España, Helsinki e Inglaterra.',
+    },
+    metadata: {
+      group: 'research',
+      order: -14,
+      kicker: {
+        en: 'Submitted to Computers, Environment and Urban Systems',
+        es: 'Enviado a Computers, Environment and Urban Systems',
+      },
+      where: { en: 'University College London', es: 'University College London' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'ump-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'Mobile-phone data are now widely used to map which neighbourhoods mix people of different incomes and which ones stay isolated. If a city council uses one of those maps to decide where to act first, it is worth checking whether the priority list still looks the same when you change a couple of reasonable calculation choices.',
+            es: 'Cada vez se usan más los datos de teléfonos móviles para saber qué barrios mezclan rentas distintas durante el día y cuáles se quedan aislados. Si un ayuntamiento usa uno de esos mapas para decidir dónde invertir primero, conviene comprobar si la lista de barrios prioritarios aguanta cuando cambias un par de decisiones razonables de cálculo.',
+          },
+        },
+      },
+      {
+        id: 'ump-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'I ran this test across six Spanish urban areas, Helsinki and England. In Spain, simply excluding trips within the same neighbourhood and adjusting for what distance and trip volume already predict swaps out 73 of the 110 neighbourhoods on the priority list. What ends up highlighted on the map depends heavily on how you choose to measure it, not only on the city itself.',
+            es: 'Hice la prueba con datos de movilidad en seis áreas urbanas de España, Helsinki e Inglaterra. En España, basta con quitar los viajes dentro del propio barrio y descontar lo que ya explican la distancia y el tamaño de cada zona para que cambien 73 de los 110 barrios de la lista prioritaria. Lo que acaba saliendo en el mapa depende muchísimo de cómo midas, no solo de la ciudad.',
+          },
+        },
+      },
+      {
+        id: 'ump-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: 'Submitted to Computers, Environment and Urban Systems. I will publish the paper and code once review moves forward.',
+            es: 'Está enviado a Computers, Environment and Urban Systems. Publicaré el artículo y el código cuando avance la revisión.',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'supplemental-bedroom-night-heat-targeting',
+    slug: 'bedroom-night-heat-targeting',
+    status: 'published',
+    title: {
+      en: 'Nocturnal bedroom heat: what living-room sensors miss and what two nights of measurement predict',
+      es: 'Nocturnal bedroom heat: what living-room sensors miss and what two nights of measurement predict',
+    },
+    summary: {
+      en: 'Compares 148,842 summer night readings in 327 homes to show that living-room sensors often miss overheated bedrooms and change which homes get prioritised.',
+      es: 'Compara 148.842 mediciones de noches de verano en 327 casas para mostrar que medir el calor en el salón pasa por alto dormitorios muy calientes y cambia qué viviendas se priorizan.',
+    },
+    metadata: {
+      group: 'research',
+      order: -13,
+      kicker: {
+        en: 'Submitted to Building and Environment',
+        es: 'Enviado a Building and Environment',
+      },
+      where: { en: 'University College London', es: 'University College London' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'bnh-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'Many studies on indoor summer heat place a single temperature sensor in the living room. Yet the place where heat actually ruins sleep, and carries the biggest health risk, is the bedroom at night.',
+            es: 'Muchos estudios sobre el calor en verano dentro de las casas ponen un solo sensor de temperatura en el salón. Pero donde el calor de verdad no te deja dormir, y más riesgo tiene para la salud, es en el dormitorio por la noche.',
+          },
+        },
+      },
+      {
+        id: 'bnh-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'I compared nearly 150,000 paired summer-night readings across 327 homes from seven studies. In over a third of the hours when a bedroom rose above 26 °C, the living room stayed at or below it. If a housing team screens homes over two nights to decide which ones to visit first for shading or ventilation, moving the sensor from the living room to the bedroom replaces almost four in ten homes on the shortlist.',
+            es: 'Comparé casi 150.000 pares de mediciones nocturnas en 327 viviendas de siete estudios distintos. En más de un tercio de las horas en que el dormitorio pasaba de 26 °C, el salón seguía por debajo. Si un equipo municipal decide qué casas visitar primero tras medir dos noches para mejorar ventilación o sombra, cambiar el sensor del salón al dormitorio reemplaza a casi cuatro de cada diez viviendas elegidas.',
+          },
+        },
+      },
+      {
+        id: 'bnh-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: 'Submitted to Building and Environment. I will release the manuscript and code once review progresses.',
+            es: 'Está enviado a Building and Environment. Subiré el artículo y el código cuando avance la revisión.',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'supplemental-space-launch-airspace-routes',
+    slug: 'space-launch-airspace-routes',
+    status: 'published',
+    title: {
+      en: 'Published arrival routes and airline flight paths during space launches from Cape Canaveral',
+      es: 'Published arrival routes and airline flight paths during space launches from Cape Canaveral',
+    },
+    summary: {
+      en: 'Measures how many extra kilometres commercial flights to southern Florida fly during Cape Canaveral rocket launches across 125 missions, and checks whether official route notices catch the biggest detours.',
+      es: 'Mide cuántos kilómetros extra vuelan los aviones comerciales hacia el sur de Florida durante 125 lanzamientos desde Cabo Cañaveral y si los avisos oficiales captan los mayores rodeos.',
+    },
+    metadata: {
+      group: 'research',
+      order: -12,
+      kicker: {
+        en: 'Submitted to Journal of Air Transport Management',
+        es: 'Enviado a Journal of Air Transport Management',
+      },
+      where: { en: 'University College London', es: 'University College London' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'sla-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'Rocket launches from Cape Canaveral are getting more frequent every year, and each launch closes an offshore airway right where commercial flights come into southern Florida. I wanted to measure how much further planes actually fly on launch days, and whether official FAA route notices flag the flights hit hardest.',
+            es: 'Cada vez se lanzan más cohetes desde Cabo Cañaveral, y cada lanzamiento obliga a cerrar un corredor aéreo sobre la costa justo por donde entran los vuelos comerciales hacia el sur de Florida. Quería medir cuántos kilómetros de más hacen los aviones de verdad esos días y si los avisos oficiales de ruta de la FAA bastan para identificar los vuelos más afectados.',
+          },
+        },
+      },
+      {
+        id: 'sla-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'Across 125 missions from 2023 to 2026, I compared each launch date against the backup date reserved for the exact same mission. Flights arriving from the US northeast flew about 21 km further on launch days, jumping from 7 km in 2023–24 to 34 km in 2025–26, with larger detours into Fort Lauderdale and Palm Beach than into Miami, and with some of the longest detours overlapping with weather advisories.',
+            es: 'Comparé 125 misiones entre 2023 y 2026 enfrentando el día del lanzamiento contra la fecha alternativa reservada para esa misma misión. Los vuelos desde el noreste de Estados Unidos volaron unos 21 km extra el día del lanzamiento (una cifra que subió de 7 km en 2023–24 a 34 km en 2025–26), con desvíos bastante mayores en Fort Lauderdale y Palm Beach que en Miami, y con varios de los rodeos más largos coincidiendo además con avisos meteorológicos.',
+          },
+        },
+      },
+      {
+        id: 'sla-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: 'Submitted to the Journal of Air Transport Management. I will share the paper and derived data once review moves forward.',
+            es: 'Está enviado al Journal of Air Transport Management. Compartiré el artículo y los datos cuando avance la revisión.',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'supplemental-equal-weight-spatial-compression',
+    slug: 'equal-weight-spatial-compression',
+    status: 'published',
+    title: {
+      en: 'Equal-weight spatial compression with prescribed inclusion probabilities',
+      es: 'Equal-weight spatial compression with prescribed inclusion probabilities',
+    },
+    summary: {
+      en: 'Designs a spatial sampling rule that picks a small subset of locations on a map so their plain average closely matches the full weighted map, without peeking at the values first.',
+      es: 'Diseña un método de muestreo espacial que elige pocos puntos en un mapa para que su media simple aproxime muy bien todo el mapa ponderado, sin mirar antes los datos.',
+    },
+    metadata: {
+      group: 'research',
+      order: -11,
+      kicker: {
+        en: 'Submitted to Foundations of Computational Mathematics',
+        es: 'Enviado a Foundations of Computational Mathematics',
+      },
+      where: { en: 'University College London', es: 'University College London' },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'ewc-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'Suppose you have thousands of sites spread across a map, each with its own weight, and you can only afford to sample a small subset before seeing any measurements. Pick them carelessly and the simple average of your sample drifts away from the true weighted map.',
+            es: 'Imagina que tienes miles de puntos repartidos por un mapa, cada uno con su peso, y solo puedes medir unos pocos antes de saber qué valor habrá en cada sitio. Si los eliges al azar sin cuidado, la media simple de la muestra suele salir desviada respecto al mapa completo.',
+          },
+        },
+      },
+      {
+        id: 'ewc-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'In this paper I design a sequential spatial sampling rule that honours the exact inclusion probability of every point while cancelling local errors cell by cell, so the plain average of a small sample reaches optimal accuracy on smooth spatial fields. I also test the fast practical implementation on real geographic frames to show where the theoretical guarantee holds up and where it breaks.',
+            es: 'En este trabajo diseño un método secuencial de muestreo espacial que respeta la probabilidad exacta de cada punto y va compensando el error zona a zona, de forma que la media simple de unos pocos puntos alcanza la mejor precisión teórica posible sobre superficies suaves. También pruebo la implementación rápida en mapas reales para mostrar dónde aguanta la garantía teórica y dónde deja de cumplirse.',
+          },
+        },
+      },
+      {
+        id: 'ewc-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: 'Submitted to Foundations of Computational Mathematics.',
+            es: 'Está enviado a Foundations of Computational Mathematics.',
+          },
+        },
+      },
+    ],
+  },
+  {
     id: 'supplemental-roots-or-beaches',
     slug: 'roots-or-beaches',
     status: 'published',
@@ -377,6 +725,9 @@ const INSTITUTION_LOGOS = {
 
 /** Official Jon Barron highlight flags: selected core research papers only. */
 const HIGHLIGHTED_SLUGS = new Set([
+  'osm-retail-temporal-lag',
+  'property-register-area-errors',
+  'urban-mixing-priority-lists',
   'roots-or-beaches',
   'investigacion-trampas',
   'investigacion-provincias',

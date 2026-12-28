@@ -510,7 +510,7 @@
   "version": 47,
   "slug": "arraigo",
   "title": "Arraigo",
-  "summary": "Herramienta para comparar barrios y distritos en Málaga capital.",
+  "summary": "Herramienta con datos públicos para comparar dónde vivir en toda España: 8.132 municipios, 36.554 secciones censales y 2.185 variables.",
   "entryType": "project",
   "status": "published",
   "publishedAt": "2026-10-02T12:50:25.867+00:00",
@@ -521,8 +521,8 @@
      "es": "Arraigo"
     },
     "summary": {
-     "en": "Tool to compare neighbourhoods and districts in the city of Málaga.",
-     "es": "Herramienta para comparar barrios y distritos en Málaga capital."
+     "en": "Open-data tool to compare where to live across Spain: 8,132 municipalities, 36,554 census tracts, and 2,185 variables.",
+     "es": "Herramienta con datos públicos para comparar dónde vivir en toda España: 8.132 municipios, 36.554 secciones censales y 2.185 variables."
     }
    },
    "when": {
@@ -637,8 +637,8 @@
     "position": 5,
     "props": {
      "text": {
-      "en": "It's turned into a beautiful viewer that's very useful for anyone thinking of moving. It's a pleasure to work on social problems as current as this one, and even more so when it's for my city, Málaga.",
-      "es": "Ha quedado un visor precioso y muy útil para todo el que esté pensando en mudarse. Es un gusto poder trabajar en problemas sociales tan actuales como este, y más si es para mi ciudad, Málaga."
+      "en": "Since then it has grown far beyond Málaga and now covers all of Spain: 8,132 municipalities, 36,554 census tracts and 2,185 public variables, with travel-time filters, a similar-places finder and a municipal tax calculator. It's a pleasure to work on a problem as real as choosing where to live.",
+      "es": "Desde entonces ha crecido mucho más allá de Málaga y ahora cubre toda España: 8.132 municipios, 36.554 secciones censales y 2.185 variables públicas, con límites de tiempo de viaje, buscador de lugares parecidos y calculadora de impuestos municipales. Es un gusto poder trabajar en un problema tan real como decidir dónde vivir."
      },
      "textLinks": {
       "es": []
