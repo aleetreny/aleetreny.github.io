@@ -82,5 +82,11 @@
     "large": "jb/img/algosoup-hackathon-l.webp",
     "w": 1024,
     "h": 768
+  },
+  "lotteries-of-the-world": {
+    "w": 1280,
+    "h": 800,
+    "small": "jb/img/lotteries-of-the-world-s.webp",
+    "large": "jb/img/lotteries-of-the-world-l.webp"
   }
 }

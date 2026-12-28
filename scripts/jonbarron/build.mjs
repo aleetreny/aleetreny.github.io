@@ -156,6 +156,149 @@ const HIDDEN_REPOS = new Set(['hollywood', 'cabicity', 'c2-practice-log']);
  *  Skipped automatically if the slug later appears in entries.json. */
 const SUPPLEMENTAL_ENTRIES = [
   {
+    id: 'supplemental-lottery-number-choice',
+    slug: 'lottery-number-choice',
+    status: 'published',
+    title: {
+      en: 'What people bet on after a number wins the lottery',
+      es: 'Qué números juega la gente después de que salga uno en la lotería',
+    },
+    summary: {
+      en: 'Looks at whether people avoid a lottery number that has just come up, and whether they care which lottery it came up in.',
+      es: 'Mira si la gente evita un número que acaba de salir en la lotería, y si le importa en cuál de ellas salió.',
+    },
+    metadata: {
+      group: 'research',
+      order: -17,
+      kicker: {
+        en: 'Working paper',
+        es: 'Documento de trabajo',
+      },
+      where: {
+        en: 'University College London',
+        es: 'University College London',
+      },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'lnc-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'While I was putting together Lotteries of the World I ended up with a lot of draw records, and some of them also say how many people had bet on the number that won. So I got curious about something pretty simple: if a number came up yesterday, do people still play it today? And does it matter if it came up in their lottery or in a different one?',
+            es: 'Montando Loterías del mundo acabé con un montón de registros de sorteos, y algunos dicen también cuántas apuestas llevaba el número que ganó. Y me entró una duda bastante simple: si un número salió ayer, ¿la gente lo sigue jugando hoy? ¿Y da igual que saliera en su lotería o en otra?',
+          },
+        },
+      },
+      {
+        id: 'lnc-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'China is a great place to check it, because two different lotteries draw three digits every day in almost the same way. When a digit had just come up in the same lottery, combinations with that digit got about 13% fewer bets. When it had come up in the other one, almost nothing changed. In Georgia and New Jersey I found something similar on average, although it is less clean there.',
+            es: 'China es un sitio buenísimo para mirarlo, porque hay dos loterías distintas que sacan tres cifras cada día casi de la misma forma. Cuando una cifra acababa de salir en la misma lotería, las combinaciones que la llevaban recibían alrededor de un 13 % menos de apuestas. Cuando había salido en la otra, no cambiaba casi nada. En Georgia y Nueva Jersey sale algo parecido de media, aunque ahí es menos limpio.',
+          },
+        },
+      },
+      {
+        id: 'lnc-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: "What I can't tell you is why. Maybe people think the number has already had its turn, or maybe they just look at the last results of their own lottery and cross those numbers off. With sales alone both things look exactly the same. The paper is still a draft, and I will share it with the code when it is out.",
+            es: 'Lo que no te puedo decir es por qué. Igual la gente piensa que a ese número ya le ha tocado, o igual solo mira los últimos resultados de su lotería y los va tachando. Con las ventas nada más, las dos cosas se ven exactamente igual. El artículo todavía es un borrador, y lo compartiré con el código cuando salga.',
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'supplemental-lotteries-of-the-world',
+    slug: 'lotteries-of-the-world',
+    status: 'published',
+    title: {
+      en: 'Lotteries of the World',
+      es: 'Loterías del mundo',
+    },
+    summary: {
+      en: 'Every national lottery in the world on a wheel. Spin it and Fortuna picks you a country.',
+      es: 'Todas las loterías nacionales del mundo en una ruleta. Gírala y Fortuna te elige un país.',
+    },
+    metadata: {
+      group: 'repos',
+      order: -4,
+      kicker: {
+        en: 'Projects',
+        es: 'Proyectos',
+      },
+      where: {
+        en: 'Data & Culture',
+        es: 'Datos y cultura',
+      },
+      when: '2026',
+    },
+    blocks: [
+      {
+        id: 'low-1',
+        type: 'text',
+        position: 1,
+        props: {
+          text: {
+            en: 'Almost every country has a lottery, and each one has made it its own. In Spain children sing the numbers at Christmas, and in other places people look up their dreams in a book to decide what to play. I wanted to have all of that in one place, so I made this.',
+            es: 'Casi todos los países tienen lotería, y cada uno la ha hecho suya. En España los niños cantan los números en Navidad, y en otros sitios la gente busca lo que ha soñado en un libro para decidir qué jugar. Me apetecía tener todo eso junto en un mismo sitio, así que hice esto.',
+          },
+        },
+      },
+      {
+        id: 'low-2',
+        type: 'text',
+        position: 2,
+        props: {
+          text: {
+            en: 'The home page is a wheel with 223 countries and territories. You spin it and Fortuna, who is blindfolded, picks one for you. Inside you find who runs the lottery and since when, its games and their odds, its customs and its most famous stories, some of them about people who cheated and some about people who simply did the maths.',
+            es: 'La portada es una ruleta con 223 países y territorios. La giras y Fortuna, que va con los ojos vendados, te elige uno. Dentro está quién lleva la lotería y desde cuándo, sus juegos y qué probabilidad tienes de ganar, sus costumbres y sus historias más famosas, algunas de gente que hizo trampas y otras de gente que simplemente hizo bien las cuentas.',
+          },
+        },
+      },
+      {
+        id: 'low-3',
+        type: 'text',
+        position: 3,
+        props: {
+          text: {
+            en: "There are also more than three and a half million draws behind it, from 1812 until now. And yes, I looked for lucky numbers. There aren't any, sorry.",
+            es: 'Detrás hay además más de tres millones y medio de sorteos, desde 1812 hasta hoy. Y sí, he buscado los números de la suerte. No hay, lo siento.',
+          },
+        },
+      },
+      {
+        id: 'low-links',
+        type: 'links',
+        position: 4,
+        props: {
+          items: [
+            [
+              'Web',
+              'https://aleetreny.github.io/lotteries-of-the-world/',
+            ],
+            [
+              'GitHub',
+              'https://github.com/aleetreny/lotteries-of-the-world',
+            ],
+            [
+              'Zenodo',
+              'https://doi.org/10.5281/zenodo.25611722',
+            ],
+          ],
+        },
+      },
+    ],
+  },
+  {
     id: 'supplemental-osm-retail-temporal-lag',
     slug: 'osm-retail-temporal-lag',
     status: 'published',
