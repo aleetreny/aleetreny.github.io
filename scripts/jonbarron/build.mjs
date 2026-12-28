@@ -299,12 +299,12 @@ const SUPPLEMENTAL_ENTRIES = [
     ],
   },
   {
-    id: 'supplemental-osm-retail-temporal-lag',
-    slug: 'osm-retail-temporal-lag',
+    id: 'supplemental-osm-map-vs-street',
+    slug: 'osm-map-vs-street',
     status: 'published',
     title: {
-      en: 'How many restaurants, cafés and bars new to OpenStreetMap appear in earlier surveys? Evidence from Barcelona, Madrid and Paris',
-      es: 'How many restaurants, cafés and bars new to OpenStreetMap appear in earlier surveys? Evidence from Barcelona, Madrid and Paris',
+      en: 'New on the map, old on the street',
+      es: 'Nuevos en el mapa, viejos en la calle',
     },
     summary: {
       en: 'Checks whether cafés, restaurants and bars newly added to OpenStreetMap were actually already open years earlier in municipal street surveys.',
@@ -314,8 +314,8 @@ const SUPPLEMENTAL_ENTRIES = [
       group: 'research',
       order: -16,
       kicker: {
-        en: 'Submitted to Environment and Planning B',
-        es: 'Enviado a Environment and Planning B',
+        en: 'Working paper',
+        es: 'Documento de trabajo',
       },
       where: { en: 'University College London', es: 'University College London' },
       when: '2026',
@@ -338,8 +338,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 2,
         props: {
           text: {
-            en: 'I compared more than 6,000 food and drink spots newly added to OpenStreetMap in Barcelona, Madrid and Paris against earlier municipal street surveys. Between a quarter and nearly four in ten were already sitting there years earlier. In Paris, checking the official business register confirmed that many had been open for years before anyone ever mapped them. A new entry on the map dates an edit, not an opening.',
-            es: 'Crucé más de 6.000 locales recién añadidos a OpenStreetMap en Barcelona, Madrid y París con los censos municipales de años anteriores. Entre un cuarto y casi cuatro de cada diez ya estaban ahí mucho antes. En París, mirando además el registro oficial de empresas, se ve que bastantes llevaban años abiertos antes de que nadie los pusiera en el mapa. Vamos, que un alta en el mapa fecha una edición, no una inauguración.',
+            en: 'I compared thousands of food and drink spots newly added to OpenStreetMap across three European cities against earlier municipal street surveys. A large share were already sitting there years earlier, and checking official business records confirmed that many had been open long before anyone ever mapped them. A new entry on the map dates an edit, not an opening.',
+            es: 'Crucé miles de locales recién añadidos a OpenStreetMap en tres ciudades europeas con los censos municipales de años anteriores. Una parte importante ya estaba ahí mucho antes, y mirando registros oficiales de empresas se ve que bastantes llevaban años abiertos antes de que nadie los pusiera en el mapa. Vamos, que un alta en el mapa fecha una edición, no una inauguración.',
           },
         },
       },
@@ -349,31 +349,31 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 3,
         props: {
           text: {
-            en: 'Submitted to Environment and Planning B. Once it is through review, I will share the paper and code openly.',
-            es: 'Está enviado a Environment and Planning B. Cuando pase revisión publicaré el artículo y el código en abierto.',
+            en: 'Working paper under review. Once it is out, I will share the paper and code openly.',
+            es: 'Trabajo en revisión. En cuanto salga publicado compartiré el artículo y el código en abierto.',
           },
         },
       },
     ],
   },
   {
-    id: 'supplemental-property-register-area-errors',
-    slug: 'property-register-area-errors',
+    id: 'supplemental-property-records-valuation',
+    slug: 'property-records-valuation',
     status: 'published',
     title: {
-      en: 'Property records, neighbourhood rankings by unit price growth and the valuation of homes',
-      es: 'Property records, neighbourhood rankings by unit price growth and the valuation of homes',
+      en: 'When property records disagree on floor area',
+      es: 'Cuando los registros inmobiliarios no coinciden en los metros',
     },
     summary: {
-      en: 'Audits 781,613 home sales in London, France, New York and Chicago to see how floor-area discrepancies and multi-row deeds distort house-price predictions and neighbourhood rankings.',
-      es: 'Revisa 781.613 compraventas en Londres, Francia, Nueva York y Chicago para ver cuánto distorsionan los errores de metros cuadrados y las ventas partidas en varias filas la valoración de viviendas y los rankings de barrios.',
+      en: 'Audits hundreds of thousands of home sales across several cities to see how floor-area discrepancies and multi-row deeds distort house-price predictions and neighbourhood rankings.',
+      es: 'Revisa cientos de miles de compraventas en varias ciudades para ver cuánto distorsionan los errores de metros cuadrados y las ventas partidas en varias filas la valoración de viviendas y los rankings de barrios.',
     },
     metadata: {
       group: 'research',
       order: -15,
       kicker: {
         en: 'Working paper',
-        es: 'Manuscrito en preparación',
+        es: 'Documento de trabajo',
       },
       where: { en: 'University College London', es: 'University College London' },
       when: '2026',
@@ -396,8 +396,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 2,
         props: {
           text: {
-            en: 'I checked 781,613 real sales across London, five French departments, New York City and Chicago to see how much those quirks actually move the numbers. In London, predicting resale prices using an older energy certificate instead of the latest one noticeably increases valuation error on homes whose recorded area changed. In Paris, even when you pick a consistent rule for multi-row sales, sampling uncertainty leaves the neighbourhood growth ranking much less settled than headline tables make it look.',
-            es: 'Revisé 781.613 compraventas reales en Londres, cinco departamentos franceses, Nueva York y Chicago para ver cuánto mueven de verdad esos detalles los resultados. En Londres, usar la superficie de un certificado energético antiguo en vez del más reciente aumenta de forma clara el error al predecir el precio de reventa en las viviendas cuya superficie cambió. Y en París, incluso fijando una misma regla para contar las ventas con garaje, la incertidumbre muestral deja el ranking de barrios bastante más abierto de lo que parecen decir las tablas.',
+            en: 'I audited hundreds of thousands of real sales across European and US property registers to see how much those quirks actually move the numbers. Plugging in an older energy certificate’s floor area instead of the latest one noticeably increases resale valuation error on homes whose recorded size changed, and sampling uncertainty leaves neighbourhood price-growth rankings much less settled than headline tables make them look.',
+            es: 'Revisé cientos de miles de compraventas reales en registros europeos y estadounidenses para ver cuánto mueven de verdad esos detalles los resultados. Usar la superficie de un certificado energético antiguo en vez del más reciente aumenta de forma clara el error al predecir el precio de reventa en las viviendas cuya superficie cambió, y la incertidumbre muestral deja los rankings de revalorización por barrios bastante más abiertos de lo que parecen decir las tablas.',
           },
         },
       },
@@ -407,31 +407,31 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 3,
         props: {
           text: {
-            en: 'Manuscript completed and ready for journal submission. I will share the paper and replication code once it is out.',
-            es: 'Manuscrito cerrado y listo para enviar a revista. Compartiré el artículo y el código en cuanto salga en abierto.',
+            en: 'Working paper. I will share the manuscript and replication code once it is out.',
+            es: 'Working paper. Compartiré el artículo y el código en cuanto salga en abierto.',
           },
         },
       },
     ],
   },
   {
-    id: 'supplemental-urban-mixing-priority-lists',
-    slug: 'urban-mixing-priority-lists',
+    id: 'supplemental-segregation-shortlists',
+    slug: 'segregation-shortlists',
     status: 'published',
     title: {
-      en: 'Neighbourhood priority lists depend on how mobility data are used to map income segregation',
-      es: 'Neighbourhood priority lists depend on how mobility data are used to map income segregation',
+      en: 'Same city, different segregation shortlists',
+      es: 'La misma ciudad, listas de segregación distintas',
     },
     summary: {
-      en: 'Tests whether different reasonable ways of measuring income segregation from mobility data end up flagging the same neighbourhoods across Spain, Helsinki and England.',
-      es: 'Comprueba si distintas formas razonables de medir la segregación por renta con datos de movilidad señalan los mismos barrios en España, Helsinki e Inglaterra.',
+      en: 'Tests whether different reasonable ways of measuring income segregation from mobility data end up flagging the same priority neighbourhoods.',
+      es: 'Comprueba si distintas formas razonables de medir la segregación por renta con datos de movilidad señalan los mismos barrios prioritarios.',
     },
     metadata: {
       group: 'research',
       order: -14,
       kicker: {
-        en: 'Submitted to Computers, Environment and Urban Systems',
-        es: 'Enviado a Computers, Environment and Urban Systems',
+        en: 'Working paper',
+        es: 'Documento de trabajo',
       },
       where: { en: 'University College London', es: 'University College London' },
       when: '2026',
@@ -454,8 +454,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 2,
         props: {
           text: {
-            en: 'I ran this test across six Spanish urban areas, Helsinki and England. In Spain, simply excluding trips within the same neighbourhood and adjusting for what distance and trip volume already predict swaps out 73 of the 110 neighbourhoods on the priority list. What ends up highlighted on the map depends heavily on how you choose to measure it, not only on the city itself.',
-            es: 'Hice la prueba con datos de movilidad en seis áreas urbanas de España, Helsinki e Inglaterra. En España, basta con quitar los viajes dentro del propio barrio y descontar lo que ya explican la distancia y el tamaño de cada zona para que cambien 73 de los 110 barrios de la lista prioritaria. Lo que acaba saliendo en el mapa depende muchísimo de cómo midas, no solo de la ciudad.',
+            en: 'I ran this test on mobility datasets across several European cities. Simply excluding trips within the same neighbourhood and adjusting for what distance and trip volume already predict swaps out roughly two thirds of the neighbourhoods on the priority shortlist. What ends up highlighted on the map depends heavily on how you choose to measure it, not only on the city itself.',
+            es: 'Hice la prueba con datos de movilidad en varias ciudades europeas. Basta con quitar los viajes dentro del propio barrio y descontar lo que ya explican la distancia y el tamaño de cada zona para que cambien alrededor de dos tercios de los barrios de la lista prioritaria. Lo que acaba saliendo en el mapa depende muchísimo de cómo midas, no solo de la ciudad.',
           },
         },
       },
@@ -465,8 +465,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 3,
         props: {
           text: {
-            en: 'Submitted to Computers, Environment and Urban Systems. I will publish the paper and code once review moves forward.',
-            es: 'Está enviado a Computers, Environment and Urban Systems. Publicaré el artículo y el código cuando avance la revisión.',
+            en: 'Working paper under review. I will publish the paper and code once it is out.',
+            es: 'Trabajo en revisión. Publicaré el artículo y el código en cuanto salga.',
           },
         },
       },
@@ -531,23 +531,23 @@ const SUPPLEMENTAL_ENTRIES = [
     ],
   },
   {
-    id: 'supplemental-space-launch-airspace-routes',
-    slug: 'space-launch-airspace-routes',
+    id: 'supplemental-rocket-launch-detours',
+    slug: 'rocket-launch-detours',
     status: 'published',
     title: {
-      en: 'Published arrival routes and airline flight paths during space launches from Cape Canaveral',
-      es: 'Published arrival routes and airline flight paths during space launches from Cape Canaveral',
+      en: 'Rocket launches and airline detours',
+      es: 'Lanzamientos de cohetes y rodeos de aviones',
     },
     summary: {
-      en: 'Measures how many extra kilometres commercial flights to southern Florida fly during Cape Canaveral rocket launches across 125 missions, and checks whether official route notices catch the biggest detours.',
-      es: 'Mide cuántos kilómetros extra vuelan los aviones comerciales hacia el sur de Florida durante 125 lanzamientos desde Cabo Cañaveral y si los avisos oficiales captan los mayores rodeos.',
+      en: 'Measures how much further commercial flights fly around airspace closures during rocket launches, and checks whether official route notices catch the biggest detours.',
+      es: 'Mide cuánto de más vuelan los aviones comerciales cuando un lanzamiento espacial cierra el espacio aéreo y si los avisos oficiales captan los mayores rodeos.',
     },
     metadata: {
       group: 'research',
       order: -12,
       kicker: {
-        en: 'Submitted to Journal of Air Transport Management',
-        es: 'Enviado a Journal of Air Transport Management',
+        en: 'Working paper',
+        es: 'Documento de trabajo',
       },
       where: { en: 'University College London', es: 'University College London' },
       when: '2026',
@@ -559,8 +559,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 1,
         props: {
           text: {
-            en: 'Rocket launches from Cape Canaveral are getting more frequent every year, and each launch closes an offshore airway right where commercial flights come into southern Florida. I wanted to measure how much further planes actually fly on launch days, and whether official FAA route notices flag the flights hit hardest.',
-            es: 'Cada vez se lanzan más cohetes desde Cabo Cañaveral, y cada lanzamiento obliga a cerrar un corredor aéreo sobre la costa justo por donde entran los vuelos comerciales hacia el sur de Florida. Quería medir cuántos kilómetros de más hacen los aviones de verdad esos días y si los avisos oficiales de ruta de la FAA bastan para identificar los vuelos más afectados.',
+            en: 'Rocket launches are getting more frequent every year, and each launch closes an offshore corridor right where commercial flights approach busy airports. I wanted to measure how much further planes actually fly on launch days, and whether official route notices flag the flights hit hardest.',
+            es: 'Cada vez se lanzan más cohetes cada año, y cada lanzamiento obliga a cerrar un corredor aéreo justo por donde entran vuelos comerciales hacia aeropuertos muy transitados. Quería medir cuántos kilómetros de más hacen los aviones de verdad esos días y si los avisos oficiales de ruta bastan para identificar los vuelos más afectados.',
           },
         },
       },
@@ -570,8 +570,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 2,
         props: {
           text: {
-            en: 'Across 125 missions from 2023 to 2026, I compared each launch date against the backup date reserved for the exact same mission. Flights arriving from the US northeast flew about 21 km further on launch days, jumping from 7 km in 2023–24 to 34 km in 2025–26, with larger detours into Fort Lauderdale and Palm Beach than into Miami, and with some of the longest detours overlapping with weather advisories.',
-            es: 'Comparé 125 misiones entre 2023 y 2026 enfrentando el día del lanzamiento contra la fecha alternativa reservada para esa misma misión. Los vuelos desde el noreste de Estados Unidos volaron unos 21 km extra el día del lanzamiento (una cifra que subió de 7 km en 2023–24 a 34 km en 2025–26), con desvíos bastante mayores en Fort Lauderdale y Palm Beach que en Miami, y con varios de los rodeos más largos coincidiendo además con avisos meteorológicos.',
+            en: 'Across more than a hundred missions in recent years, I compared each launch date against the backup date reserved for the exact same mission. Incoming flights cover noticeably longer routes on launch days, with detours growing sharply as launch cadence picked up, hitting some nearby airports much harder than others, and with several of the longest detours overlapping with weather advisories.',
+            es: 'En más de un centenar de misiones de los últimos años comparé el día del lanzamiento contra la fecha alternativa reservada para esa misma misión. Los vuelos de llegada recorren rutas bastante más largas el día del lanzamiento, con rodeos que han crecido con fuerza al acelerarse el ritmo de lanzamientos, afectando mucho más a unos aeropuertos que a otros y mezclándose en varios casos extremos con avisos meteorológicos.',
           },
         },
       },
@@ -581,8 +581,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 3,
         props: {
           text: {
-            en: 'Submitted to the Journal of Air Transport Management. I will share the paper and derived data once review moves forward.',
-            es: 'Está enviado al Journal of Air Transport Management. Compartiré el artículo y los datos cuando avance la revisión.',
+            en: 'Working paper under review. I will share the paper and derived data once it is out.',
+            es: 'Trabajo en revisión. Compartiré el artículo y los datos en cuanto salga.',
           },
         },
       },
@@ -868,9 +868,9 @@ const INSTITUTION_LOGOS = {
 
 /** Official Jon Barron highlight flags: selected core research papers only. */
 const HIGHLIGHTED_SLUGS = new Set([
-  'osm-retail-temporal-lag',
-  'property-register-area-errors',
-  'urban-mixing-priority-lists',
+  'osm-map-vs-street',
+  'property-records-valuation',
+  'segregation-shortlists',
   'roots-or-beaches',
   'investigacion-trampas',
   'investigacion-provincias',
