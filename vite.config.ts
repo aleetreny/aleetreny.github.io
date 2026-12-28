@@ -278,12 +278,11 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
     rolldownOptions: {
-      // Official Jon Barron static site at /, Una hoja v3 preserved at /hoja/,
-      // and the v2 dashboard archived at /v2/.
+      // Publish only the official Jon Barron static site at / (EN) and /es/ (ES).
+      // Legacy v2 (/v2/) and Una hoja v3 (/hoja/) remain in the repo for local
+      // reference/tests but are not built or deployed to GitHub Pages.
       input: {
         main: 'index.html',
-        v2: 'v2/index.html',
-        hoja: 'hoja/index.html',
       },
       output: {
         codeSplitting: {

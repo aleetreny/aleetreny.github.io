@@ -3,11 +3,10 @@
 The live site at `/` is the **static academic page** (Jon Barron template,
 generated from `src/hoja/content/snapshot/` via `scripts/jonbarron/build.mjs`
 and styled by `public/stylesheet.css`, with EN at `/` and ES at `/es/`).
-Two alternative interactive portfolio versions remain preserved and live from
-the same build: **v3, Una hoja** (`src/hoja/`, served at `/hoja/`, see
-[docs/hoja/HANDOFF.md](docs/hoja/HANDOFF.md)) and **v2, the Working Board**
-(`src/` outside `src/hoja/`, served at `/v2/` and archived on branch
-`archive/v2-working-board`; the content/Neon notes below concern v2).
+Only this static page is built and deployed to GitHub Pages; the legacy
+interactive portfolio sources (**v3, Una hoja** in `src/hoja/` and **v2, the
+Working Board** in `src/` outside `src/hoja/`) remain in the repository for
+local reference and tests, not in the published bundle.
 
 ## Owner status — mandatory
 
