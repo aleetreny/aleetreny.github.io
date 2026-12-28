@@ -471,23 +471,23 @@ const SUPPLEMENTAL_ENTRIES = [
     ],
   },
   {
-    id: 'supplemental-bedroom-night-heat-targeting',
-    slug: 'bedroom-night-heat-targeting',
+    id: 'supplemental-bedroom-heat-sensors',
+    slug: 'bedroom-heat-sensors',
     status: 'published',
     title: {
-      en: 'Nocturnal bedroom heat: what living-room sensors miss and what two nights of measurement predict',
-      es: 'Nocturnal bedroom heat: what living-room sensors miss and what two nights of measurement predict',
+      en: 'What living-room sensors miss on hot summer nights',
+      es: 'Lo que los sensores del salón no ven en las noches de calor',
     },
     summary: {
-      en: 'Compares 148,842 summer night readings in 327 homes to show that living-room sensors often miss overheated bedrooms and change which homes get prioritised.',
-      es: 'Compara 148.842 mediciones de noches de verano en 327 casas para mostrar que medir el calor en el salón pasa por alto dormitorios muy calientes y cambia qué viviendas se priorizan.',
+      en: 'Compares summer night readings across hundreds of homes to show that measuring heat in the living room misses overheated bedrooms and changes which homes get prioritised.',
+      es: 'Compara mediciones de noches de verano en cientos de casas para mostrar que medir el calor en el salón pasa por alto dormitorios muy calientes y cambia qué viviendas se priorizan.',
     },
     metadata: {
       group: 'research',
       order: -13,
       kicker: {
-        en: 'Submitted to Building and Environment',
-        es: 'Enviado a Building and Environment',
+        en: 'Working paper',
+        es: 'Documento de trabajo',
       },
       where: { en: 'University College London', es: 'University College London' },
       when: '2026',
@@ -510,8 +510,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 2,
         props: {
           text: {
-            en: 'I compared nearly 150,000 paired summer-night readings across 327 homes from seven studies. In over a third of the hours when a bedroom rose above 26 °C, the living room stayed at or below it. If a housing team screens homes over two nights to decide which ones to visit first for shading or ventilation, moving the sensor from the living room to the bedroom replaces almost four in ten homes on the shortlist.',
-            es: 'Comparé casi 150.000 pares de mediciones nocturnas en 327 viviendas de siete estudios distintos. En más de un tercio de las horas en que el dormitorio pasaba de 26 °C, el salón seguía por debajo. Si un equipo municipal decide qué casas visitar primero tras medir dos noches para mejorar ventilación o sombra, cambiar el sensor del salón al dormitorio reemplaza a casi cuatro de cada diez viviendas elegidas.',
+            en: 'I compared paired summer-night temperature readings across hundreds of homes from several monitoring studies. In over a third of the hours when a bedroom rose above 26 °C, the living room stayed at or below it. If a housing team screens homes over two nights to decide which ones to visit first for shading or ventilation, moving the sensor from the living room to the bedroom replaces almost four in ten homes on the shortlist.',
+            es: 'Comparé pares de mediciones nocturnas de temperatura en cientos de viviendas de varios estudios. En más de un tercio de las horas en que el dormitorio pasaba de 26 °C, el salón seguía por debajo. Si un equipo municipal decide qué casas visitar primero tras medir dos noches para mejorar ventilación o sombra, cambiar el sensor del salón al dormitorio reemplaza a casi cuatro de cada diez viviendas elegidas.',
           },
         },
       },
@@ -521,8 +521,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 3,
         props: {
           text: {
-            en: 'Submitted to Building and Environment. I will release the manuscript and code once review progresses.',
-            es: 'Está enviado a Building and Environment. Subiré el artículo y el código cuando avance la revisión.',
+            en: 'Working paper under review. I will share the paper and code once it is out.',
+            es: 'Trabajo en revisión. Subiré el artículo y el código en cuanto salga.',
           },
         },
       },
@@ -587,12 +587,12 @@ const SUPPLEMENTAL_ENTRIES = [
     ],
   },
   {
-    id: 'supplemental-equal-weight-spatial-compression',
-    slug: 'equal-weight-spatial-compression',
+    id: 'supplemental-spatial-map-sampling',
+    slug: 'spatial-map-sampling',
     status: 'published',
     title: {
-      en: 'Equal-weight spatial compression with prescribed inclusion probabilities',
-      es: 'Equal-weight spatial compression with prescribed inclusion probabilities',
+      en: 'Summarising a map with a handful of equal-weight points',
+      es: 'Resumir un mapa entero eligiendo unos pocos puntos',
     },
     summary: {
       en: 'Designs a spatial sampling rule that picks a small subset of locations on a map so their plain average closely matches the full weighted map, without peeking at the values first.',
@@ -602,8 +602,8 @@ const SUPPLEMENTAL_ENTRIES = [
       group: 'research',
       order: -11,
       kicker: {
-        en: 'Submitted to Foundations of Computational Mathematics',
-        es: 'Enviado a Foundations of Computational Mathematics',
+        en: 'Working paper',
+        es: 'Documento de trabajo',
       },
       where: { en: 'University College London', es: 'University College London' },
       when: '2026',
@@ -637,8 +637,8 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 3,
         props: {
           text: {
-            en: 'Submitted to Foundations of Computational Mathematics.',
-            es: 'Está enviado a Foundations of Computational Mathematics.',
+            en: 'Working paper under review. I will share the paper and code once it is out.',
+            es: 'Trabajo en revisión. Compartiré el artículo y el código en cuanto salga.',
           },
         },
       },
