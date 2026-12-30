@@ -185,8 +185,12 @@ const SUPPLEMENTAL_ENTRIES = [
         position: 1,
         props: {
           text: {
-            en: 'While I was putting together Lotteries of the World I ended up with a lot of draw records, and some of them also say how many people had bet on the number that won. So I got curious about something pretty simple: if a number came up yesterday, do people still play it today? And does it matter if it came up in their lottery or in a different one?',
-            es: 'Montando Loterías del mundo acabé con un montón de registros de sorteos, y algunos dicen también cuántas apuestas llevaba el número que ganó. Y me entró una duda bastante simple: si un número salió ayer, ¿la gente lo sigue jugando hoy? ¿Y da igual que saliera en su lotería o en otra?',
+            en: 'While I was putting together Lotteries of the World I ended up with a lot of draw records, and some of them also say how many people had bet on the number that won. Which raises a fun question: if a number came up yesterday, do people still play it today? And does it matter if it came up in their lottery or in a different one?',
+            es: 'Montando Loterías del mundo acabé con un montón de registros de sorteos, y algunos dicen también cuántas apuestas llevaba el número que ganó. Surge una pregunta chula: si un número salió ayer, ¿la gente lo sigue jugando hoy? ¿Y da igual que saliera en su lotería o en otra?',
+          },
+          textLinks: {
+            en: [{ start: 29, end: 51, href: 'article:lotteries-of-the-world' }],
+            es: [{ start: 9, end: 27, href: 'article:lotteries-of-the-world' }],
           },
         },
       },
