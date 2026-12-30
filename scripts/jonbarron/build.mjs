@@ -870,9 +870,6 @@ const INSTITUTION_LOGOS = {
 
 /** Official Jon Barron highlight flags: selected core research papers only. */
 const HIGHLIGHTED_SLUGS = new Set([
-  'osm-map-vs-street',
-  'property-records-valuation',
-  'segregation-shortlists',
   'roots-or-beaches',
   'investigacion-trampas',
   'investigacion-provincias',
